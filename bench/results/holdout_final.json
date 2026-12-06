@@ -1,0 +1,100 @@
+{
+ "started": "2026-12-06T19:22:25+05:30",
+ "go": "HOLDOUT GO by the coordinator 2026-12-06 19:20 D-445 - the loop is closed, the tree is final, all 85 test modules are green on it, K-701 runs once and is reported as it is",
+ "pid": 55364,
+ "finished": "2026-12-06T20:12:55+05:30",
+ "result": "results/holdout/runs/final/summary.json",
+ "baseline_exit": 0,
+ "judge_inputs": {
+  "made": [
+   "holdout_sensor_board",
+   "holdout_tinytapeout_rp2040"
+  ],
+  "with_findings": [],
+  "not_made": [],
+  "seconds": 93.2
+ },
+ "total_score": 65.697,
+ "rows": [
+  {
+   "row": "holdout_sensor_board.route",
+   "score": 91.154,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 204,
+   "eng_score": 67.73,
+   "critical": "9/9",
+   "time_s": 1001.2,
+   "invalid": [],
+   "missing": false,
+   "human": {
+    "score": 93.856,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 104,
+    "eng_score": 69.28
+   }
+  },
+  {
+   "row": "holdout_sensor_board.place",
+   "score": 90.487,
+   "routed_pct": 97.32,
+   "placed_pct": 100.0,
+   "unconnected": 4,
+   "drc_errors": 0,
+   "vias": 161,
+   "eng_score": 68.17,
+   "critical": "9/9",
+   "time_s": 626.0,
+   "invalid": [],
+   "missing": false,
+   "human": {
+    "score": 93.856,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 104,
+    "eng_score": 69.28
+   }
+  },
+  {
+   "row": "holdout_tinytapeout_rp2040.route",
+   "score": 81.145,
+   "routed_pct": 85.57,
+   "placed_pct": 100.0,
+   "unconnected": 72,
+   "drc_errors": 0,
+   "vias": 302,
+   "eng_score": 66.59,
+   "critical": "34/59",
+   "time_s": 2051.2,
+   "invalid": [],
+   "missing": false,
+   "human": {
+    "score": 80.618,
+    "routed_pct": 99.8,
+    "drc_errors": 75,
+    "vias": 405,
+    "eng_score": 81.89
+   }
+  },
+  {
+   "row": "holdout_tinytapeout_rp2040.place",
+   "score": 0.0,
+   "routed_pct": null,
+   "placed_pct": null,
+   "unconnected": null,
+   "drc_errors": null,
+   "vias": null,
+   "eng_score": null,
+   "critical": "-",
+   "time_s": null,
+   "invalid": [
+    "no result"
+   ],
+   "missing": true,
+   "human": null
+  }
+ ]
+}

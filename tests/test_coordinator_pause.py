@@ -54,7 +54,7 @@ def load_helper(folder):
 
     namespace = {
         "ES": folder,
-        "SW": swarm,
+        "SWARM_TOOL": swarm,
         "tell": tell,
         "write_lf": write_lf,
         "state_path": state_file,

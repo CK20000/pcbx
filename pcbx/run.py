@@ -21,7 +21,8 @@ What this module guarantees whatever the engine does (the hard rules judged on `
              count the stage made of the copper itself stands (ACCEPTANCE_NOTES N-018).
 
 Exit codes (INTERFACES 3): 0 done, nothing open, gate passed; 1 done with open connections or failed checks;
-2 the input cannot be used; 3 refused by the hard-rule gate; 4 internal error.
+2 the input cannot be used; 3 refused by the hard-rule gate; 4 internal error; 5 (`place`, `all`) the board has
+no ONE closed outline on Edge.Cuts: nothing is placed, the run's record alone is written (task B-372).
 """
 from __future__ import annotations
 
@@ -32,6 +33,7 @@ import os
 import shutil
 import time
 import traceback
+import weakref
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
@@ -43,12 +45,16 @@ from .project import Project, ProjectError
 from .sexpr import SexprError
 
 EXIT_OK, EXIT_OPEN, EXIT_INPUT, EXIT_REFUSED, EXIT_BUG = 0, 1, 2, 3, 4
+EXIT_NO_OUTLINE = 5                     # `place` / `all` on a board without ONE closed outline on Edge.Cuts (task B-372)
+NO_OUTLINE_SENTENCE = "draw a closed board outline on Edge.Cuts first"      # the owner's sentence, word for word (D-427)
 EXIT_MEANING = {
     EXIT_OK: "done: nothing open, gate passed",
     EXIT_OPEN: "done with open connections or failed checks (see open_nets.csv / check.json)",
     EXIT_INPUT: "the input cannot be used",
     EXIT_REFUSED: "refused by the hard-rule gate: no result board (see REFUSED.md)",
     EXIT_BUG: "internal error",
+    EXIT_NO_OUTLINE: "no closed board outline on Edge.Cuts: nothing was placed, no result board "
+                     "(see `no_outline` in run.json)",
 }
 
 DEVIATION_COLUMNS = ("time", "stage", "net_or_part", "kind", "item", "other", "value", "limit", "reason",
@@ -67,6 +73,35 @@ class InputError(Exception):
 
 class RunError(RuntimeError):
     """A process rule was about to be bypassed, or the run folder is inconsistent: a bug of the engine (exit 4)."""
+
+
+class NoOutline(Exception):
+    """The board has no ONE closed outline on Edge.Cuts and the command places parts (exit code 5, task B-372).
+    `found` is what `Board.outline_found()` said. Raised by `need_outline`, ended by `Run.stop_for_no_outline`."""
+
+    def __init__(self, found: dict):
+        super().__init__(f"{NO_OUTLINE_SENTENCE} - {found.get('detail', '')}")
+        self.found = dict(found)
+
+
+NO_OUTLINE = ("no_item", "not_closed", "no_area")      # what `Board.outline_found()` finds where there is NO closed outline
+_RUNS = weakref.WeakSet()                               # the runs that stand: `need_outline` speaks through the one it is asked for
+
+
+def need_outline(board) -> None:
+    """The ONE place where a command that places parts asks for the board's outline (task B-372; called by
+    pcbx.place.run before its first step): raises NoOutline where the board has NO closed outline on Edge.Cuts -
+    nothing is drawn, no loop closes, or what closes holds no area.
+    Several closed loops beside each other are NO stop (task B-376): such a board has its outline, the largest loop
+    is the board as `Board.outline` has always read it, and the run whose working copy the board is says so in one
+    line of its log.txt and report.md. Nothing is read but the Edge.Cuts lines of the board, nothing is changed."""
+    found = board.outline_found()
+    if found.get("found") in NO_OUTLINE:
+        raise NoOutline(found)
+    if found.get("found") == "several_loops" and getattr(board, "path", None) is not None:
+        asked_for = [run for run in list(_RUNS) if run.work is not None and Path(run.work.pcb_path) == Path(board.path)]
+        if asked_for:
+            max(asked_for, key=lambda run: run._t0).say_several_loops(found)
 
 
 class RunResult:
@@ -232,6 +267,7 @@ class Run:
         self.rows_for_open: Optional[Callable[[Sequence[str]], None]] = None   # set by a stage: write the rows of these nets
         self._finished = False
         self.verbose = bool(self.options.get("verbose"))
+        _RUNS.add(self)
 
     # ------------------------------------------------------------------------------------- start
     @classmethod
@@ -612,6 +648,58 @@ class Run:
         except OSError:
             pass
         return RunResult(exit_code, self.out, run)
+
+    def stop_for_no_outline(self, found: dict) -> RunResult:
+        """A command that places parts met a board without ONE closed outline on Edge.Cuts (task B-372; `found` is
+        NoOutline's). Nothing was placed. The run's own record is written - the owner's sentence and what was found
+        in log.txt, report.md and run.json (key `no_outline`) -, no result board. Exit code 5."""
+        from . import report as report_module
+        self._finished = True
+        self._check_input_unchanged()
+        found = dict(found)
+        detail = str(found.get("detail") or "")
+        self.log(NO_OUTLINE_SENTENCE)
+        self.log(f"Edge.Cuts: {detail}. Nothing was placed, no result board is written")
+        self.files.append("report.md")
+        run = self._run_dict(EXIT_NO_OUTLINE, None, None, None)
+        run["no_outline"] = {"message": NO_OUTLINE_SENTENCE, **found}
+        run["error"] = f"NoOutline: {NO_OUTLINE_SENTENCE}"
+        facts = [
+            ("Input", f"`{run['input']}` (sha256 `{run['input_sha256'][:16]}...`), never written"),
+            ("Result", "no result board: nothing was placed"),
+            ("Exit code", f"{EXIT_NO_OUTLINE} - {EXIT_MEANING[EXIT_NO_OUTLINE]}"),
+            ("Started", f"{run['started']}, {run['seconds']} s"),
+            ("Versions", f"pcbx {run['versions']['pcbx']}, KiCad {run['versions']['kicad']}"),
+            ("Items on Edge.Cuts", str(found.get("items", ""))),
+            ("Closed loops that lie in no other", str(found.get("loops", ""))),
+        ]
+        gap = found.get("gap_mm")
+        if isinstance(gap, dict):
+            facts.append(("The outline is open", f"from ({gap['from'][0]}, {gap['from'][1]}) to "
+                                                 f"({gap['to'][0]}, {gap['to'][1]}) mm, a gap of {gap['length']} mm"))
+        lines = [f"# pcbx {self.command} - {self.stem}\n",
+                 NO_OUTLINE_SENTENCE + "\n",
+                 f"What was found on Edge.Cuts: {detail}.\n",
+                 f"`pcbx {self.command}` places no part on a board without a closed outline. Nothing was placed and no "
+                 f"result board was written; this folder holds the record of the run alone (`log.txt`, `run.json`, this "
+                 f"file). Draw the outline in KiCad on the layer Edge.Cuts - one closed loop; loops inside it are cut-outs "
+                 f"- and run the command again.\n",
+                 report_module.table(("What", "Value"), facts),
+                 f"\n---\nWritten by pcbx {__version__}.\n"]
+        (self.out / "report.md").write_text("\n".join(lines), encoding="utf-8")
+        write_json(self.out / "run.json", run)
+        self.log(f"exit code {EXIT_NO_OUTLINE}: {EXIT_MEANING[EXIT_NO_OUTLINE]}")
+        return RunResult(EXIT_NO_OUTLINE, self.out, run)
+
+    def say_several_loops(self, found: dict) -> None:
+        """Task B-376: several closed loops beside each other on Edge.Cuts are no stop - ONE line of log.txt and of
+        report.md says that the largest is taken as the board, as before (`found` is `Board.outline_found()`'s)."""
+        named = str(found.get("detail") or "").partition(": ")[2]
+        line = (f"{found.get('loops')} closed loops beside each other on Edge.Cuts - the largest is taken as the board, as before"
+                + (f" ({named})" if named else ""))
+        self.log(line)
+        if self.report is not None:
+            self.report.text(line + ".")
 
     # ------------------------------------------------------------------------------------- inside finish
     def _publish(self, candidate: dict) -> str:

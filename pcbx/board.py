@@ -646,6 +646,7 @@ class Board:
         self.zones: List[Zone] = []
         self.copper_graphics: List[dict] = []
         self.edge_lines: List[List[Pt]] = []
+        self.part_edge_lines: List[List[Pt]] = []      # those of them a footprint draws: they move with its part (B-372)
         self.margin_lines: List[List[Pt]] = []         # centre lines of graphics on the Margin layer (board and footprints)
         # the same graphics in the same order as (points, stroke width mm, filled?): KiCad's copper_edge_clearance
         # measures to the DRAWN line of a Margin graphic (centre line widened by half the stroke), CASE-047
@@ -878,6 +879,7 @@ class Board:
                     body_pts.extend(_coords(shape))
                 elif layer_name == "Edge.Cuts":
                     self.edge_lines.append(geom.transform(_coords(shape), fp.x, fp.y, fp.rot))
+                    self.part_edge_lines.append(self.edge_lines[-1])
                 elif layer_name == "Margin":
                     self.margin_lines.append(geom.transform(_coords(shape), fp.x, fp.y, fp.rot))
                     self.margin_strokes.append((self.margin_lines[-1], float(width or 0.0), bool(filled)))
@@ -1153,6 +1155,33 @@ class Board:
         if self._outline is None:
             self._outline = geom.outline_from(geom.chain_loops(self.edge_lines))
         return self._outline
+
+    def outline_found(self) -> dict:
+        """Is there ONE closed outline on Edge.Cuts (task B-372)? `geom.read_outline` of the Edge.Cuts lines as the
+        file has them: {"found": "one" | "no_item" | "not_closed" | "several_loops" | "no_area", "detail", "items",
+        "loops"} and "gap_mm" for "not_closed". The board has one closed outline exactly when "found" is "one".
+        THE BOARD'S OWN DRAWINGS ARE ASKED FIRST: where the board itself draws on Edge.Cuts, what footprints draw
+        there is not asked - a part's cut-out moves with its part and is no second outline, wherever the part lies
+        now. Where the board itself draws nothing, the footprints' drawings are read as `outline` reads them (a
+        footprint that carries the outline: one loop, or several); where they close no loop the board has "no_item".
+        `outline` is neither asked nor changed by this."""
+        of_parts = {id(line) for line in self.part_edge_lines}
+        own = [line for line in self.edge_lines if id(line) not in of_parts]
+        parts = [line for line in self.edge_lines if id(line) in of_parts]
+        one = len(parts) == 1
+        drawings = f"{len(parts)} drawing{'' if one else 's'} of footprints on Edge.Cuts"
+        if own or not parts:
+            found = geom.read_outline(own)
+            if parts:
+                moves = "moves with its part and is" if one else "move with their parts and are"
+                found["detail"] += f"; {drawings} {moves} not asked"
+            return found
+        found = geom.read_outline(parts)
+        if found["found"] in ("one", "several_loops"):
+            found["detail"] += "; drawn in footprints - the board itself has no item on Edge.Cuts"
+            return found
+        detail = f"there is no item of the board itself on Edge.Cuts; {drawings} close{'s' if one else ''} no loop"
+        return {"found": "no_item", "detail": detail, "items": 0, "loops": 0}
 
     def use_text_outlines(self, outlines: Optional[dict] = None, margin: float = 0.01) -> int:
         """The texts of the BOARD on copper layers as KiCad draws them (task C-702). The `shape` of every

@@ -8,7 +8,7 @@ failure: 'Between 08:44 and 08:58 all five worker chats ended job trees of their
   ''one heavy process per chat within five minutes'' at 08:48 (D-203) and had not said how. Each used a tool call
   that contained a command for ending processes - by process id with the tree option, by a pattern over command lines,
   by a parent id. Those trees hold KiCad''s command-line children (KiCad''s own Python for a fill, kicad-cli for a
-  DRC). Vector reads the code of every tool call before it runs; where the code could end KiCad it holds the call
+  DRC). The agent host reads the code of every tool call before it runs; where the code could end KiCad it holds the call
   and asks the OWNER, because it cannot tell a chat''s KiCad children from the owner''s KiCad window (his own project
   was open in it). So ''a builder and a checker asked the owner for permission to close KiCad''. Nobody had typed
   a question; no call was aimed at his window and none touched it. The same guard held a call of the coordinator at

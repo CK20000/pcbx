@@ -3,7 +3,7 @@
 A button in the PCB editor of KiCad 9 that runs pcbx on the board you have open - on the file as you last **saved**
 it - and shows the report. It is the same engine and the same command as in a terminal:
 
-    ES\.venv\Scripts\python.exe -m pcbx check | rules | route | place | all <board.kicad_pcb> --out <project folder>\pcbx_out\<command>_<time> [--time-limit <seconds>]
+    <repo>\.venv\Scripts\python.exe -m pcbx check | rules | route | place | all <board.kicad_pcb> --out <project folder>\pcbx_out\<command>_<time> [--time-limit <seconds>]
 
 so what the button gives is what the command line gives: the routed board of a run started by the button and of a
 run started in a terminal are the same file, byte for byte (tested). The result of every command is a COPY in the
@@ -61,10 +61,11 @@ route run in the open board, push them BEFORE you save: a save that changes the 
 (*saved again since the run*), and pcbx then has to run again on the saved board.
 
 Exit codes are those of the command line: 0 done, 1 done with open connections or failed checks, 2 the input
-cannot be used, 3 refused by the hard-rule gate (no result board; `REFUSED.md` says why), 4 internal error.
+cannot be used, 3 refused by the hard-rule gate (no result board; `REFUSED.md` says why), 4 internal error,
+5 **Place** or **All** on a board without one closed outline on Edge.Cuts: nothing was placed (the next section).
 A 1 of pcbx's own comes with a file pcbx writes before it ends: `check.json` after a check, `run.json` - a run's
 last file - after the other four. When the engine ends with 1 and that file is not in the run folder, the 1 is
-not pcbx's (Python's own when the engine did not start - a module missing in `ES\.venv`, a broken install - or a
+not pcbx's (Python's own when the engine did not start - a module missing in `<repo>\.venv`, a broken install - or a
 process that was ended from outside), and the window does not call it *done*: it reads *ended with exit code 1
 and left no check.json: that is no verdict of the check ...* (*no run.json ... of the run* after the other
 four), and what the engine printed, if anything, stands in the window.
@@ -72,12 +73,49 @@ four), and what the engine printed, if anything, stands in the window.
 Everything pcbx writes goes into `<project folder>\pcbx_out\`: one folder per run and a `.log` beside it with what
 the engine printed. Delete old ones when you like.
 
+## A board without an outline: draw it from a size
+
+**Place** and **All** place no part on a board that has no closed outline on Edge.Cuts: pcbx stops before any work
+(exit code 5) and the window reads *nothing was placed - draw a closed board outline on Edge.Cuts first: ...* with
+what it found there. That is the board as *Update PCB from Schematic* leaves it: the parts in a heap, no outline.
+
+Where the board itself has **nothing** on Edge.Cuts - a slot or a cut-out that a part draws there moves with its
+part and is no outline -, a line under the verdict offers **Draw the outline from a size ...**:
+
+1. A box asks for the **width** and the **height** in mm and nothing else (`80`, `62.5` or `62,5`; read to
+   0.001 mm). It says the least size the parts can stand on and where the rectangle will lie.
+2. **Draw it and run place again** (or *all*): pcbx draws ONE rectangle with square corners on Edge.Cuts, centred
+   on the parts as they lie, into a **COPY of the project** in `<project folder>\pcbx_out\outline_<time>\`, and
+   starts the same command with the same time limit on that copy. A new window shows that run; its text names the
+   copy and the size. `pcbx_out` then holds both: the copy in `outline_<time>` and beside it that run's own folder,
+   `place_<time>` or `all_<time>`. **Cancel** draws nothing and starts nothing.
+3. The result board of that run has the outline and the placed parts. Open it in KiCad; to take it over, save it
+   over your board yourself - as after every place run.
+
+Your board file is never written and the open board is not touched: after the run your own board has no outline
+still. The box refuses a size that is no positive number, and a size smaller than the parts can stand on - with
+the bound: the board's area is at least half of all courtyards (both sides full) and at least the courtyards of
+the through-hole parts of one side; its shorter side is at least the largest of the parts' shorter sides, its
+longer side at least the largest of their longer sides (the placer turns parts by quarter turns). At that bound
+the courtyards touch and no track has room. How much more a board needs to be routed is not measured here: the
+size is yours to choose.
+
+An outline that IS drawn but does not close, or holds no area, is yours to mend in KiCad: the window says what pcbx
+found - for an open outline the two ends and the gap - and offers nothing. Not built: a template instead of a size,
+rounded corners, the outline put straight into the open board.
+
+The same without KiCad (exit code 0 drawn, 2 refused with the reason, 4 a bug; the last line printed is the answer
+as JSON):
+
+    <repo>\.venv\Scripts\python.exe -m pcbx.plugin.outline <board.kicad_pcb> --ask
+    <repo>\.venv\Scripts\python.exe -m pcbx.plugin.outline <board.kicad_pcb> --width=80 --height=50 [--out=<folder>]
+
 ## After Route: the new tracks and vias into the open board
 
 When a **route** run has ended with a result and moved no part, the window offers one more button: **Put the new
 tracks and vias into the open board**. It starts
 
-    ES\.venv\Scripts\python.exe -m pcbx.plugin.push <run folder>            (add --dry-run to ask no KiCad)
+    <repo>\.venv\Scripts\python.exe -m pcbx.plugin.push <run folder>            (add --dry-run to ask no KiCad)
 
 - a second process of the ES Python that talks to KiCad through its IPC API (`kipy`, the package kicad-python) and
 creates exactly the tracks and through vias that the result board has and your saved board has not, as ONE commit:
@@ -104,14 +142,15 @@ The push is refused, with the reason (exit code 2), when the copper could land o
 - a net of the new copper does not exist in the open board.
 
 Exit code 3: KiCad's API was not reached (KiCad not running, the API switched off, or kicad-python missing in
-`ES\.venv`), or KiCad stopped answering during the push (the line says whether a commit was open). Exit code 5: KiCad
+`<repo>\.venv`), or KiCad stopped answering during the push (the line says whether a commit was open). Exit code 5: KiCad
 answered and refused the call (busy) - nothing was created, an open commit was dropped. Exit code 4: an internal error.
 
 ## What the plugin does to your board
 
 The package KiCad loads (`pcbx_kicad`) does nothing to it: `action.py` calls two things of KiCad's API,
 `pcbnew.GetBoard()` and `.GetFileName()`. The engine is a separate process that reads the saved file and writes a
-copy (hard rule HR-OUT-01).
+copy (hard rule HR-OUT-01). An outline drawn from a size goes into a copy of the project as well (`outline.py`):
+neither the open board nor your board file gets it.
 
 The only thing that ever writes into the open board is the push above, when you press its button and confirm:
 new tracks and vias, nothing else. Footprints are never changed through KiCad's live API (HR-TOOL-03; CASE-021: on
@@ -129,6 +168,7 @@ the result of **place** and **all** is always opened as a file. Of KiCad's board
 | `pcbx_kicad/launcher.py` | finds ES, builds the command, starts the engine (and the push) in a process of its own, collects the result; standard library only |
 | `pcbx_kicad/icon.png` | 24 x 24 toolbar icon (drawn by `make_icon.py`) |
 | `push.py` | `python -m pcbx.plugin.push <run folder>`: the new tracks and vias of a route run into the open board through KiCad's IPC API; runs in the ES Python, never inside KiCad |
+| `outline.py` | `python -m pcbx.plugin.outline <board> --width=W --height=H`: ONE rectangle on Edge.Cuts into a COPY of the project, for a board that has no outline; runs in the ES Python, never inside KiCad |
 | `install.py` | prints the install commands |
 
 ## Tested, and not tested
@@ -139,7 +179,7 @@ for KiCad in them, never to a running KiCad:
 
 - the package imports in KiCad's Python and registers its action without an error; name, category, toolbar flag
   and icon file are set;
-- from KiCad's Python the launcher starts `ES\.venv\Scripts\python.exe -m pcbx check` and `... rules` as a process
+- from KiCad's Python the launcher starts `<repo>\.venv\Scripts\python.exe -m pcbx check` and `... rules` as a process
   of its own on a saved board; the exit code, the run folder and the report text come back; the board file is byte
   for byte what it was;
 - **the plugin result is the CLI result**: `route` on `bench/boards/synth_led_2layer/route`, once started by the
@@ -180,7 +220,21 @@ for KiCad in them, never to a running KiCad:
 - `python -m pcbx.plugin.install` prints the commands and writes nothing (without `--kicad 9.0` it asks the
   installed KiCad for its version with `kicad-cli version`; with it, it starts nothing);
 - the sources of `pcbx_kicad` call nothing of KiCad's API but `ActionPlugin`, `GetBoard` and `GetFileName`; no
-  source under `pcbx/plugin` updates an item in place, touches a footprint, a pad or a zone, or saves a board.
+  source under `pcbx/plugin` updates an item in place, touches a footprint, a pad or a zone, or saves a board;
+- **the outline from a size** (`pcbx/tests/test_plugin_outline.py`; no KiCad window is opened). THE FUNCTION
+  ALONE, on a board without an outline: the copy reads as ONE closed outline by pcbx's own reading - the check
+  that stops **Place** and **All** passes on it -, its size is the entered one to 0.001 mm, the copy is the given
+  file byte for byte plus the one new item, the given file and its folder are as they were; a size that is no
+  positive number and a size smaller than the parts can stand on are refused with the reason and nothing is
+  written; a board whose own Edge.Cuts is not empty is refused, while a loose line that a PART draws there is no
+  outline - the rectangle is drawn and the stop passes; the bound is computed a second time by the test.
+  THE LAUNCHER: the window's sentence for exit code 5 only over a run folder whose `run.json` says so, the offer
+  only where the board itself has nothing on Edge.Cuts. THE BOX AND THE WINDOW, BUILT IN KiCad's PYTHON AND NEVER
+  SHOWN: the offer's
+  line is there only after such a stop and takes no room otherwise; the box says the bound, refuses through its
+  own handler and stays, **Cancel** leaves the project folder as it was; with a drawn outline the window starts
+  the same command line with the same time limit on the copy, and that run - a real `place` run - does not stop
+  for the outline a second time.
 
 **In a real KiCad** this README claims nothing. What was done against a real KiCad 9.0.6, and what was not, stands,
 each with its date and its result, in `results/verify/phase6_verification.md`: section 2 has the table of what was
@@ -190,6 +244,15 @@ before you save it.
 
 **Not held by the tests above** (whether a real KiCad was tried for it stands in that document):
 
+- **the box for the outline's size in a real KiCad window: NOT VERIFIED BY AN AGENT.** No agent opens a KiCad
+  window (the owner's word of 2026-12-04). That the line and its button appear under the verdict, that the box
+  shows, takes what is typed, stays open on a refusal and closes on **Cancel**, and that the second window opens:
+  nobody has seen any of it. What is held is the logic behind it, through the box's and the window's own handlers
+  (see above). It stays so until the owner allows a window or tries it himself;
+- **a pcbx that does not answer the box**: when the box opens pcbx reads the board once (the least size), and
+  again when it draws - a second or two on the boards tried. For that time the plugin waits in KiCad's own
+  thread under the waiting cursor, and KiCad answers nothing; after 120 s at most the box says that pcbx did not
+  answer and nothing was drawn. A pcbx that hangs there was not tried;
 - **the push against a running KiCad**: a test must never connect to a KiCad that may be the user's own session. What
   the tests hold is everything up to the socket - the items are built with KiCad's own client library and handed to
   the stand-in. The client library hands back one entry per item whatever KiCad made of it; the push counts the

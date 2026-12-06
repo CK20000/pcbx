@@ -1,0 +1,35 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-159
+title: 'The second router''s board was the child run''s own router on a shorter clock: fewer open connections, fewer
+  points'
+when: '2026-12-06'
+board: bench/boards/public_devobordo
+failure: L-702 starts one child run with the backend `best` in the time a two-layer run has left and takes its board
+  when it has fewer open connections, or as many and fewer vias, and this run's judge accepts it. On public_devobordo.route
+  the child's own stages left 45 s, in which no external router could start; the child published the board of ITS
+  OWN router - the same router as the parent's, on a shorter clock. That board had 35 open connections for 37 and
+  was taken as 'the second router's'; the row's score fell from 65.106 to 63.513, by engineering (0.6535 -> 0.5667)
+  and critical nets (0.5238 -> 0.4762). DRC errors and hard rules were the same, so the loop's rule did not count
+  a board worse - the builder's own refuter ('a two-layer row more than 0.1 below its off side') did.
+fix: 'Not built: the loop was closed by the owner''s order. The mend is one condition in pcbx/route/backends/_second.py
+  (`_opinion`): the child''s board is a second opinion only where the child''s record names an external router as
+  the backend that laid it; and `room` (the time kept back for the child) is read again on rows with little time left.'
+lesson: 'A rule that picks between two boards has to count what the judge counts - connections and vias are two of
+  five parts of the score. And a second opinion must come from a second router: the same router in a hurry is the
+  same opinion, worse. The refuter a builder writes before its row is the instrument that caught it; the verdict says
+  so instead of hiding one loss in a sum of eleven gains.'
+rules: []
+source:
+- results/loop_step_5.md (CHECKER-B, K-517)
+- IMPROVEMENTS.md (the entry L-702)
+- DECISIONS.md D-439
+- docs/later/later_BUILDER-B.md
+test:
+  owner: BUILDER-B
+  kind: unit
+  target: pcbx/route/backends/_second.py (`_opinion`)
+  given: a child run whose published board was laid by its own router (its record names no external backend)
+  expect: the own board stays the result and the run says why
+  implemented_in: ''
+  status: open
+  note: listed first among the mends in REPORT.md section 8; a mend wants its own judged pair on public_devobordo.route

@@ -28,6 +28,10 @@ What the stage does, in this order:
   5. the other nets: the own router (pcbx.route.backends.own.lay: short nets first, then the retry list - again, a
      neck at the pad, rip-up of what lies across the way) - or the backend named with --backend on a copy of the
      board as it is then, with the critical nets protected; what it leaves open goes to the own router's retry list;
+     with a time limit and a checkpoint, behind the switch L-724 (task B-350): when the time left for copper has fallen
+     to LOOK_AT rounds of the checkpoint's judgement, the board AS IT STANDS is judged once, on a copy (THE LOOK,
+     `_left_with_a_look` / `_look`) - the run's copper is not touched. A board the judge accepts there is the
+     checkpoint from then on, and the time THAT judgement took sets what is held back for the end;
   6. teardrop flags on the pads and vias the new signal tracks end on (HR-MFG-04, pcbx.route.teardrops);
   7. KiCad fills the board and the JUDGE is asked (pcbx.run.Run.judge - the hard-rule gate of the checker). Copper
      the judge refuses is taken off again - but a pad KiCad calls starved (HR-OUT-03) first gets a track to its pour
@@ -68,6 +72,16 @@ from .core import Router, plane_losses
 from .critical import route_critical
 
 DEFAULT_BACKEND = "own"         # which backend lays the general nets by default is decided from full benchmarks (task K-301)
+# B-365 (BUILDER-B; behind L-761): where the plan gives the board two signal layers beside planes and the row names no
+# router, the general nets go to this router - WITH ITS OWN PASSES AND ITS OWN GUARDS, as a row that names it has
+# them; then the own retry list, with the look for its end (`_flow_by_the_plan`). Two forms before this one asked more
+# of the router, and their own rows spoke against both (2026-12-06): held to its first pass it left 57 connections
+# more open and the list won 36 back (43.584, D-424); with the guard under the fast tracks as wide as the ground
+# zone's clearance asks (`guard_zone_clearance`, an option of the backends that stays, off) its first pass left 11
+# more open and its second made the board worse (44.236, D-428) - the row of the night that named it had 48.55
+FLOW_BACKEND = "fastroute"
+FLOW_SETTINGS = {}                 # nothing is asked of the router beyond its own settings (D-424, D-428)
+FLOW_NEEDS = ("L-702", "L-724", "L-762")     # the judge's question at the adoption, the look, the edge as the file has it
 SETTLE_ROUNDS = 5               # how often refused copper is taken off and the judge is asked again
 MEND_ROUNDS = 3                 # how often nets the fill left open are joined again before the judge is asked
 READ_ROUNDS = 3                 # ASSUMED (B-303R): how often one settle reads KiCad's fill as the judge will read it, and
@@ -79,6 +93,13 @@ BACKEND_SHARE = 0.75            # of what is left then: an external backend gets
 BACKEND_DEFAULT_S = 900.0       # an external backend without --time-limit
 EARLY_WORTH = 4.0               # ASSUMED: the judge is asked after the critical nets only when the time left for copper is
 #                                 this many checks of the input (KiCad's fill and DRC) or more
+# B-350 (L-724), THE LOOK: one judgement of the board as it stands while the other nets are still being laid, counted
+# in rounds of the checkpoint's judgement (`_left_with_a_look`, `_look`)
+LOOK_AT = 6.0                   # ASSUMED: its ONE moment is the first asking of the clock with this many of them or fewer left
+LOOK_NOT_BEFORE = 2.0           # ASSUMED: ... and it is made only if the other nets have then been laid for this many of them
+LOOK_ROOM = 2.0                 # ASSUMED: ... and this many are still left for copper (the look is paid out of them)
+LOOK_REFUSED = 4.5              # ASSUMED: held back after a look the judge REFUSED: 30 s and this many rounds of the look's own
+#                                 judgement - the last judgement and two answers to it; an accepted one asks for 3 (_Clock.learn)
 # Memory (coordinator's rule D-148: a process that passes 3 GB is ended, and the engine itself needs the bound). The
 # bound by construction is the cell of the fields (pcbx.route.core.grid_step: about 1.3 GB on the largest board). This
 # is the second line: above this working set the stage lays no more copper and settles what it has, like a time limit.
@@ -264,15 +285,33 @@ def _own_identities(run: Run, written, loaded=None) -> dict:
 
 
 def command(run: Run) -> None:
-    lay(run)
+    ended: dict = {}
+    lay(run, ended=ended)
+    if ended:
+        # B-352 (behind L-702, asked only on a board with two copper layers): the own router has ended - `lay` has
+        # returned, its router and its fields are gone - and its board is named the candidate. A second router (`best`,
+        # its copper held to the engine's own judgement) gets a whole run of its own on the same input inside the time
+        # this run has left; ITS board is named the candidate instead only when it has fewer open connections or, with
+        # as many, fewer vias, and this run's judge accepts it (pcbx.route.backends._second)
+        import gc
+        from .backends import _second
+        gc.collect()
+        classes = ended["classes"]
+        second = _second.opinion(run, rows_for=lambda a_board, nets: _rows_kicad_names(run, a_board, classes, nets), **ended)
+        if second is not None:
+            run.candidate(second["board"], new_items=second["new_items"], classes=classes, currents=ended["currents"],
+                          declared_regions=second["declared"], profile=ended["profile"], planes=ended["planes"])
 
 
-def lay(run: Run, moved_parts: Sequence[str] = (), laid: Optional[Iterable[str]] = None) -> dict:
+def lay(run: Run, moved_parts: Sequence[str] = (), laid: Optional[Iterable[str]] = None,
+        ended: Optional[dict] = None) -> dict:
     """Route the board of run.work and name the candidate. `moved_parts`: references a placement stage moved before
     (they go to the judge with the candidate). `laid`: uuids of tracks and vias on that board that are copper of THIS
     run although another stage laid them (the blocks of `pcbx place` / `pcbx all`); None = whatever the board has and
     the run's input has not. They are declared to the judge with the rest and taken off when it names them; locked as
-    they are, the retry list leaves them where they lie. -> a summary dict (also in run.json through run.fact)."""
+    they are, the retry list leaves them where they lie. `ended` (B-352): a dict that gets - for `pcbx route` with the
+    own router and every net asked for - what a second router's run needs once this function has ended (`command`).
+    -> a summary dict (also in run.json through run.fact)."""
     project = run.work
     options = run.options
     backend = options.get("backend") or DEFAULT_BACKEND
@@ -283,7 +322,10 @@ def lay(run: Run, moved_parts: Sequence[str] = (), laid: Optional[Iterable[str]]
     owner = dict(owner) if isinstance(owner, dict) else None
     profile = (owner or {}).get("profile") or options.get("profile") or "jlcpcb"
     judged_as = owner or profile
-    in_pad = bool((owner or {}).get("via_in_pad"))
+    # B-358 (BUILDER-B): the owner's word has a third value, `tabs` (N-029) - pcbx.route.tabs reads it: behind L-756 a
+    # via of the run may stand in a tab of its own net; with the switch off `tabs` is no via in a pad at all
+    from . import tabs as tabs_module
+    in_pad, in_tabs = tabs_module.read(owner)
     module = _backend(backend)                              # an unknown name ends the run before any work (exit code 2)
     run.fact(backend=backend, seed=seed)
     clock = _Clock(run)
@@ -319,16 +361,28 @@ def lay(run: Run, moved_parts: Sequence[str] = (), laid: Optional[Iterable[str]]
         _own_identities(run, filled, loaded)                        # B-333: what KiCad added on load, under uuids of its own
         board = Board.load(filled)
         # D-194: what of the ground planes the plan relies on the engine promises the judge - measured the judge's way
-        # on the judge's own fill of the run's INPUT (a board with parts placed first has another fill: the input's is read)
+        # on the judge's own fill of the run's INPUT (a board with parts placed first has another fill: the input's is read;
+        # B-357: where the caller says `promise_on: "placed"`, the fill of the placed board WITHOUT the run's own copper
+        # decides a layer on which it is the smaller)
         judged_input = board if sha256_of(project.pcb_path) == run.input_sha256 else Board.load(before["filled_board"])
-        plan["commitment"] = planes_module.commitment(
-            plan, planes_module.ground_shares(judged_input, planes_module.ground_nets_of(classes)))
+        plan["commitment"] = _promise(plan, classes, judged_input, board, options,
+                                      lambda: _placed_without_its_copper(run, pristine, board, laid), run.log)
         layerplan_module.write(plan, run.out / "layer_plan.json")
         board.seed_uuids(seed)
         _letters(run, board)                                    # C-702: the letters of a text on copper, not its box
     in_force = Project.open(project.pcb_path)                      # the copy's rules after emit(): what the router obeys
     router = Router(board, Rules(board, in_force.pro, in_force.dru), rules, plan, in_pad=in_pad, log=run.log)
+    if in_tabs:                                             # B-358: the pads the checker's one function calls a tab
+        router.exact.tabs = tabs_module.pads(board)         # (its own numbers: the owner's file names the word alone)
+        run.log(f"route: the owner's file says `via_in_pad: tabs` - a via of the run may stand in {len(router.exact.tabs)} "
+                f"pad(s) of this board, each for its own net (N-029, L-756)")
+    _lattice_vias_said(run, router)                         # B-356 (L-754): a via below its class's size is a row of deviations.csv
     crystals = router.keep_out_crystals(classes)            # HR-SI-06: nothing of another net under a crystal
+    keep_noise_off = _noise_keeper() if moved_parts else None      # B-351 (L-750, BUILDER-C's pcbx.place.placer.keep_noise_off - it asks
+    if keep_noise_off is not None:                          # the switch itself, only where a sensitive part is among the parts
+        kept_off = keep_noise_off(router, classes, moved_parts)     # placed): HR-SI-05, noisy copper stays 3.0 mm off their pads
+        if kept_off:
+            run.log(f"route: {router.noise_off.said}")
     router.need_reference(classes)                          # HR-SI-02: fast nets over reference copper, and it stays whole
     islands = router.keep_islands(_isolated_zones(before))  # HR-OUT-03: a fill KiCad calls isolated is not parted
     if islands:
@@ -368,12 +422,27 @@ def lay(run: Run, moved_parts: Sequence[str] = (), laid: Optional[Iterable[str]]
             f"grid {router.grid.step:g} mm ({router.grid.nx} x {router.grid.ny} cells, {len(router.layers)} layers), "
             f"time for copper {'unlimited' if clock.left() >= 1e8 else f'{clock.left():.0f} s'}")
 
+    # 3b. B-362 (L-759): the pads the board brings starved get their manual spokes before any copper of the run is laid -
+    # the judgement that makes the checkpoint judges them with the critical nets, and no judgement is spent on them at
+    # the end (asked only where KiCad's report of the input, or the placement's own note, names such a pad)
+    first = _spoke_first(run, router, before, pristine, sha256_of(project.pcb_path) == run.input_sha256, classes)
+
     # 4. the critical nets, locked
     with run.stage("critical nets"):
         clock.start_critical()
         critical = route_critical(router, classes, time_left=clock.left_for_critical, only=wanted or None)
         for net, result in critical["nets"].items():
             router.results[net] = result
+        if router.island_zones:
+            from .. import improve
+            if improve.on("L-756"):
+                # B-358 (BUILDER-B; behind L-756, asked only on a board whose input brings such zones): a zone whose
+                # fill STILL hangs on nothing behind the critical nets gets the via that ties it to its net - where
+                # the board's profile lets a via stand and the judge's own reading of the net asks no more than fit
+                # (pcbx.route.islands); no track is laid. Behind the power stage: what that stage ties itself is
+                # tied, what it laid and took back is gone, and the judge reads each net with the copper it keeps
+                from . import islands as islands_module
+                run.fact(islands_tied=islands_module.tie(router, log=run.log))
     # 4b. the judge, asked early (a board of 312 mm showed why, 2026-12-01: one judgement took 115 s where 65 s were
     # held back, the board was refused at the limit and nothing was left but the input). After the critical nets the
     # board is filled and judged once: what the judge refuses is taken off while there is time, the board it accepts
@@ -381,6 +450,10 @@ def lay(run: Run, moved_parts: Sequence[str] = (), laid: Optional[Iterable[str]]
     same_board = sha256_of(project.pcb_path) == run.input_sha256           # else parts were placed first: another "before"
     state = {"in_force": in_force, "in_pad": in_pad, "opens_before": opens_before, "clock": clock, "planes": promised,
              "brought": {item.uuid for item in brought}}      # (L-732: copper another stage laid is never swept)
+    if first is not None:                                   # B-362 (L-759): run.json says it; a pad served there is not served twice
+        state["spokes_first"] = first
+        if first["pads"]:
+            state["spoked"] = set(first["pads"])
     early: Optional[dict] = None
     if router.laid and not clock.worth_asking_early():
         run.log(f"the judge is not asked after the critical nets: {max(clock.left(), 0.0):.0f} s are left for copper and one check "
@@ -414,20 +487,36 @@ def lay(run: Run, moved_parts: Sequence[str] = (), laid: Optional[Iterable[str]]
         rest = [net for net in (wanted or routable) if net not in critical["nets"]]
         retry_also = [net for kind, net in critical["order"] if kind == "power" and critical["nets"][net].get("open")]
         from .backends import own as own_module
+        # B-365 (behind L-761; asked only where the row names no router and the plan gives the board two signal layers
+        # beside planes): the general nets go to FLOW_BACKEND (its own passes), then to the own retry list
+        flow = _flow_by_the_plan(run, options, plan) if module is None and not wanted else None
+        handed = rules
+        if flow is not None:
+            backend, module, handed = flow["backend"], flow["module"], flow["rules"](rules)
+            run.fact(backend=backend, flow=flow["fact"])
         if module is not None and not wanted:
             # B-318 (None unless L-702): the gate of the backend plans by what ONE call of the judge takes - the run's own
             # judgements so far, not a settle round with its flags, save and fill (royalblue: 25 s against 103 s)
             judged_in = float(run.times.get("gate") or 0.0) / state["asked"] if state.get("asked") else 0.0
             ask = _engine_question(run, router, board, before if same_board else None, classes, currents, judged_as, moved_parts,
                                    state["planes"], judged_in)
-            board, router = _through_backend(run, module, board, router, in_force, pristine, rest, critical, rules, plan, clock,
+            board, router = _through_backend(run, module, board, router, in_force, pristine, rest, critical, handed, plan, clock,
                                              classes, in_pad, ask=ask)
             if clock.left() > 0:
                 base = ripup_module.Base(router)
-                recovered = recovery_module.recover(router, base, nets=rest + retry_also, run=run, time_left=clock.left)
+                # B-365: behind the FLOW's router the retry list is handed the clock WITH THE LOOK (B-350's
+                # `_left_with_a_look`, on the board and the router that came back); a row that named its router keeps
+                # `clock.left`, as it was
+                left = clock.left if flow is None else _left_with_a_look(run, router, board, pristine, classes, currents,
+                                                                         judged_as, moved_parts, state, early)
+                recovered = recovery_module.recover(router, base, nets=rest + retry_also, run=run, time_left=left)
                 general.update(tries=recovered["tries"], closed=recovered["closed"], necks=recovered["necks"], ripped=recovered["ripped"])
         else:
-            general = own_module.lay(router, rest, clock.left, run=run, retry_also=retry_also)
+            # B-350 (L-724): the clock the laying asks between two nets is where the look comes (`_left_with_a_look` -
+            # clock.left itself where no look can come: no time limit, no checkpoint)
+            general = own_module.lay(router, rest, _left_with_a_look(run, router, board, pristine, classes, currents, judged_as,
+                                                                   moved_parts, state, early),
+                                     run=run, retry_also=retry_also)
     reasons: Dict[str, str] = {}
     if wanted:
         reasons = {net: "not asked for: --nets names other nets" for net in routable if net not in wanted}
@@ -435,7 +524,10 @@ def lay(run: Run, moved_parts: Sequence[str] = (), laid: Optional[Iterable[str]]
     # 6. - 8. the judge, and what it refuses taken off again
     with run.stage("settle"):
         checkpoint = state.get("checkpoint")
-        if checkpoint is not None and {item.uuid for item in router.laid} == \
+        # (B-350: `early` is the settling of the checkpoint made after the critical nets. A checkpoint the LOOK made is a
+        # copy of the board with flags of its own: the run's own board is settled here in any case, with its mend, and
+        # that copy is only what the run falls back to)
+        if checkpoint is not None and not checkpoint.get("look") and {item.uuid for item in router.laid} == \
                 set(checkpoint["new_items"]["tracks"]) | set(checkpoint["new_items"]["vias"]):
             settled = dict(early, out_of_time=False)           # nothing was laid since the judge accepted the board: it stands
         else:
@@ -475,12 +567,13 @@ def lay(run: Run, moved_parts: Sequence[str] = (), laid: Optional[Iterable[str]]
             final = Board.load(target)
             why = ("the time limit ended before" if settled["out_of_time"] else f"after {settled['rounds']} judgements no")
             lost = {net: f"{recovery_module.TAKEN_OFF}: {why} board with this copper passed the judge ({said}); the result is the "
-                         f"board the judge accepted after the critical nets" for net in routable}
+                         f"board the judge accepted {checkpoint.get('when') or 'after the critical nets'}" for net in routable}
             reasons = {**lost, **reasons}                       # a net that was not asked for keeps that reason
             router.results.clear()
             router.results.update(checkpoint["results"])        # what the router knew when that board was judged
             settled["new_items"], settled["declared"] = published["new_items"], checkpoint["declared"]
-            run.log(f"the result is the board of judgement {checkpoint['judgement']} (the critical nets, {checkpoint['items']} items): "
+            run.log(f"the result is the board of judgement {checkpoint['judgement']} ({checkpoint.get('holds') or 'the critical nets'}, "
+                    f"{checkpoint['items']} items): "
                     f"{why} board with the copper laid afterwards passed the judge ({said[:300]})"
                     + (f" - published WITH the manual spokes of {len(published['pads'])} of its starved pads (judgement "
                        f"{published['judgement']})" if published is not checkpoint else ""))
@@ -518,10 +611,13 @@ def lay(run: Run, moved_parts: Sequence[str] = (), laid: Optional[Iterable[str]]
                "ground_planes": {"relied": list(plan["commitment"]["relied"]), "promised": list(promised["plane_layers"])},
                "islands_kept": islands,
                **({"spokes_of_the_input": state["spokes_left"]} if state.get("spokes_left") else {}),
+               **({"spokes_first": state["spokes_first"]} if state.get("spokes_first") else {}),     # B-362 (L-759)
                **({"spokes_of_the_checkpoint": state["spokes_at_checkpoint"]} if state.get("spokes_at_checkpoint") else {}),
                **({"swept": state["swept"]} if state.get("swept") else {}),
+               **({"look": state["look"]} if state.get("look") else {}),      # B-350 (L-724): only where the look was made
                "returned_unchanged": unchanged, "returned_checkpoint": fell_back,
-               "checkpoint": None if checkpoint is None else {"judgement": checkpoint["judgement"], "items": checkpoint["items"]},
+               "checkpoint": None if checkpoint is None else {"judgement": checkpoint["judgement"], "items": checkpoint["items"],
+                                                              **({"look": True} if checkpoint.get("look") else {})},
                "zones_judged": _zones_judged((checkpoint.get("with_spokes") or checkpoint)["verdict"] if fell_back
                                              else verdict if verdict.get("ok") else {}),
                "grid_step_mm": router.grid.step,
@@ -531,6 +627,8 @@ def lay(run: Run, moved_parts: Sequence[str] = (), laid: Optional[Iterable[str]]
     run.fact(**summary)
     settled["fell_back"], settled["checkpoint"], settled["zones_judged"] = fell_back, checkpoint, summary["zones_judged"]
     settled["spokes_left"] = state.get("spokes_left")
+    settled["spokes_first"] = state.get("spokes_first")
+    settled["look"] = state.get("look")
     _report(run, router, critical, general, plan, total, by_net, backend, settled, losses, clock)
     if unchanged and same_board:
         run.candidate(project.pcb_path, unchanged=True)      # byte for byte the input: no judge is needed for it
@@ -540,6 +638,10 @@ def lay(run: Run, moved_parts: Sequence[str] = (), laid: Optional[Iterable[str]]
     else:
         run.candidate(target, new_items=settled["new_items"], moved_parts=moved_parts, classes=classes, currents=currents,
                       declared_regions=settled["declared"], profile=judged_as, planes=promised)
+    if ended is not None and module is None and not wanted and not moved_parts and laid is None and same_board:
+        # B-352: what `command` hands a second router's run once this function has ended (pcbx.route.backends._second)
+        ended.update(own_board=final, own_open=sum(by_net.values()), classes=classes, currents=currents, profile=judged_as,
+                     planes=promised, judgement_s=float(settled.get("longest") or (early or {}).get("longest") or 0.0))
     return summary
 
 
@@ -564,6 +666,36 @@ def _letters(run: Run, board: Board) -> int:
     if count:
         run.log(f"route: {count} text(s) of the board on copper are kept clear by their letters, not by the boxes round them")
     return count
+
+
+def _noise_keeper():
+    """BUILDER-C's `keep_noise_off` of pcbx.place.placer (B-351, switch L-750: HR-SI-05, noisy copper stays off the pads
+    of a sensitive part that was placed) - or None where the placer of this tree has no such name yet. This file may
+    stand in a tree before B-351's placer.py does (the coordinator, 2026-12-06 03:59); a place flow there is what it
+    was before that line came."""
+    try:
+        from ..place.placer import keep_noise_off
+    except ImportError:
+        return None
+    return keep_noise_off
+
+
+def _lattice_vias_said(run: Run, router: Router) -> int:
+    """B-356 (switch L-754; pcbx.route.core says where it acts): the vias of this run are smaller than their net class's
+    where the cell of the board is doubled and the class's via stands between two rows of the lattice. That changes
+    something outside a net - one row of deviations.csv for each size (`Router.vias_on_the_lattice`). A router that
+    fitted nothing, or a core.py that knows no such thing, says nothing. -> rows written"""
+    rows = 0
+    for fitted in getattr(router, "vias_on_the_lattice", list)():
+        was, now = fitted["class_mm"], fitted["laid_mm"]
+        run.deviation("route", "the vias of this run", "other", item="via below its net class's size",
+                      value=f"{now[0]:g} / {now[1]:g} mm", limit=f"{was[0]:g} / {was[1]:g} mm",
+                      reason=f"{was[0]:g} -> {now[0]:g} mm, the drill as it is: the cell of this board is doubled to "
+                             f"{router.grid.step:g} mm and a via of the class's size stands between two rows of that lattice; "
+                             f"the smaller one is no smaller than the board's own least via",
+                      recovery_step="route the board on the fine grid, or give the net class the smaller via")
+        rows += 1
+    return rows
 
 
 def _brought_along(run: Run, board: Board, laid: Optional[Iterable[str]]) -> List[object]:
@@ -596,6 +728,59 @@ def _connections_needed(board_path: Path, board: Board) -> int:
 
 
 # --------------------------------------------------------------------------------------------- backends
+def _flow_by_the_plan(run: Run, options: dict, plan: dict) -> Optional[dict]:
+    """B-365 (BUILDER-B), behind the switch L-761: THE FLOW FOR A BOARD WITH TWO SIGNAL LAYERS BESIDE PLANES. On such a
+    board (video_4layer: 1458 connections on F.Cu and B.Cu) the own router lays what its time holds net by net and
+    leaves two thirds open; the vendored router FLOW_BACKEND joins half of the board in ten minutes. Two rows measured
+    it (2026-12-06, tmp/builder-b/t1_video/ROW_F2B.md): 955 open connections brought to 360 in three passes, and 325
+    open of KiCad's 499 at the end where the own router alone publishes its checkpoint with all 499. So the general
+    nets go to that router as a row that names it has it - its own passes, its own guards (FLOW_SETTINGS is empty) -,
+    its copper is held to the engine's own judgement at the adoption (L-702), and the own retry list gets the time
+    that is left, with the look for its end (L-724). TWO THINGS WERE TRIED ON TOP AND ARE OUT, each by its own row
+    (tmp/builder-b/b365/EVIDENCE.md): the router held to its first pass (57 connections more open, 36 won back: D-424)
+    and the guard under the fast tracks as wide as the ground zone's clearance asks (it saved two fast nets at the
+    adoption and cost the router 11 connections in its first pass and all its second and third won: D-428).
+    ASKED ONLY where the row names no router and no nets, and the plan gives the board exactly two layers that carry
+    signals and planes on every other one. Where the switch is on and one of FLOW_NEEDS is off, or the router is not
+    there, the flow does not act and one line of the log says why.
+    -> None: the own router lays the general nets, as it did. Else {"backend", "module", "rules": a function that
+    lays the flow's settings over `backend_options` of the rules handed to the backend (the run's own rules and its
+    rules.json are not touched), "fact": what run.json says of it}."""
+    if options.get("backend") or options.get("nets"):
+        return None
+    layers = [layer for layer in (plan or {}).get("layers") or [] if isinstance(layer, dict)]
+    signals = [str(layer.get("name")) for layer in layers if layer.get("role") in ("signal", "signal_no_fast")]
+    planes = [layer for layer in layers if layer.get("role") in ("gnd_plane", "power_regions")]
+    if len(signals) != 2 or not planes or len(signals) + len(planes) != len(layers):
+        return None
+    from .. import improve
+    if not improve.on("L-761"):
+        return None
+    off = [switch for switch in FLOW_NEEDS if not improve.on(switch)]
+    if off:
+        run.log(f"route: the plan gives the board two signal layers beside planes ({', '.join(signals)}), but "
+                f"{', '.join(off)} {'is' if len(off) == 1 else 'are'} off - the flow of L-761 ({FLOW_BACKEND}, then the own "
+                f"retry list) needs the judge's question at the adoption (L-702), the look (L-724) and "
+                f"the edge as the file has it (L-762): it does not act on this run, the own router lays the general nets")
+        return None
+    module = _backend(FLOW_BACKEND)
+    usable, why = module.available()
+    if not usable:
+        run.log(f"route: the flow of L-761 does not act on this run - {FLOW_BACKEND} is not available ({why}): the own "
+                f"router lays the general nets")
+        return None
+    run.log(f"route: two signal layers beside planes ({', '.join(signals)}) and no router named - the general nets go to "
+            f"{FLOW_BACKEND} with its own passes, then to the own retry list with the look for its end (L-761)")
+
+    def handed(rules: dict) -> dict:
+        given = dict((rules or {}).get("backend_options") or {})
+        given[FLOW_BACKEND] = dict(given.get(FLOW_BACKEND) or {}, **FLOW_SETTINGS)
+        return dict(rules or {}, backend_options=given)
+
+    return {"backend": FLOW_BACKEND, "module": module, "rules": handed,
+            "fact": {"switch": "L-761", "signal_layers": signals, "settings": dict(FLOW_SETTINGS)}}
+
+
 def _backend(name: str):
     """The module of an external backend, None for the own router. InputError for a name that is no backend."""
     from . import backends
@@ -771,6 +956,7 @@ def _router_on(run: Run, board: Board, earlier: Router, in_force: Project, class
     the pads held back, the crystals kept free, the reference under the fast nets, the isolated fills kept whole."""
     _letters(run, board)
     router = Router(board, Rules(board, in_force.pro, in_force.dru), earlier.rules_json, earlier.plan, in_pad=in_pad, log=run.log)
+    router.exact.tabs = dict(getattr(earlier.exact, "tabs", None) or {})    # B-358: the tabs of the board, as first read
     by_uuid = {item.uuid: item for item in list(board.tracks) + list(board.vias)}
     router.laid.extend(by_uuid[item.uuid] for item in earlier.laid if item.uuid in by_uuid)
     router.laid.extend(added)
@@ -778,6 +964,9 @@ def _router_on(run: Run, board: Board, earlier: Router, in_force: Project, class
     router.capacity.update(earlier.capacity)
     router.held.update(earlier.held)
     router.keep_out_crystals(classes)
+    if getattr(earlier, "noise_off", None) is not None:    # B-351 (L-750): repeated from what the earlier router keeps - the
+        from ..place.placer import keep_noise_off            # switch is not asked again
+        keep_noise_off(router, classes, repeat=earlier)
     router.need_reference(classes)
     router.guard_reference(router.laid)
     router.keep_islands(earlier.island_zones)             # the isolated fills of the input, as they are on this board
@@ -817,6 +1006,80 @@ def _new_items(router: Router, board: Board) -> dict:
     return {"tracks": [item.uuid for item in router.laid if type(item).__name__ == "Track" and item.uuid in live],
             "vias": [item.uuid for item in router.laid if type(item).__name__ == "Via" and item.uuid in live],
             "zones": [zone.uuid for zone in board.copper_zones if (zone.name or "").startswith("pcbx region")]}
+
+
+def _promise(plan: dict, classes: dict, judged_input: Board, board: Board, options: dict,
+             bare: Optional[Callable[[], Board]] = None, said: Optional[Callable[[str], None]] = None) -> dict:
+    """D-194: what of the ground planes the plan relies on the engine promises the judge (pcbx.rules.planes.commitment),
+    measured the judge's way on the judge's own fill of the run's INPUT - `judged_input`; `board` is the fill of the board
+    the stage routes, the same object where no parts were placed first.
+    B-357 (BUILDER-C's task, switch L-755; the lines here are plain and act only where the caller's options say
+    `promise_on: "placed"`): the input of a place flow comes with its parts outside the board, and its fill shows ground
+    where the placed board has the pads of its parts. There the share of the board WITH ITS PARTS PLACED AND WITHOUT THE
+    COPPER OF THIS RUN (`bare()`: `_placed_without_its_copper`; the coordinator's ruling of 2026-12-06 03:17) decides a
+    layer on which it is the SMALLER of the two - a promise is given up for what no take-off cures, the pads of the
+    parts, and not for copper of the run's own blocks, which the gate names and the take-off answers. It can only take
+    a promise away: a layer that is no plane on the input is not promised newly, whatever the placed board shows. Where
+    the placed share decided, the words say whose number it is - the layer's `basis` in the evidence and its note
+    (layer_plan.json, the log's 'route: ...' line, report.md): '... with ground with the parts placed (a % on the input
+    as the board came - the smaller decides, L-755)'.
+    Without the option, or where the board is the input: `commitment(plan, ground_shares(the input))`, as before - and
+    `bare` is not called.
+    AN ERROR IN MEASURING THE PLACED BOARD NEVER COSTS THE RUN ITS BOARD (BUILDER-C's pair ecc83_tube_amp.place of
+    2026-12-06 04:20: an accepted placement stood there and the run left nothing): whatever `bare()` or the measure of
+    its board raises is caught here, `said` (the caller's log) gets one sentence of it, and the input alone decides, as
+    before - the switch did not act on that run, and the sentence says so."""
+    ground = planes_module.ground_nets_of(classes)
+    shares = planes_module.ground_shares(judged_input, ground)
+    came: Dict[str, float] = {}                             # layer -> its share on the input, where the placed board's decides
+    if judged_input is not board and (options or {}).get("promise_on") == "placed":
+        try:
+            measured = planes_module.ground_shares(bare() if bare is not None else board, ground)
+        except Exception as error:                          # a measurement that fails does not cost the run its board
+            measured = {}
+            if said is not None:
+                said(f"route: the board with its parts placed could not be measured without the copper of this run "
+                     f"({type(error).__name__}: {' '.join(str(error).split())[:300]}) - the promise to the judge is made on "
+                     f"the input alone, as before: L-755 did not act on this run")
+        for layer, share in measured.items():
+            if share < shares.get(layer, 0.0):
+                came[layer], shares[layer] = shares.get(layer, 0.0), share
+    promise = planes_module.commitment(plan, shares)
+    for layer, on_input in came.items():
+        written = f"KiCad fills {shares[layer] * 100:.1f} % of the fillable board area with ground on the input"
+        now = (f"KiCad fills {shares[layer] * 100:.1f} % of the fillable board area with ground with the parts placed "
+               f"({on_input * 100:.1f} % on the input as the board came - the smaller decides, L-755)")
+        record = (promise.get("evidence") or {}).get(layer)
+        if record is not None:
+            record["basis"] = str(record.get("basis", "")).replace(written, now)
+        promise["notes"] = [note.replace(written, now).replace(" is no ground plane on the input - ", " is no ground plane with the parts placed - ")
+                            if note.startswith(f"{layer} (") else note for note in promise.get("notes") or []]
+    return promise
+
+
+def _placed_without_its_copper(run: Run, pristine: Project, board: Board, laid: Optional[Iterable[str]]) -> Board:
+    """B-357 (L-755; the coordinator's ruling of 2026-12-06 03:17): the board with its parts placed and WITHOUT the copper
+    of this run - the tracks and vias of the blocks -, as KiCad fills it: what the promise of a place flow is measured
+    on beside the input. `board` is the stage's own fill of the placed board (with that copper), `pristine` the placed
+    board with its project files, `laid` what `lay` was told of the run's copper on it.
+    Where the placed board brings no copper of the run (`_brought_along` finds none) it IS `board`, and nothing is
+    filled again. Else those items are taken out of a copy of the placed board (scratch `placed_bare`, the project's
+    files beside it), KiCad fills that copy once (scratch `placed_bare_filled`) and the fill is loaded.
+    The bare board is LOADED FROM THE PLACED BOARD ITSELF and saved over the copy's file: a Board never writes over the
+    file it was loaded from (HR-OUT-01) - loaded from the copy, this ended every place flow whose blocks bring copper
+    with an internal error (BUILDER-C's pair of 2026-12-06 04:20). `pristine` is read, never written."""
+    brought = _brought_along(run, board, laid)
+    if not brought:
+        return board
+    gone = {item.uuid for item in brought}
+    copy = pristine.copy_to(run.scratch("placed_bare"))
+    bare = Board.load(pristine.pcb_path)
+    for item in [item for item in list(bare.tracks) + list(bare.vias) if item.uuid in gone]:
+        bare.remove(item)
+    bare.save(copy.pcb_path)
+    filled = run.scratch("placed_bare_filled") / copy.pcb_path.name
+    kicad.refill_zones(copy.pcb_path, filled)
+    return Board.load(filled)
 
 
 ZONE_KEYS = ("literal_rule", "vias_through_zones", "zone_cuts", "region_necks", "ground_planes", "refills_without_vias")
@@ -1169,7 +1432,17 @@ def _spokes(run: Run, router: Router, before: Optional[dict], verdict: dict, cla
     its own, a pad whose track passes at the net's width and every run with the switch off: all above, word for word.
     Clause (7) of B-348, the same switch: a track the mend draws that is no spoke ONLY for its length - C37.1's at the
     first refusal: 2.500 mm outside the pad where 2.5 mm is the limit - is ended nearer to the pad (`_ended_nearer`) and
-    is then the pad's connection; asked of `_spoke_by_pad` here and nowhere else (`nearer`).
+    is then the pad's connection; asked of `_spoke_by_pad` here (`nearer`) and, since B-371, by `_spoke_the_rest` for a
+    pad it would leave without a track.
+    B-371, the same switch - BY KiCad's REPORT WHERE ITS COUNT CANNOT SAY IT. With L-759 the pads the input brings starved
+    have their spokes before the first judgement (state["spokes_first"]): KiCad counts fewer starved reliefs than on the
+    input on every board of the run, and a pad THIS RUN's copper starves is not "more". foc_g431.route, 2026-12-06: 11
+    on the input, 1 on the boards of the run - C37.1, which the input's report does not name; this function returned at
+    its first question, L-747 was never asked and the pad was published starved (15 points / (1 + 1)). So there - the
+    input's pads served first, a starved relief on the judged board, the switch on - the findings the judged board's
+    report has and the input's has not (by the items they name: pcbx.place.mend.key_of) are asked as above. The
+    take-off is told nothing new: `answered` stays False (such a verdict has no HR-OUT-03 for them). Without L-759's
+    spokes the count decides, word for word as before.
     -> {"pads": [the pads that got a spoke], "items": tracks laid, "answered": starved pads were the only new errors
     of KiCad's report and every one of them has its spoke now - nothing needs to be taken off for HR-OUT-03}"""
     nothing = {"pads": [], "items": 0, "answered": False}
@@ -1177,16 +1450,31 @@ def _spokes(run: Run, router: Router, before: Optional[dict], verdict: dict, cla
     had = (counts.get("before") or {}).get("errors_by_type") or {}
     have = (counts.get("after") or {}).get("errors_by_type") or {}
     more = {kind for kind, count in have.items() if count > had.get(kind, 0)}
+    by_report = False                                       # B-371: asked by what KiCad's report names newly, not by its count
     if "starved_thermal" not in more:
-        return nothing
+        # B-371, behind the switch L-747: the count says nothing where L-759 laid the input's spokes first (above)
+        if not (have.get("starved_thermal") and (state.get("spokes_first") or {}).get("pads")):
+            return nothing
+        from .. import improve
+        if not improve.on("L-747"):
+            return nothing
+        by_report = True
     try:
         from ..place import mend as mend_module
         from .core import MAX_TRACK_MM, Transaction
         paths = ((before or {}).get("report") or verdict.get("before_report"), verdict.get("after_report"))
         reports = [json.loads(Path(str(path)).read_text(encoding="utf-8")) for path in paths]
+        named: List[dict] = []
+        if by_report:                                       # by the items a finding names, whatever the counts are
+            known = {mend_module.key_of(entry) for entry in mend_module.errors_of(reports[0])}
+            named = [entry for entry in mend_module.errors_of(reports[1])
+                     if entry.get("type") == "starved_thermal" and mend_module.key_of(entry) not in known]
+            if not named:
+                return nothing                              # every starved pad of this board is one the input brought
         filled = Board.load(verdict["after_filled_board"])
         spokes = mend_module.Spokes(filled, router.rules, classes)
-        fresh = [entry for entry in mend_module.new_findings(*reports) if entry.get("type") == "starved_thermal"]
+        fresh = named if by_report else \
+            [entry for entry in mend_module.new_findings(*reports) if entry.get("type") == "starved_thermal"]
     except Exception as error:                              # a helper of another module, a report that is not there
         run.log(f"no manual spokes for the starved pads ({type(error).__name__}: {str(error)[:200]}): the take-off is next")
         return nothing
@@ -1215,7 +1503,8 @@ def _spokes(run: Run, router: Router, before: Optional[dict], verdict: dict, cla
                 pieces = []
             by_pad = ""                                     # L-747: what was asked of the pad's own connection (for the log)
             if not pieces and amps and pad.name in ((router.rules_json["nets"].get(pad.net) or {}).get("pad_amps") or {}):
-                # B-348, behind the switch L-747 - asked HERE and nowhere else: where the net's whole current had no track
+                # B-348, behind the switch L-747 - asked HERE (B-371: and at this function's first question, and by
+                # `_spoke_the_rest` for a pad it would leave): where the net's whole current had no track
                 # for a pad rules.json gives a current of its own. The short track from the pad onto the piece of pour
                 # its own spokes reach is the PAD's connection (N-011c): `_spoke_by_pad` asks it for the pad's current,
                 # kind by kind, as `_spoke_the_rest` does for the pads the input brings starved
@@ -1251,7 +1540,9 @@ def _spokes(run: Run, router: Router, before: Optional[dict], verdict: dict, cla
         items += len(laid)
         where = f"to {done['to']}" if done.get("to") else done["how"]
         run.log(f"starved thermal relief of {pad.name} ({pad.net}, {layer}): a manual spoke {where}, {len(laid)} track(s){by_pad} - "
-                f"nothing is taken off for it")
+                f"nothing is taken off for it"
+                + (" (KiCad's report names the pad newly; its count is not above the input's, whose pads have their spokes - "
+                   "B-371)" if by_report else ""))
         if done["how"] == "along the pour's spoke":
             run.deviation("route", pad.name, "other", item="manual spoke along the pour's own spoke", other=pad.net,
                           reason="the pad has one way out of its pour and KiCad wants two spokes (starved_thermal, "
@@ -1370,9 +1661,10 @@ def _spoke_by_pad(router: Router, spokes, filled: Board, pad, layer: str, zone, 
     the pad; and only then the net's current. Without it a pad that has no current of its own is asked for its
     net's whole current: foc_g431, GND with 35 A - 154.74 mm, no track is that wide, and C14.2, C10.2, U5.5 and U9.2
     stayed starved where rules.json lets their connection be 0.95, 1.325, 0.6 and 0.6 mm (CHECKER-V2, 2026-12-02).
-    `nearer` (B-348, switch L-747 - asked by `_spokes` alone): a track of a kind other than "to a pad" that is no manual
-    spoke only for its length is ENDED NEARER to the pad (`_ended_nearer`) and is then the pad's connection; without it
-    such a track is a conductor of the net, as before.
+    `nearer` (B-348, switch L-747 - asked by `_spokes`, and since B-371 by `_spoke_the_rest` for a pad it would leave
+    without a track): a track of a kind other than "to a pad" that is no manual spoke only for its length is ENDED
+    NEARER to the pad (`_ended_nearer`) and is then the pad's connection; without it such a track is a conductor of the
+    net, as before.
     -> (what Spokes.mend found, the pieces at their width - [] when no kind fits -, the width rules.json asks, the
     current it is asked for, True: read as the pad's connection, the kinds that did not fit, {kind: why it did not
     fit - the reason that is true of it}, what the width was asked for: "the pad's own current" | "the pad's neck" |
@@ -1514,6 +1806,13 @@ def _spoke_the_rest(run: Run, router: Router, board: Board, pristine: Project, b
     named with the reason that is true of it, in the log and in `without` ("PAD: reason"): its spokes end on an
     island of its pour; no track is as wide as rules.json asks; a track of that width does not pass the exact check;
     the time was not there; its spoke went again with the judgement.
+    With L-747 (B-371 - clause (7) of B-348 in one more place; asked here, where a pad that has a current of its own
+    in rules.json would be LEFT without a track): that pad is asked once more with `nearer` - a track that is no manual
+    spoke only for its length is ended nearer to the pad and is the pad's connection, at the width of the pad's own
+    current. foc_g431.route with L-759, 2026-12-06: C37.1 sinks 0 A on GND with 35 A; the run's own copper starves it,
+    this step asked it on the accepted board and left it for 'the net's current (35 A)' - its track 2.500 mm outside
+    the pad where 2.5 mm is the limit. A pad that gets a track without the switch keeps exactly that track; the spoke
+    says `ended_nearer` in run.json, and a pad that is left all the same says that the nearer end was asked.
     THE FILES ARE THIS BOARD'S, OR NOTHING IS READ (B-325's repair, 2026-12-03): the accepted verdict may be older than
     the last judgement written into the judge's folder (nothing was laid since the checkpoint, and another board was
     judged in between), and then the report and the fill it names are that other board's. `Run.holds_the_files_of`
@@ -1573,6 +1872,7 @@ def _spoke_the_rest(run: Run, router: Router, board: Board, pristine: Project, b
     started = time.time()
     for entry in _in_fixed_order(entries):                  # B-342: in pcbx's own order, never as KiCad's report came
         who = ""                                            # the pad's name once it is known (L-734: every pad is named)
+        ended = ""                                          # B-371: what the log says where L-747's nearer end was asked
         try:
             pad, layer, zone = mend_module.starved_pad(entry, spokes.pads, filled)
             who = "" if pad is None else str(pad.name)
@@ -1591,17 +1891,28 @@ def _spoke_the_rest(run: Run, router: Router, board: Board, pristine: Project, b
             amps = (router.rules_json["nets"].get(pad.net) or {}).get("amps")
             done, pieces, asked, current, manual, tried, why_not, asked_for = _spoke_by_pad(router, spokes, filled, pad, layer, zone,
                                                                                             by_neck=by_neck)
+            if not pieces and amps and pad.name in ((router.rules_json["nets"].get(pad.net) or {}).get("pad_amps") or {}) \
+                    and improve.on("L-747"):
+                # B-371, behind the switch L-747 (clause (7) of B-348, one more place): a pad with a current of its own
+                # that this step would leave is asked once more, with `nearer` - as `_spokes` asks it at a refusal. A pad
+                # that has its track by now keeps exactly that track: the switch is not asked for it
+                second = _spoke_by_pad(router, spokes, filled, pad, layer, zone, by_neck=by_neck, nearer=True)
+                if second[1]:
+                    done, pieces, asked, current, manual, tried, why_not, asked_for = second
+                    ended = " - ended nearer to the pad than pcbx.place.mend drew it (L-747)"
+                else:
+                    ended = " - nor with its track ended nearer to the pad (L-747)"
             if not pieces and by_neck:
-                reason = "; ".join(f"{how}: {text}" for how, text in sorted(why_not.items())) or \
-                    "pcbx.place.mend finds no track from the pad to its pour"
+                reason = ("; ".join(f"{how}: {text}" for how, text in sorted(why_not.items())) or
+                          "pcbx.place.mend finds no track from the pad to its pour") + ended
                 without.append(f"{pad.name}: {reason}")
                 run.log(f"starved thermal relief of {pad.name} ({pad.net}, {layer}), as the input brought it: left without a spoke - {reason}")
                 continue
             if not pieces:
-                without.append(f"{pad.name}: no track from the pad to its pour passes the exact check")
+                without.append(f"{pad.name}: no track from the pad to its pour passes the exact check{ended}")
                 run.log(f"starved thermal relief of {pad.name} ({pad.net}, {layer}), as the input brought it: no track from the pad "
                         f"to its pour passes the exact check" + (" at the width its current asks for" if amps else "")
-                        + (f" (tried: {', '.join(sorted(tried))})" if tried else ""))
+                        + (f" (tried: {', '.join(sorted(tried))})" if tried else "") + ended)
                 continue
             transaction = Transaction(router)
             try:
@@ -1632,11 +1943,11 @@ def _spoke_the_rest(run: Run, router: Router, board: Board, pristine: Project, b
         read_as = "the pad's connection" if manual else "a conductor of the net"
         lines.append({"pad": pad.name, "net": pad.net, "layer": layer, "how": where, "width_mm": round(width, 4),
                       "rules_mm": round(asked, 4), "amps": current if amps else None, "read_as": read_as, "tracks": len(laid),
-                      **({"asked_for": asked_for} if by_neck else {})})
+                      **({"asked_for": asked_for} if by_neck else {}), **({"ended_nearer": True} if ended else {})})
         run.log(f"starved thermal relief of {pad.name} ({pad.net}, {layer}), as the input brought it: a manual spoke {where}, "
                 f"{len(laid)} track(s) of {width:g} mm (rules.json asks {asked:g} mm"
                 + (f": the neck it gives this pad, N-016 (5), {read_as})" if by_neck and asked_for == "the pad's neck" else
-                   f" for {current:g} A, {read_as})" if amps else ")"))
+                   f" for {current:g} A, {read_as})" if amps else ")") + ended)
     if not pads:
         stands("no pad got a spoke - " + "; ".join(sorted(set(without))[:6]))
         return None
@@ -1694,6 +2005,130 @@ def _spoke_the_rest(run: Run, router: Router, board: Board, pristine: Project, b
     run.log(f"manual spokes for {len(pads)} pad(s) the input brought starved: KiCad counts {still} starved thermal relief(s) "
             f"instead of {starved}, the judge accepts the board - it is the result")
     return dict(again, spokes=state["spokes"])
+
+
+def _spoke_first(run: Run, router: Router, before: Optional[dict], pristine: Project, same_board: bool, classes: dict) -> Optional[dict]:
+    """B-362, behind the switch L-759 (it presupposes L-722): THE PADS THE BOARD BRINGS STARVED GET THEIR MANUAL SPOKES
+    FIRST - before any copper of the run is laid, on the board that goes on.
+    Why: `_spoke_the_rest` (L-722 / L-734) serves these pads on the LAST board the judge accepts and pays one more
+    judgement for them out of the end's time. A run that has no such time, or falls back to its checkpoint, publishes
+    them starved, and the benchmark counts every one (15 points / (1 + errors)) - K-504: foc_g431.route falls back with
+    its 11 (one judgement takes 182 s there), esc_rev1.place stands with TP13.1 ('217 s of the time limit are left and
+    the spokes with one more judgement take about 226 s'). The pads are known before the first net is laid: KiCad's
+    report of the board the stage starts from names them.
+    How: on KiCad's fill of that board every starved pad gets the track `_spoke_by_pad` gives it (the width rules.json
+    gives the pad's connection; L-734's neck), laid through the router's transaction as copper of this run and LOCKED as
+    the critical nets are: the fields and the exact check know it, the retry list leaves it, the judge is told of it as
+    of every item, and the judgement that makes the checkpoint judges it with the critical nets. No judgement is spent
+    on the spokes; a spoke the judge names goes by that judgement's own answer. A pad that is left starved, or comes
+    new, is `_spokes`' and `_spoke_the_rest`'s as before - a pad served here is not served twice (`state["spoked"]`).
+    The board: where the stage's board is the run's input, the judge's own fill and report of it (`before`). Where parts
+    were placed first the judge's `before` is the board as it came, so KiCad fills and checks the placed board once
+    here (pcbx.gate.drc_filled, seconds - only where the placement's own note names pads that may starve:
+    run.json `placement.thermal_reliefs`).
+    Asked only where there is such a pad to look for: L-759 first, then L-722, then L-734 for the width.
+    -> None: nothing was asked, or a switch is off (the run is what it was); else what run.json says as
+    `spokes_first`: {"when", "on": which board, "starved": pads KiCad named, "pads": [the pads that got a spoke],
+    "spokes": [as `spokes_of_the_input`], "without": ["PAD: why"], "items": tracks laid, "seconds"}."""
+    if same_board:
+        named = int(((before or {}).get("errors_by_type") or {}).get("starved_thermal") or 0)
+        if named <= 0 or not (before or {}).get("report") or not (before or {}).get("filled_board"):
+            return None
+    else:
+        facts = getattr(run, "facts", None)
+        note = ((facts.get("placement") or {}).get("thermal_reliefs") or {}) if isinstance(facts, dict) else {}
+        if not note.get("may_starve_after_the_placement"):
+            return None
+    from .. import improve
+    if not improve.on("L-759") or not improve.on("L-722"):
+        return None
+    by_neck = bool(improve.on("L-734"))
+    started = time.time()
+    out = {"when": "before the critical nets", "on": "the input" if same_board else "the board with its parts placed",
+           "starved": 0, "pads": [], "spokes": [], "without": [], "items": 0, "seconds": 0.0}
+    try:
+        from ..place import mend as mend_module
+        from .core import Transaction
+        if same_board:
+            report_path, filled_path = before["report"], before["filled_board"]
+        else:
+            checked = gate_module.drc_filled(pristine.pcb_path, run.scratch("spokes_first"))
+            report_path, filled_path = checked["report"], checked["filled_board"]
+        report = json.loads(Path(str(report_path)).read_text(encoding="utf-8"))
+        filled = Board.load(filled_path)
+        spokes = mend_module.Spokes(filled, router.rules, classes)
+        entries = [entry for entry in mend_module.errors_of(report) if entry.get("type") == "starved_thermal"]
+    except Exception as error:                              # a helper of another module, a report that is not there
+        out.update(why=f"KiCad's report of {out['on']} could not be read for its pads ({type(error).__name__}: {str(error)[:200]})",
+                   seconds=round(time.time() - started, 1))
+        run.log(f"no manual spokes before the critical nets ({type(error).__name__}: {str(error)[:200]})")
+        return out
+    out["starved"] = len(entries)
+    for entry in _in_fixed_order(entries):                  # B-342: in pcbx's own order, never as KiCad's report came
+        who = ""
+        try:
+            pad, layer, zone = mend_module.starved_pad(entry, spokes.pads, filled)
+            who = "" if pad is None else str(pad.name)
+            if pad is None or pad.name in out["pads"] or "isolated island" in str(entry.get("description", "")):
+                who = who or _named_in(entry) or "a pad pcbx cannot find"
+                reason = ("pcbx finds no pad of the board for KiCad's finding" if pad is None else
+                          "it has its manual spoke of this run already" if pad.name in out["pads"] else
+                          "its spokes end on an island of its pour - one more track onto that island joins it to nothing more")
+                out["without"].append(f"{who}: {reason}")
+                run.log(f"starved thermal relief of {who}, as {out['on']} brought it: no spoke before the critical nets - {reason}")
+                continue
+            amps = (router.rules_json["nets"].get(pad.net) or {}).get("amps")
+            done, pieces, asked, current, manual, tried, why_not, asked_for = _spoke_by_pad(router, spokes, filled, pad, layer, zone,
+                                                                                            by_neck=by_neck)
+            if not pieces:
+                reason = "; ".join(f"{how}: {text}" for how, text in sorted(why_not.items())) or \
+                    ("no track from the pad to its pour passes the exact check" + (f" (tried: {', '.join(sorted(tried))})" if tried else ""))
+                out["without"].append(f"{pad.name}: {reason}")
+                run.log(f"starved thermal relief of {pad.name} ({pad.net}, {layer}), as {out['on']} brought it: no spoke before the "
+                        f"critical nets - {reason}")
+                continue
+            transaction = Transaction(router)
+            try:
+                transaction.lay(pieces)
+            except Exception:
+                transaction.rollback()                      # nothing of a spoke that could not be laid whole stays
+                raise
+            laid = transaction.commit()
+        except Exception as error:                          # a helper of another module: this pad stays as it is
+            out["without"].append(f"{who or 'a pad pcbx could not read'}: its spoke could not be laid ({type(error).__name__}: "
+                                  f"{str(error)[:120]})")
+            run.log(f"no manual spoke before the critical nets for {who or 'a starved pad'} ({type(error).__name__}: {str(error)[:200]})")
+            continue
+        if not laid:                                        # Transaction.lay lays a piece once: this track is there already
+            out["without"].append(f"{pad.name}: the track from the pad to its pour is there already")
+            run.log(f"starved thermal relief of {pad.name} ({pad.net}, {layer}), as {out['on']} brought it: no spoke before the "
+                    f"critical nets - the track from the pad to its pour is there already")
+            continue
+        for item in laid:                                   # as the critical nets: the retry list leaves them where they lie
+            router.board.set_locked(item, True)
+        out["pads"].append(pad.name)
+        out["items"] += len(laid)
+        where = f"to {done['to']}" if done.get("to") else done["how"]
+        width = max(float(piece["width"]) for piece in pieces)
+        read_as = "the pad's connection" if manual else "a conductor of the net"
+        out["spokes"].append({"pad": pad.name, "net": pad.net, "layer": layer, "how": where, "width_mm": round(width, 4),
+                              "rules_mm": round(asked, 4), "amps": current if amps else None, "read_as": read_as,
+                              "tracks": len(laid), "asked_for": asked_for})
+        if done["how"] == "along the pour's spoke":         # as `_spokes` says it
+            run.deviation("route", pad.name, "other", item="manual spoke along the pour's own spoke", other=pad.net,
+                          reason="the pad has one way out of its pour and KiCad wants two spokes (starved_thermal): the track is "
+                                 "counted as the second, the copper is hardly more than one",
+                          recovery_step="join the pad to its capacitor by a track, or give it a solid zone connection")
+        run.log(f"starved thermal relief of {pad.name} ({pad.net}, {layer}), as {out['on']} brought it: a manual spoke {where}, "
+                f"{len(laid)} track(s) of {width:g} mm (rules.json asks {asked:g} mm"
+                + (f": the neck it gives this pad, N-016 (5), {read_as})" if asked_for == "the pad's neck" else
+                   f" for {current:g} A, {read_as})" if amps else ")")
+                + " - laid before the critical nets (L-759)")
+    out["seconds"] = round(time.time() - started, 1)
+    run.log(f"manual spokes before the critical nets (L-759): {len(out['pads'])} of the {len(entries)} pad(s) KiCad calls starved on "
+            f"{out['on']} got a track to their pour ({out['items']} track(s), locked); they are judged with the board at every "
+            f"judgement" + (f" - without a spoke: {'; '.join(out['without'][:6])}" if out["without"] else ""))
+    return out
 
 
 def _keep_judged_files(run: Run, target, verdict: dict) -> dict:
@@ -1874,6 +2309,168 @@ def _spokes_for_the_checkpoint(run: Run, router: Router, pristine: Project, clas
     run.log(f"the checkpoint has its spokes on a copy, made {moment} ({', '.join(pads)}): KiCad counts {still} starved thermal "
             f"relief(s) instead of {starved}, the judge accepts it - a fall-back publishes that board ({out['seconds']:.0f} s)")
     return out
+
+
+# --------------------------------------------------------------------------------------------- the look (B-350, L-724)
+def _twins(board: Board, side: Board, items: Iterable[object]) -> List[object]:
+    """The pads and vias of `side` - a board read from what `board` wrote - that ARE `items` of `board`: a pad by its
+    place among the pads (the file keeps their order), a via by its uuid. An item without a twin is left out."""
+    pads, theirs = board.pads(), side.pads()
+    pad_of = {id(pad): twin for pad, twin in zip(pads, theirs)} if len(pads) == len(theirs) else {}
+    via_of = {via.uuid: via for via in side.vias}
+    found = [pad_of.get(id(item)) if type(item).__name__ == "Pad" else via_of.get(getattr(item, "uuid", None)) for item in items]
+    return [item for item in found if item is not None]
+
+
+def _left_with_a_look(run: Run, router: Router, board: Board, pristine: Project, classes: dict, currents: dict, profile,
+                      moved_parts: Sequence[str], state: dict, early: Optional[dict]) -> Callable[[], float]:
+    """B-350, behind the switch L-724: the clock the laying of the other nets asks between two nets - with THE LOOK.
+    Why: the stage asks the judge twice - after the critical nets (the checkpoint) and at the end - and what it holds
+    back for the end is learned from the FIRST (`_Clock.learn`: 30 s and 3 rounds of that judgement). A board with the
+    other nets takes longer to judge than the board with the critical nets (K-504, video_4layer.route: 73 s at the
+    checkpoint, 94 s at the end; .place 1.47 times), and the search of the net in work runs on past the clock (45 s
+    there). The ONE judgement of the board with the other nets was refused 52 s (.place: 23 s) too late to be answered,
+    the run fell back to its checkpoint, and the copper of 49 minutes was not published.
+    How: what is returned here is `clock.left` with ONE moment added - the first time the laying asks for its time and
+    LOOK_AT rounds of the checkpoint's judgement, or fewer, are left for copper. At that moment, and at no other of the
+    run, the board as it stands is judged once (`_look`), on a copy - if
+      * LOOK_ROOM rounds are still left (a clock that is over - the time, the memory - asks for nothing; a look the
+        copper's time could not pay for is not made),
+      * the other nets have been laid for LOOK_NOT_BEFORE rounds by then (a run with little time for copper, or one
+        that is handed its other nets with fewer than LOOK_AT rounds left, settles once, at its end, as it did), and
+      * the run's copper is not the checkpoint's any more.
+    Where one of the three does not hold the moment has passed: no look comes later in that run. (CHECKER-V2,
+    2026-12-05: a window - the first asking at which the three hold - made the look on five rows of K-504 where the
+    moment makes it on the two it was built for; esc_rev1.place, whose copper ends by itself, would have paid a
+    judgement out of its end.)
+    The switch is asked at that moment, where the three hold, and nowhere else: a run in which it never comes does not
+    name it, and with the switch off the moment passes and nothing is done.
+    -> `clock.left` ITSELF where no look can come (no time limit, no checkpoint, no measured round): such a run is
+    handed what it was always handed."""
+    clock: _Clock = state["clock"]
+    checkpoint = state.get("checkpoint")
+    round_s = float((early or {}).get("longest") or 0.0)
+    if not run.options.get("time_limit") or checkpoint is None or round_s <= 0.0:
+        return clock.left
+    accepted = set(checkpoint["new_items"]["tracks"]) | set(checkpoint["new_items"]["vias"])
+    started = time.time()
+    over: List[bool] = []                                   # the moment has been: once in a run, whatever came of it
+
+    def left() -> float:
+        now = clock.left()
+        if over or now > LOOK_AT * round_s:
+            return now
+        over.append(True)                                   # THE moment
+        if now < LOOK_ROOM * round_s or time.time() - started < LOOK_NOT_BEFORE * round_s:
+            return now                                      # too near the end, or too near the checkpoint: no look in this run
+        if {item.uuid for item in router.laid} == accepted:
+            return now                                      # the board is the checkpoint still: the judge has seen it
+        from .. import improve
+        if not improve.on("L-724"):
+            return now
+        with run.stage("the look"):
+            _look(run, router, board, pristine, classes, currents, profile, moved_parts, state, now)
+        return clock.left()
+
+    return left
+
+
+def _look(run: Run, router: Router, board: Board, pristine: Project, classes: dict, currents: dict, profile,
+          moved_parts: Sequence[str], state: dict, left: float) -> dict:
+    """B-350 (L-724), the look itself: ONE judgement of the board as it stands - the critical nets and what is laid of
+    the others - while copper is still being laid. `left`: the time for copper at that moment.
+    THE RUN'S BOARD, ROUTER AND RESULTS ARE NOT TOUCHED, and nothing is taken off for a refusal. The board is written
+    as it stands and read back as a COPY; the copy gets the teardrop flags the judge asks of every board (HR-MFG-04:
+    off where the run's copper ends no more, on where it ends now - `_twins` finds the pads and vias the run flagged
+    earlier), KiCad fills it under the input's rules and the judge is asked in a folder of its own
+    (`Run.judge(work=...)`: the run's verdicts keep their files, as for the copy of `_spokes_for_the_checkpoint`).
+    What comes of it:
+      * the judge ACCEPTS the board and KiCad counts no more open connections on it than on the checkpoint: it IS the
+        checkpoint from now on (state["checkpoint"], marked "look" and with the words a fall-back says of it) - what
+        the run falls back to holds the other nets laid until now. The run's own board is still settled at the end,
+        with its mend; the spokes of this checkpoint's starved pads are looked for only if the run falls back to it
+        (B-325; what was recorded of the earlier checkpoint's spokes is marked "replaced_by_the_look");
+      * the judge REFUSES it: the board and the checkpoint stay what they are - the end will have to answer it;
+      * either way the round of THIS judgement, of the board as it has grown, sets what is held back for the end:
+        30 s and 3 rounds after an accepted look (the last judgement and one answer, as `_Clock.learn`), 30 s and
+        LOOK_REFUSED rounds after a refused one (the last judgement and two answers) - at most half of the limit, never
+        less than before.
+    A look that fails (KiCad, a file, the judge) costs its seconds and nothing else.
+    -> state["look"] (run.json `look`): {"at_s", "left_for_copper_s", "items", "held_back_before_s", "judgement", "ok",
+    "rules": the hard rules of a refusal, "open" / "open_at_checkpoint": KiCad's counts, "seconds": the round,
+    "held_back_s", "checkpoint": is the look's board the checkpoint now, "said": one sentence for report.md} - or, for
+    a look that failed, {"at_s", "left_for_copper_s", "items", "held_back_before_s", "failed", "seconds", "said"}."""
+    clock: _Clock = state["clock"]
+    limit = float(run.options.get("time_limit") or 0.0)
+    earlier = state.get("checkpoint") or {}
+    held_before = clock.reserve
+    started = time.time()
+    record = state["look"] = {"at_s": round(run.seconds(), 1), "left_for_copper_s": round(left, 1), "items": len(router.laid),
+                              "held_back_before_s": round(held_before, 1)}
+    try:
+        name = board.path.name
+        side = Board.load(board.save(run.scratch("look_board") / name))    # written as it stands, read back as a COPY
+        mine = {item.uuid for item in router.laid}
+        tracks = [item for item in side.tracks if item.uuid in mine]
+        vias = [item for item in side.vias if item.uuid in mine]
+        teardrops_module.unflag(side, _twins(board, side, state.get("flagged") or ()), tracks, classes)
+        teardrops_module.flag(side, tracks, vias, classes)                # HR-MFG-04, on the copy
+        laid = side.save(run.scratch("look_laid") / name)
+        kicad.copy_project_context(pristine.dir, laid.parent, pristine.name, pristine.name, with_schematic=False)
+        target = run.scratch("look") / name
+        kicad.refill_zones(laid, target)                     # under the input's rules: the fill the judge will see
+        declared = sorted({f"{zone.net} @ {layer}" for zone in board.copper_zones if (zone.name or "").startswith("pcbx region")
+                           for layer in zone.layers})
+        new_items = _new_items(router, board)
+        verdict = run.judge(target, new_items=new_items, moved_parts=moved_parts, classes=classes, currents=currents,
+                            declared_regions=declared, profile=profile, planes=state.get("planes"),
+                            work="gate_look")                # a folder of its own: the run's verdicts keep their files
+        state["asked"] = state.get("asked", 0) + 1           # a judgement of the run: run.json counts it
+    except Exception as error:                               # nothing of the run depends on the look
+        record.update(failed=f"{type(error).__name__}: {str(error)[:200]}", seconds=round(time.time() - started, 1))
+        record["said"] = f"a look at the board with the other nets, {record['at_s']:.0f} s into the run, could not be made"
+        run.log(f"the look could not be made ({record['failed']}): the run goes on as it was, {clock.reserve:.0f} s are held "
+                f"back for the end as before")
+        return record
+    seconds = time.time() - started
+    ok = bool(verdict.get("ok"))
+    if limit > 0:
+        clock.reserve = max(clock.reserve, min(0.5 * limit, 30.0 + (3.0 if ok else LOOK_REFUSED) * seconds))
+    counted = ((verdict.get("drc") or {}).get("after") or {}).get("unconnected")
+    had = (((earlier.get("verdict") or {}).get("drc") or {}).get("after") or {}).get("unconnected")
+    better = ok and counted is not None and had is not None and counted <= had
+    record.update(judgement=state["asked"], ok=ok, rules=sorted({str(entry.get("rule")) for entry in verdict.get("breaks", [])}),
+                  open=counted, open_at_checkpoint=had, seconds=round(seconds, 1), held_back_s=round(clock.reserve, 1),
+                  checkpoint=better)
+    head = f"the look (judgement {state['asked']} of the run, {max(left, 0.0):.0f} s left for copper, {len(router.laid)} items): "
+    tail = (f"; one judgement of this board takes {seconds:.0f} s, {clock.reserve:.0f} s are held back for the end "
+            f"({held_before:.0f} s before)")
+    told = (f"{record['at_s']:.0f} s into the run the board with the other nets laid until then was judged once (the look, "
+            f"judgement {state['asked']})")
+    if better:
+        state["checkpoint"] = {"target": target, "new_items": new_items, "declared": declared,
+                               "results": {net: dict(result) for net, result in router.results.items()},
+                               "judgement": state["asked"], "items": len(router.laid), "verdict": verdict, "look": True,
+                               "when": f"at the look, {record['at_s']:.0f} s into the run",
+                               "holds": "the critical nets and the other nets laid until the look"}
+        if state.get("spokes_at_checkpoint"):                # (B-325's record is of the checkpoint this one replaces)
+            state["spokes_at_checkpoint"]["replaced_by_the_look"] = True
+        run.log(head + f"the judge accepts the board as it stands - {counted} connections open where the checkpoint of judgement "
+                       f"{earlier.get('judgement')} has {had}: it is the checkpoint from now on" + tail)
+        record["said"] = told + " and accepted: the checkpoint since then"
+    elif ok:
+        run.log(head + f"the judge accepts the board as it stands, but KiCad's count of its open connections ({counted}) is not "
+                       f"known to be at most the checkpoint's ({had}): the checkpoint stays the board of judgement "
+                       f"{earlier.get('judgement')}" + tail)
+        record["said"] = told + " and accepted, with no fewer open connections than the checkpoint: that one stayed"
+    else:
+        said = "; ".join(f"{entry.get('rule')} ({entry.get('findings', '?')}): {str(entry.get('detail', ''))[:170]}"
+                         for entry in verdict.get("breaks", [])[:5])
+        run.log(head + f"the judge refuses the board as it stands ({said[:900]}) - nothing is taken off now, the checkpoint "
+                       f"stays the board of judgement {earlier.get('judgement')}, and the end keeps room for the last "
+                       f"judgement and two answers to it" + tail)
+        record["said"] = told + f" and refused ({', '.join(record['rules']) or 'no rule named'}): more time was held back for the end"
+    return record
 
 
 def _mend(run: Run, router: Router, target: Path, classes: dict, state: dict, number: int) -> Optional[dict]:
@@ -2532,15 +3129,17 @@ def _report(run: Run, router: Router, critical: dict, general: dict, plan: dict,
                    f"{' ...' if len(entry['nets']) > 4 else ''}) with {entry['items']} items" for entry in settled["mended"])),
         ("The judge", f"asked {settled['rounds']} time(s); " + ("accepted" if verdict.get("ok") else
                                                               f"REFUSED the board with all the copper: the result is the board it "
-                                                              f"accepted at judgement {settled['checkpoint']['judgement']} (after "
-                                                              f"the critical nets, {settled['checkpoint']['items']} items)"
+                                                              f"accepted at judgement {settled['checkpoint']['judgement']} ("
+                                                              f"{settled['checkpoint'].get('when') or 'after the critical nets'}, "
+                                                              f"{settled['checkpoint']['items']} items)"
                                                               if settled.get("fell_back") else
                                                               "REFUSED - the time limit left no room to mend the board: the input "
                                                               "is returned without the copper of this run" if settled.get("out_of_time")
                                                               else "REFUSED")
                       + (f"; {sum(entry['items'] for entry in settled['taken_off'])} items of "
                          f"{len({net for entry in settled['taken_off'] for net in entry['nets']})} nets taken off again" if settled["taken_off"] else "")),
-        ("Time", "no limit" if not limit else f"limit {float(limit):g} s, {clock.reserve:.0f} s of it held back for the last fill and the judge"),
+        ("Time", "no limit" if not limit else f"limit {float(limit):g} s, {clock.reserve:.0f} s of it held back for the last fill and the judge"
+                 + (f" - {settled['look']['said']}" if (settled.get("look") or {}).get("said") else "")),
         ("Search grid", f"{router.grid.step:g} mm, {router.grid.nx} x {router.grid.ny} cells on {len(router.layers)} layers"
                         + (" (coarser than 0.05 mm: the board is large - memory bound of the fields)" if router.grid.step > 0.05 + 1e-9 else "")),
         ("Memory", f"at most {max(clock.memory_peak, working_set_mb(peak=True) or 0.0):.0f} MB held by the process (limit for laying copper "
@@ -2569,6 +3168,20 @@ def _report(run: Run, router: Router, critical: dict, general: dict, plan: dict,
         if literal is not None:
             run.report.text("What the rule as it stood before the owner's refinement would have said of this board (reported, "
                             f"not judged - N-023e): `{json.dumps(literal, default=str)[:700]}`")
+    first = settled.get("spokes_first")
+    if first:                                               # B-362 (L-759): the spokes laid before any other copper of the run
+        run.report.text(f"Starved thermal reliefs on {first['on']}, before any copper of this run: {first['starved']}. "
+                        + (f"{len(first['spokes'])} of them got a manual spoke first - a track of its net from the pad to its "
+                           f"pour, which KiCad counts as a spoke -, laid before the critical nets and judged with the board at "
+                           f"every judgement ({first['seconds']:g} s; no judgement of their own)." if first["spokes"] else
+                           "None of them got a manual spoke.")
+                        + (" Without a spoke: " + "; ".join(first["without"][:6]) + "." if first.get("without") else ""))
+        if first["spokes"]:
+            run.report.table(("Pad", "Net", "Layer", "Spoke", "Width mm", "rules.json asks mm", "For"),
+                             [(row["pad"], row["net"], row["layer"], row["how"], f"{row['width_mm']:g}",
+                               f"{float(row.get('rules_mm') or 0.0):g}",
+                               (f"{row['amps']:g} A, {row.get('read_as', 'a conductor of the net')}" if row.get("amps") is not None
+                                else "no current in rules.json")) for row in first["spokes"]])
     left = settled.get("spokes_left")
     if left:                                                # L-722: the starved thermal reliefs the input brought
         before, after = left["errors_before"].get("starved_thermal", 0), left["errors_after"].get("starved_thermal", 0)

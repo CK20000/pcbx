@@ -57,6 +57,9 @@ FILL_AS_COPPER_MM2 = 30.0     # ASSUMED: a piece of a net's own zone fill up to 
 MAX_NODES = 1_500_000         # cells one search may open before it gives up
 NODE_BUDGET = 3_000_000       # cells all searches of one connection may open together
 PUSHABLE = ("clearance", "hole_clearance", "copper_edge_clearance")
+NO_PATH = "no path: the pads cannot be reached on the allowed layers"      # every search came to the end of what it can reach
+GAVE_UP = ("no path: the search gave up after {cells:,} cells - whether the pads can be reached on the allowed layers "
+           "is not known")                                                # a search ended at MAX_NODES, or the connection at NODE_BUDGET
 
 
 def rip(board, start) -> List[object]:
@@ -779,7 +782,8 @@ class Router:
         fixed = [point for key, point in anchors.items() if point is not None and key in self.forced]
         closed = None if closed is None else closed.copy()
         budget = {"expanded": 0}
-        reason = "no path: the pads cannot be reached on the allowed layers"
+        reason = NO_PATH
+        gave_up = False                                   # a search of this connection ended at its cells, not at the board's
         tries = 0
         no_track, no_via = self._crystal_closed(net, parameters["via"][0]) if self.crystals else (None, None)
         bare = self._unreferenced(net, halves, list(sources) + list(targets)) if self.fast_nets else None
@@ -801,10 +805,12 @@ class Router:
                 starts = [key for key, point in sources.items() if point is None or key in self.forced or passable[key]]
                 ends = [key for key, point in targets.items() if point is None or key in self.forced or passable[key]]
                 if budget["expanded"] > NODE_BUDGET:
+                    gave_up = True
                     break
                 path = find_path(passable, vias, starts, ends, self.layer_cost, via_cost=via_cost, prefer=self.prefer,
                                  across_cost=0.3, turn_cost=0.4, max_nodes=MAX_NODES, stats=budget)
                 if path is None:
+                    gave_up = gave_up or bool(budget.get("gave_up"))
                     break
                 candidates = self.candidates(net, path, anchors, parameters)
                 problems = self._problems(candidates)
@@ -851,6 +857,8 @@ class Router:
                         again = self.connect(net, sources, targets, parameters, closed=None, via_cost=via_cost, _released=True)
                         again["tries"] += tries
                         return again
+        if gave_up and reason == NO_PATH:                 # (the words only: whoever reads the beginning 'no path' reads it as before)
+            reason = GAVE_UP.format(cells=budget["expanded"])
         return {"ok": False, "reason": reason, "tries": tries}
 
     def _problems(self, candidates: List[dict]) -> List[dict]:

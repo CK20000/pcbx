@@ -547,6 +547,61 @@ class SwarmProtocol(unittest.TestCase):
         self.pc(commit=20000, ram=1400)
         self.assertIn("START:", self.run_swarm("gate", "CHECKER-V", "--max-mb", "300"))
 
+    def test_the_gate_rule_k701_starts_every_job_at_once_and_keeps_the_gate_for_the_holdout(self):
+        """Owner, 2026-12-06 14:08 (D-436): "remove the memory gate as well - start every job at once whatever the free
+        RAM; Windows will use the page file. Only the holdout (K-701) keeps the gate." ONE switch, swarm/GATE_RULE.txt,
+        asked at every start: without the file the gate is as it was; under `k701` a start is refused only while the
+        judged run whose label names K-701 is going - and the bound of light work and the soft cap's RAM floor follow
+        the same condition."""
+        floors = (
+            "import importlib.util\n"
+            f"spec = importlib.util.spec_from_file_location('swarm_under_test', r'{ROOT / 'tools' / 'swarm.py'}')\n"
+            "module = importlib.util.module_from_spec(spec)\n"
+            "spec.loader.exec_module(module)\n"
+            "print('FLOORS', module.cap_floor_mb(), module.cap_floor_mb({'label': 'K-517 a step'}),"
+            " module.cap_floor_mb({'label': 'K-701 the holdout'}))\n")
+
+        def floors_now():
+            return subprocess.run([sys.executable, "-c", floors], capture_output=True, text=True, env=self.env()).stdout
+
+        self.pc(commit=100, ram=100)
+        self.assertIn("start gate: ON", self.run_swarm("gate-rule"))                     # no file: the gate as it was
+        self.assertIn("NOT YET:", self.run_swarm("gate", "BUILDER-A", "--max-mb", "300", expect=1))
+        self.assertIn("FLOORS 2048.0 3072.0 3072.0", floors_now())
+        self.assertIn("start gate: OFF", self.run_swarm("gate-rule", "k701"))
+        refused = self.run_swarm("gate", "BUILDER-A", "--max-mb", "300", expect=1)       # ONE condition stays: the
+        self.assertIn("below the floor of 1.0 GB", refused)                              # floor of commit (D-443)
+        self.pc(commit=1100, ram=100)
+        self.assertIn("starts at once", self.run_swarm("gate", "BUILDER-A", "--max-mb", "300"))
+        self.assertIn("START:", self.run_swarm("gate", "BUILDER-A", "--max-mb", "2900"))   # no bound of its size, no sum,
+        self.pc(commit=20000, ram=100)                                                  # and its size is not added
+        self.assertIn("FLOORS 0.0 0.0 3072.0", floors_now())
+        self.run_swarm("run-start", "K-517 a step of the loop")                          # a judged run, not the holdout's
+        self.assertIn("START:", self.run_swarm("gate", "CHECKER-V2", "--max-mb", "2000"))
+        code, said, _ = self.job("heavy_1", "--role", "CHECKER-V2", "--max-mb", "2000", "--limit-s", "900")
+        self.assertEqual(code, 0, said)                                                  # no bound of light work either
+        self.run_swarm("run-end")
+        self.run_swarm("run-start", "K-701 the holdout")                                 # the holdout keeps the gate
+        self.assertIn("start gate: ON (the holdout's run is going", self.run_swarm("gate-rule"))
+        refused = self.run_swarm("gate", "CHECKER-V", "--max-mb", "600", expect=1)
+        self.assertIn("2.0 GB that stay free for the rows of the judged run", refused)
+        self.pc(commit=20000, ram=8000)
+        self.assertIn("holds at most 300 MB", self.run_swarm("gate", "CHECKER-V2", "--max-mb", "600", expect=1))
+        self.assertIn("holds at most 600 MB", self.run_swarm("gate", "BUILDER-A", "--max-mb", "700", expect=1))
+        code, said, _ = self.job("heavy_2", "--role", "CHECKER-V2", "--max-mb", "2000", "--limit-s", "900")
+        self.assertEqual(code, 123, said)
+        self.assertIn("light work only", said)
+        self.pc(commit=100, ram=100)
+        self.assertIn("run job", self.run_swarm("gate", "CHECKER-B"))                    # the run's own jobs pass
+        self.run_swarm("run-end")
+        self.pc(commit=20000, ram=100)
+        self.assertIn("START:", self.run_swarm("gate", "CHECKER-V", "--max-mb", "600"))
+        (self.folder / "GATE_RULE.txt").write_text("k701 now\n", encoding="utf-8")       # not exactly the word: on
+        self.assertIn("counted as on", self.run_swarm("gate-rule"))
+        self.assertIn("NOT YET:", self.run_swarm("gate", "CHECKER-V", "--max-mb", "600", expect=1))
+        self.assertIn("start gate: ON", self.run_swarm("gate-rule", "on"))
+        self.assertIn("SWITCH", (self.folder / "GATE.log").read_text(encoding="utf-8"))
+
     def test_a_file_edited_after_its_verification_is_named(self):
         """A 'verified' stamp belongs to the files as they were: `changed` names what was edited afterwards
         (2026-12-01: pcbx/route/exact.py was edited five minutes after its second verification)."""

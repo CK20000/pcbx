@@ -11,7 +11,7 @@
 		(title "H743 Flight Controller")
 		(date "2026-11-28")
 		(rev "B")
-		(company "Design lead: K.D.C.S. Kalubowila | Implementation: Vector (AI)")
+		(company "Design lead: K.D.C.S. Kalubowila | Implementation: AI agent")
 		(comment 1 "30.5 mm M3 | STM32H743VIT6 | 2-6S LiPo")
 		(comment 2 "8 copper layers, 1.6 mm, JLC08161H-2116")
 		(comment 3 "Rev B - changes: analysis/REV_B_LOG.md")

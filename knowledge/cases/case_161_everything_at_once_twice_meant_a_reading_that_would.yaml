@@ -1,0 +1,37 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-161
+title: '''Everything at once'' twice meant a reading that would have said nothing: the holdout before the last move,
+  and a full pass of the tests beside judged clock rows'
+when: '2026-12-06'
+board: ''
+failure: 'The owner ordered: I do not care if the PC lags, run everything at once and finish. The coordinator read
+  it twice as ''as many things as start''. (1) It ruled that the holdout starts at the last verdict and does not wait
+  for the last move of the owner''s additions - the final evaluation would have measured bytes that were not the ones
+  delivered (a board with mounting-hole parts is placed otherwise by them). The owner''s next order made the coordinator
+  look again. (2) It started the full pass of the tests at six lanes and let the builders'' suites run while 22 judged
+  sides of clock rows began: the checker read 100 % CPU and under 1 GB of free RAM, a first row 1.8 times slower on
+  all four sides, and said a long row would end at its clock before the candidate acts. The same lesson stands in
+  CASE-154 of the day before.'
+fix: 'D-437: the holdout runs once, on the final tree. The coordinator''s word of 15:44: no test run and no row of
+  any chat until the rows that carry the candidate''s numbers are through; its own pass was ended and run again behind
+  them.'
+lesson: '''As fast as the PC allows'' has two bounds that are not the PC''s comfort: a final measurement measures
+  the final bytes, and a row read by its clock is not put under a load that decides it. Both times the corrected plan
+  was slower and right, and both times somebody else''s sentence found it - an order that is easy to carry out literally
+  is still to be held against what it is for.'
+rules: []
+source:
+- docs/SWARM_BRIEF.md (the owner's orders of 2026-12-06 13:38 and 14:16)
+- DECISIONS.md D-435, D-437, D-441
+- swarm/INBOX/COORDINATOR.md 2026-12-06T15:40:22 and 15:48:19 (CHECKER-B)
+- knowledge/cases (CASE-154)
+test:
+  owner: COORDINATOR
+  kind: process
+  target: 'the order of the end: the last move, a candidate''s judgement, the tests'' pass, the holdout'
+  given: an order to run everything at once
+  expect: the holdout starts on the final tree; beside judged clock rows no test run of any chat stands until the
+    checker says the rows with numbers are through
+  implemented_in: the coordinator's lines of 2026-12-06 14:25 and 15:44; tmp/coordinator/c710/lanes.py (--lanes-under-a-run)
+  status: partial
+  note: a rule of work; the job tool has no bound on what runs beside a judged run outside the holdout since D-436

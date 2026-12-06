@@ -17,6 +17,13 @@ What the button does, and what it never does:
     process of the ES Python (pcbx.plugin.push) that creates exactly those tracks and vias through KiCad's API,
     as ONE undo step - or says why it will not (then the button is live again: KiCad may only have been busy).
     Parts are never moved that way: the result of `place` and `all` is opened as a file.
+  * Where `place` or `all` stopped because the board has no outline at all (pcbx's exit code 5 with 'no_item': the
+    board itself draws nothing on Edge.Cuts; a slot a part draws there is no outline), a line under the verdict
+    offers "Draw the outline from a size ...". Its box asks for a width and
+    a height in mm and nothing else, says the least size the parts can stand on, and has a process of the ES
+    Python (pcbx.plugin.outline) draw ONE rectangle on Edge.Cuts into a COPY of the project; then the same
+    command is started again on that copy, by the same call as the button's. Cancel draws nothing and starts
+    nothing. Neither the open board nor your board file gets the outline: the result is a file to open.
   * This file itself never changes the open board: of KiCad's API it calls GetBoard() and GetFileName() and
     nothing else. Footprints are never changed through the live editor (hard rule HR-TOOL-03; CASE-021: on
     KiCad 9.0.6 that moved 205 footprints into one group and dropped properties).
@@ -62,15 +69,54 @@ class PcbxAction(pcbnew.ActionPlugin):
             if asked is None:
                 return
             time_limit = asked[0]
-        try:
-            job = launcher.start(action, board_path, time_limit=time_limit)
-        except launcher.LauncherError as error:
-            wx.MessageBox(str(error), TITLE, wx.OK | wx.ICON_ERROR, parent)
-            return
-        except OSError as error:
-            wx.MessageBox("pcbx could not be started: " + str(error), TITLE, wx.OK | wx.ICON_ERROR, parent)
-            return
-        RunWindow(parent, job).Show()
+        job = _start(parent, action, board_path, time_limit)
+        if job is not None:
+            RunWindow(parent, job).Show()
+
+
+def _start(parent, action, board_path, time_limit, **more):
+    """Start a run of pcbx -> its Job, or None after a box has said why it did not start. The ONE call a run is
+    started by: the button's, and the run that follows a drawn outline (RunWindow.run_again, B-373)."""
+    try:
+        return launcher.start(action, board_path, time_limit=time_limit, **more)
+    except launcher.LauncherError as error:
+        wx.MessageBox(str(error), TITLE, wx.OK | wx.ICON_ERROR, parent)
+    except OSError as error:
+        wx.MessageBox("pcbx could not be started: " + str(error), TITLE, wx.OK | wx.ICON_ERROR, parent)
+    return None
+
+
+def _wants_outline(job):
+    """Did this run stop for a board without any outline, so that the window offers to draw one (B-373)? A Job of
+    the launcher says so itself."""
+    wants = getattr(job, "wants_outline", None)
+    return bool(wants()) if callable(wants) else False
+
+
+def _widest(control):
+    """The width in px of the widest line a static text shows now."""
+    return max(control.GetTextExtent(line).GetWidth() for line in control.GetLabel().split("\n"))
+
+
+def _wrap_text(control, sentence, most):
+    """Put `sentence` into a static text, wrapped by wx at blanks so that no line of it is wider than `most` px -
+    the way RunWindow.wrap_status() does it for the status line: wx adds up the letters' widths, a whole line can
+    come out wider; then once more, narrower."""
+    control.SetLabel(sentence)
+    width, tries = most, 0
+    while most > 0 and tries < 5 and _widest(control) > most:
+        control.SetLabel(sentence)
+        control.Wrap(width)
+        width, tries = width - EDGE, tries + 1
+
+
+def _busy(call):
+    """Run `call` with the waiting cursor shown: pcbx reads the board once, a second or two."""
+    wx.BeginBusyCursor()
+    try:
+        return call()
+    finally:
+        wx.EndBusyCursor()
 
 
 def _editor_window():
@@ -137,6 +183,15 @@ class RunWindow(wx.Frame):
         self.report_button.Disable()
         self.push_button.Disable()
         self.push_job = None
+        # B-373: a line of its own under the verdict, shown only where the run stopped for a board without any
+        # outline; the row of buttons below stays as it is
+        self.outline_text = wx.StaticText(panel, label=launcher.OUTLINE_OFFER)
+        self.outline_button = wx.Button(panel, label=launcher.OUTLINE_BUTTON)
+        self.outline_text.Hide()
+        self.outline_button.Hide()
+        offer = wx.BoxSizer(wx.HORIZONTAL)
+        offer.Add(self.outline_text, 1, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
+        offer.Add(self.outline_button, 0, wx.ALIGN_CENTER_VERTICAL)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         for button in (self.folder_button, self.report_button, self.push_button):
             buttons.Add(button, 0, wx.RIGHT, 8)
@@ -146,12 +201,14 @@ class RunWindow(wx.Frame):
         self.buttons = buttons
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(self.status, 0, wx.EXPAND | wx.ALL, EDGE)
+        sizer.Add(offer, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, EDGE)     # takes no room while it is hidden
         sizer.Add(self.text, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, EDGE)
         sizer.Add(buttons, 0, wx.EXPAND | wx.ALL, EDGE)
         panel.SetSizer(sizer)
         self.folder_button.Bind(wx.EVT_BUTTON, lambda _event: _open(self.job.out))
         self.report_button.Bind(wx.EVT_BUTTON, lambda _event: _open(self.job.report_path() or self.job.out))
         self.push_button.Bind(wx.EVT_BUTTON, self.on_push)
+        self.outline_button.Bind(wx.EVT_BUTTON, self.on_outline)
         self.stop_button.Bind(wx.EVT_BUTTON, self.on_stop)
         self.close_button.Bind(wx.EVT_BUTTON, lambda _event: self.Close())
         self.Bind(wx.EVT_CLOSE, self.on_close)
@@ -210,6 +267,7 @@ class RunWindow(wx.Frame):
         if self.GetClientSize().GetWidth() > 0:              # not while the window is minimized
             self.fit_the_buttons()
             self.wrap_status()
+            self.wrap_offer()
 
     def on_timer(self, _event):
         job = self.job
@@ -239,8 +297,57 @@ class RunWindow(wx.Frame):
         self.report_button.SetLabel(launcher.report_label(job.report_path()))   # 'Open check.json' after a check
         self.report_button.Enable(job.report_path() is not None)
         self.push_button.Enable(job.can_push())
+        self.offer_outline(_wants_outline(job))              # B-373: `place` / `all` stopped for a board without one
         self.fit_the_buttons()                               # the button is as wide as its label ...
         self.panel.Layout()                                  # ... and the row is laid out for it
+
+    def offer_room(self):
+        """The width the window gives the line that offers the outline: the status line's room less its button."""
+        return self.status_room() - self.outline_button.GetBestSize().GetWidth() - 8
+
+    def wrap_offer(self):
+        """The line that offers the outline, wrapped to the room beside its button: no word of it is cut."""
+        if self.outline_text.IsShown():
+            lines_before = self.outline_text.GetLabel().count("\n")
+            _wrap_text(self.outline_text, launcher.OUTLINE_OFFER, self.offer_room() - 1)
+            if self.outline_text.GetLabel().count("\n") != lines_before:
+                self.panel.Layout()
+
+    def offer_outline(self, offer):
+        """Show - or take away - the line under the verdict that offers to draw the outline from a size (B-373)."""
+        if bool(offer) == self.outline_button.IsShown():
+            return
+        self.outline_text.Show(bool(offer))
+        self.outline_button.Show(bool(offer))
+        self.wrap_offer()
+        self.panel.Layout()
+
+    def on_outline(self, _event):
+        """'Draw the outline from a size ...': the box asks for the size and has pcbx draw it; with a drawn outline
+        the same command runs again on the copy, in a window of its own. Cancel: nothing was drawn, nothing is
+        started."""
+        dialog = OutlineDialog(self, self.job)
+        try:
+            if dialog.ShowModal() != wx.ID_OK or not dialog.drawn:
+                return
+            drawn = dialog.drawn
+        finally:
+            dialog.Destroy()
+        window = self.run_again(drawn)
+        if window is not None:
+            window.Show()
+
+    def run_again(self, drawn):
+        """Start the run that follows a drawn outline -> its window, not shown yet (None after a box has said why it
+        did not start). The same call as the button's - _start() with this run's own command and time limit - on the
+        COPY that has the outline; the run folder lies beside the user's project, where every run of the button
+        lies."""
+        job = _start(self, self.job.action, drawn["board"], self.job.time_limit, home=self.job.home,
+                     out=launcher.default_out(self.job.board_path, self.job.action), drawn=drawn)
+        if job is None:
+            return None
+        self.offer_outline(False)                            # this run is answered: the new window shows the next
+        return RunWindow(self.GetParent(), job)
 
     def on_push(self, _event):
         question = ("pcbx will create the tracks and vias of this run in the board that is open here, as ONE undo step.\n\n"
@@ -271,6 +378,109 @@ class RunWindow(wx.Frame):
             self.job.cancel()
         self.timer.Stop()
         self.Destroy()
+
+
+class OutlineDialog(wx.Dialog):
+    """Asks for the size of the board outline - a width and a height in mm, nothing else - and has pcbx draw it into
+    a COPY of the project (launcher.outline_draw -> pcbx.plugin.outline, a process of the ES Python).
+
+    `drawn` is None until an outline was drawn, then the answer of pcbx.plugin.outline ('board': the copy's board
+    file). A size pcbx refuses - no positive number, smaller than the parts can stand on - leaves the box open with
+    pcbx's sentence in it. Cancel draws nothing. What the box does is in on_draw() and on_cancel(); they need no
+    shown window. Every text of the box is wrapped to its room and the box is sized to what it holds."""
+
+    ROOM = 560                # px for the texts; more where the row of the fields or of the buttons needs more
+
+    def __init__(self, parent, job, asked=None):
+        super().__init__(parent, title=TITLE + ": the board outline")
+        self.job = job
+        self.drawn = None
+        if asked is None:                                    # the least size and where the rectangle will lie
+            asked = _busy(lambda: launcher.outline_ask(job.board_path, home=job.home))
+        self.asked = asked
+        can_draw = bool(asked.get("can_draw"))
+        self.intro_sentence = launcher.OUTLINE_INTRO + (" " + str(asked["where"]) if asked.get("where") else "")
+        self.bound_sentence = str(asked.get("bound") or "")
+        self.sentence = ""                                   # what the last press on the button was answered
+        if not can_draw:
+            self.sentence = "Nothing can be drawn: " + str(asked.get("why_not") or asked.get("refused")
+                                                            or "pcbx gave no reason")
+        self.intro = wx.StaticText(self, label=self.intro_sentence)
+        self.bound = wx.StaticText(self, label=self.bound_sentence)
+        self.width_label = wx.StaticText(self, label="Width (mm):")
+        self.width_field = wx.TextCtrl(self, size=(110, -1))
+        self.height_label = wx.StaticText(self, label="Height (mm):")
+        self.height_field = wx.TextCtrl(self, size=(110, -1))
+        self.message = wx.StaticText(self, label=self.sentence)
+        self.draw_button = wx.Button(self, wx.ID_OK, "Draw it and run " + job.action + " again")
+        self.cancel_button = wx.Button(self, wx.ID_CANCEL, "Cancel")
+        for control in (self.width_field, self.height_field, self.draw_button):
+            control.Enable(can_draw)
+        self.field_row = wx.BoxSizer(wx.HORIZONTAL)
+        self.field_row.Add(self.width_label, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 4)
+        self.field_row.Add(self.width_field, 0, wx.RIGHT, 16)
+        self.field_row.Add(self.height_label, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 4)
+        self.field_row.Add(self.height_field, 0)
+        self.button_row = wx.BoxSizer(wx.HORIZONTAL)
+        self.button_row.AddStretchSpacer()
+        self.button_row.Add(self.draw_button, 0, wx.RIGHT, 8)
+        self.button_row.Add(self.cancel_button, 0)
+        box = wx.BoxSizer(wx.VERTICAL)
+        box.Add(self.intro, 0, wx.ALL, EDGE)
+        box.Add(self.bound, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, EDGE)
+        box.Add(self.field_row, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, EDGE)
+        box.Add(self.message, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, EDGE)
+        box.Add(self.button_row, 0, wx.EXPAND | wx.ALL, EDGE)
+        self.SetSizer(box)
+        self.draw_button.Bind(wx.EVT_BUTTON, self.on_draw)
+        self.cancel_button.Bind(wx.EVT_BUTTON, self.on_cancel)
+        self.Bind(wx.EVT_CLOSE, self.on_cancel)
+        if can_draw:
+            self.draw_button.SetDefault()
+        self.lay_out()
+
+    def text_room(self):
+        """The width the box gives its texts: ROOM px, more where the row of its fields or of its buttons needs more
+        (a larger text scale)."""
+        return max(self.ROOM, self.field_row.GetMinSize().GetWidth(), self.button_row.GetMinSize().GetWidth())
+
+    def lay_out(self):
+        """Wrap the box's three texts to its room and size the box to what it holds: no text is cut at its edge."""
+        room = self.text_room()
+        for control, sentence in ((self.intro, self.intro_sentence), (self.bound, self.bound_sentence),
+                                  (self.message, self.sentence)):
+            _wrap_text(control, sentence, room)
+        self.Layout()
+        self.Fit()
+
+    def say(self, sentence):
+        """Show `sentence` above the buttons - all of it."""
+        self.sentence = sentence
+        self.lay_out()
+
+    def on_draw(self, _event):
+        """The press on 'Draw it ...': pcbx reads the size as it was typed and draws the outline into a COPY of the
+        project - or says why not, and the box stays open for another size."""
+        answer = _busy(lambda: launcher.outline_draw(self.job.board_path, self.width_field.GetValue(),
+                                                     self.height_field.GetValue(), home=self.job.home))
+        if not answer.get("drawn"):
+            self.say("Not drawn: " + str(answer.get("refused") or "pcbx gave no reason (exit code "
+                                         + str(answer.get("exit_code")) + ")"))
+            return
+        self.drawn = answer
+        self.leave(wx.ID_OK)
+
+    def on_cancel(self, _event):
+        """Cancel, or the box closed: nothing is drawn and nothing is started."""
+        self.drawn = None
+        self.leave(wx.ID_CANCEL)
+
+    def leave(self, code):
+        """End the box with `code` - as a modal box ends, and for a box that was never shown: its return code."""
+        if self.IsModal():
+            self.EndModal(code)
+        else:
+            self.SetReturnCode(code)
 
 
 def _open(path):

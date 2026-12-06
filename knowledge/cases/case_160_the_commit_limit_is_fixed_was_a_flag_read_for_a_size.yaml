@@ -1,0 +1,34 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-160
+title: '''The commit limit is fixed'' was a flag read for a size and an hour of readings without load: the page file
+  grew the minute it was needed'
+when: '2026-12-06'
+board: ''
+failure: 'The owner ordered the memory gate away: start every job whatever the free RAM, Windows will use the page
+  file. A checker read Windows'' flag ''the page file is not managed by Windows'' as ''the commit limit is fixed at
+  32.7 GB'', and the coordinator had read 32.7 GB at every look for an hour - an hour in which nothing asked for more.
+  On that the coordinator kept one condition in the gate (commit), planned the judged rows by it, wrote it into a
+  decision, into the tool''s comment and into a line to the owner. Fifty minutes later, with nine jobs at once, the
+  limit stood at 36.3, 37.3 and 40.2 GB.'
+fix: 'D-442 and D-443: the fact corrected the minute it was measured, to the owner and to all six chats; on the second
+  look of another agent (K-521) the condition went back to the floor the gate always had - commit free at least 1.0
+  GB, the job''s size not added. What bounds the judged sides is the six cores and the RAM, and that was measured:
+  six sides fill six cores.'
+lesson: 'A number that has not moved is not a number that cannot move: a limit is known only from a reading taken
+  while something pushed against it. A fact passed on from another chat''s line is that chat''s inference until it
+  is measured - and the owner''s own sentence about his PC had been right.'
+rules: []
+source:
+- docs/SWARM_BRIEF.md (the owner's order of 2026-12-06 14:08)
+- DECISIONS.md D-436, D-438, D-442
+- swarm/INBOX/COORDINATOR.md 2026-12-06T14:32:15 and 15:40:22 (CHECKER-B)
+test:
+  owner: COORDINATOR
+  kind: unit
+  target: tools/swarm.py (`start_gate` under the gate rule `k701`)
+  given: the rule `k701`, no judged run of the holdout, RAM free 100 MB
+  expect: a job starts whatever RAM is free while commit free is at least 1.0 GB, its own --max-mb not added; under
+    the run whose label names K-701 the gate is as it was
+  implemented_in: tests/test_rules_and_knowledge.py (SwarmProtocol.test_the_gate_rule_k701_starts_every_job_at_once_and_keeps_the_gate_for_the_holdout)
+  status: implemented
+  note: 'the second look of the change: results/verify/K-521.md (CHECKER-V2)'

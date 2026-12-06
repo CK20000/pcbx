@@ -215,6 +215,91 @@ def outline_from(polygons: Sequence[Polygon]) -> Optional[Polygon]:
     return result
 
 
+# How many open ends `read_outline` compares pair by pair for the gap it names (ASSUMED: a drawing with more loose
+# ends than this gets the nearest pair of its first ends; the answer "not_closed" does not depend on it).
+OPEN_ENDS_ASKED = 400
+
+
+def read_outline(lines: Sequence[Sequence[Pt]], tolerance: float = 0.01) -> dict:
+    """Is there ONE closed board outline in these Edge.Cuts lines (task B-372: `pcbx place` and `pcbx all` place no
+    part without one)? The loops are `chain_loops`' own - the same lattice of `tolerance`, the same faces -, so the
+    answer is "one" exactly where `outline_from` gives the board's shape and drops no loop for it.
+    -> {"found", "detail", "items", "loops"} and, for "not_closed", "gap_mm":
+
+      "one"            one closed loop that lies in no other: loops inside it are its cut-outs, loose lines beside it
+                       are left out as they are today
+      "no_item"        nothing is drawn on Edge.Cuts
+      "not_closed"     no loop closes: "gap_mm" = {"from": [x, y], "to": [x, y], "length": mm} names the two open
+                       ends that lie nearest to each other, as the file has them
+      "several_loops"  two or more closed loops none of which lies in another (`outline_from` takes the largest for
+                       the board and drops the others without a word)
+      "no_area"        what is drawn closes and holds no area (a rectangle of no height, a circle of no radius)
+
+    "items" counts the lines given - one per drawing on Edge.Cuts -, "loops" the closed loops that lie in no other;
+    "detail" is one sentence for the user, in mm."""
+    items = len(lines)
+    if not items:
+        return {"found": "no_item", "detail": "there is no item on Edge.Cuts", "items": 0, "loops": 0}
+
+    def size(loop) -> str:
+        x0, y0, x1, y1 = loop.bounds
+        return f"{x1 - x0:.3f} x {y1 - y0:.3f} mm"
+
+    filled = sorted((Polygon(face.exterior) for face in chain_loops(lines, tolerance)), key=lambda p: p.area, reverse=True)
+    outer: List[Polygon] = []
+    for loop in filled:
+        point = loop.representative_point()
+        if not any(other.contains(point) for other in outer):
+            outer.append(loop)
+    if len(outer) == 1:
+        inside = len(filled) - 1
+        detail = f"one closed outline of {size(outer[0])}"
+        if inside:
+            detail += f", {inside} closed loop{'s' if inside != 1 else ''} inside it"
+        return {"found": "one", "detail": detail, "items": items, "loops": 1}
+    if outer:
+        named = ", ".join(f"{size(loop)} at ({loop.bounds[0]:.3f}, {loop.bounds[1]:.3f})" for loop in outer[:4])
+        detail = (f"{len(outer)} closed loops on Edge.Cuts lie beside each other, none inside another: {named}"
+                  + (" ..." if len(outer) > 4 else ""))
+        return {"found": "several_loops", "detail": detail, "items": items, "loops": len(outer)}
+
+    # no loop closes: the ends no other line meets on the lattice (a line that closes on itself has none)
+    ends: dict = {}
+    for index, line in enumerate(lines):
+        if len(line) < 2:
+            continue
+        first, last = line[0], line[-1]
+        keys = [(round(x / tolerance), round(y / tolerance)) for x, y in (first, last)]
+        if keys[0] == keys[1]:
+            continue
+        for key, point in zip(keys, (first, last)):
+            ends.setdefault(key, []).append((index, (float(point[0]), float(point[1]))))
+    open_ends = sorted(met[0] for met in ends.values() if len(met) == 1)
+    if not open_ends:
+        detail = f"what is drawn on Edge.Cuts ({items} item{'s' if items != 1 else ''}) closes and holds no area"
+        return {"found": "no_area", "detail": detail, "items": items, "loops": 0}
+    best = None
+    asked = open_ends[:OPEN_ENDS_ASKED]
+    for position, (line_a, a) in enumerate(asked):
+        for line_b, b in asked[position + 1:]:
+            rank = (line_a == line_b, math.hypot(a[0] - b[0], a[1] - b[1]))      # the two ends of ONE line only where
+            if best is None or rank < best[0]:                                   # no pair of two lines is there
+                best = (rank, a, b)
+    if best is None:                                    # one open end alone: the nearest end of another line
+        line_a, a = open_ends[0]
+        others = [point for met in ends.values() for index, point in met if index != line_a] or [a]
+        b = min(others, key=lambda point: math.hypot(a[0] - point[0], a[1] - point[1]))
+        best = ((False, 0.0), a, b)
+    _rank, a, b = best
+    length = math.hypot(a[0] - b[0], a[1] - b[1])
+    detail = (f"the outline on Edge.Cuts does not close: it is open between ({a[0]:.4f}, {a[1]:.4f}) and "
+              f"({b[0]:.4f}, {b[1]:.4f}) mm, a gap of {length:.4f} mm")
+    if len(open_ends) > 2:
+        detail += f" ({len(open_ends)} ends are open, these two are the nearest)"
+    gap = {"from": [round(a[0], 6), round(a[1], 6)], "to": [round(b[0], 6), round(b[1], 6)], "length": round(length, 6)}
+    return {"found": "not_closed", "detail": detail, "items": items, "loops": 0, "gap_mm": gap}
+
+
 def polygon_from_ring(points: Sequence[Pt]):
     """A valid polygon from a KiCad point list. KiCad stores filled zone areas 'fractured' (holes joined to the
     outline by zero-width slits); buffer(0) turns such a ring into a polygon with real holes."""

@@ -17,6 +17,16 @@ What is measured, on benchmark route inputs (the human placement, all copper rem
   * ACCEPTANCE_NOTES N-018 in the run frame: where KiCad's report is cut at 499 items the count of the copper stands.
 
 The slow test runs every tier 1 route row with its limit of 600 s.
+
+THE SWITCH SOME OF THESE TESTS STAND ON (B-377): L-702, the second router (B-352, pcbx.route.backends._second; kept
+since 2026-12-06, D-439). In force, the command asks a second run of the stage for its board behind every end of the
+own router on a board of two copper layers that has an open connection or a via - a process of its own (`--backend
+best`), which nothing a test has patched reaches - and this run's judge is asked about that board once more (work
+"gate_second") where it is the better one; accepted, IT is the result, with the second run's facts. The tests that put
+a fault into the own router's run or read what its settling did (two judgements, the checkpoint, what was taken off,
+the copper to the byte) therefore run THE OWN ROUTER ALONE: `Route.route(..., alone=True)` takes L-702 out for that
+run, and each says so and reads it from run.json. The runs as the engine has it are the tier 1 rows; the fall back to
+a checkpoint WITH the second router's asking is pcbx.tests.test_route_look's.
 """
 from __future__ import annotations
 
@@ -92,17 +102,47 @@ def rows_of(path: Path) -> list:
         return list(csv.DictReader(handle))
 
 
+SECOND_ROUTER = "L-702"                                      # B-352's switch: a second router's run behind the own router's end
+
+
+def own_router_alone() -> dict:
+    """The environment of a run WITHOUT L-702 where the engine keeps it: the improvements file in force less that id in
+    `kept`, as a scratch file (pcbx.improve reads PCBX_IMPROVEMENTS_FILE), and PCBX_TRY without it. What else is kept or
+    tried, and every override, stays."""
+    import yaml
+    from pcbx import improve
+    in_force_now = improve._path()
+    state = (yaml.safe_load(in_force_now.read_text(encoding="utf-8")) or {}) if in_force_now.is_file() else {}
+    state["kept"] = [change for change in state.get("kept") or [] if str(change) != SECOND_ROUTER]
+    target = TMP / "improvements" / "own_router_alone.yaml"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(yaml.safe_dump(state, sort_keys=False), encoding="utf-8")
+    tried = [part.strip() for part in os.environ.get("PCBX_TRY", "").split(",") if part.strip() and part.strip() != SECOND_ROUTER]
+    return {improve.ENV_FILE: str(target), "PCBX_TRY": ",".join(tried)}
+
+
 class Route(unittest.TestCase):
-    def route(self, name: str, *extra, out: str = "") -> tuple:
+    def route(self, name: str, *extra, out: str = "", alone: bool = False) -> tuple:
+        """`pcbx route` on a route row of the bench. `alone`: THE OWN ROUTER ALONE - L-702 is taken out for this run
+        (`own_router_alone`), whatever the engine keeps; the module's text says which tests ask for it and why."""
         source = source_of(name)
         folder = TMP / (out or f"{name}_{uuid.uuid4().hex[:6]}")
         before = sha_of_folder(source.parent)
         started = time.time()
-        code, stdout, stderr = run_command(["route", source, "--out", folder, *extra])
+        if alone:
+            with mock.patch.dict(os.environ, own_router_alone()):
+                code, stdout, stderr = run_command(["route", source, "--out", folder, *extra])
+        else:
+            code, stdout, stderr = run_command(["route", source, "--out", folder, *extra])
         seconds = time.time() - started
         self.assertEqual(sha_of_folder(source.parent), before, f"{name}: the input changed (HR-OUT-01)")
         run = json.loads((folder / "run.json").read_text(encoding="utf-8")) if (folder / "run.json").is_file() else {}
         return code, folder, run, stdout + stderr, seconds
+
+    def own_router_was_alone(self, run: dict) -> None:
+        """A run asked for with `alone`: L-702 was not in force in it and it says nothing of a second run."""
+        self.assertNotIn(SECOND_ROUTER, run["improvements"]["kept"] + run["improvements"]["trying"])
+        self.assertNotIn("second_router", run)
 
     def check_folder(self, name: str, code: int, folder: Path, run: dict, said: str) -> list:
         """What every finished route run has (exit code 0 or 1). -> the rows of open_nets.csv"""
@@ -177,7 +217,11 @@ class Route(unittest.TestCase):
 
     # ------------------------------------------------------------------ whole runs
     def test_a_board_is_routed_judged_and_published_and_the_same_input_gives_the_same_board(self):
-        code, folder, run, said, _seconds = self.route("synth_led_2layer")
+        # THE OWN ROUTER ALONE (L-702 out): two judgements, the checkpoint and the copper to the byte are the own
+        # router's. In the kept state they are the result on this board only while the second router's board is not the
+        # better one - measured 2026-12-06: 0 open and 4 vias against 0 and 4, a tie
+        code, folder, run, said, _seconds = self.route("synth_led_2layer", alone=True)
+        self.own_router_was_alone(run)
         rows = self.check_folder("synth_led_2layer", code, folder, run, said)
         self.assertEqual((code, run["connections_total"], run["connections_open"], run["nets_open"], rows), (0, 9, 0, [], []))
         self.assertEqual((run["backend"], run["seed"]), ("own", 0))
@@ -193,7 +237,7 @@ class Route(unittest.TestCase):
         board = Board.load(folder / "synth_led_2layer.kicad_pcb")
         self.assertTrue(all(zone.is_filled for zone in board.copper_zones))          # published as KiCad filled it
         self.assertGreater(run["teardrop_flags"], 0)
-        again_code, again_folder, again, _said, _seconds = self.route("synth_led_2layer")
+        again_code, again_folder, again, _said, _seconds = self.route("synth_led_2layer", alone=True)
         self.assertEqual(again_code, 0)
         self.assertEqual((again_folder / "synth_led_2layer.kicad_pcb").read_bytes(), (folder / "synth_led_2layer.kicad_pcb").read_bytes())
         self.assertEqual(again["new_items"], run["new_items"])
@@ -285,8 +329,12 @@ class Route(unittest.TestCase):
         cell of the fields (test_route_core: grid_step). The second is measured here: the stage reads what the process
         holds, and above its limit - set to 1 MB through the environment for this test - it lays no copper, settles
         and publishes. Every open connection has its row: exit code 1, a result, not a PC without memory."""
+        # THE OWN ROUTER ALONE (L-702 out): the limit is this stage's, and what is read is that IT lays nothing. A second
+        # run inherits the limit and its own stage stops as well, but its external routers are still handed their least
+        # time (pcbx.route.run._through_backend: 30 s) - what they would bring is not this test's
         with mock.patch.dict(os.environ, {"PCBX_MEMORY_LIMIT_MB": "1"}):
-            code, folder, run, said, _seconds = self.route("pw_test2")
+            code, folder, run, said, _seconds = self.route("pw_test2", alone=True)
+        self.own_router_was_alone(run)
         rows = self.check_folder("pw_test2", code, folder, run, said)
         self.assertEqual((code, run["connections_total"], run["connections_open"]), (1, 8, 8))
         self.assertEqual(run["new_items"], {"tracks": [], "vias": [], "zones": []})
@@ -314,8 +362,12 @@ class Route(unittest.TestCase):
             return {**verdict, "ok": False, "breaks": [{"rule": "HR-TEST", "detail": "refused on purpose by the test", "findings": 1,
                                                         "items": ["refused on purpose"], "nets": [], "uuids": [], "parts": []}]}
 
+        # THE OWN ROUTER ALONE (L-702 out): the askings of the judge are counted below, and with L-702 in force the
+        # second router's board - laid by a process this judge does not reach, with nothing open - is one more, refused
+        # like the rest. pcbx.tests.test_route_look reads that case as the engine has it, with the look
         with mock.patch.object(Run, "judge", judge), mock.patch("pcbx.route.run.SETTLE_ROUNDS", 1):
-            code, folder, run, said, _seconds = self.route("synth_led_2layer")
+            code, folder, run, said, _seconds = self.route("synth_led_2layer", alone=True)
+        self.own_router_was_alone(run)
         rows = self.check_folder("synth_led_2layer", code, folder, run, said)       # the gate of run.json is ok: the real verdict
         self.assertEqual(asked[0], True)
         self.assertEqual(len(asked), 2)                                              # the checkpoint and the end: nobody can be blamed for
@@ -968,8 +1020,11 @@ class Route(unittest.TestCase):
                 return router.parameters(net)["widths"] if not entry else [float(entry["width_mm"][layer]) for layer in router.layers]
             return [float(rules_module.width_for(router.rules_json, net, layer, amps)) for layer in router.layers]
 
+        # THE OWN ROUTER ALONE (L-702 out): the narrow stubs are patched into this process only - a second run would lay
+        # the board without them, and its board, with nothing open, would be the result
         with mock.patch("pcbx.route.power._widths", narrow):
-            code, folder, run, said, _seconds = self.route("synth_led_2layer")
+            code, folder, run, said, _seconds = self.route("synth_led_2layer", alone=True)
+        self.own_router_was_alone(run)
         rows = self.check_folder("synth_led_2layer", code, folder, run, said)
         self.assertEqual(code, 1)
         self.assertGreaterEqual(run["settle_rounds"], 2)
@@ -1019,8 +1074,10 @@ class Route(unittest.TestCase):
                                                   for kind in ("tracks", "vias")}}
 
             started = time.time()
+            # THE OWN ROUTER ALONE (L-702 out): what was taken off and by whom is read from the own router's run
             with mock.patch.object(Run, "judge", judge), mock.patch("pcbx.route.backends._adopt.salvage", salvage):
-                code, folder, run, said, _seconds = self.route("synth_led_2layer", *extra)
+                code, folder, run, said, _seconds = self.route("synth_led_2layer", *extra, alone=True)
+            self.own_router_was_alone(run)
             self.check_folder("synth_led_2layer", code, folder, run, said)
             self.assertEqual(len(calls), 1, said[-600:])
             given = calls[0]["arguments"]

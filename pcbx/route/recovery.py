@@ -27,6 +27,10 @@ from . import ripup as ripup_module
 APPLIED_HERE = ("rip_up_reroute", "reroute_hemming_net", "neck_down")
 NOT_A_FIX = ("leave_open_and_log", "leave_rest_and_log", "stop_and_report", "self_test")
 NECK_LENGTH_MM = 2.0
+# task B-367, behind pcbx.improve.on("L-763") (off by default): the nets a routing backend left open are asked once,
+# plainly, before the retry list takes anything up (`_ask_first`)
+ASK_FIRST = "L-763"
+LEFT_BY_A_BACKEND = "no path: left open by the backend"    # what pcbx.route.run._through_backend says of such a net
 
 
 class RecoveryError(ValueError):
@@ -143,13 +147,18 @@ def neck_down(router, net: str) -> dict:
 def recover(router, base, nets: Optional[Sequence[str]] = None, run=None, time_left: Optional[Callable[[], float]] = None,
             stage: str = "route") -> dict:
     """The nets that are still open, again: a plain retry (other nets have moved), a neck at the pads, rip-up of what
-    lies across the way. `retry_passes_at_end` passes (recovery.yaml). -> {"tried", "closed", "necks", "ripped", "tries"}"""
+    lies across the way. `retry_passes_at_end` passes (recovery.yaml). -> {"tried", "closed", "necks", "ripped", "tries"}
+    B-367 (L-763, off by default): nets that have only a backend's sentence are asked once before the passes (`_ask_first`)
+    and not asked again in them while no rip-up has been kept since."""
     limits = recipes()["limits"]
     passes = int(limits.get("retry_passes_at_end", 2))
     per_net = int(limits.get("rip_ups_per_net_max", 3))
     depth = int(limits.get("rip_up_depth_max", 6))
     summary = {"tried": [], "closed": [], "necks": 0, "ripped": [], "tries": {}}
     rips: Dict[str, int] = {}
+    asked = _ask_first(router, nets, summary, time_left, run)    # B-367 (L-763): {} unless a backend left nets open
+    if asked is None:
+        return summary                                     # the clock ended the asking
     for _pass in range(passes):
         waiting = [net for net, result in router.results.items() if result.get("open") and (nets is None or net in nets)]
         if not waiting:
@@ -166,7 +175,12 @@ def recover(router, base, nets: Optional[Sequence[str]] = None, run=None, time_l
             if net not in summary["tried"]:
                 summary["tried"].append(net)
             before = router.results[net]["open"]
-            result = router.route_net(net)                 # 1. again: what was in the way may be gone
+            if asked.get(net) == len(summary["ripped"]):   # B-367 (L-763): asked behind the backend and no rip-up kept since -
+                result = router.results[net]               #    the board has only gained copper: the same question
+            else:
+                result = router.route_net(net)             # 1. again: what was in the way may be gone
+                if net in asked:
+                    asked[net] = len(summary["ripped"])
             if result["open"] and blocker in ("short_of_room", "end_boxed_in"):
                 necked = neck_down(router, net)            # 2. a neck at the pad
                 for track in necked["necks"]:
@@ -189,6 +203,61 @@ def recover(router, base, nets: Optional[Sequence[str]] = None, run=None, time_l
         if not progress:
             break
     return summary
+
+
+def _ask_first(router, nets: Optional[Sequence[str]], summary: dict, time_left: Optional[Callable[[], float]] = None,
+               run=None) -> Optional[Dict[str, int]]:
+    """Task B-367, behind pcbx.improve.on("L-763") (off by default): the nets a routing backend left open are asked ONCE,
+    plainly, short ones first, BEFORE the retry list takes anything up.
+
+    Behind a backend the stage calls `recover` and nothing else (pcbx.route.run): a net the backend left open has its
+    sentence 'left open by the backend' and has never been asked by this router - and `recover` does for each open net
+    at once again -> a neck -> a rip-up, in the order the nets were written down. A first ask takes seconds, a rip-up
+    with its putting back half a minute (video_4layer.route with fastroute, 2026-12-06: 2.6 s and 27 s; in 874 s the list
+    reached 55 of 164 nets, took 25 of its 26 rip-ups back and never asked 109 nets, 77 of whose 235 connections had
+    both ends free). With the own backend this does not arise: Router.route_all has asked every net, short ones first,
+    before the list starts - there no net has the backend's sentence, the switch is not asked and nothing is different.
+
+    The order is that of Router.route_all (the span of the pads, then the name). What is asked here is counted as a
+    try of the net and stands in summary["tried"] / ["closed"]. In the passes such a net is not asked 'again' while
+    no rip-up has been kept since its last ask: until then the board has only gained copper and the question is the
+    same; its neck and its rip-up come as ever.
+    -> {net: how many rip-ups were kept when it was last asked} ({} where nothing was asked); None when the clock ended
+    the asking."""
+    first = [net for net, result in router.results.items() if result.get("open") and (nets is None or net in nets)
+             and str((result.get("reasons") or [""])[0]).startswith(LEFT_BY_A_BACKEND)]
+    if not first:
+        return {}
+    from .. import improve
+    if not improve.on(ASK_FIRST):
+        return {}
+    pads = router.board.net_pads()
+
+    def span(net: str) -> float:
+        xs = [pad.pos[0] for pad in pads.get(net, [])]
+        ys = [pad.pos[1] for pad in pads.get(net, [])]
+        return (max(xs) - min(xs)) + (max(ys) - min(ys)) if xs else 0.0
+
+    asked: Dict[str, int] = {}
+    closed = 0
+    for net in sorted(first, key=lambda name: (span(name), name)):
+        if time_left is not None and time_left() <= 0:
+            asked = None
+            break
+        summary["tries"][net] = summary["tries"].get(net, 0) + 1
+        if net not in summary["tried"]:
+            summary["tried"].append(net)
+        result = router.route_net(net)
+        asked[net] = len(summary["ripped"])
+        if not result["open"]:
+            summary["closed"].append(net)
+            closed += 1
+    if run is not None and hasattr(run, "log"):
+        reached = len(first) if asked is not None else sum(1 for net in first if net in summary["tried"])
+        run.log(f"retry list: {reached} of the {len(first)} nets the backend left open were asked once, short ones first, before "
+                f"anything is taken up ({ASK_FIRST}): {closed} joined"
+                + ("" if asked is not None else " - the clock ended the asking"))
+    return asked
 
 
 # --------------------------------------------------------------------------------------------- open_nets.csv

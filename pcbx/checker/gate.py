@@ -63,6 +63,11 @@ How a rule is judged (knowledge/hard_rules.yaml `judged_on`, blame policy):
                  compared with KiCad's fill of the result without the run's copper of other nets at the zone
                  (N-023o). One defect, one rule: a neck of a supply region that HR-SI-08 (5) names, or finds
                  as narrow on the input, is not judged a second time.
+                 HR-MFG-03 reads the profile's `via_in_pad` (ACCEPTANCE_NOTES N-029): false - no new via with its
+                 hole on an SMD pad; true - any; "tabs" - only a via of the pad's own net in a pad that is a tab
+                 on its own pour (checks_misc.tab_pad: smaller side at least `tab_min_side_mm`, 3.0 mm, and at
+                 least 0.9 of the pad in zone fill of its own net on its layer, on the fill of the result). Any
+                 other word is an error of the profile (profile_of), not 'true'.
     moved_parts  HR-SI-05, HR-PWR-03: only footprints the run placed or moved.
 Findings on copper and parts that were in the input already are "inherited".
 
@@ -192,13 +197,34 @@ def changes(before_board, after_board) -> dict:
     return out
 
 
+PROFILE_KEYS_BESIDE = ("tab_min_side_mm",)       # what a profile may say beside the design minima of the frozen file
+
+
+def _profile_words(values: Mapping) -> None:
+    """The words of a profile that are no plain number (ACCEPTANCE_NOTES N-029): `via_in_pad` is false, true or
+    "tabs", `tab_min_side_mm` a length above 0. Anything else is refused here, WITH THE PROFILE - a word nobody knows
+    was once read as true, and a run that laid no via would never have shown it."""
+    from . import checks_misc
+    checks_misc.via_in_pad_of(values)
+    checks_misc.tab_min_side_of(values)
+
+
 def profile_of(profile) -> Tuple[str, dict]:
     """(name, design minima) of the manufacturing profile a board is judged under:
       None                 the default profile of the frozen knowledge/preferences.yaml (jlcpcb)
       a profile name       of that file
       a profile.json       of the judge inputs (path or its content): the owner's profile for the board
                            (pcbx.checker.judge.profile_document - e.g. the H743 with via_in_pad true)
-      another mapping      values laid over the default profile ({"via_in_pad": True})"""
+      another mapping      values laid over the default profile ({"via_in_pad": True})
+    `via_in_pad` is false, true or "tabs" (ACCEPTANCE_NOTES N-029: a via of the run in an SMD pad that is a tab on
+    its own pour - rule_mfg_03, checks_misc.tab_pad; `tab_min_side_mm` beside it replaces the 3.0 mm of that
+    measure). ANY OTHER WORD IS AN ERROR OF THE PROFILE (CheckerError), whether or not the run laid a via."""
+    name, values = _profile_as_given(profile)
+    _profile_words(values)
+    return name, values
+
+
+def _profile_as_given(profile) -> Tuple[str, dict]:
     import json as json_module
     profiles = limits.pref("manufacturing", "profiles")
     default = limits.pref("manufacturing", "default_profile")
@@ -215,13 +241,16 @@ def profile_of(profile) -> Tuple[str, dict]:
                                f"{', '.join(profiles)})")
         return profile, dict(profiles[profile]["design_min"])
     if isinstance(profile, Mapping):
+        _profile_words(profile)                      # as written: 0 is no word for false, though it equals it
         base = str(profile.get("profile") or profile.get("base") or default)
         values = dict(profiles[base if base in profiles else default]["design_min"])
         if isinstance(profile.get("design_min"), Mapping):
+            _profile_words(profile["design_min"])
             changed = {key: value for key, value in profile["design_min"].items() if values.get(key) != value}
             values.update(profile["design_min"])
         else:
-            changed = {key: value for key, value in profile.items() if key in values and values[key] != value}
+            changed = {key: value for key, value in profile.items()
+                       if (key in values or key in PROFILE_KEYS_BESIDE) and values.get(key) != value}
             values.update(changed)
         name = base + "".join(f" + {key}: {str(value).lower() if isinstance(value, bool) else value}"
                               for key, value in sorted(changed.items()))
@@ -2357,24 +2386,67 @@ def rule_mfg_02(state: _State) -> None:
 
 
 def rule_mfg_03(state: _State) -> None:
+    """HR-MFG-03 by the profile's `via_in_pad` (checks_misc.via_in_pad_of; another word was refused with the
+    profile): true - every via in a pad is allowed; false - a new via with its hole on an SMD pad is a finding;
+    "tabs" (ACCEPTANCE_NOTES N-029, D-413) - such a via is no finding when it is of the pad's own net and the pad is
+    a tab on its own pour (checks_misc.tab_pad on the fill of the RESULT, with the profile's `tab_min_side_mm` or
+    3.0 mm): every other one is a finding as under false, and says what its pad lacks."""
     rule = "HR-MFG-03"
     from . import checks_misc
     if not state.vias:
         state.not_applicable(rule, "no new via")
         return
-    if state.profile.get("via_in_pad"):
+    allowed = checks_misc.via_in_pad_of(state.profile)
+    if allowed is True:
         state.passed(rule, f"the profile {state.profile_name} allows vias in pads")
         return
-    findings = []
+    tabs = allowed == "tabs"
+    board, min_side = state.after.board, checks_misc.tab_min_side_of(state.profile)
+    the_tabs = {id(pad) for pad in checks_misc.tab_pads(board, min_side)} if tabs else set()
+    fills: Dict[str, dict] = {}
+
+    def lacks(pad, via) -> str:
+        """What keeps `pad` from being a tab for `via`: the three conditions of N-029 in their order."""
+        if pad.net != via.net:
+            return f"the pad is of {pad.net}" if pad.net else "the pad has no net"
+        side = min(pad.w, pad.h)
+        if side < min_side - 1e-9:
+            return f"the pad's smaller side is {side:g} mm, a tab has {min_side:g} mm or more"
+        if pad.net not in fills:
+            fills[pad.net] = checks_misc.net_fill(board, pad.net)
+        share = math.floor(checks_misc.pad_in_fill(pad, fills[pad.net]) * 100.0 + 1e-6) / 100.0     # never rounded up
+        return (f"{share:.2f} of the pad lies in zone fill of its own net, a tab has "
+                f"{checks_misc.TAB_IN_FILL:g} or more")
+
+    findings, in_tabs = [], 0
     for entry in checks_misc.vias_in_pads(state.after, with_vias=True):
+        via = entry["via"]
         said = f"{entry['net']} at {_at(*entry['at'])} in pad {entry['pad']}"
-        if str(entry["via"].uuid) in state.via_ids:
-            findings.append(_f(said, net=entry["net"], uuid=entry["via"].uuid))
-        else:
+        if str(via.uuid) not in state.via_ids:
             state.inherit(rule, said + ": via of the input")
-    state.settle(rule, findings, f"new via(s) with the hole on an SMD pad (profile {state.profile_name}: "
-                                 f"via_in_pad false)",
-                 f"{len(state.vias)} new via(s), none with its hole on an SMD pad")
+            continue
+        if tabs:
+            # every SMD pad the hole lies on must be a tab of the via's own net
+            no_tab = [pad for pad in entry["pads"] if not (pad.net == via.net and id(pad) in the_tabs)]
+            if not no_tab:
+                in_tabs += 1
+                continue
+            if no_tab[0].name != entry["pad"]:
+                said += f" and in pad {no_tab[0].name}"
+            said += f" - {lacks(no_tab[0], via)}"
+        findings.append(_f(said, net=entry["net"], uuid=via.uuid))
+    if not tabs:
+        state.settle(rule, findings, f"new via(s) with the hole on an SMD pad (profile {state.profile_name}: "
+                                     f"via_in_pad false)",
+                     f"{len(state.vias)} new via(s), none with its hole on an SMD pad")
+        return
+    refused = (f"new via(s) with the hole on an SMD pad that is no tab on its own pour (profile "
+               f"{state.profile_name}: via_in_pad tabs" + (f"; {in_tabs} more in a tab" if in_tabs else "") + ")")
+    passed = f"{len(state.vias)} new via(s), none with its hole on an SMD pad"      # the words of `false` where no tab
+    if in_tabs:                                                                    # holds a via
+        passed = (f"{len(state.vias)} new via(s): {in_tabs} in a tab on its own pour (profile {state.profile_name}: "
+                  f"via_in_pad tabs), none other with its hole on an SMD pad")
+    state.settle(rule, findings, refused, passed)
 
 
 def rule_mfg_04(state: _State) -> None:

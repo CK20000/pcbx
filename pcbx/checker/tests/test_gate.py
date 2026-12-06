@@ -30,7 +30,9 @@ The gate rejects, each shown here on a board:
                                                the input, the squeezed net stands in `squeezed` and never in `nets`)
     a 0.3 mm via                   HR-MFG-01
     a 3 mm neck of 0.10 mm track   HR-MFG-02
-    a via in a pad                 HR-MFG-03
+    a via in a pad                 HR-MFG-03   (N-029: under `via_in_pad: tabs` a via of the pad's own net may stand
+                                               in an SMD pad that is a tab on its own pour - checks_misc.tab_pad;
+                                               any other word of the profile is an error)
     a fast net on In4              HR-SI-01    (the layer of the H743 without a plane beside it)
     a sense pair laid apart        HR-PWR-02   (constructed on the placement of esc_rev1; laid as a pair it passes)
 and what was in the input already is inherited: reported, never blocking.
@@ -63,7 +65,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
 from pcbx.board import Board                                      # noqa: E402
-from pcbx.checker import CheckerError, checks_current, drc, gate, regress  # noqa: E402
+from pcbx.checker import CheckerError, checks_current, checks_misc, drc, gate, regress  # noqa: E402
 from pcbx.checker import gate as gate_module                      # noqa: E402
 from pcbx.checker.context import Context                          # noqa: E402
 from pcbx.checker.tests.test_checks_current import zone_text      # noqa: E402
@@ -463,10 +465,13 @@ class OtherZonesOfTheInput(unittest.TestCase):
                 self.assertNotIn("to_other_zones_of_the_input_mm2", region)
 
 
-def hand_model(work: Path, name: str, zones, vias=(), tracks=(), currents=None) -> Context:
-    """The G4 board without its routing, with zones whose fills are written by hand (with_fill), as a judged state."""
+def hand_model(work: Path, name: str, zones, vias=(), tracks=(), currents=None, pads=None) -> Context:
+    """The G4 board without its routing, with zones whose fills are written by hand (with_fill), as a judged state.
+    `pads`: {pad name: (width, height)} - the size of a pad as it is written into the board (N-029: a tab)."""
     board = Board.load(G4)
     board.strip_routing()
+    for pad_name, (width, height) in (pads or {}).items():
+        board.pad(pad_name).node.child("size").set_atoms(width, height)
     for net, position in vias:
         board.add_via(net, position, 0.6, 0.3)
     for net, layer, points, width in tracks:
@@ -1560,6 +1565,251 @@ class NewCopper(unittest.TestCase):
         repaired = gate_module.judge(state(*steps, *second, currents=amps), state(*steps, currents=amps))
         self.assertTrue(repaired["ok"], repaired["breaks"])
         self.assertEqual(status(repaired)["HR-PWR-01"], "pass")
+
+
+# ============================================================================================ a via in a tab
+TAB, TAB_AT, TAB_SIZE = "U1.2", (120.0, 93.0), (3.2, 4.0)
+TAB_POUR = zone_text("+3V3", "F.Cu", rect(118.4, 90.0, 121.6, 96.0), "pour_3v3_at_the_tab")
+TAB_WHOLE = rect(118.4, 90.0, 121.6, 96.0)                   # the pad lies in the fill entirely
+TAB_HALF = rect(118.4, 93.0, 121.6, 96.0)                    # the fill ends at the pad's middle
+
+
+def tab_model(work: Path, name: str, vias=(), size=TAB_SIZE, fill=TAB_WHOLE, pour=TAB_POUR) -> Context:
+    """The G4 board without its routing, on fills WRITTEN BY HAND: U1.2 (+3V3 on F.Cu at 120.0 / 93.0; the board has
+    it 1.0 x 1.6 mm) written as a pad of 3.2 x 4.0 mm - 118.4 .. 121.6 by 91.0 .. 95.0, 0.2 mm from U1.1 (GND) and
+    U1.3 (+5V) - under a +3V3 zone on the front (`size` None: the pad as it is; `fill` None: no such zone). The
+    board's own +3V3 plane lies on In2.Cu, under the pad: not the pad's layer."""
+    zones = [with_fill(pour, "F.Cu", fill)] if fill else []
+    return hand_model(work, name, zones, vias=list(vias), pads={TAB: size} if size else None)
+
+
+class AViaInATab(unittest.TestCase):
+    """ACCEPTANCE_NOTES N-029 (D-413, task K-515): the third value of the profile's `via_in_pad`. Under `tabs` a via
+    the run laid may have its hole on an SMD pad when (1) it is of the pad's own net, (2) the pad's smaller side is at
+    least 3.0 mm (`tab_min_side_mm`) and (3) the pad lies to at least 0.9 in zone fill of its own net on its layer.
+    Every other new via with its hole on an SMD pad is a finding of HR-MFG-03 as before; `true` and `false` read as
+    they did; any other word is an error of the profile. ONE measure for the gate and the engine:
+    pcbx.checker.checks_misc.tab_pad."""
+
+    TABS = {"via_in_pad": "tabs"}
+    OWN = [("+3V3", TAB_AT)]                                 # the run's via: of the pad's net, at the pad's centre
+
+    def judged(self, work: Path, name: str, vias, profile=TABS, **how) -> dict:
+        before = tab_model(work, name + "_before", **how)
+        after = tab_model(work, name + "_after", vias=vias, **how)
+        return gate_module.judge(after, before, profile=profile)
+
+    def test_a_via_of_the_pads_net_in_a_tab_passes_under_tabs_and_is_a_finding_under_false(self):
+        with Work() as work:
+            verdict = self.judged(work, "tabs", self.OWN)
+            self.assertEqual(status(verdict)["HR-MFG-03"], "pass")
+            self.assertTrue(verdict["ok"], verdict["breaks"])
+            said = detail(verdict, "HR-MFG-03")
+            self.assertIn("1 new via(s): 1 in a tab on its own pour", said)
+            self.assertIn("via_in_pad tabs", said)
+            self.assertIn("none other with its hole on an SMD pad", said)
+            # the same two boards under the default profile: the via is in a pad, and that is a finding as it was
+            refused = self.judged(work, "false", self.OWN, profile=None)
+            self.assertEqual(broken(refused), ["HR-MFG-03"])
+            self.assertIn("+3V3 at (120.00, 93.00) in pad U1.2", detail(refused, "HR-MFG-03"))
+            self.assertIn("via_in_pad false", detail(refused, "HR-MFG-03"))
+            self.assertEqual(broken(self.judged(work, "said_false", self.OWN, profile={"via_in_pad": False})),
+                             ["HR-MFG-03"])
+            # ... and `true` allows every via in a pad, as it did
+            allowed = self.judged(work, "true", self.OWN, profile={"via_in_pad": True})
+            self.assertEqual(status(allowed)["HR-MFG-03"], "pass")
+            self.assertIn("allows vias in pads", detail(allowed, "HR-MFG-03"))
+
+    def test_a_via_of_another_net_in_a_tab_is_a_finding_under_tabs(self):
+        with Work() as work:
+            verdict = self.judged(work, "other_net", [("GND", TAB_AT)])
+        self.assertIn("HR-MFG-03", broken(verdict))
+        said = detail(verdict, "HR-MFG-03")
+        self.assertIn("1 new via(s) with the hole on an SMD pad that is no tab on its own pour", said)
+        self.assertIn("GND at (120.00, 93.00) in pad U1.2 - the pad is of +3V3", said)
+
+    def test_a_via_in_a_small_pad_that_lies_in_its_own_fill_is_a_finding_under_tabs(self):
+        with Work() as work:
+            verdict = self.judged(work, "small", self.OWN, size=None)        # U1.2 as the board has it: 1.0 x 1.6 mm
+            self.assertEqual(broken(verdict), ["HR-MFG-03"])
+            self.assertIn("+3V3 at (120.00, 93.00) in pad U1.2 - the pad's smaller side is 1 mm, a tab has 3 mm or "
+                          "more", detail(verdict, "HR-MFG-03"))
+            # `tab_min_side_mm` of the profile is the measure: a profile that says 1.0 mm makes this pad a tab, and
+            # one that says 3.5 mm takes the pad of 3.2 x 4.0 mm out
+            fine = dict(self.TABS, tab_min_side_mm=1.0)
+            self.assertEqual(status(self.judged(work, "fine", self.OWN, profile=fine, size=None))["HR-MFG-03"], "pass")
+            coarse = self.judged(work, "coarse", self.OWN, profile=dict(self.TABS, tab_min_side_mm=3.5))
+            self.assertEqual(broken(coarse), ["HR-MFG-03"])
+            self.assertIn("the pad's smaller side is 3.2 mm, a tab has 3.5 mm or more", detail(coarse, "HR-MFG-03"))
+
+    def test_a_via_in_a_large_pad_outside_its_own_fill_is_a_finding_under_tabs(self):
+        with Work() as work:
+            # no zone of its net on its layer at all (the +3V3 plane on In2.Cu lies under the pad: another layer)
+            bare = self.judged(work, "bare", self.OWN, fill=None)
+            self.assertEqual(broken(bare), ["HR-MFG-03"])
+            self.assertIn("in pad U1.2 - 0.00 of the pad lies in zone fill of its own net, a tab has 0.9 or more",
+                          detail(bare, "HR-MFG-03"))
+            # half of it in its fill
+            half = self.judged(work, "half", self.OWN, fill=TAB_HALF)
+            self.assertEqual(broken(half), ["HR-MFG-03"])
+            self.assertIn("in pad U1.2 - 0.50 of the pad lies in zone fill of its own net", detail(half, "HR-MFG-03"))
+            # the fill of ANOTHER net over it is not its own pour
+            foreign = zone_text("+5V", "F.Cu", rect(118.4, 90.0, 121.6, 96.0), "pour_5v_over_the_tab")
+            other = self.judged(work, "foreign", self.OWN, pour=foreign)
+            self.assertIn("HR-MFG-03", broken(other))
+            self.assertIn("in pad U1.2 - 0.00 of the pad lies in zone fill of its own net", detail(other, "HR-MFG-03"))
+
+    def test_under_tabs_the_break_names_only_the_vias_that_stand_in_no_tab(self):
+        in_c2 = ("+3V3", (125.0, 100.0))                                     # the centre of C2.1, 1.0 x 1.3 mm
+        with Work() as work:
+            before = tab_model(work, "two_before")
+            after = tab_model(work, "two_after", vias=self.OWN + [in_c2])
+            verdict = gate_module.judge(after, before, profile=self.TABS)
+        self.assertEqual(broken(verdict), ["HR-MFG-03"])
+        entry = verdict["breaks"][0]
+        self.assertEqual(entry["findings"], 1)
+        self.assertRegex(entry["items"][0], r"^\+3V3 at \(125\.00, 100\.00\) in pad C2\.1 - the pad's smaller side is "
+                                            r"1 mm, a tab has 3 mm or more$")
+        self.assertIn("1 more in a tab", entry["detail"])
+        small = [str(item.uuid) for item in after.board.vias if (item.x, item.y) == in_c2[1]]
+        self.assertEqual((len(small), entry["uuids"]), (1, small))           # what to take off: not the via in the tab
+
+    def test_a_via_of_the_input_in_a_pad_is_inherited_under_tabs_as_it_was(self):
+        in_c2, elsewhere = ("+3V3", (125.0, 100.0)), ("/BOOT0", (145.0, 112.0))
+        with Work() as work:
+            before = tab_model(work, "old_before", vias=[in_c2])
+            after = tab_model(work, "old_after", vias=[in_c2, elsewhere])
+            verdict = gate_module.judge(after, before, profile=self.TABS)
+        self.assertTrue(verdict["ok"], verdict["breaks"])
+        self.assertEqual(status(verdict)["HR-MFG-03"], "pass")
+        self.assertEqual(detail(verdict, "HR-MFG-03"), "1 new via(s), none with its hole on an SMD pad")
+        self.assertTrue(any(entry["rule"] == "HR-MFG-03" and "in pad C2.1: via of the input" in entry["detail"]
+                            for entry in verdict["inherited"]), verdict["inherited"])
+
+    def test_an_unknown_word_is_an_error_of_the_profile(self):
+        before = state()
+        in_pad = state(via("+3V3", (125.0, 100.0)))
+        for word in ("maybe", "true", "false", "Tabs", "tab", "yes", 1, 0, ["tabs"]):
+            with self.assertRaises(CheckerError, msg=repr(word)) as refused:
+                gate_module.judge(in_pad, before, profile={"via_in_pad": word})
+            self.assertIn("via_in_pad", str(refused.exception))
+            # the word is read with the profile: a run that laid no via is refused the same way
+            with self.assertRaises(CheckerError, msg=repr(word)):
+                gate_module.judge(state(), before, profile={"via_in_pad": word})
+            # ... and so is a profile.json that holds it
+            document = {"schema": 1, "profile": "jlcpcb", "design_min": {"via_in_pad": word}}
+            with self.assertRaises(CheckerError, msg=repr(word)):
+                gate_module.profile_of(document)
+        for size in (0, -1.0, "3", True):
+            with self.assertRaises(CheckerError, msg=repr(size)):
+                gate_module.profile_of(dict(self.TABS, tab_min_side_mm=size))
+        # the three values, and how the profile is named with each
+        self.assertEqual(gate_module.profile_of(self.TABS)[0], "jlcpcb + via_in_pad: tabs")
+        self.assertEqual(gate_module.profile_of(self.TABS)[1]["via_in_pad"], "tabs")
+        self.assertEqual(gate_module.profile_of({"via_in_pad": True})[0], "jlcpcb + via_in_pad: true")
+        self.assertEqual(gate_module.profile_of({"via_in_pad": False})[0], "jlcpcb")
+        self.assertEqual(gate_module.profile_of(dict(self.TABS, tab_min_side_mm=4))[1]["tab_min_side_mm"], 4)
+        document = {"schema": 1, "profile": "jlcpcb", "design_min": {"via_in_pad": "tabs", "tab_min_side_mm": 3.5}}
+        self.assertEqual(gate_module.profile_of(document)[1]["tab_min_side_mm"], 3.5)
+
+
+class TabPad(unittest.TestCase):
+    """pcbx.checker.checks_misc.tab_pad / tab_pads / via_in_pad_of (task K-515): the one measure of a tab the gate and
+    the engine share. `tab_pad` is geometry alone - a pad and the fill of its own net by layer; the via's net and the
+    word of the profile are the caller's. `tab_pads` reads the fill the board file holds and asks KiCad nothing."""
+
+    def test_the_two_numbers_are_those_of_the_ruling(self):
+        self.assertEqual((checks_misc.TAB_MIN_SIDE_MM, checks_misc.TAB_IN_FILL), (3.0, 0.9))
+        self.assertEqual(checks_misc.tab_min_side_of(None), 3.0)
+        self.assertEqual(checks_misc.tab_min_side_of({"via_in_pad": "tabs"}), 3.0)
+        self.assertEqual(checks_misc.tab_min_side_of({"tab_min_side_mm": 4}), 4.0)
+        for size in (0, -1.0, "3", True, float("nan"), float("inf")):
+            with self.assertRaises(CheckerError, msg=repr(size)):
+                checks_misc.tab_min_side_of({"tab_min_side_mm": size})
+
+    def test_tab_pads_of_a_board_are_its_large_smd_pads_in_fill_of_their_own_net(self):
+        with Work() as work:
+            board = tab_model(work, "tab").board
+            self.assertEqual([pad.name for pad in checks_misc.tab_pads(board)], ["U1.2"])
+            self.assertIs(checks_misc.tab_pads(board)[0], board.pad("U1.2"))     # the pad itself: names can repeat
+            # as large, without its pour - and in its pour, as small as the board has it
+            self.assertEqual(checks_misc.tab_pads(tab_model(work, "bare", fill=None).board), [])
+            small = tab_model(work, "small", size=None).board
+            self.assertEqual(checks_misc.tab_pads(small), [])
+            self.assertEqual([pad.name for pad in checks_misc.tab_pads(small, min_side_mm=1.0)], ["U1.2"])
+            self.assertEqual(checks_misc.tab_pads(board, min_side_mm=3.5), [])
+            # half of it in the fill: no tab at 0.9, a tab for a caller that asks for 0.5
+            half = tab_model(work, "half", fill=TAB_HALF).board
+            self.assertEqual(checks_misc.tab_pads(half), [])
+            self.assertEqual([pad.name for pad in checks_misc.tab_pads(half, in_fill=0.5)], ["U1.2"])
+            # a part that is not fitted has no tab
+            board.fp("U1").dnp = True
+            self.assertEqual(checks_misc.tab_pads(board), [])
+
+    def test_a_via_that_stands_in_the_tab_takes_nothing_from_it(self):
+        # the pad's copper against the fill, not against what holes leave of it: the twelfth via of a field is
+        # judged on the same pad as the first
+        field = [("+3V3", (119.2 + 0.8 * column, 91.8 + 0.8 * row)) for column in range(3) for row in range(4)]
+        with Work() as work:
+            empty, full = tab_model(work, "empty").board, tab_model(work, "full", vias=field).board
+            self.assertEqual((len(empty.vias), len(full.vias)), (0, 12))
+            for board in (empty, full):
+                pad = board.pad("U1.2")
+                fill = checks_misc.net_fill(board, "+3V3")
+                self.assertEqual(sorted(fill), ["F.Cu"])
+                self.assertTrue(checks_misc.tab_pad(pad, fill))
+                self.assertAlmostEqual(checks_misc.pad_in_fill(pad, fill), 1.0, places=6)
+            self.assertEqual([pad.name for pad in checks_misc.tab_pads(full)], ["U1.2"])
+
+    def test_tab_pad_is_geometry_alone(self):
+        with Work() as work:
+            board = tab_model(work, "geometry", fill=None).board             # no zone on the front: the fill is given
+            pad, small = board.pad("U1.2"), board.pad("C2.1")
+            x0, y0, x1, y1 = pad.polygon().bounds
+            self.assertEqual((round(x0, 3), round(y0, 3), round(x1, 3), round(y1, 3)), (118.4, 91.0, 121.6, 95.0))
+            whole = {"F.Cu": box(x0 - 1.0, y0 - 1.0, x1 + 1.0, y1 + 1.0)}
+            self.assertTrue(checks_misc.tab_pad(pad, whole))
+            self.assertTrue(checks_misc.tab_pad(pad, whole, min_side_mm=3.2))
+            self.assertFalse(checks_misc.tab_pad(pad, whole, min_side_mm=3.21))
+            self.assertFalse(checks_misc.tab_pad(small, {"F.Cu": box(100.0, 80.0, 160.0, 120.0)}))    # 1.0 x 1.3 mm
+            # without fill, with fill on another layer only, with an empty fill: no tab
+            self.assertFalse(checks_misc.tab_pad(pad, {}))
+            self.assertFalse(checks_misc.tab_pad(pad, None))
+            self.assertFalse(checks_misc.tab_pad(pad, {"In2.Cu": whole["F.Cu"]}))
+            self.assertFalse(checks_misc.tab_pad(pad, {"F.Cu": Polygon()}))
+            self.assertFalse(checks_misc.tab_pad(pad, {"F.Cu": None}))
+            # the share: a strip of the pad's whole width outside the fill
+            self.assertAlmostEqual(checks_misc.pad_in_fill(pad, whole), 1.0, places=9)
+            most = {"F.Cu": box(x0, y0, x1, y1 - 0.2)}                       # 0.2 mm of 4.0 outside
+            less = {"F.Cu": box(x0, y0, x1, y1 - 0.8)}                       # 0.8 mm of 4.0 outside
+            self.assertTrue(0.9 < checks_misc.pad_in_fill(pad, most) < 1.0)
+            self.assertTrue(0.7 < checks_misc.pad_in_fill(pad, less) < 0.9)
+            self.assertTrue(checks_misc.tab_pad(pad, most))
+            self.assertFalse(checks_misc.tab_pad(pad, less))
+            self.assertFalse(checks_misc.tab_pad(pad, most, in_fill=0.99))
+            self.assertTrue(checks_misc.tab_pad(pad, less, in_fill=0.7))
+            # a pad with a hole is no tab, and neither is a pad without a net
+            through = board.pad("J1.1")
+            self.assertFalse(through.smd)
+            self.assertFalse(checks_misc.tab_pad(through, {layer: box(90.0, 70.0, 170.0, 130.0)
+                                                           for layer in through.copper_layers}))
+            pad.net = ""
+            self.assertFalse(checks_misc.tab_pad(pad, whole))
+
+    def test_the_word_of_a_profile(self):
+        self.assertIs(checks_misc.via_in_pad_of(None), False)
+        self.assertIs(checks_misc.via_in_pad_of({}), False)
+        self.assertIs(checks_misc.via_in_pad_of({"profile": "jlcpcb"}), False)
+        self.assertIs(checks_misc.via_in_pad_of({"via_in_pad": None}), False)
+        self.assertIs(checks_misc.via_in_pad_of({"via_in_pad": False}), False)
+        self.assertIs(checks_misc.via_in_pad_of({"via_in_pad": True}), True)
+        self.assertEqual(checks_misc.via_in_pad_of({"via_in_pad": "tabs"}), "tabs")
+        for word in ("maybe", "true", "false", "Tabs", "tab", "yes", "", 1, 0, 1.0, ["tabs"], {"tabs": True}):
+            with self.assertRaises(CheckerError, msg=repr(word)) as refused:
+                checks_misc.via_in_pad_of({"via_in_pad": word})
+            self.assertIn("false, true or tabs", str(refused.exception))
+        with self.assertRaises(CheckerError):
+            checks_misc.via_in_pad_of("tabs")                                # a profile is a mapping, not its word
 
 
 # ============================================================================================ the owner's board

@@ -111,7 +111,7 @@ def report(verdict: str, summary: str) -> int:
         "replaced by a stand-in; every process the instrument starts has `KICAD_API_SOCKET` set to a pipe that does not exist; my "
         "boards are not the board of the pass. ONE case uses the client library's real class, told to dial exactly that missing "
         "pipe (section 2, exit 3). The wx window is built in KiCad's own Python (`pcbx.kicad.run_python`, no console window) and "
-        "never shown; `wx.MessageBox` is replaced by a stand-in that answers. No Vector application tool was used.")
+        "never shown; `wx.MessageBox` is replaced by a stand-in that answers. No agent-host application tool was used.")
     add("- **Both sides in processes of their own**: the tree's `pcbx.plugin.push` and the candidate's, each with its own `pcbx` "
         "first on the path, on the same two finished route runs (made once by the tree's engine - B-602 touches no file of the "
         "engine - on copies of benchmark route inputs):")

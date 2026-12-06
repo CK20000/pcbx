@@ -386,6 +386,8 @@ class Loop:
         self.notes: List[str] = []
         self.records: List[BlockRecord] = []
         self.leftovers: List[PartRecord] = []
+        self.mounting_holes: List[dict] = []         # B-374: the mounting-hole parts of the schematic, placed first
+        self.first: List[PartRecord] = []            # ... and their records as they stand at the end (pcbx.place.holes)
         self.began = time.perf_counter()
         self.measure_seconds = 0.0
         self.before: Optional[Measure] = None
@@ -427,6 +429,8 @@ class Loop:
         for block_id in self.plan.blocks["order"]:
             self.records.append(self._block(block_id))
         self._leftovers()
+        self.first = [self._record(entry["ref"], "mounting hole: " + entry["name"])     # B-374: as they stand at the end
+                      for entry in self.mounting_holes if entry["place"] is not None]
         return Outcome(self)
 
     def _prepare(self) -> None:
@@ -470,12 +474,23 @@ class Loop:
         self.say(f"layer plan: {layers}; power layer {self.layer_plan.get('power_layer') or 'none'}")
         self.say(f"{len(self.plan.blocks['order'])} blocks, {len(self.model.unplaced)} of {len(self.model.movable)} "
                  f"movable parts to place, sides {'/'.join(self.plan.sides)}")
+        self._mounting_holes()                       # B-374: before the first block, the first measure and the floor plan
         if self.options.measure:
             self.start = self.before = self._measure()
             self.say(f"before the first block: {self.before.via_sites:.0f} via sites; pads that need a via and "
                      f"have no site: {len(self.before.without)}")
         if self.options.floorplan:
             self._floorplan()
+
+    def _mounting_holes(self) -> None:
+        """B-374 (the owner's order of 2026-12-06 11:16, D-427): the mounting-hole parts that come from the schematic and
+        are still off the board are placed BEFORE the first block - at the corners of the outline, then along its edges,
+        each with its whole courtyard on the board (pcbx.place.holes: there the rule for 'a mounting-hole part' and for
+        its place stands). From then on they stand like any placed part: a block takes up only what has no place, and
+        nothing is placed or laid inside their courtyards and clearances. A board without such a part: nothing is said,
+        nothing is moved. No footprint is added."""
+        from . import holes
+        self.mounting_holes = holes.first(self.model, self.options.margin_mm, self.say)
 
     def _tie_thermal(self) -> None:
         """Say which pads the thermal reliefs of the model (pcbx.place.thermal, where a starved one is an error) do
@@ -1582,6 +1597,7 @@ class Outcome:
         self.loop = loop
         self.project, self.plan, self.model = loop.project, loop.plan, loop.model
         self.records, self.leftovers = loop.records, loop.leftovers
+        self.first = list(getattr(loop, "first", ()))        # B-374: the mounting holes placed before the first block
         self.layer_plan, self.rules = loop.layer_plan, loop.rules
         self.placed_only = loop.route_block is None
         self.seconds = loop.elapsed
@@ -1609,7 +1625,9 @@ class Outcome:
         later = {part.ref: part for part in self.leftovers}
         out = [later.pop(part.ref, part) for record in self.records if record.standing is not None
                for part in record.standing.parts]
-        return out + list(later.values())
+        rest = out + list(later.values())
+        named = {part.ref for part in rest}
+        return [part for part in self.first if part.ref not in named] + rest
 
     def kept(self, kind: str) -> Tuple[int, int]:
         """(parts of a kind that keep every limit, parts of that kind that were to be placed)."""
@@ -1668,7 +1686,7 @@ class Outcome:
     def as_dict(self) -> dict:
         parts = self.parts()
         kinds = sorted({part.kind for part in parts})
-        return {
+        data = {
             "schema": 1, "mark": self.mark, "placed_only": self.placed_only,
             "board": self.model.board.path.name if getattr(self.model.board, "path", None) else "",
             "seconds": round(self.seconds, 1), "measure_seconds": round(self.loop.measure_seconds, 1),
@@ -1693,6 +1711,9 @@ class Outcome:
             "leftovers": [{"ref": part.ref, "how": part.how, "place": list(part.place) if part.place else None}
                           for part in self.leftovers],
         }
+        if self.loop.mounting_holes:                 # B-374: the key stands only where the board has such parts
+            data["mounting_holes"] = [dict(entry) for entry in self.loop.mounting_holes]
+        return data
 
     def report(self) -> str:
         data = self.as_dict()
@@ -1737,6 +1758,7 @@ class Outcome:
             if data[key]:
                 lines.append(f"{name}: {', '.join(data[key])}.")
         lines += [f"Note: {note}" for note in self.notes]
+        lines += [f"Mounting hole, placed before the first block: {entry['said']}." for entry in data.get("mounting_holes") or []]
         lines += ["", "| block | anchor | parts placed | tries | via sites left | pads without a site | faults of the try that stands | s |",
                   "|---|---|---|---|---|---|---|---|"]
         for record in self.records:

@@ -16,6 +16,15 @@
 # `reverted` to `kept` by the coordinator's hand - reverted 2026-12-03 09:08 as loop task L-726, KEPT 2026-12-05
 # 19:20 as its repair's task L-740 (the switch keeps its id, D-376); L-736 kept 2026-12-06 00:06 on nine of its
 # ten rows, automation.place watched (D-409).
-kept: [L-722, L-725, L-734, L-742, L-726, L-736]
+# 2026-12-06 08:18, behind the loop's fourth step (D-412, D-421): L-751 kept 2026-12-06 01:16 (pw_foc_drive.place
+# +9.078, pw_foc_drive.route +0.655, both exact). L-747, the step's other candidate, has NO verdict: its rounds
+# move into the step of tier 2 (D-421); its code stays in the tree behind its switch, off, and it stands in
+# neither list.
+# 2026-12-06 14:42, behind the loop's closing step (D-431, D-439; the owner's order of 2026-12-06 11:47): L-702 kept - the second router on boards
+# with two copper layers, +18.726 on twelve of its thirteen rows = +0.480 on the mean of the 39 (public_devobordo.route -1.593 with it:
+# its mend is listed for later). L-702 is also the switch of B-318 / B-318R (the adoption gate held to the engine's own judgement).
+# In the tree and OFF, not judged: L-724, L-755, L-762, L-747, L-761, and L-759 and the clause of B-371 since the last move (14:41);
+# L-756 is judged behind this step on the owner's order of 2026-12-06 14:16.
+kept: [L-722, L-725, L-734, L-742, L-726, L-736, L-751, L-702]
 reverted: [L-701, L-732, L-733, L-703, L-735]
 overrides: {}

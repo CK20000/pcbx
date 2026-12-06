@@ -13,6 +13,6 @@ always win: docs/TASK_BRIEF.md "The tool" item 3). Keys (all optional):
 | `placement` | board-specific distances that replace the defaults of preferences.yaml |
 | `net_targets_mm` | soft length targets per net-name pattern (check E20) |
 | `fixed` | references that must not be moved even when they are not locked in the file |
-| `manufacturing` | `{profile: jlcpcb, via_in_pad: true|false, ...}` |
+| `manufacturing` | `{profile: jlcpcb, via_in_pad: true|false|tabs, ...}` - `tabs`: a via of the pad's own net on a pad whose smaller side is at least 3.0 mm and that lies in its own pour (ACCEPTANCE_NOTES N-029; the numbers are the measure's, not this file's) |
 
 Every value cites the note it comes from. Only the coordinator edits these files.

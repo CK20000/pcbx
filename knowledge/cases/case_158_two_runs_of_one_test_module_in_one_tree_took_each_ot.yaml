@@ -1,0 +1,33 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-158
+title: 'Two runs of one test module in one tree took each other''s scratch folder away: a full pass of the tests named
+  a module red that is green alone'
+when: '2026-12-06'
+board: ''
+failure: 'The full pass of every test module through run_tests.py ran on the tree in six lanes. At 15:23 a builder
+  started the placement''s suites on the same tree, unasked. Both reached pcbx.tests.test_place_mounting_holes_whole_run
+  within a minute of each other: the test builds its scene in pcbx/_runs/c/holes_test/whole and removes whole_out
+  before its run - the builder''s process removed the folders the pass''s `pcbx place` was working in. The pass named
+  the module not green (one error); the same test was green in the builder''s job that minute and green alone two
+  minutes later. The builder read the pass''s lane file and said within four minutes which line was its doing.'
+fix: 'The coordinator''s rule of 15:27 for as long as a full pass runs: no test module is run on the tree beside it
+  - the chats run theirs in a copy that holds the tree''s bytes, its board folders and its kept list. The lanes run
+  a module that was not green once more alone and keep both lines.'
+lesson: 'A test''s scratch folder under a fixed name is shared by every process that runs the test in that tree. One
+  tree with many hands needs either scratch names that carry the process, or one runner at a time; copies are the
+  swarm''s answer. A red line of a pass is first asked: who else was in that folder at that minute?'
+rules: []
+source:
+- swarm/INBOX/COORDINATOR.md 2026-12-06T15:26:11 (BUILDER-C)
+- tmp/coordinator/c710/pass1/lane_5.jsonl
+- tmp/coordinator/c710/lanes.py
+test:
+  owner: COORDINATOR
+  kind: process
+  target: a full pass of the tests through run_tests.py on the tree
+  given: another chat's run of the same module on the tree at the same minute
+  expect: no test module of a chat runs on the tree beside the pass; a module not green in its lane is run once more
+    alone and both lines are kept
+  implemented_in: tmp/coordinator/c710/lanes.py (the second run alone) and the coordinator's line of 2026-12-06 15:27
+  status: partial
+  note: 'the tests'' scratch names still carry no process id (pcbx/_runs/c/...): listed for a later round'

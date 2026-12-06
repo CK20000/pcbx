@@ -35,18 +35,26 @@ How the words are read:
     the human check.json.
 
 An item of a net that is not completely routed has the value None and fails.
+
+A TAB ON ITS OWN POUR (ACCEPTANCE_NOTES N-029, D-413; task K-515) is measured here too, for the gate and for the
+engine alike - tab_pad, tab_pads, via_in_pad_of: under the profile's `via_in_pad: tabs` a via of the run may have its
+hole on an SMD pad when it is of the pad's own net, the pad's smaller side is at least 3.0 mm (`tab_min_side_mm`) and
+the pad lies to at least 0.9 in zone fill of its own net on its layer (HR-MFG-03, pcbx.checker.gate.rule_mfg_03).
+E15 is not touched by it: it never asked the profile and counts a result's vias in SMD pads against the human
+reference's own count.
 """
 from __future__ import annotations
 
 import math
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Mapping, Optional, Tuple, Union
 
 import numpy as np
 import shapely
 from shapely.geometry import Point
+from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
-from . import copper, limits
+from . import CheckerError, copper, limits
 from .checks_place import HUMAN_TOLERANCE
 from .context import Context
 
@@ -61,6 +69,8 @@ VIA_DRILL_MIN = float(limits.hard_param("HR-MFG-01", "via_drill_min_mm"))       
 NECK_RUN_MAX = float(limits.hard_param("HR-MFG-02", "neck_run_max_mm"))                  # 2.0 mm
 DETOUR_MAX = 3.0                                                                         # ACCEPTANCE E16 (b)
 DETOUR_SLACK = 25.0                                                                      # mm, ACCEPTANCE E16 (b)
+TAB_MIN_SIDE_MM = 3.0                                                                    # mm, ACCEPTANCE_NOTES N-029
+TAB_IN_FILL = 0.9                                                                        # share, ACCEPTANCE_NOTES N-029
 
 
 # --------------------------------------------------------------------------------------------- E13
@@ -270,7 +280,8 @@ def narrow_runs(context: Context, with_tracks: bool = False) -> List[dict]:
 def vias_in_pads(context: Context, with_vias: bool = False) -> List[dict]:
     """Vias whose hole overlaps an SMD pad on a layer the via reaches; each with `centre_inside` and
     `hole_inside` (the two narrower ways of counting a via in a pad). with_vias: each entry also has "via",
-    the via object (the gate asks which of them a run laid)."""
+    the via object (the gate asks which of them a run laid), and "pads", EVERY such pad the hole overlaps as
+    objects, the one that `pad` names first (N-029: the gate asks whether each of them is a tab)."""
     pads = [pad for fp in context.board.footprints if not fp.dnp for pad in fp.pads if pad.smd and pad.copper_layers]
     if not pads:
         return []
@@ -279,15 +290,111 @@ def vias_in_pads(context: Context, with_vias: bool = False) -> List[dict]:
     found = []
     for via in context.board.vias:
         hole = via.hole()
-        for hit in tree.query(hole, predicate="intersects"):
-            pad = pads[int(hit)]
-            if set(pad.copper_layers) & set(via.layers):
-                found.append({"at": [round(via.x, 3), round(via.y, 3)], "net": via.net, "pad": pad.name,
-                              "centre_inside": bool(shapes[int(hit)].contains(Point(via.x, via.y))),
-                              "hole_inside": bool(shapes[int(hit)].contains(hole))})
-                if with_vias:
-                    found[-1]["via"] = via
-                break
+        hits = [int(hit) for hit in tree.query(hole, predicate="intersects")
+                if set(pads[int(hit)].copper_layers) & set(via.layers)]
+        if hits:
+            pad, shape = pads[hits[0]], shapes[hits[0]]
+            found.append({"at": [round(via.x, 3), round(via.y, 3)], "net": via.net, "pad": pad.name,
+                          "centre_inside": bool(shape.contains(Point(via.x, via.y))),
+                          "hole_inside": bool(shape.contains(hole))})
+            if with_vias:
+                found[-1]["via"] = via
+                found[-1]["pads"] = [pads[hit] for hit in hits]
+    return found
+
+
+# --------------------------------------------------------------------------------------------- a tab on its own pour
+def via_in_pad_of(profile) -> Union[bool, str]:
+    """The word `via_in_pad` of a manufacturing profile - a mapping that may hold the key (the owner's
+    `manufacturing:` of his board file, the design minima of a profile.json, the gate's own profile) or None, a
+    profile that says nothing: False (also where nothing is said), True, or "tabs" (ACCEPTANCE_NOTES N-029: a via in
+    an SMD pad that is a tab on its own pour - tab_pad). ANY OTHER VALUE IS AN ERROR OF THE PROFILE (CheckerError),
+    not 'true': until K-515 the gate and the engine read every word as true."""
+    if profile is None:
+        return False
+    if not isinstance(profile, Mapping):
+        raise CheckerError(f"profile: a mapping or None is read for via_in_pad, not {type(profile).__name__} "
+                           f"({profile!r})")
+    value = profile.get("via_in_pad")
+    if value is None or value is False:
+        return False
+    if value is True:
+        return True
+    if isinstance(value, str) and value == "tabs":
+        return "tabs"
+    raise CheckerError(f"profile: via_in_pad is {value!r} - it is false, true or tabs (ACCEPTANCE_NOTES N-029)")
+
+
+def tab_min_side_of(profile) -> float:
+    """`tab_min_side_mm` of a manufacturing profile (a mapping or None): the smaller side a pad must have to be a tab
+    - 3.0 mm where the profile says nothing (N-029). A value that is no length above 0 is an error of the profile."""
+    value = profile.get("tab_min_side_mm") if isinstance(profile, Mapping) else None
+    if value is None:
+        return TAB_MIN_SIDE_MM
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
+        raise CheckerError(f"profile: tab_min_side_mm is {value!r} - it is a length in mm above 0 "
+                           f"(ACCEPTANCE_NOTES N-029: {TAB_MIN_SIDE_MM:g})")
+    return float(value)
+
+
+def net_fill(board, net: str) -> dict:
+    """{layer: the zone fill of `net` on that layer} as the board file holds it: zone.fill(layer) of every copper
+    zone of the net, as pcbx.checker.copper.CopperGraph reads it. A layer without fill has no entry. Asks KiCad
+    nothing and keeps no state."""
+    parts: Dict[str, list] = {}
+    for zone in board.copper_zones:
+        if zone.net == net:
+            for layer in zone.layers:
+                fill = zone.fill(layer)
+                if not fill.is_empty:
+                    parts.setdefault(layer, []).append(fill)
+    return {layer: unary_union(pieces) if len(pieces) > 1 else pieces[0] for layer, pieces in parts.items()}
+
+
+def pad_in_fill(pad, fill) -> float:
+    """The share of a pad's copper that lies in `fill` - {layer: geometry}, e.g. net_fill of its own net: the smallest
+    over the copper layers of the pad, 0.0 where a layer of the pad has no fill. The pad's own outline is measured:
+    a via that stands in the pad already takes nothing from it."""
+    shares = []
+    for layer in pad.copper_layers:
+        shape = pad.polygon(layer)
+        there = fill.get(layer) if isinstance(fill, Mapping) else None
+        if there is None or there.is_empty or shape.is_empty or shape.area <= 0.0:
+            return 0.0
+        shares.append(float(shape.intersection(there).area / shape.area))
+    return min(shares) if shares else 0.0
+
+
+def _large_enough(pad, min_side_mm: float) -> bool:
+    """The half of tab_pad that needs no fill: an SMD pad with a net whose smaller side is at least `min_side_mm`."""
+    return bool(pad.smd and pad.net and pad.copper_layers and min(pad.w, pad.h) >= float(min_side_mm) - 1e-9)
+
+
+def tab_pad(pad, fill, min_side_mm: float = TAB_MIN_SIDE_MM, in_fill: float = TAB_IN_FILL) -> bool:
+    """ACCEPTANCE_NOTES N-029 (D-413) - THE ONE MEASURE OF A TAB, for the gate (HR-MFG-03 under `via_in_pad: tabs`)
+    and for the engine: an SMD pad with a net whose smaller side is at least `min_side_mm` and that lies to at least
+    `in_fill` in `fill` - {layer: the zone fill of the pad's OWN net}, which the caller brings (net_fill; tab_pads
+    does it for a whole board). Geometry alone: whether a via may stand in a tab is the caller's question - only a
+    via of the pad's own net may (pcbx.checker.gate.rule_mfg_03)."""
+    return _large_enough(pad, min_side_mm) and pad_in_fill(pad, fill) >= float(in_fill) - 1e-9
+
+
+def tab_pads(board, min_side_mm: float = TAB_MIN_SIDE_MM, in_fill: float = TAB_IN_FILL) -> list:
+    """The tabs of a board (tab_pad) with the fill the board file holds, parts that are not fitted left out: the pads
+    themselves, in the order of the board - two pads of a footprint can carry one number, so ask by the object, not
+    by its name. Asks KiCad nothing and keeps no state; a board whose zones are not filled has no tab."""
+    fills: Dict[str, dict] = {}
+    found = []
+    for fp in board.footprints:
+        if fp.dnp:
+            continue
+        for pad in fp.pads:
+            if not _large_enough(pad, min_side_mm):          # no tab whatever the fill: none is built for it
+                continue
+            if pad.net not in fills:
+                fills[pad.net] = net_fill(board, pad.net)
+            if tab_pad(pad, fills[pad.net], min_side_mm, in_fill):
+                found.append(pad)
     return found
 
 

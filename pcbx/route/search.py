@@ -279,6 +279,9 @@ def find_path(passable: np.ndarray, via_ok: np.ndarray, sources: Sequence[Tuple[
                                 np.float32(turn_cost), MOVES, int(max_nodes))
         if stats is not None:
             stats["expanded"] = stats.get("expanded", 0) + int(expanded)
+            # (B-356's plain lines) did THIS search end at `max_nodes` and not at the end of what it can reach? The last
+            # search of a call is the one that decides - the whole grid, where the box found nothing
+            stats["gave_up"] = bool(max_nodes > 0 and int(expanded) > int(max_nodes) and not len(path))
         if len(path):
             return path + shift
     return None

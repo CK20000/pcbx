@@ -6,7 +6,7 @@ An offline, rule-based placer, router and checker for KiCad 9 boards. pcbx is an
 
 It started as a side effect of designing a flight controller. Review findings from that board were turned into written rules, the rules into tests, and the tests into a tool that could be measured against the original human layouts.
 
-**Status: experimental, work in progress (6 Dec 2026).** Phases 0 to 6 of the plan are done and verified; the self-improvement loop (phase 7) is running and the final holdout run has not been made. The project checklist stood at 60 of 66 items verified (88.7 %) on 5 Dec. pcbx does not guarantee a routable result, and it was developed and tested on one person's boards, on Windows with KiCad 9.0.6.
+**Status: finished and experimental (closed 6 Dec 2026).** All 66 items of the project checklist are verified, the 85 test modules pass (2,130 tests: 2,125 passed, 5 skipped, 0 failed) and the two held-out boards were run once. pcbx is a working tool, not a replacement for a designer: on real, dense boards it is about 10 points behind a human layout and leaves roughly a fifth of the connections unrouted (numbers below). It does not guarantee a routable result, and it was developed and tested on one person's boards, on Windows with KiCad 9.0.6.
 
 ## Install
 
@@ -29,11 +29,11 @@ pcbx finds KiCad through `kicad-cli` (on PATH, in the usual install folders, or 
 - **rules:** classifies every net with a reason, estimates currents, derives track widths and via counts (IPC-2152), impedance and spacing, and decides the layer plan. Your own values win: put `<board name>.pcbx.yaml` beside the project (keys: `knowledge/boards/README.md`).
 - **route:** critical nets first (power at the width its current needs, Kelvin pairs, differential pairs, crystals, fast nets on a layer with a reference), then the rest with pcbx's own router or, with `--backend best | freerouting | fastroute | kicadroutingtools | trouting`, an external router whose copper passes an adoption gate. What could not be routed is listed with its blocker in `open_nets.csv`.
 - **check:** KiCad's DRC and parity plus engineering checks (reference planes, parallel runs, decoupling distance, loop area, Kelvin sense, current capacity, rails in one piece).
-- **KiCad plugin:** a PCB editor toolbar button that runs the same commands on the saved board (`pcbx/plugin/README.md`). It has been tested below the button; the button itself has not been tested on a screen.
+- **KiCad plugin:** a PCB editor toolbar button that runs the same commands on the saved board (`pcbx/plugin/README.md`). It was driven by real clicks in KiCad 9.0.6 once. The box that asks for a board size when the board has no outline was tested only through its code, not in a real KiCad window.
 
-Exit codes: `0` done, nothing open, gate passed; `1` done with open connections or failed checks (a valid result); `2` the input cannot be used; `3` refused by the hard-rule gate (`REFUSED.md` says why); `4` internal error.
+Exit codes: `0` done, nothing open, gate passed; `1` done with open connections or failed checks (a valid result); `2` the input cannot be used; `3` refused by the hard-rule gate (`REFUSED.md` says why); `4` internal error; `5` no closed board outline on Edge.Cuts (place and all only).
 
-Tests: `python run_tests.py --quick` (or without `--quick` for all). These commands are from the project's own notes and have been run in the original working folder, not yet from a fresh clone of this repository.
+Tests: `python run_tests.py --quick` (or without `--quick` for all). These commands were run in the original working folder, not from a fresh clone of this repository.
 
 ## Use it inside KiCad (external plugin)
 
@@ -44,14 +44,14 @@ pcbx has a KiCad 9 PCB editor plugin: a **pcbx** button in the toolbar (and unde
 3. Save your board, press **pcbx**, and choose **Check**, **Rules**, **Route**, **Place** or **All** (for route, place and all, also a time limit). A window shows the progress and the verdict; **Stop** ends a run.
 4. Results are a copy in `<project folder>\pcbx_out\`. Your board is never written. After a route run a button can push the new tracks and vias into the open board.
 
-Details, including the exit codes and the push step: `pcbx/plugin/README.md`. The toolbar button has been tested through the same code path but not yet pressed on a screen.
+Details, including the exit codes and the push step: `pcbx/plugin/README.md`. If the board has no closed outline on Edge.Cuts, `place` and `all` stop with exit code 5 and the plugin offers to draw an outline from a size you give.
 
 ## How it is measured
 
 - **Frozen benchmark:** 39 rows from 21 boards, including three public KiCad boards (`bench/`). Each row is scored by the same judge script that scores the designer's own layout (`bench/score.py`).
-- **Holdout:** two further boards were drawn at random and set aside. They are not in this repository and are to be run once, at the end.
-- **Improvement loop:** each change is made by one builder behind a switch and judged on every row it can move, on one kept state. It is kept only if the score rises and no board gets worse on DRC errors, routed percentage or a hard rule (`results/loop_*.md`).
-- **Knowledge base:** hard rules, weights and models, and cases (each a past failure with its fix), in `knowledge/`.
+- **Holdout:** two further boards (`sensor_board`, `tinytapeout_rp2040`) were drawn at random on day one and set aside. They are not in this repository. They were run once, on the final tree, on 6 Dec; nothing was changed afterwards. (A test started the evaluation's code by mistake on 1 Dec; it showed nobody anything, and `docs/REPORT.md` section 1 records it.)
+- **Improvement loop:** each change is made by one builder behind a switch and judged on every row it can move, on one kept state. It is kept only if the score rises and no board gets worse on DRC errors, routed percentage or a hard rule (`results/loop_*.md`). 17 candidates were judged: 8 kept, 7 not kept, 2 withdrawn before judging.
+- **Knowledge base:** 35 hard rules, weights and models, and 161 cases (each a past failure with its fix; 86 have a passing test, the rest are partly tested or still to do), in `knowledge/`.
 
 ## Results
 
@@ -63,10 +63,55 @@ Total score (0 to 100) of each full benchmark run (`results/history.jsonl`, `res
 |---|---|
 | Same boards, tracks stripped, no tool | 19.3 |
 | First full run (2 Dec) | 74.5 |
-| Baseline after the first kept changes (4 Dec) | 77.5 |
+| Last full run of all 39 rows (4 Dec) | 77.5 |
 | Designer's own layouts, same judge | 81.5 |
 
-At the 4 Dec baseline, routing scored 78.5 (8 of 21 boards completely routed) and placement 76.4 (5 of 18 complete).
+The 77.5 against 81.5 looks closer than it is. Three rows (`pw_test1.route`, `pw_test2.route`, `synth_unknown_parts.route`) are test boards with no real human routing, so the "designer" scores only 20 to 47 there and pcbx wins by default. Without them (36 rows, from `results/latest.json`):
+
+| 36 rows with a real human layout | pcbx | Designers |
+|---|---:|---:|
+| Mean score | 75.7 | 85.9 |
+| Connections routed (mean) | 80.0 % | 99.7 % |
+| Rows fully routed with 0 DRC errors | 10 of 36 | - |
+
+pcbx scores higher than the designer on 10 of the 36 rows, but 6 of those are synthetic boards; the real ones are the two small boards `multichannel_mixer` and `pic_programmer`. Route rows alone average 75.1 against 86.0 and place rows 76.4 against 85.8, so the placer is not the only gap. On the 4 Dec run 13 of 39 rows were complete.
+
+![score of every row against the designer](docs/images/plot-score-per-row.png)
+
+![share of connections routed per board](docs/images/plot-routed-per-board.png)
+
+`video_4layer` reads 0 % routed because KiCad lists at most 499 open connections; by the run's own count about 30 % of its 1,458 connections were routed.
+
+**Routing on the designer's own placement is competitive with open-source routers.** On the 21 route rows of the 2 Dec router benchmark (`results/router_benchmark_external_k301.md`): pcbx's own router 75.1, the best of four open-source routers 75.4, Freerouting alone 74.6, designers 77.9.
+
+### Holdout (run once, 6 Dec 2026, final tree)
+
+| Row | pcbx score | Designer score | Routed % | Open | DRC errors (pcbx / designer) |
+|---|---:|---:|---:|---:|---:|
+| `sensor_board.route` | 91.2 | 93.9 | 100.0 | 0 | 0 / 0 |
+| `sensor_board.place` (place + route) | 90.5 | 93.9 | 97.3 | 4 | 0 / 0 |
+| `tinytapeout_rp2040.route` | 81.1 | 80.6 | 85.6 | 72 | 0 / 75 |
+| `tinytapeout_rp2040.place` | no result | 80.6 | - | - | - / 95 |
+
+The three scored rows average 87.6 against 89.4 for the designers; the runner counts the missing row as zero and reports 65.7 over four rows. How to read it:
+
+- `sensor_board`: 91 against 94, fully routed with no DRC error on the route row. This is a good result.
+- `tinytapeout_rp2040.route` scores above the designer only on the scoring rules: pcbx left 72 connections unrouted, while the designer's board has one open connection but 75 DRC errors, which the score punishes more.
+- `tinytapeout_rp2040.place` has no result because pcbx's own outline check (added the same morning) stopped with exit code 5: "draw a closed board outline on Edge.Cuts first", gap 9.24 mm. The check does not count footprint drawings on Edge.Cuts (nine on this board), so it may have refused a board KiCad accepts. This is a limit of the check, not a measured placement failure. The builder and the checker had named this limit when the check was built, and it was not fixed before the run (decision D-447).
+
+| sensor_board, input | sensor_board, routed by pcbx |
+|---|---|
+| ![sensor_board input](docs/images/holdout-sensor-route-before.jpg) | ![sensor_board routed](docs/images/holdout-sensor-route-after.jpg) |
+
+The two holdout boards are no longer unseen, since their pictures are in the report; a later round needs new set-aside boards. `boards_new/` in the original working folder holds ten open-source sample boards collected for that; they are not in this repository.
+
+### The flight controller, routed by pcbx
+
+The H743 flight controller is one of the dense boards where pcbx is far behind: route row 77.1 against 95.6 for the human layout, 77 % routed, 114 open (4 Dec run).
+
+| Input (tracks removed) | Routed by pcbx |
+|---|---|
+| ![H743 input](docs/images/h743-route-before.jpg) | ![H743 routed](docs/images/h743-route-after.jpg) |
 
 ### Benchmark table: route rows (21), 4 Dec baseline
 
@@ -123,9 +168,13 @@ Each board is placed again by pcbx (with the routing step of the place-route loo
 
 Per-row detail with the individual engineering checks: `results/latest.json`. Older tables: `results/router_benchmark.md`, `results/place_benchmark.md`.
 
-### Since the baseline
+### After the 4 Dec run: the loop's last changes
 
-The loop has kept more changes. Seven are kept so far. Their effect is measured row by row, not with a new full run, so the 77.5 above has not been re-measured. Examples from the judged steps (S is the row score):
+The five changes kept after the 4 Dec run (L-742, L-740 with switch L-726, L-736, L-751, L-702) were judged as pairs on single rows. Their gains add up to +1.108 on the mean of the 39 rows, which would be about 78.6. **That figure is a sum of pairs and was never measured in one run**: a full run of the 39 rows takes six to eight hours and was not made after the loop. Three of the eight kept changes (L-722, L-725, L-734) were judged before the 4 Dec run, so they are already inside 77.5. The largest later gain is L-702, a second router run on two-layer boards (+0.480 on the mean, +18.7 points over twelve rows; the row `public_devobordo.route` got 1.6 points worse). L-756 was judged on the last day and not kept (-12.8 over seven rows).
+
+![judged gain of each loop candidate](docs/images/plot-loop-gain.png)
+
+Examples from the judged steps (S is the row score):
 
 | Change | Row | Before | After |
 |---|---|---|---|
@@ -133,9 +182,9 @@ The loop has kept more changes. Seven are kept so far. Their effect is measured 
 | L-751 (step 4) | `pw_foc_drive.place` | S 77.9, 14 open | S 86.9, 3 open |
 | L-751 (step 4) | `pw_foc_drive.route` | S 85.2, 8 open | S 85.9, 4 open |
 
-All with DRC and hard-rule counts unchanged. Details and the rules for reading each pair are in `results/loop_step_3.md` and `results/loop_step_4.md`.
+All with DRC and hard-rule counts unchanged. Details: `results/loop_step_3.md` to `results/loop_step_6.md`. Several further changes are in the tree but switched off, because they were not judged before the loop closed; `PCBX_TRY=<ids>` turns one on (list in `docs/REPORT.md`).
 
-Project progress on 5 Dec (60 of 66 checklist items verified):
+Project progress at the close (66 of 66 checklist items verified). This shows the checklist, not how good the tool is:
 
 ![progress dashboard](docs/images/progress-dashboard.png)
 
@@ -153,14 +202,16 @@ A larger benchmark board, the automation board (92.4 x 113.4 mm, 143 parts), fro
 
 ## Known limits
 
-- No routability guarantee. The escape check is a sufficient test with a false-alarm rate, not a proof.
-- The ESC power-width rule is not implemented.
-- Holdout not yet run. KiCad 10 untested. Developed on Windows only.
-- Several benchmark rows are noisy (KiCad's zone fill differs between runs on some boards), so small score differences on a single row are not evidence.
+- **Dense real boards:** about 10 points behind the designers and roughly 80 % of connections routed, so a board from pcbx usually needs finishing by hand. The placer is the weaker half. There is no routability guarantee; the escape check is a sufficient test with a false-alarm rate, not a proof.
+- **Outline stop:** `place` and `all` refuse a board whose outline closes only together with footprint drawings on Edge.Cuts. Drawing the missing piece on Edge.Cuts and running again works on a toy board. A fix was written and unit-tested in a copy but is not in the tree.
+- **ESC power-width rule:** on a dense power board the power nets cannot meet the width rule at the board's size, and pcbx refuses to lay narrower copper. The designer's own ESC layouts fail the same check, so this needs a design decision.
+- **No full re-run after the loop:** 77.5 is from 4 Dec; later gains are single-row comparisons and the holdout rows ran once each, so how much a row moves between runs is not known. Several rows are noisy (KiCad's zone fill differs between runs on some boards).
+- **Crosstalk rule:** it only covers nets stacked on neighbouring layers.
+- **Plugin:** the outline-size box was never seen in a real KiCad window. KiCad 10 is untested. Developed on Windows only.
 
 ## How it was built
 
-Built with AI agents in six roles (a coordinator, three builders and two checkers). Builders wrote code; checkers measured it with their own scripts; a change was kept only when the judge said so. Models used included GPT Astra 6.2 and Claude Fable 5.2. Logs: `docs/REPORT.md`, `docs/IMPROVEMENTS.md`.
+Built with AI agents in six roles (a coordinator, three builders and two checkers). Builders wrote code, about 63,000 lines in the engine and 47,000 lines of tests; checkers measured it with their own scripts; a change was kept only when the judge said so. Models used included GPT Astra 6.2 and Claude Fable 5.2. Logs: `docs/REPORT.md` (the full final report, in text), `docs/IMPROVEMENTS.md`.
 
 ## Layout
 

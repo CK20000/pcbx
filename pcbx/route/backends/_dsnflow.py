@@ -65,6 +65,9 @@ DEFAULTS = {
     "use_sizes": True,            # write width, clearance and via of the rules in force into the DSN's classes
                                   # (KiCad exports the net-class numbers only, not the custom rules: HR-TOOL-02)
     "guard_spokes": 2,            # thermal spokes per pad held by locked guard tracks in the routing copy (0: none)
+    "guard_zone_clearance": False,    # B-365: the guard under a fast track as wide as the ground ZONE's own clearance
+                                  # asks (`_adopt.keep_guards`); set by the route stage's flow for a board with two
+                                  # signal layers beside planes (pcbx.route.run, behind L-761)
     "extra_args": [],             # more command-line arguments for the router, appended as they are
 }
 
@@ -131,7 +134,8 @@ def route(name: str, settings: dict, build_command: Callable[[dict], List[str]],
         guards = _common.spoke_guards(before_box["result"]["filled_board"], int(settings.get("guard_spokes") or 0),
                                       board_path, wanted)
         kept_clear = _adopt.keep_guards(board_path, board, before_box["result"]["filled_board"], wanted, rules,
-                                        layer_plan)                             # B-318 (3): none with the switch off
+                                        layer_plan,                             # B-318 (3): none with the switch off
+                                        zone_clearance=bool(settings.get("guard_zone_clearance")))
         guards = list(guards) + kept_clear
 
         # 1 + 2: the copy with its locks and guards, and KiCad's DSN of it

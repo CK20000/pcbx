@@ -460,6 +460,9 @@ def _limits() -> dict:
                 values[name] = kb.hard_param(rule, name)
     except Exception:                                        # the knowledge base is data: fall back to the notes
         pass
+    # B-358: the key may hold a word one day (`tabs`, N-029) - what an external router lays is allowed in a pad only
+    # by a plain `true`; every other value keeps its vias out of the pads, as `false` does
+    values["via_in_pad_allowed"] = values["via_in_pad_allowed"] is True
     return values
 
 
@@ -2009,7 +2012,7 @@ def _lines_of(shape) -> List[LineString]:
 
 
 def keep_guards(before_path, board: Board, filled_board_path, wanted: Iterable[str], rules: Optional[dict],
-                layer_plan: Optional[dict]) -> List[dict]:
+                layer_plan: Optional[dict], zone_clearance: bool = False) -> List[dict]:
     """B-318 (3), behind SWITCH: where the router that gets a copy of `board` is to lay NOTHING - as GUARD
     TRACKS that exist only in that copy (`_common.routing_copy(guards=...)`, the way the thermal spokes are
     held: locked copper of a ground net, which every router keeps its clearance to). Rule areas would say it
@@ -2030,6 +2033,15 @@ def keep_guards(before_path, board: Board, filled_board_path, wanted: Iterable[s
         copper under it off afterwards, as before.
 
     filled_board_path   the input as KiCad filled it (the gate's `before_state`)
+    zone_clearance      B-365 (the backend's option `guard_zone_clearance`, set by the route stage's flow behind
+                        L-761): the guard under a fast track is as wide as THE GROUND ZONE's OWN CLEARANCE asks. A
+                        via of another net cuts its hole into the plane with the zone's clearance, the routers keep
+                        the net class's to the guard: where the zone's is the larger, a guard of the track's width
+                        lets a via stand where its hole takes the ground from under the track (video_4layer: the
+                        zone 0.4 mm, the class 0.2 mm - one via of the router 0.746 mm beside each of two fast nets
+                        where 0.945 keeps the plane whole, HR-SI-02 on both). The guard is wider by twice the
+                        difference (and two slacks) where the fill holds that width, the track's width where it
+                        holds only that.
     Fast and ground nets: the classes of rules.json (`nets[net]["class"]`), else pcbx.classify of the
     input (`_classes_for`).
     No guard is ever of a net the router is asked for. The guards exist ONLY in the router's copy: its answer
@@ -2086,6 +2098,7 @@ def keep_guards(before_path, board: Board, filled_board_path, wanted: Iterable[s
     reference = {entry.get("name"): entry.get("reference") for entry in (layer_plan or {}).get("layers") or []
                  if entry.get("reference") in layers}
     eroded: Dict[tuple, object] = {}
+    broad: Dict[tuple, Optional[tuple]] = {}              # B-365: (the wide guard's width, where the fill holds it)
     for track in board.tracks:
         under = reference.get(track.layer)
         if track.net not in fast or not under or under not in fills:
@@ -2100,13 +2113,27 @@ def keep_guards(before_path, board: Board, filled_board_path, wanted: Iterable[s
                 eroded[key] = shape.buffer(-(width / 2.0 + more + GUARD_SLACK_MM))
                 if not eroded[key].is_empty:
                     shapely.prepare(eroded[key])
+                # B-365: where the zone's own clearance is larger than the one the routers keep to the guard, the guard
+                # that keeps a via's hole off the ground under the track is wider by twice the difference
+                wider = 2.0 * (gap - clearance_of(net)) if zone_clearance and gap > clearance_of(net) + 1e-9 else 0.0
+                broad[key] = None
+                if wider > 0.0:
+                    room = shape.buffer(-(width / 2.0 + wider / 2.0 + 2.0 * GUARD_SLACK_MM))
+                    if not room.is_empty:
+                        broad[key] = (round(width + wider + 2.0 * GUARD_SLACK_MM, 4), room)
             inside = eroded[key]
             if inside.is_empty:
                 continue
             for start, end in zip(points, points[1:]):
                 segment = LineString([start, end])
                 if segment.length >= GUARD_MIN_MM and inside.intersects(segment):
-                    for line in _lines_of(segment.intersection(inside)):
+                    held = segment.intersection(inside)
+                    if broad[key] is not None:               # the wide guard where the fill holds it ...
+                        wide = segment.intersection(broad[key][1])
+                        for line in _lines_of(wide):
+                            lay(net, under, line, broad[key][0], f"the reference under {track.net}")
+                        held = held.difference(wide.buffer(1e-6)) if not wide.is_empty else held
+                    for line in _lines_of(held):             # ... and the track's own width where only that fits
                         lay(net, under, line, width, f"the reference under {track.net}")
 
     # the crystals

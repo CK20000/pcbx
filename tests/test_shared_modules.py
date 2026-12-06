@@ -89,13 +89,18 @@ class BackendDiscovery(unittest.TestCase):
 
     def test_best_is_reached_through_the_package_and_is_no_backend(self):
         """backends.best (BUILDER-B, B-310) is a function of the package, loaded on its first call; the helper module
-        behind it is not listed as a backend, and it never writes over the board it was given (HR-OUT-01)."""
+        behind it is not listed as a backend, and it never writes over the board it was given (HR-OUT-01).
+        `judge` (B-318R, in the tree since 2026-12-06 00:08; swarm/INTERFACES.md 7) is one keyword more and optional:
+        a call without it reaches the helper exactly as before. (This test did not know the keyword until the full
+        pass of the tests of 2026-12-06 18:27 found it red: a move of a shared package is followed by this module.)"""
         import inspect
         self.assertNotIn("_best", backends.names())
         self.assertNotIn("best", backends.names())
-        parameters = list(inspect.signature(backends.best).parameters)
-        self.assertEqual(parameters, ["board_path", "out_path", "nets", "protected", "rules", "layer_plan",
-                                      "time_limit_s", "log_path", "names"])
+        signature = inspect.signature(backends.best)
+        self.assertEqual(list(signature.parameters), ["board_path", "out_path", "nets", "protected", "rules",
+                                                      "layer_plan", "time_limit_s", "log_path", "names", "judge"])
+        for optional in ("log_path", "names", "judge"):
+            self.assertIsNone(signature.parameters[optional].default, optional)
         board = self.folder / "same.kicad_pcb"
         board.write_text("(kicad_pcb)", encoding="utf-8")
         with self.assertRaises(Exception) as caught:

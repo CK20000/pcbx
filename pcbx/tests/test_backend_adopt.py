@@ -15,6 +15,7 @@ stand-in pcbx/tests/fixtures/b/fake_dsn_router.py, which hands back a session th
 KiCad's DSN export, pcbx's session import and the gate are real, and no external router is needed.
 The classes Gate and Flow call KiCad (DSN export, zone fill, DRC); PCBX_QUICK=1 keeps one of each.
 """
+import contextlib
 import hashlib
 import json
 import math
@@ -52,6 +53,44 @@ GENERAL = ["Net-(U1A-K)", "Net-(U1B-K)"]             # what the "router" is aske
 
 def sha(path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+@contextlib.contextmanager
+def the_switch_off():
+    """L-702 (`_adopt.SWITCH`) OFF for a piece of a test, WHATEVER THE TREE HAS KEPT (B-378).
+    Taking an id out of PCBX_TRY alone leaves a KEPT id on, and L-702 stands in `kept` of knowledge/improvements.yaml
+    since 2026-12-06 14:43: the tests that said 'off' that way saw the switch on.
+    So: PCBX_TRY without it, AND pcbx.improve reads a scratch copy of the improvements file in force whose `kept`
+    does not name it (PCBX_IMPROVEMENTS_FILE, the module's own door for tests; a child process inherits it). Both
+    are as they were afterwards. As pcbx/tests/test_route_exact_mask.py does it for L-726 (B-360)."""
+    import yaml
+    from pcbx import improve
+    switch = _adopt.SWITCH
+    had_try, had_file = os.environ.get(improve.ENV_TRY), os.environ.get(improve.ENV_FILE)
+    source = Path(had_file) if had_file else improve.FILE
+    raw = (yaml.safe_load(source.read_text(encoding="utf-8")) or {}) if source.is_file() else {}
+    raw["kept"] = [name for name in raw.get("kept") or [] if str(name) != switch]
+    scratch = TMP / f"improvements_without_the_switch_{uuid.uuid4().hex[:8]}.yaml"
+    scratch.parent.mkdir(parents=True, exist_ok=True)
+    scratch.write_text(yaml.safe_dump(raw), encoding="utf-8")
+    still = [name.strip() for name in (had_try or "").split(",") if name.strip() and name.strip() != switch]
+    os.environ[improve.ENV_FILE] = str(scratch)
+    if still:
+        os.environ[improve.ENV_TRY] = ",".join(still)
+    else:
+        os.environ.pop(improve.ENV_TRY, None)
+    try:
+        yield
+    finally:
+        for name, value in ((improve.ENV_TRY, had_try), (improve.ENV_FILE, had_file)):
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
+        try:
+            scratch.unlink()
+        except OSError:
+            pass
 
 
 def make_input(folder: Path, lock_protected: bool = True) -> Path:
@@ -1473,10 +1512,11 @@ class TheEnginesOwnQuestion(unittest.TestCase):
         _adopt.judge, _adopt.strip, _adopt._now = judge, strip, lambda: clock["now"]
         _adopt.precheck = lambda *arguments, **more: {"breaks": [], "culprit_items": [], "culprits": []}
         had = os.environ.get("PCBX_TRY")
+        off = contextlib.ExitStack()
         if switch:
             os.environ["PCBX_TRY"] = _adopt.SWITCH
         else:
-            os.environ.pop("PCBX_TRY", None)
+            off.enter_context(the_switch_off())               # B-378: off also where the tree keeps the switch
         folder = TMP / f"ask_{uuid.uuid4().hex[:8]}"
         try:
             (folder / "in").mkdir(parents=True)
@@ -1487,6 +1527,7 @@ class TheEnginesOwnQuestion(unittest.TestCase):
                                    ask=ask)
         finally:
             _adopt.judge, _adopt.strip, _adopt._now, _adopt.precheck = originals
+            off.close()
             if had is None:
                 os.environ.pop("PCBX_TRY", None)
             else:
@@ -1668,8 +1709,8 @@ class TheEnginesOwnQuestion(unittest.TestCase):
         ask = lambda candidate, new: {}                       # noqa: E731
         had = os.environ.get("PCBX_TRY")
         try:
-            os.environ.pop("PCBX_TRY", None)
-            self.assertEqual(_adopt.reserve_with_asks(ask, 120.0, 10.0, 1800.0), 120.0, "switch off: as before")
+            with the_switch_off():                            # B-378: off also where the tree keeps the switch
+                self.assertEqual(_adopt.reserve_with_asks(ask, 120.0, 10.0, 1800.0), 120.0, "switch off: as before")
             os.environ["PCBX_TRY"] = _adopt.SWITCH
             self.assertEqual(_adopt.reserve_with_asks(None, 120.0, 10.0, 1800.0), 120.0, "no question: as before")
             # one answer of 9 checks of the input and the round after it (3 checks): + 120 s
@@ -1736,12 +1777,9 @@ class GuardsInTheRoutersCopy(unittest.TestCase):
         return [shape for shape in shapes if shape is not None and not shape.is_empty]
 
     def test_with_the_switch_off_there_is_no_guard(self):
-        os.environ.pop("PCBX_TRY", None)
-        try:
+        with the_switch_off():                                # B-378: off also where the tree keeps the switch;
             self.assertEqual(_adopt.keep_guards(self.given, self.board, self.before["filled_board"], ["+9V"],
-                                                self.RULES, self.PLAN), [])
-        finally:
-            os.environ["PCBX_TRY"] = _adopt.SWITCH
+                                                self.RULES, self.PLAN), [])        # (on again behind it, as the class set it)
 
     def test_the_ground_under_a_fast_track_is_held_by_a_guard_on_its_reference_layer(self):
         under = [guard for guard in self.guards if guard["pad"] == "the reference under MID"]
@@ -2084,8 +2122,8 @@ class TheRulesOfTheCopyAndOfTheInput(_TwoRuleSets):
         ask.parity = False
         self.assertEqual(_adopt.the_judges_way(ask, copy)[0], {"context_of": self.input, "parity": False})
         self.assertEqual(_adopt.the_judges_way(None, copy), (None, ""), "no question: the gate of B-314")
-        os.environ.pop("PCBX_TRY", None)
-        self.assertEqual(_adopt.the_judges_way(ask, copy), (None, ""), "the switch is off")
+        with the_switch_off():                                # B-378: off also where the tree keeps the switch
+            self.assertEqual(_adopt.the_judges_way(ask, copy), (None, ""), "the switch is off")
         os.environ["PCBX_TRY"] = _adopt.SWITCH
         del ask.context_of
         way, why = _adopt.the_judges_way(ask, copy)

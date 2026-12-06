@@ -1319,4 +1319,5 @@ def profile_via_in_pad(project) -> bool:
     from .. import classify
     data, _where = classify.user_file(project)
     manufacturing = (data or {}).get("manufacturing")
-    return bool(manufacturing.get("via_in_pad")) if isinstance(manufacturing, dict) else False
+    from ..route import tabs as tabs_module                  # B-358: `tabs` (N-029) is no `true` here - pcbx.route.tabs
+    return tabs_module.plain(manufacturing) if isinstance(manufacturing, dict) else False

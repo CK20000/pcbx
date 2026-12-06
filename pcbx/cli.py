@@ -13,7 +13,9 @@ the stage works on the copy and reports through the Run, and Run.finish() has th
 published. `--out` defaults to <project folder>/pcbx_out/<command>_<yyyymmdd_hhmmss>/.
 
 Exit codes: 0 done, nothing open, gate passed; 1 done with open connections or failed checks; 2 the input cannot
-be used (one line, no traceback); 3 refused by the hard-rule gate; 4 internal error (traceback).
+be used (one line, no traceback); 3 refused by the hard-rule gate; 4 internal error (traceback); 5 `place` / `all`
+on a board without ONE closed outline on Edge.Cuts: nothing is placed, the first line printed (stderr) is
+`draw a closed board outline on Edge.Cuts first`, the second says what was found (task B-372).
 """
 from __future__ import annotations
 
@@ -24,7 +26,7 @@ import traceback
 from typing import Callable, List, Optional
 
 from . import __version__
-from .run import EXIT_BUG, EXIT_INPUT, InputError, Run, RunResult
+from .run import EXIT_BUG, EXIT_INPUT, EXIT_NO_OUTLINE, NO_OUTLINE_SENTENCE, InputError, NoOutline, Run, RunResult
 
 # command -> "module:function"; the function takes the Run, works on run.work and reports through the Run
 STAGES = {
@@ -124,7 +126,10 @@ def run_command(command: str, project, out=None, options: Optional[dict] = None)
     run = Run.start(command, project, out=out, options=options,
                     images=bool(options.get("images", True)) and command not in NO_IMAGES)
     try:
-        stage(run)
+        try:
+            stage(run)
+        except NoOutline as stop:                   # task B-372: nothing is placed without ONE closed outline
+            return run.stop_for_no_outline(stop.found)      # (what fails in there is a bug like any other: exit 4)
         return run.finish()
     except InputError as error:
         result = run.abort(error, EXIT_INPUT)
@@ -153,6 +158,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     if result.exit_code == EXIT_INPUT:
         print(f"pcbx {args.command}: {run.get('message', 'the input cannot be used')}", file=sys.stderr)
         return EXIT_INPUT
+    if result.exit_code == EXIT_NO_OUTLINE:         # task B-372: the owner's sentence is the first line printed
+        print(NO_OUTLINE_SENTENCE, file=sys.stderr)
+        print(f"pcbx {args.command}: {(run.get('no_outline') or {}).get('detail', '')}; nothing was placed "
+              f"(exit {EXIT_NO_OUTLINE}), the record of the run is in {result.out}", file=sys.stderr)
+        return EXIT_NO_OUTLINE
     print(summary_line(args.command, result))
     return result.exit_code
 

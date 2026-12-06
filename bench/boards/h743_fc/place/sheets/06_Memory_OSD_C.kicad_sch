@@ -8,11 +8,11 @@
 		(title "H743 Flight Controller | Memory / OSD")
 		(date "2026-11-28")
 		(rev "B")
-		(company "Review, decisions and verification: K.D.C.S. Kalubowila | Implementation: Vector (AI)")
+		(company "Review, decisions and verification: K.D.C.S. Kalubowila | Implementation: AI agent")
 		(comment 1 "30.5 mm M3 | STM32H743VIT6 | 2-6S LiPo")
 		(comment 2 "Project: H743_FC (H743 Flight Controller) - sheet: Memory / OSD")
 		(comment 3 "Rev B - changes: analysis/REV_B_LOG.md")
-		(comment 4 "Drawing tidy-up: Vector (Claude Fable 5.2)")
+		(comment 4 "Drawing tidy-up: Claude Fable 5.2")
 	)
 	(lib_symbols
 		(symbol "Device:C"

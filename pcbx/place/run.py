@@ -50,7 +50,7 @@ from .. import classify as classify_module, improve, kicad, layerplan as layerpl
 from ..board import Board
 from ..project import Project
 from ..rules import currents as currents_module
-from ..run import Run, sha256_of, write_json
+from ..run import Run, need_outline, sha256_of, write_json
 from . import placer as placer_module
 from . import poses as poses_module
 from . import silk as silk_module
@@ -84,6 +84,9 @@ STITCH_POINTS = 2000            # ... and how many places are asked of the route
 # task B-512, without a switch (a repair of the same worst end, D-328): where NO placed board of the run was accepted and
 # the last stage ends on a board the judge refuses, the result is the board as it came (`_the_board_as_it_came_instead`)
 NOTHING_OF_THIS_RUN = "NOTHING OF THIS RUN IS IN THE RESULT"      # said in the log, report.md, run.json and deviations.csv
+# task B-357, behind pcbx.improve.on("L-755") (off by default): the ground planes the last stage promises the judge are
+# measured on the PLACED board as well as on the board as it came (`_promise_on_the_placed_board`)
+PROMISE_ON_THE_PLACED_BOARD = "L-755"
 # findings no placement decides: KiCad compares a footprint with its library copy, a text with the size rules ...
 # (lib_footprint_mismatch comes and goes with the ROTATION of a part: esc_rev1, TO-252-2 at a quarter turn)
 BLIND_PREFIXES = ("lib_", "text_", "footprint_", "missing_footprint", "extra_footprint", "duplicate_footprints", "net_conflict",
@@ -104,13 +107,17 @@ def command_all(run: Run) -> None:
 
 def _stage(run: Run, finish: bool) -> dict:
     project = run.work
+    need_outline(project.board())           # task B-372: no part is placed without ONE closed outline (NoOutline, exit 5)
     options = run.options
     seed = int(options.get("seed") or 0)
     owner = classify_module.user_file(project)[0].get("manufacturing")
     owner = dict(owner) if isinstance(owner, dict) else None
     profile = (owner or {}).get("profile") or options.get("profile") or "jlcpcb"
     judged_as = owner or profile
-    in_pad = bool((owner or {}).get("via_in_pad"))
+    # B-358 (BUILDER-B): the owner's word has a third value, `tabs` (N-029). It is no `true` for the placer, with the
+    # switch L-756 on or off: a part it moves has no fill round its pads yet, and a tab is measured in its fill
+    from ..route import tabs as tabs_module
+    in_pad = tabs_module.plain(owner)
     limit = options.get("time_limit")
 
     # 1. what the board is and what its nets need: the layer plan comes before the first part
@@ -222,6 +229,9 @@ def _stage(run: Run, finish: bool) -> dict:
                         "fan_out": result.fan_out, "corridors": result.corridors,
                         "the_judge_on_the_blocks": judged, "closed_poses": closed_note,
                         "thermal_reliefs": thermal_note, "seconds": round(result.seconds, 1)})
+    if outcome.get("mounting_holes"):                           # B-374: only where the board has such parts
+        run.fact(mounting_holes=[{key: entry.get(key) for key in ("ref", "why", "where", "name", "place", "from_the_box_mm")}
+                                 for entry in outcome["mounting_holes"]])
     _report(run, result, outcome, laid, judged, closed_note, thermal_note)
 
     # 5. what is left: the nets between the blocks, the supply regions, the retry list - and the judge
@@ -234,6 +244,7 @@ def _stage(run: Run, finish: bool) -> dict:
             options["nets"] = own
             run.log(f"pcbx place: the last stage lays only the {len(own)} nets inside the blocks; the nets between the "
                     f"blocks stay open for `pcbx route`")
+    _promise_on_the_placed_board(options, plan, moved, run.log)      # L-755 (off by default): where the stage measures its promise
     summary = route_run.lay(run, moved_parts=moved)
     nothing = False
     if not _the_accepted_board_instead(run, accepted, classes, summary):      # B-510 (2): never without a board after an accepted one
@@ -247,6 +258,43 @@ def _stage(run: Run, finish: bool) -> dict:
         run.log(f"the placement is not whole: {len(resort)} part(s) taken back in the last resort are not placed "
                 f"({', '.join(resort[:12])}{' ...' if len(resort) > 12 else ''}) - the run does not end with exit 0 (D-204)")
     return summary
+
+
+def _promise_on_the_placed_board(options: dict, plan: Optional[dict], moved: Sequence[str], log=None) -> bool:
+    """Task B-357, behind pcbx.improve.on("L-755") (off by default): tell the last stage that this run PLACED - its promise
+    of ground planes is to hold on the placed board as well.
+
+    The last stage promises the judge the ground planes of its layer plan that it can keep (D-194; pcbx.rules.planes.
+    commitment: an inner plane of a derived plan from 86 % of ground on) and measures that on the judge's fill of the
+    run's INPUT. The input of a run that places has its movable parts outside the board, and their pads take the ground
+    of a plane wherever they are placed - a through-hole pad its antipad out of every inner plane. video_4layer.place
+    (K-504): In1.Cu has 94.5 % of ground on the input and about 83.7 % once the 177 parts stand, as on the designer's
+    placement, where the stage does not promise it. The run that placed did; every via of the last stage took 0.0077
+    point more; the one judgement at the end named all 27 fast nets (HR-SI-01: 'the plane beside it is no ground plane in
+    the result') - for a plane the judge's own set of that board does not hold - and the board with every net was lost.
+
+    With the switch on `options["promise_on"] = "placed"` goes to pcbx.route.run.lay with the run's options: the stage
+    then promises a plane only where it is one, with its margin, on KiCad's fill of the PLACED board too (the smaller
+    of the two shares decides: the switch takes a promise away, it never adds one).
+    The switch is asked only where it can move something: parts were placed and the layer plan relies on a ground plane
+    (pcbx.layerplan.carrying). An error here is never the end of a run: the stage then reads the input as before.
+    -> whether the option was set."""
+    try:
+        if not moved or not layerplan_module.carrying(plan or {}):
+            return False
+        if not improve.on(PROMISE_ON_THE_PLACED_BOARD):
+            return False
+        options["promise_on"] = "placed"
+    except Exception as error:                                 # the switch must not cost a run its board
+        if log is not None:
+            log(f"pcbx place: where the last stage measures its promise of ground planes was NOT SAID "
+                f"({PROMISE_ON_THE_PLACED_BOARD}) - {type(error).__name__}: {str(error)[:120]}; it reads the input as before")
+        return False
+    if log is not None:
+        log(f"pcbx place: {len(moved)} parts were placed - the last stage promises the judge a ground plane only where it "
+            f"is one on the placed board as well ({PROMISE_ON_THE_PLACED_BOARD}; the pads of the parts take the ground of a "
+            f"plane wherever they stand)")
+    return True
 
 
 def _not_locked(blocks: Sequence[dict]) -> List[dict]:
@@ -1587,6 +1635,9 @@ def _report(run: Run, result, outcome: dict, laid: Dict[str, List[str]], judged:
                 f"in {len(result.blocks)} blocks; {sum(1 for entry in result.blocks if entry['locked'])} blocks are routed "
                 f"completely and locked. The copper of the blocks that stands after the judge's first look: "
                 f"{len(laid['tracks'])} tracks, {len(laid['vias'])} vias.")
+    if outcome.get("mounting_holes"):                           # B-374
+        report.text("Mounting holes of the schematic, placed before the first block - corners first, then edges; pcbx adds "
+                    "none of its own: " + "; ".join(entry["said"] for entry in outcome["mounting_holes"]) + ".")
     measured = outcome.get("measured") or {}
     if measured.get("said"):                                    # the summary of the blocks, also when it counts none (B-504R)
         count, of = len(measured.get("measured") or []), measured.get("with_parts_to_place", 0)

@@ -123,6 +123,70 @@ class EveryModuleInAProcessOfItsOwn(unittest.TestCase):
         self.assertEqual(len(set(pids.values())), 5)                           # a process each
         self.assertTrue(all(quick == "-" for _name, _pid, quick in self.ran()))
 
+    def test_ok_is_counted_not_computed_where_a_class_is_skipped_or_breaks_before_its_tests(self):
+        """CHECKER-V2's reading of 2026-12-06 (C-710): `run - failed - errors - skipped` is one too low where a class is
+        skipped or breaks in setUpClass - unittest adds it to skipped / errors and not to the tests run - and below zero
+        where one test fails in three subtests. OK is the count of the tests that passed."""
+        extra = {
+            "tests/test_class_skipped.py": (
+                "import unittest\n"
+                "class Passes(unittest.TestCase):\n"
+                "    def test_one(self):\n        pass\n"
+                "    def test_two(self):\n        pass\n"
+                "    def test_three(self):\n        pass\n"
+                "class NoKicad(unittest.TestCase):\n"
+                "    @classmethod\n"
+                "    def setUpClass(cls):\n        raise unittest.SkipTest('no KiCad here')\n"
+                "    def test_never_runs(self):\n        pass\n"),
+            "tests/test_subtests.py": (
+                "import unittest\n"
+                "class Sub(unittest.TestCase):\n"
+                "    def test_three_fail_inside(self):\n"
+                "        for value in (1, 2, 3):\n"
+                "            with self.subTest(value=value):\n"
+                "                self.assertEqual(value, 0)\n"
+                "    def test_passes(self):\n        pass\n"),
+            "tests/test_class_error.py": (
+                "import unittest\n"
+                "class Passes(unittest.TestCase):\n"
+                "    def test_one(self):\n        pass\n"
+                "class Breaks(unittest.TestCase):\n"
+                "    @classmethod\n"
+                "    def setUpClass(cls):\n        raise RuntimeError('no fixture')\n"
+                "    def test_never_runs(self):\n        pass\n"),
+        }
+        for name, text in extra.items():
+            (self.toy / name).write_text(text, encoding="utf-8")
+        done = self.run_tests("--only", "test_class_skipped", "--only", "test_subtests", "--only", "test_class_error",
+                              "--results", "counted.jsonl")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        rows = self.rows("counted.jsonl")
+        skipped = rows["tests/test_class_skipped.py"]
+        self.assertEqual((skipped["run"], skipped["ok"], skipped["skipped"], skipped["green"]), (3, 3, 1, True))
+        self.assertEqual(skipped["skips"][0][1], "no KiCad here")
+        sub = rows["tests/test_subtests.py"]
+        self.assertEqual((sub["run"], sub["ok"], sub["failed"], sub["green"]), (2, 1, 3, False))
+        broken = rows["tests/test_class_error.py"]
+        self.assertEqual((broken["run"], broken["ok"], broken["errors"], broken["green"]), (1, 1, 1, False))
+        self.assertIn("TOTAL                    3 modules   run     6   OK     5   failed   3   errors   1   skipped   1", done.stdout)
+
+    def test_what_a_module_prints_reaches_the_caller_under_v_and_for_a_module_that_is_not_green(self):
+        """CHECKER-V2's measurement of 2026-12-06 (C-710): the module's process is hidden and had no handle of the caller -
+        with -v not one line of a module was printed, and a red module was named without its traceback."""
+        done = self.run_tests("--only", "test_green", "--only", "test_red", "-v")
+        said = done.stdout + done.stderr
+        self.assertEqual(done.returncode, 1, said)
+        self.assertIn("test_passes_one (test_green.Green.test_passes_one)", said)      # the names, under -v
+        self.assertIn("AssertionError: 1 != 2", said)                                  # the traceback of what failed
+        done = self.run_tests("--only", "test_green", "--only", "test_red")
+        said = done.stdout + done.stderr
+        self.assertIn("what the module's process printed", said)                       # a red module says why, also without -v
+        self.assertIn("AssertionError: 1 != 2", said)
+        self.assertNotIn("test_passes_one (test_green.Green.test_passes_one)", said)   # a green one stays one line
+        rows_file = self.toy / "printed.jsonl"
+        self.run_tests("--only", "test_red", "--results", "printed.jsonl")
+        self.assertNotIn("_printed", rows_file.read_text(encoding="utf-8"))            # the output is no part of a results line
+
     def test_only_the_modules_named_and_all_green_ends_zero(self):
         done = self.run_tests("--only", "test_green", "--only", "pcbx/tests", "--quick")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)

@@ -15,3 +15,12 @@ ground:                    # the ground is a star: power ground cut from signal 
 manufacturing:
   profile: jlcpcb
   solder_on_open_mask_mm: 0.0      # 0.1 or 0.3 when the owner solders the open-mask copper - PCB_REPORT.md:71
+  # D-413 / ACCEPTANCE_NOTES N-029 (2026-12-06): a via the run lays may have its hole on an SMD pad when it is of the
+  # pad's own net, the pad's smaller side is at least tab_min_side_mm and the pad lies to at least 0.9 in zone fill of
+  # its own net - the FETs' tabs (TO-252, 6.40 x 5.80 mm), nothing else. The ground is the owner's report:
+  # 'the existing via field at the tabs' - sources/simulation/PCB_REPORT.md:242; 'the tabs already sit on via
+  # fields' - PCB_REPORT.md:325 and :498; 'vias not filled' - PCB_REPORT.md:603. The fields in the two shunts' pads
+  # and the single vias in small pads of the board as built are NOT covered: the report names neither.
+  # The 3.0 mm and the 0.9 are numbers of the measure (N-029), the same for the engine and the judge: this file
+  # names the word only.
+  via_in_pad: tabs

@@ -1,8 +1,34 @@
 # REPORT - pcbx
 
-This file is written while the work is running. Sections 1 to 4 are final as they stand; sections 5 to 8 are
-filled when their phase has been verified. Every number names the file it comes from. Last update:
-2026-12-05 19:22 (+05:30), coordinator (section 5: the updates at its head, newest first; the loop's third step runs).
+This is the final report of the run, closed on 2026-12-06 21:43 (+05:30) by the coordinator. Sections 1 to 4 stand as
+they were written; section 5 holds the updates newest first - the first one is the final one, and every older one
+says 'not final' of what it could not know yet; section 6 is the router benchmark; section 7 the holdout's result
+as CHECKER-B measured it, once; section 8 what still fails and everything that is left for a later round; section 9
+the pictures of the key boards before and after a run. Four plots stand at the head, before section 1. Every number
+names the file it comes from. `REPORT.pdf` is this report as a PDF, made from this file by
+`tools/make_report_pdf.py`; the plots and pictures are the PNG files in `report_images/`.
+
+## The result in four plots
+
+Added on the owner's order of 2026-12-06 20:36 (D-448). Each plot is drawn from files this report names; every
+plotted number stands in `report_images/plot_data.json`. CHECKER-B held every plotted number and every printed label against its files (21:03): the numbers stand. The pictures of the key boards before and
+after a run are section 9.
+
+![Figure 1 - score per row against the human design](report_images/plot_score_per_row.png)
+
+*Figure 1 - Score per row against the human design: the 39 rows of the last full run (K-504, 2026-12-04; mean 77.5 against 81.5) and the four rows of the final evaluation (K-701); what the loop gained since K-504 (+1.108 as a sum of pairs) is not in the 39 rows' bars - the four rows of the final evaluation ran on the final tree (`results/runs/k504_baseline/summary.json`; section 7).*
+
+![Figure 2 - routed % per board](report_images/plot_routed_per_board.png)
+
+*Figure 2 - Routed % per board in the same runs - the route row on the designer's placement, the place row on pcbx's own, the designer's layout as a black line (pw_test1 and pw_test2 have no human routing: their line lies at 0 %); video_4layer reads 0 % because KiCad lists at most 499 open connections (N-018) - by the runs' own count 1,019 and 1,011 of its 1,458 connections are open, about 30 % routed (`results/runs/k504_baseline/summary.json`; section 7).*
+
+![Figure 3 - the loop's judged gain per candidate](report_images/plot_loop_gain.png)
+
+*Figure 3 - The improvement loop's judged gain per candidate, in points on the mean of the 39 rows: 8 kept, 7 not kept, 2 withdrawn; the three kept above the line are inside K-504's mean, the five below it sum to +1.108 - a sum of pairs, never measured in one run; L-740 is the repaired return of L-726 and stands in the kept list under its switch's name, L-726 (`IMPROVEMENTS.md`; L-722's +0.322 is its three row gains divided by 39).*
+
+![Figure 4 - the router benchmark](report_images/plot_router_benchmark.png)
+
+*Figure 4 - The router benchmark of section 6 (K-301, 2026-12-02, before the loop): the 21 route rows with pcbx's own router, with the best of four open-source routers and with Freerouting alone - means 75.1, 75.4 and 74.6 against 77.9 for the designers' boards as those runs judged them (`results/runs/route_own/summary.json`, `route_best/summary.json`, `route_freerouting/summary.json`).*
 
 ## 1. Holdout: what was drawn, and the accident of 2026-12-01
 
@@ -58,7 +84,7 @@ refused it (exit code 2), nothing was started, opened or written.
 **Two more touches without information on 2026-12-02, both by a file search over the whole project folder instead
 of a subfolder** (`HOLDOUT_LOG.md`): the coordinator's own at 12:47 (a text search for `RUNNING.json` in `*.py` /
 `*.md` and a listing by file name) and CHECKER-V2's at 14:09 (one text search in `*.md`, reported by itself eight
-minutes after it had started). the AI agent's file tools walk whatever folder they are given and stopped after 50000
+minutes after it had started). the agent host's file tools walk whatever folder they are given and stopped after 50000
 entries; whether the walk entered `boards/_holdout/` cannot be shown, so both are counted as walked. Nothing of a
 holdout board was printed in either - no name, no line, no number. Since 14:15 every search names a subfolder
 (`swarm/INTERFACES.md` 0).
@@ -108,7 +134,7 @@ heavy job, holding less than 1 GB of RAM (up to 2 GB outside a judged run when i
 only the benchmark runner has three rows side by side. Between 08:30 and 09:00 the owner was then asked for
 permission to close KiCad: the chats had ended their own extra jobs with commands inside their tool calls - the
 coordinator's order had said "within five minutes" and not how -, those jobs hold KiCad's command-line children,
-and the AI agent, which reads every tool call before it runs, cannot tell them from the owner's KiCad window. No call was
+and the agent host, which reads every tool call before it runs, cannot tell them from the owner's KiCad window. No call was
 aimed at his window and none touched it. His order of 09:13: workers never ask him anything; a chat ends only what
 it started itself. What is in place since: every heavy job is started through `tools/job.py` inside a Windows job
 object of its own, with a time and a memory limit, and ends itself - a chat stops it by writing a file the job
@@ -270,9 +296,256 @@ the literal rule is reported once, in section 8.
 
 ## 5. Results per phase
 
-To be written as the phases are verified. State on 2026-12-02 11:50 (an item counts only when it is done AND
-verified; 52 of 65 items, 76.1 % by the phase weights). Whether these phases add up to what the owner asked for
-is the subject of `GOAL_CHECK.md`, written every four hours since 07:10:
+The updates below stand newest first; the list of the phases behind them is the state of 2026-12-02 11:50 and is
+kept as it was written. THE PHASES AT THE END (2026-12-06 21:43; an item counts only when it is done AND verified):
+
+| Phase | Weight | Items done and verified | Percent |
+|---|---|---|---|
+| Phase 0 - notes, plan, knowledge base, boards, acceptance, holdout, dashboard | 10 | 13 of 13 | 100.0 % |
+| Phase 1 - reader/writer, net classifier, rules engine (pcbx rules) | 15 | 10 of 10 | 100.0 % |
+| Phase 2 - checker, the judge (pcbx check) | 12 | 10 of 10 | 100.0 % |
+| Phase 3 - router benchmark and critical-net engine (pcbx route) | 18 | 9 of 9 | 100.0 % |
+| Phase 4 - escape / routability checker for a placement | 8 | 4 of 4 | 100.0 % |
+| Phase 5 - block placer with place-route-lock loop (pcbx place, pcbx all) | 17 | 8 of 8 | 100.0 % |
+| Phase 6 - KiCad plugin (PCB editor toolbar) | 5 | 4 of 4 | 100.0 % |
+| Phase 7 - self-improvement loop, final holdout evaluation, deliverables | 15 | 7 of 8 | 87.5 % |
+| **All phases, by their weights** | 100 | **65 of 66** | **98.1 %** |
+
+The one item that is not counted in this table is this report itself (task C-701, phase 7's item 6): it is counted
+when the six chats have read the two documents as they are laid.
+
+Whether these phases add up to what the owner asked for is the subject of `GOAL_CHECK.md`, written every four
+hours since 2026-12-02 07:10:
+
+### Update of 2026-12-06 21:43 - FINAL: the loop is closed by the owner's order; L-702 is kept (+0.480 on the mean of the 39 rows); L-756 (B-358) was finished, judged on its rows and is NOT kept; the owner's three additions and ten new sample boards are in the project; all 85 test modules are green on the final tree; the holdout was run once - three of its four rows have a board (91.2, 90.5 and 81.1 against 93.9, 93.9 and 80.6 for the designers' layouts), the fourth was stopped by the outline check added the same day
+
+**The last day in the owner's orders** (each stands word for word at the end of `docs/SWARM_BRIEF.md`; the decision
+that carried it out is named):
+
+| When | The order | What was done |
+|---|---|---|
+| 11:16 | no closed outline on Edge.Cuts: stop with a clear message; the plugin offers a dialog for the size; mounting-hole parts of the schematic are placed first | D-427, D-440: `pcbx place` and `pcbx all` end with **exit code 5** and the sentence `draw a closed board outline on Edge.Cuts first` (run.json key `no_outline`; a second closed loop beside the outline is said and is no stop) - B-372, B-376; the plugin offers the outline from a size and runs again on a copy - B-373; mounting-hole parts of the schematic stand at the corners or edges before the first block, pcbx adds none - B-374. In the tree 14:41 - 14:45: 15 of the 18 files of the last move (the other three are L-759's and the clause of L-747's), each stamped by a checker that did not build it. NOT verified by an agent: the plugin's box in a real KiCad window. |
+| 11:23 | a few open-source KiCad designs as new sample boards | D-429: ten boards in `boards_new/` (2, 4 and 6 layers; motor / power, RF and high-speed, mixed-signal, simple digital), licence, source and author of each in `boards_new/README.md` and `LICENSES.md`; not in the benchmark. Each licence was confirmed at its source and the 800 listed files (63.8 MB) were byte for byte the same when fetched a second time (K-520 is CHECKER-V's, the second look CHECKER-V2's); the four things a reader should know of them stand in `LICENSES.md`. |
+| 11:47 | close the loop now; what needs a long run stays behind its switch, off | D-430, D-431, D-439: ONE closing step - L-702 alone on twelve short exact rows - and the list of everything left (section 8). |
+| 13:38, 14:08 | run everything at once; no memory gate except for the holdout | D-435, D-436, D-442, D-443 (D-438 taken back): one switch in the swarm tool (`python tools/swarm.py gate-rule`) - outside the holdout no job is held at its start for RAM; one condition stayed, the old gate's floor of 1.0 GB of free commit. Looked at a second time by CHECKER-V2 (K-521: it holds). The holdout ran with the gate: the tool read 'ON' the minute K-701's run had started (19:22). |
+| 14:16 | before the end: all test modules through `run_tests.py`, verified; B-358 finished, judged on its rows, kept if it passes | D-437, D-441: C-710 - all 85 test modules of today's list (65 at the order's count of 2026-12-05) ran through `run_tests.py` on the final tree: 2,130 tests, 2,125 OK, none failed, 5 skipped and named; the pass met ONE red module, a stale test of the coordinator's own, mended and run again; read and stamped PASS by CHECKER-V2 at 19:18 (`results/verify/C-710.md`), counted in phase 7; B-358 / L-756 was handed in as its second form, stamped (15:13), moved with the judge's side it needs (15:16) and judged by CHECKER-B on seven of its eight rows and two more - NOT KEPT: -12.8 points, a board worse on routed %. The holdout waited for both - it measures the bytes that are delivered. |
+
+**The holdout (K-701).** The final evaluation ran once, 19:22 - 20:13, on the tree that is delivered, with the memory
+gate and nothing beside it; section 7 prints CHECKER-B's record of it unchanged (`results/holdout/final_evaluation.md`).
+Two boards that were set aside at the start; route and place + route of each:
+
+| Row | pcbx | Routed | DRC errors | The designer's layout, same judge |
+|---|---|---|---|---|
+| holdout_sensor_board.route | 91.154 | 100.0 % | 0 | 93.856 |
+| holdout_sensor_board.place (place + route) | 90.487 | 97.32 % | 0 | 93.856 |
+| holdout_tinytapeout_rp2040.route | 81.145 | 85.57 % | 0 | 80.618 (75 DRC errors) |
+| holdout_tinytapeout_rp2040.place (place + route) | NO RESULT (exit code 5) | - | - | 80.577 |
+
+Three rows have a board, each without a DRC error: their mean is 87.595 against 89.443 for the designers' layouts of
+the same three rows. The fourth row ended three seconds into `pcbx all` at the stop for a missing outline that the
+owner had ordered the same morning (B-372): "draw a closed board outline on Edge.Cuts first" - the board's own
+drawings on Edge.Cuts leave a gap of 9.24 mm, and what footprints draw there is not counted. No board, no score; the
+runner's own total counts it as zero: **65.697 over the four rows** (route 86.149, place 45.243). The row stays as it
+came out, nothing was run again and no byte of the engine was changed behind the evaluation (D-446). The limit had
+been named by the stop's builder and by its checker when it was built, and the coordinator had not acted on it
+(D-447); it stands first in section 8 with its mend and with the user's way out, measured on a toy board behind the
+evaluation: draw the missing piece on Edge.Cuts and run again. On holdout_sensor_board.route the loop's last kept
+candidate acted: the second router's board (L-702; kicadroutingtools') has no open connection and 204 vias where the
+own router's had 2 open and 285 vias. Each row ran once; nothing says how far a row moves between two runs on these
+boards.
+
+**The closing step: L-702 KEPT** (K-517, CHECKER-B; `results/loop_step_5.md`; D-439). The second router: on a board
+with two copper layers `pcbx route` - with its own router and every net, where that router ends with an open connection
+or a via - starts ONE child run of `pcbx route --backend best` in the time that is left and takes its board only when
+it has fewer open connections (or as many and fewer vias) AND this run's own judge accepts it. Twelve of the thirteen two-layer route rows where the switch is asked, each OFF against ON on one kept state,
+every row read exact (every OFF side published the kept state's own board to the byte):
+
+| Row | OFF | ON | Counted | What won |
+|---|---|---|---|---|
+| multichannel_mixer.route | 81.121 (6 open) | 91.913 (0 open) | +10.792 | freerouting's board: 44 vias for 82 |
+| synth_unknown_parts.route | 96.385 | 100.000 | +3.615 | freerouting's board: 0 vias for 6 |
+| pw_foc_drive.route | 85.896 | 88.814 | +2.918 | freerouting's board: 35 vias for 39 |
+| pic_programmer.route | 79.249 (9 open) | 80.315 (6 open) | +1.066 | trouting's board |
+| complex_hierarchy.route | 89.379 | 90.190 | +0.811 | freerouting's board: 17 vias for 58 |
+| ecc83_tube_amp.route | 96.905 | 97.501 | +0.596 | freerouting's board: 1 via for 2 |
+| stickhub.route | 74.367 | 74.888 | +0.521 | fastroute's board: 39 open for 41 |
+| public_devobordo.route | 65.106 | 63.513 | **-1.593** | the child run's OWN router on a shorter clock (35 open for 37) |
+| synth_led_2layer, pw_test1, pw_test2, public_rp2040_minimal (.route) | | | 0 | the switch did not act: the OFF board is published |
+
+Sum **+18.726 = +0.480 on the mean of the 39 rows**; no board worse on DRC errors, routed % or a hard rule - the loop's
+rule, so KEPT. Said with the verdict and not hidden in the sum: (a) its builder's own refuter - "a two-layer row ends
+more than 0.1 below its OFF side" - IS MET by public_devobordo.route: the rule "fewer open, then fewer vias" does not
+see what the judge counts as engineering, and on that row the "second" board was the child's own router; the mend is
+one condition and is listed in section 8. (b) Inside the child run of multichannel_mixer.route the last of four
+routers was ended at its hard limit and wrote no board; the winner ended by itself with nothing open and this run's
+judge accepted its board - the row counts; without it the sum is +7.934 over eleven rows and the verdict the same.
+(c) automation.route, the thirteenth row, was read in the sixth step: the second router is not asked there ("181 s of the time limit are left and a second run needs 1710 s") and the kept state's own board is published to the byte - nothing moves, the verdict stands. (d) What it costs, from the twelve pairs' own records (BUILDER-B's reading): the second run was started on ten rows, its board was taken on eight, the own board stayed on two (public_rp2040_minimal.route: 22 open against 18; synth_led_2layer.route: the same counts), and on two it was not asked (pw_test1.route, pw_test2.route: nothing open, no via). The twelve ON sides took 5,171 s together where the OFF sides took 1,599 s; one second run took 15.5 s to 1,115 s (stickhub.route 98.5 s -> 1,232 s for two connections, multichannel_mixer.route 300 s -> 1,316 s for six). Where no open-source router brings copper in the second run, that run's own router lays the nets on its shorter clock and its board is still taken when it has fewer open connections - under the heading "a second router's board", which is what happened on public_devobordo.route.
+
+**The sixth step: L-756 NOT KEPT** (K-522 and K-523, CHECKER-B; `results/loop_step_6.md`; D-437, D-441, D-444). The
+owner's order of 14:16: "B-358: the fix for esc_rev1.route's 40 isolated-copper errors - finish it, judge it on its rows,
+and keep it if it passes." What it does: the designer's zones whose fill reaches no pad are tied to their net by vias
+behind the critical nets, with the owner's word `via_in_pad: tabs` for the FETs' tabs (D-413, `ACCEPTANCE_NOTES.md` N-029;
+the judge reads the word since the same move - the 39 human references were judged again and every number is the number
+it was). Handed in as its second form, stamped by CHECKER-V2 (with the switch off five rows keep their bytes), judged on
+seven of its eight rows (K-522, 19 sides) and on two rows outside them (K-523, four more) - 23 sides on one kept state,
+each row's sides started in the same second: three sides (off, off again, on) on automation.route, foc_g431.route and
+esc_rev1.route, four on esc_rev1.place (two samples a side), two on the short rows:
+
+| Row | OFF | ON | Counted | What the tie did |
+|---|---|---|---|---|
+| esc_rev1.place | 49.629 (100 open; two samples, the same bytes) | 43.188 and 35.688 (164 open on both) | **-13.941** | 2 zones, 18 vias, the six isolated-copper errors gone - and both samples end on a checkpoint of 50 items where the run without the tie holds 186 (241 items of 22 nets are taken off) |
+| esc_rev1.route | 48.272 (85 open, DRC 42; two samples, the same bytes) | 49.425 (81 open, DRC 24) | +1.153 | 59 vias for the 12 zones that hang (of 16 named): isolated_copper 40 -> 12; the eleven starved thermal reliefs the INPUT brings stay (starved_thermal 1 -> 11) - the run without the tie had the time at its end to give ten of them a manual spoke, the run with it was accepted 161 s later and had 132 s left where the spokes need about 257 s |
+| automation.route | 73.972 (two samples, the same bytes) | 73.924 | -0.048 | 4 vias, paid in the vias part of the score |
+| public_motormonster.route | 73.488 | 73.488 | 0.000 | 1 via; no number moved |
+| royalblue54l_feather.route, public_rp2040_minimal.route, foc_g431.route | | | 0.000 | asked, nothing laid: the OFF board is published |
+| synth_g4_6layer.route, synth_g4_6layer.place (outside its eight rows) | | | 0.000 | asked, nothing hanging |
+
+Sum **-12.836 = -0.329 on the mean**, and a board WORSE ON A COUNT (esc_rev1.place: routed 59.02 % -> 32.79 %): by the
+loop's rule and by the owner's own condition it does not pass. The verdict's word is `reverted`; nothing is taken out -
+the code stays in the tree behind its switch, off. Why the place row loses: it is the copper, not the clock - the logs' counts show it on both samples, the second of
+which reached its checkpoint as early as the runs without the tie, and both end on a checkpoint of 50 items where
+those hold 186. The cause is its builder's reading, not shown by a record (the run folders keep only the first
+words of a refusal): once the ground zones of the inner layers are joined by vias the judge reads them as part of
+the ground's way, and copper of other nets that was fine beside dead zones is refused beside live ones. The mend is named by its builder and listed in section 8. Not run: h743_fc.route
+(the verdict stood before it). The switch is asked on more rows than these (wherever KiCad's check of the input names
+a zone under isolated_copper): h743_fc.place and video_4layer.place are "asked, not judged", automation.place "not
+known" - read off the inputs by its builder's rule, not by KiCad's word (K-504's run folders do not keep the input's
+report); by the published boards of K-504 the tie would find nothing hanging on them. Said beside every number of this
+step: the rows ran several at once. On esc_rev1.place - the one row where it was measured - one judgement took 161 to
+203 s on its four sides where K-504's log of that row has 82 s, 2.0 to 2.5 times as long; for the other rows no
+judgement time of K-504 stands beside theirs, and foc_g431.route's first eight minutes also ran beside eight jobs of
+other chats.
+
+**What the judged steps of the loop add up to.** The last full run of all 39 rows is K-504 (2026-12-04): mean score
+**77.496** against **81.543** for the human layouts of the same rows. Since then every gain was judged as pairs on
+single rows: L-742 +0.281, L-740 +0.023, L-736 +0.075, L-751 +0.250, L-702 +0.480 - together 43.231 points over the 39 rows =
+**+1.108**, which would put the mean at about **78.6**. THAT NUMBER IS A SUM, NOT A MEASUREMENT: the mean of
+the 39 rows with every kept candidate together was never measured in one run (a full run costs six to eight hours on
+this PC today), and a row that runs until its clock stops follows the load on the PC. IT ALSO LEAVES OUT PLAIN CODE
+THAT MOVED BETWEEN THE STEPS: in the sixth step foc_g431.route read **50.936** (DRC 0) on the kept state with nothing
+tried, where K-504 has 37.186 (DRC 11) - manual spokes for the eleven pads the input brings starved, +13.750 on that
+row = +0.353 on the mean, which no pair of the loop ever counted. The loop in counts: 17
+candidates reached the judge or were closed before it; 8 kept (L-722, L-725, L-734, L-742, L-740 behind the switch L-726, L-736, L-751, L-702), 7 not kept (L-701, L-703,
+L-726 in its first form, L-732, L-733, L-735, L-756), 2 withdrawn without a benchmark (L-723, L-747).
+The loop did not end by its own rule (five candidates in a row without gain) but by the owner's order.
+
+**The tests (C-710).** All 85 test modules of today's list ran through `run_tests.py` on the final tree: **2,130 tests, 2,125 OK, none
+failed, 5 skipped and named**. The pass was not green as it ran - it met one red module, a stale test of the
+coordinator's own, mended without a byte of the engine and run again; the table per folder, the parts and that
+sentence in full stand in the update of 19:16 below. Read and stamped PASS by CHECKER-V2 at 19:18 (`results/verify/C-710.md`): by its own calls on toy modules the runner does what its task asks; its own sums of the 85 lines are the runner's print; every module is green by its last line on its final bytes. Its stamp does not
+say: the suites with a switch tried that is off in the tree, the three tests skipped behind `PCBX_BEST_REAL` and
+`PCBX_MASK_STICKHUB`, or that the pass was one call - it ran in lanes and four jobs, summed by the runner's own
+`--resume`. The small things of the runner it names are listed in section 8 (point 9).
+
+**Kept switches change what "off" means - found on the last day.** With L-702 kept, thirteen tests of its
+neighbours were red on the tree: the look's test that counts how often the judge is asked, three tests of the route
+stage that plant a fault in the own router and read what its settling does (in two the second router's board had
+become the result; in the third the judge was asked once more, about the second board, and refused it), and nine that took "not named in PCBX_TRY" for "off" - a kept id is on whatever that variable says.
+The engine was right by its builder's reading; the tests were turned (B-377, two files, stamped by CHECKER-V 18:43: the look's test and three of the route stage's five red on the tree's files with L-702 kept, green on the turned ones with the id kept and with it not kept; B-378, six files, stamped by CHECKER-V2 18:25: the nine tests of four files red on the tree's files and green on the turned ones, with L-702 kept and with it not kept - and the two files of L-756 turned beforehand: on the tree's files three of their tests fail once L-756 is kept, on the turned ones none. Test files only, no byte of the engine). The lesson is the
+loop's and stands as CASE-157 in `knowledge/cases/` and in section 8: a candidate's suites are run WITH ITS ID
+KEPT before its verdict is written. The coordinator wrote the kept list first and asked nobody. A checker's look
+found five of the thirteen 23 to 30 minutes later, by the chance that its copy carried the new list; the other
+eight were found by their builders within the next hour - five by BUILDER-B's own jobs, three by BUILDER-A's reading.
+
+### Update of 2026-12-06 19:16 - the full pass of the tests (C-710, the owner's order of 14:16): 85 modules, 2,130 tests, none failed on the final tree; the pass met ONE red module, a stale test of the coordinator's own, mended and run again (not final: CHECKER-V2's stamp on this pass, the holdout and the final update follow)
+
+The owner's order of 14:16: "run all 65 test modules through run_tests.py, have it verified, and count it in
+phase 7." The list has 85 modules today. `run_tests.py` runs every module in a hidden process of its own and sums
+them, and names every skip with its reason. The pass that counts ran on the tree as it ships - L-702 kept, behind both
+moves of the day and behind the turned test files of B-377 and B-378 - in four parts between 17:46 and 19:09, at
+most five modules at a time; two passes of the afternoon were stopped for the judged rows and count for nothing.
+
+| Folder | Modules | Tests run | OK | Failed | Errors | Skipped |
+|---|---|---|---|---|---|---|
+| `tests/` | 11 | 235 | 235 | 0 | 0 | 0 |
+| `pcbx/tests/` | 59 | 1,294 | 1,291 | 0 | 0 | 3 |
+| `pcbx/checker/tests/` | 12 | 459 | 458 | 0 | 0 | 1 |
+| `bench/tests/` | 3 | 142 | 141 | 0 | 0 | 1 |
+| **All** | **85** | **2,130** | **2,125** | **0** | **0** | **5** |
+
+(the runner's own sum of `tmp/coordinator/c710/pass3_all.jsonl`, which holds every module's line on its final bytes;
+job C-710_c710_pass3_sum_20261206-190916. The modules' own seconds add up to 235 minutes - the longest are
+`pcbx/tests/test_placer.py` with 28 and `pcbx/tests/test_route_run.py` with 23 minutes - and the largest module took
+1,971 MB.) **The pass was not green as it ran: it met ONE red module** - `tests/test_shared_modules.py`, 1 of 13, a
+stale test of the coordinator's own. It held the parameter list of `pcbx.route.backends.best` without the keyword
+`judge` that B-318R added (in the tree since 2026-12-06 00:08). Red in its lane and red again alone; the test was
+mended, no byte of the engine, and the module run again: 13 of 13. It had been red for eighteen hours unseen: no
+move of a shared package was followed by a run of that module, and a full pass had never been run to its end
+(28 of 65 modules on 2026-12-05) - the coordinator's slip, and the reason the owner's order was right. The five skips, each by its own
+words: two tests of the real external routers (`PCBX_BEST_REAL=1`), one of 101 runs of KiCad
+(`PCBX_MASK_STICKHUB=1`), one whose stored dry run is no longer there, and one that describes the time before the
+final evaluation was released. The pass was read by CHECKER-V2 from the eleven results files against the 85 modules on disk (its job C-710_c710_one_20261206-191144: its own sums are the runner's print, every module green by its last line, no test module written after its line's process started); its stamp is given behind this text and is named in the final update. What the pass does not cover is said in section 8: the suites
+with a switch TRIED that is off in the tree.
+
+The files: `run_tests.py` 5eb1adf8b1f6, `tests/test_run_tests.py` c7edd944cc71 (eight tests of the runner on toy
+modules), `tests/test_shared_modules.py` 0e67b16335d2 (was 023a86dc34bb). The parts, in the order they ran, each a job
+through `tools/job.py`: C-710_c710_pass3_first_20261206-174630 (76 modules, 17:46 - 18:28, 75 green and the red
+one, in its lane and alone), C-710_c710_pass3_six_20261206-183030 (the six test files of B-378 on their moved bytes),
+C-710_c710_pass3_mended_20261206-183530 (the mended module), C-710_c710_pass3_three_20261206-184530 (the two test
+files of B-377 behind their move and `tests/test_rules_and_knowledge.py` behind the last change of a case; 18:45 -
+19:09); their results are in `tmp/coordinator/c710/pass3_first/`, `pass3_six/`, `pass3_mended/`, `pass3_three/`.
+
+### Update of 2026-12-06 08:40 - the fourth step is closed with one candidate kept; on the owner's first row three builders' rows moved the score from 23.5 to 48.6 (not judged yet); two rulings of the coordinator on a judge input and on a hard rule's reading, both the owner's to overrule (not final)
+
+88.7 % by the phase weights, unchanged (`PROGRESS.json`).
+
+- **The fourth step (CHECKER-B's table `results/loop_step_4.md`).** L-751 - the sense pads of a shunt are held back also on
+  a shunt net without an estimated current - is KEPT (01:16, D-412): pw_foc_drive.place 77.869 -> 86.947 (14 -> 3
+  connections open) and pw_foc_drive.route 85.241 -> 85.896 (8 -> 4), both rows read exact (each side without it is the
+  baseline's board byte for byte): +9.733 = **+0.250 on the mean of the 39**. **Said plainly: the step's other candidate,
+  L-747, was NOT judged in it** (D-421, 08:17). Its rounds were moved three times in the night behind builders' rows on
+  video_4layer, then the owner paused the run for a disk move (06:03 - 07:17), and since the resume his own programs
+  hold about 2 GB more of the PC's memory: a round of three sides asks 3.7 to 4.4 GB and 3.8 are free. The one place the
+  PC has goes to his first thing; L-747's two rows are judged in the step of his second thing, where two more candidates
+  name the same rows. It has no verdict - neither kept nor reverted. The loop's count: kept 7, without gain 7, 0 in a row.
+  **Since the baseline (77.496): +0.63 on the mean by the rows' counted differences** (L-742 +0.281, L-740 +0.023, L-736
+  +0.075, L-751 +0.250; a full run of the 39 on the new state has not been made).
+- **The owner's first thing, video_4layer - builders' rows, one clock sample each, NONE JUDGED:**
+
+  | row | the baseline | what was tried | the row | what it says |
+  |---|---|---|---|---|
+  | video_4layer.route | 23.510 (499 of KiCad's 499 open) | the last judgement answered (L-724, stamped) | 30.180, 487 open | +6.67; its builder had said +6.5 |
+  | | | L-724 + a via that stands on the 0.1 mm lattice (L-754) | 31.055, 475 open | +0.875 where +14 was said: REFUTED BY ITS OWN ROW, said by its builder first; not put before the judge (D-417), its task closed on a checker's FAIL |
+  | | | L-724 + the vendored router fastroute for the general nets, the own router for the rest ('the flow', L-761) | **48.55, 325 open, DRC 0, no hard rule broken** | +25.04; built as a candidate (B-365), its row by the benchmark's own call runs this morning |
+  | video_4layer.place | 25.926 (the same) | L-724 + the plane promised on the placed board (L-755, stamped) | 29.378: the first board of this row that carries every net (615 of 1458 open where the baseline's has 1011) | +3.452; its builder's count of connections was wrong and it said so first (D-420) |
+
+  Under KiCad's cap of 499 listed connections every connection more is 0.110 point of the route row. What the flow's 325
+  open connections end on (a checker's reading of the row's files): 235 the engine's own retry list never came to for the
+  clock (a candidate: every open net asked once before any rip-up, its builder's number +4.0), 204 shut in at a pin - by
+  the critical stage's copper 77, by fastroute's own 65, by the retry list's 36, by the placement 26 (a candidate: a
+  reserved way out), and 24 fast nets whose pad stands on the back of the board (the second ruling below).
+- **The owner's second thing:** esc_rev1.route with the designer's zones tied by vias and vias allowed in the FETs' tabs
+  (L-756) was REFUTED AS RUN on its builder's row: 38.196 against 48.272 - the ties cost the row its clock and the power
+  stage took one group of them back; its builder mends two faults of its own before any other row. **esc_rev1.place is a
+  coin of fifteen points on every state since 2026-12-02** (D-415): five of its ten published samples have no ground
+  plane on one inner layer (mean 38.3), five have it (mean 53.2) - the plan's ground zone there touches no pad and is
+  filled only when a via of the run happens to reach it. Every reading of that row so far was a reading of the coin too,
+  the baseline's 50.561 included. Its cure is the same tie.
+- **Two rulings that change what the judge reads - each as narrow as the owner's own documents, each his to overrule:**
+  (1) **D-413 / N-029:** the board foc_g431_rev1 gets `via_in_pad: tabs` - a via of the pad's own net on a pad whose
+  smaller side is at least 3.0 mm and that lies in its own pour: the twelve FET tabs, nothing else. The ground is his
+  report ('the tabs already sit on via fields', sources/simulation/PCB_REPORT.md 242, 325, 498, 603). 84 of the
+  designer's own 223 vias in pads stay findings. The gate's reading is built in a copy; the board's file is changed only
+  when gate and engine move together. (2) **D-422 / N-030:** HR-SI-01 does not count the way from a fast net's own SMD
+  pad that stands on a layer without a reference to its first via - one way, at most 2.0 mm (the brief's word for an
+  escape, lines 111 - 112), every millimetre still in HR-SI-02's measure. Without it such a net can never be joined: on
+  public_motormonster that is all 15 fast nets of the board. No verdict of any board judged so far changes under either
+  ruling; his own H743 stays named for its four nets on In4. Nothing of (2) is built yet.
+- **A correction of the last update's source:** GOAL_CHECK 22 had said three rows of the baseline break a hard rule at the
+  bench. By the judge as it stands they break none - the three breaks were the judge of 2026-12-04, before the planes'
+  union (N-001b); CHECKER-B's second judgement of the same boards reads no hard rule broken.
+- **The pause for a disk move (the owner's order of 05:58; D-418, D-419).** All six roles and the coordinator stopped
+  between 06:10 and 06:20 with nothing ended; resumed 07:17 on his word. The folder now stands on another disk behind a
+  junction at its old path; the job tool, the engine and one exact row (the same bytes as before the move) were shown
+  before anything else ran.
+- **Slips of this night, mine:** I named a memory bound of 3000 MB for a row known to hold 2850 - 2900; the job tool
+  ended it 524 s in, 14 MB over (D-416: nine minutes and a later start of the judged rounds). I named a row of 2200 MB
+  without giving its word in the tool: six minutes at the gate. A line of mine reached a builder that was waiting for
+  its start minute. The judge gave no verdict from 01:16 to this hour - by choice until 06:00 (the builders' rows
+  above), by the pause and the memory since.
+- **Next:** the fifth step, frozen when the flow and the second-router candidate (L-702) are stamped: L-702's six exact
+  pairs first (its builder's number +17 points over six rows), then video_4layer.route with five sides, one at a time
+  while the memory is what it is - L-724 and the flow judged together.
 
 ### Update of 2026-12-06 00:24 - the third step is judged: three candidates, three kept; by the owner's order of 23:23 the loop now works on the rows that lose most - what the baseline's own files say of them (not final: no candidate for those rows is judged yet)
 
@@ -557,8 +830,8 @@ changed since the lines of 2026-12-04 23:22:
   stopped run was called 'done') - 2026-12-04; and B-604, in the tree 2026-12-05 02:16:36 (D-377): the verdict line of a
   stopped run was cut at the window's edge and the window could be narrower than its own buttons (CHECKER-B's measurement);
   after a check the button said 'Open the report' and opened check.json (seen in the window); a run that could not start was
-  called 'a result, not a crash' (BUILDER-B, reading the diff before `done`); after a push the run's seconds were counted anew
-  - '16 s' became '434 s' (seen in the window at 00:5x, built and verified by 02:05). Each later finding was ruled INTO the
+  called 'a result, not a crash' (BUILDER-B, reading the diff before `done`); after a push the run's seconds were counted anew -
+  '16 s' became '434 s' (seen in the window at 00:5x, built and verified by 02:05). Each later finding was ruled INTO the
   open task instead of a task of its own: one verdict, one set of stamps, one move.
 - **K-224, a repair of the judge, is in the tree (02:17:29; D-377):** for the two hard rules that give credit for a ground
   plane, a plane the RESULT really has counts, measured by the judge on the result. It moved on its builder's own proof, as the
@@ -619,7 +892,7 @@ tree, K-601 is `doing`; phase 7 holds the halted loop). What changed since the l
   the scratch board by accident at 22:22), KiCad busy because a box is open (exit 5). BY A PRESS: at 22:32:45 Tools > External
   Plugins > pcbx - the plugin's first window opened, names the saved board and its save time and offers Check / Rules / Route /
   Place / All. **STILL OPEN:** the choice and the run through the window, the result window, a push while a tool is on, and exit
-  code 3 (KiCad not running). Presses are sent only while CHECKER-V's chat is the open one in the AI agent and KiCad's windows are on
+  code 3 (KiCad not running). Presses are sent only while CHECKER-V's chat is the open one in the agent host and KiCad's windows are on
   the screen; the pass stands at that first window since 22:37.
 - **The owner's screen.** One idle KiCad window stood on it for an hour (19:23 - 20:24, 30 presses refused), and several hundred
   console windows flashed from the chats' Python tools until his picture of 20:23 showed one: a plain `subprocess` call from a
@@ -644,7 +917,7 @@ tree, K-601 is `doing`; phase 7 holds the halted loop). What changed since the l
 - **The owner's orders of 2026-12-03 19:46 and 21:44 (word for word in `docs/SWARM_BRIEF.md`; D-310, D-329).** The improvement loop is
   HALTED: no loop step is judged and no loop task started until phase 3 is complete, B-323 and B-510 are in the tree and ONE full run
   of the 39 rows on that state is the new baseline - then the coordinator's report and the owner's word. Plugin work (phase 6) comes
-  after phase 7; K-601 stays open and uncounted (it needs about 20 minutes with one chat showing in the AI agent).
+  after phase 7; K-601 stays open and uncounted (it needs about 20 minutes with one chat showing in the agent host).
 - **Four moves into the tree, each on stamps given on the very bytes that moved, each hashed twice after it.** M1 (2026-12-03
   22:52): B-323 (the route order) and B-334 (B-303R in force as plain code). M2 (00:58): B-510 and B-512 - `pcbx all` never ends
   without a board - and B-506R behind its switch L-738. M3 (02:34): B-500R - a refusal of the thermal kind is lifted where an exact
@@ -994,8 +1267,8 @@ new tracks under crystal X3 on B.Cu) and public_rp2040_minimal (HR-SI-01, four f
 that covers 73.2 % of the board in the result where 80 % are asked). Both rows carry copper of an external router;
 the own router's run has no hard-rule break in its 21 rows. They keep the score the frozen script gives them and are
 marked as refused; a backend that hands out such a board is not recommended as the default until the cause is
-repaired (D-190: the engine's own gate measured a ground plane on its result that the judge's inputs do not name
-- N-028 - and one more difference that is being looked for). So the own router is the recommended default today;
+repaired (D-190: the engine's own gate measured a ground plane on its result that the judge's inputs do not name -
+N-028 - and one more difference that is being looked for). So the own router is the recommended default today;
 taking the better of the two per board is the first candidate for the improvement loop once both judges agree.
 
 **Run 3 of 3 - Freerouting alone for the general nets** (`--backend freerouting`; ended 07:07 after 129 minutes;
@@ -1063,8 +1336,8 @@ will.
 
 **The same 564, put to the ONE cause of each take-off** (BUILDER-A, 2026-12-02 10:05, read from the judge's
 findings and from how the copper to take off was found; `tmp/builder/note_given_back_k301.md`, a count anybody
-can repeat on a run folder; BUILDER numbers, not verified by a checker). 552 connections were laid and given back
-- 515 after one of the 35 take-offs, 37 because foc_g431 fell back to its checkpoint at the time limit - and 12
+can repeat on a run folder; BUILDER numbers, not verified by a checker). 552 connections were laid and given back -
+515 after one of the 35 take-offs, 37 because foc_g431 fell back to its checkpoint at the time limit - and 12
 Kelvin sense lines of esc_rev1 were never laid:
 
 | Cause of the take-off | Take-offs | Items taken off | Connections left open |
@@ -1127,11 +1400,392 @@ What existed before the benchmark, kept for the record:
 
 ## 7. Holdout results
 
-Not run yet (task K-701, once, at the end).
+The final evaluation ran ONCE, on 2026-12-06 from 19:22:25 to 20:12:55 (task K-701, CHECKER-B), on the tree that is
+delivered, behind the coordinator's release `swarm/HOLDOUT_GO.txt` (19:20:14, D-445), with the memory gate on and no
+other job beside it. Between the two rules below stands CHECKER-B's record of it, printed unchanged - its words and
+numbers; only its headings are set two levels lower to stand in this section. The file is
+`results/holdout/final_evaluation.md` (sha256 76415c351544...). Below the second rule: the coordinator's ruling on
+the row without a score.
+
+---
+
+### The final evaluation on the two holdout boards (K-701) - CHECKER-B's record, written to be printed unchanged
+
+Written 20:16 on 2026-12-06 from the runner's own files. Every number below is copied from them; the three sums of my own
+are marked as mine.
+
+#### When, how, on what
+
+- Started 2026-12-06 19:22:25 on the coordinator's release (`swarm/HOLDOUT_GO.txt` 21306ed8645b, written 19:20:14; D-445),
+  by `python bench/run_benchmark.py --final-holdout --go "HOLDOUT GO by the coordinator 2026-12-06 19:20 D-445 - the loop is closed, the tree is final, all 85 test modules are green on it, K-701 runs once and is reported as it is" --jobs 2`
+  (the command file `tmp/checker-b/k701_run.cmd` 516e87400907; job k701 of the job tool). Ended 20:12:55, exit 0, 3030 s.
+- IT RAN ONCE. The marker `bench/results/holdout_final.json` a01003bb086e was written in the run's first second and refuses a
+  second start. Nothing was run again and no file of the engine changed behind it (D-446).
+- THE STATE: the runner's own snapshot of the tree at its start - engine 15f5f5afd9d6, judge 7e9967c114b1, knowledge
+  bae8f5f5a30f, judge inputs b4ef4beadcd0; on every row the kept list L-722 L-725 L-734 L-742 L-726 L-736 L-751 L-702,
+  nothing tried.
+- THE BOARDS WERE NEVER OPENED BEFORE: the runner built their stage inputs itself in its first minute
+  (`tools/make_benchmark.py --holdout`), made the judge inputs of each board from its human original (both made, no
+  findings, 93.2 s), judged the four human originals, then ran the four rows, two side by side.
+- NOTHING RAN BESIDE IT: no job of any chat stood in the swarm's list at 19:21 (before the start) nor at 20:13 (behind the
+  end); the swarm tool's start gate was ON by the run's label from 19:22:11 to 20:13:25. RAM free at the start: 5.3 GB.
+
+#### The boards as the runner read them (its first lines)
+
+```
+holdout_sensor_board.route         tier 2 connections  149 filled-open  101 inherent {}  5s
+holdout_sensor_board.place         tier 2 connections  149 filled-open  133 inherent {} movable 43 6s
+holdout_tinytapeout_rp2040.route   tier 3 connections  499 filled-open  352 inherent {'courtyards_overlap': 8, 'copper_edge_clearance': 40}  22s
+holdout_tinytapeout_rp2040.place   tier 3 connections  499 filled-open  442 inherent {'courtyards_overlap': 7, 'copper_edge_clearance': 21} movable 273 22s
+```
+
+The limits: 1800 s (route) and 3600 s (place + route) for the tier-2 board, 3600 s and 7200 s for the tier-3 board. No row
+was ended at its limit.
+
+#### The four human originals, judged by the same judge (the runner's lines)
+
+```
+  holdout_sensor_board.route         scored with check.json   score 93.856  routed 100.0 %  unconnected 0  DRC 0  vias 104  eng 69.28
+  holdout_sensor_board.place         scored with check.json   score 93.856  routed 100.0 %  unconnected 0  DRC 0  vias 104  eng 69.28
+  holdout_tinytapeout_rp2040.route   scored with check.json   score 80.618  routed 99.8 %  unconnected 1  DRC 75  vias 405  eng 81.89
+  holdout_tinytapeout_rp2040.place   scored with check.json   score 80.577  routed 99.8 %  unconnected 1  DRC 95  vias 405  eng 81.89
+```
+
+#### The four rows, as the runner prints them, in the order they ended
+
+```
+  holdout_sensor_board.place         score  90.487  routed 97.32 %  DRC 0  vias 161  626.0 s
+  holdout_sensor_board.route         score  91.154  routed 100.0 %  DRC 0  vias 204  1001.2 s
+  holdout_tinytapeout_rp2040.place   NO SCORE (exit 5)
+  holdout_tinytapeout_rp2040.route   score  81.145  routed 85.57 %  DRC 0  vias 302  2051.2 s
+total 65.697 over 4 rows (3 scored); stages {'route': 86.149, 'place': 45.243}; human 89.443
+```
+
+HOW THE RUNNER COUNTS THE ROW WITHOUT A SCORE: as 0.0 in the total and in its stage. Its total 65.697 is
+(90.487 + 91.154 + 81.145 + 0) / 4; its `route` 86.149 is (91.154 + 81.145) / 2; its `place` 45.243 is (90.487 + 0) / 2.
+Its `human 89.443` is the mean of the human originals of the THREE SCORED rows only. MY OWN SUMS, from the same numbers:
+the three scored rows have a mean of 87.595 against 89.443 for their human originals; the four human
+originals together have 87.227.
+
+#### The rows one by one (the marker's fields)
+
+- **holdout_sensor_board.route** - score 91.154; routed 100.0 %; placed 100.0 %; unconnected 0; DRC errors 0; vias 204; engineering 67.73; critical 9/9; 1001.2 s of 1800. The human original:
+  score 93.856; routed 100.0 %; DRC errors 0; vias 104; engineering 69.28. On this row the second router (L-702, kept) acted: `best` ran on the same
+  input for 835 s of its 1537 s; its board - kicadroutingtools' - has 0 open and 204 vias where the own router's board has 2
+  and 285, and the run's own judge accepted it (run.json `second_router`).
+- **holdout_sensor_board.place** (place + route) - score 90.487; routed 97.32 %; placed 100.0 %; unconnected 4; DRC errors 0; vias 161; engineering 68.17; critical 9/9; 626.0 s of 3600. The human original:
+  score 93.856; routed 100.0 %; DRC errors 0; vias 104; engineering 69.28.
+- **holdout_tinytapeout_rp2040.route** - score 81.145; routed 85.57 %; placed 100.0 %; unconnected 72; DRC errors 0; vias 302; engineering 66.59; critical 34/59; 2051.2 s of 3600. The human original:
+  score 80.618; routed 99.8 %; DRC errors 75; vias 405; engineering 81.89.
+- **holdout_tinytapeout_rp2040.place** (place + route) - NO RESULT. The marker's row: score 0.0, invalid ['no result'],
+  missing true, every other field empty. `pcbx all` ended after 3.3 s with exit code 5 (row.json: exit_code 5, 7.5 s of
+  7200, scored false, no board). The engine's own lines:
+
+  ```
+  draw a closed board outline on Edge.Cuts first
+  Edge.Cuts: the outline on Edge.Cuts does not close: it is open between (80.1300, 53.9000) and (89.3700, 53.9000) mm, a gap of 9.2400 mm; 9 drawings of footprints on Edge.Cuts move with their parts and are not asked. Nothing was placed, no result board is written
+  exit code 5: no closed board outline on Edge.Cuts: nothing was placed, no result board (see `no_outline` in run.json)
+  ```
+
+  run.json `no_outline`: found 'not_closed', items 11, loops 0, gap 9.24 mm. It is the stop the owner ordered on 2026-12-06
+  11:16 (B-372, in the tree since 14:41 of that day), acting on a holdout board. The row stays as it came out (D-446). Its
+  human original: score 80.577; routed 99.8 %; DRC errors 95; vias 405.
+
+#### What these numbers do not say
+
+1. The row without a score is a board the engine refused to place, not a board it placed badly: the runner's total of 65.697
+   holds a zero for it.
+2. Nobody opened that board to see whether the nine footprint drawings close its outline as KiCad reads it. The engine's
+   line is all that is known of it.
+3. Each row ran once. No row was repeated: nothing says how far a row moves between two runs on these boards.
+4. The rows ran two side by side on a PC that ran nothing else of the swarm; the benchmark's own 39 rows were last measured
+   as a whole three side by side (K-504).
+5. On holdout_tinytapeout_rp2040.route the engine's board scores above the human original (81.145 against 80.618) with
+   85.57 % of the connections routed and 72 open: the human original has 75 DRC errors by this judge, the engine's board none.
+
+#### The files (sha256, first twelve)
+
+- `bench/results/holdout_final.json` a01003bb086e - the marker: started, the release's words, the four rows.
+- `results/holdout/runs/final/summary.json` 01d8ff34431c; `results/holdout/runs/final/run.json` acd7aea28d79.
+- per row, `results/holdout/runs/final/<row>/`: holdout_sensor_board.route - row.json 0f19d4daccee; score.json b39317e4a667; out/run.json ded327cff973; out/check.json 71558f9018d9;
+  holdout_sensor_board.place - row.json 12ed14ab4b22; score.json 9988525b9047; out/run.json 5b8961a60015; out/check.json 8ad9f205edd0;
+  holdout_tinytapeout_rp2040.route - row.json 68babd4b77b2; score.json ab8337d90e81; out/run.json d5c716a4a3c2; out/check.json 98ce0bd1805c;
+  holdout_tinytapeout_rp2040.place - row.json 11eff84cd3cc; score.json - (not written); out/run.json a80002a0e181; out/check.json - (not written).
+- the human originals' scores: `results/holdout/baseline/<row>/score.json`.
+- the runner's own lines: `tmp/checker-b/k701_run.log` 23c3b999dd8f.
+
+#### Three sentences for README's section 'How good it is'
+
+The holdout - two boards that no part of pcbx was ever tuned on, run once at the end (K-701, 2026-12-06): three of its four
+rows have a score - holdout_sensor_board 91.2 (route) and 90.5 (place + route) against 93.9 for the human layout, and
+holdout_tinytapeout_rp2040 81.1 (route, 85.6 % of the connections routed, no DRC error) against 80.6 for the human layout
+(which has 75 DRC errors by the same judge). The fourth row, place + route of holdout_tinytapeout_rp2040, has NO RESULT:
+`pcbx all` stopped after three seconds with "draw a closed board outline on Edge.Cuts first" - the board's own drawings on
+Edge.Cuts leave a gap of 9.24 mm and drawings that belong to footprints are not counted. The runner's total over the four
+rows is therefore 65.7, with a zero for that row; the three scored rows have 87.6 against 89.4 for their human layouts.
+
+---
+
+**Behind the record.** CHECKER-B's record was written at 20:16, before the owner ordered the two boards' pictures into
+this report (20:36): its sentences "nobody opened that board" and "the engine's line is all that is known of it" hold
+for the evaluation. The pictures of the four rows' inputs and of the three boards pcbx published are section 9.1;
+Figure 11 is the input of the row without a result.
+
+**The coordinator's ruling on the row without a score (D-446, D-447, D-450; `DECISIONS.md`).** The row is reported as it
+came out: no board, no score, the engine's own words. Nothing was run again - the final evaluation runs once, and a
+second run behind a change would be tuning on a holdout board. No byte of the engine was changed behind the
+evaluation: the tree that is delivered is the tree these four rows measured and the tests ran on. What the row showed
+of the stop for a missing outline - a limit that its builder and its checker had named when it was built on the same
+day and that the coordinator had not acted on - stands first in section 8, with what was measured of it on a toy board
+behind the evaluation (the user's way out, which works) and with its mend, written and unit-tested in a copy and not
+in the tree. Beside the runner's total of 65.697, which holds a zero for that row, the three rows that have a board
+stand one by one above: 91.154, 90.487 and 81.145, each without a DRC error, against 93.856, 93.856 and 80.618 for
+the designers' layouts.
 
 ## 8. What still fails, and why
 
-To be completed at the end. Known already:
+This section has two parts. First the list the owner's order of 2026-12-06 11:47 asks for: everything that was
+built, read or planned and is left for a later round. Then the findings on what still fails, as they were written
+while the work ran: each keeps the date and the words of its day, also where it says 'not final' or names a task
+that was closed since; where a later change mended one, the update of that day in section 5 says so. They were
+not measured again at the end.
+
+### Left for a later round (the list the owner's order of 2026-12-06 11:47 asks for)
+
+Everything below was built, read or planned and is NOT part of what the final evaluation measured as "kept". Each of
+the six chats wrote its own list in full, with paths and hashes: `docs/later/later_BUILDER-A.md`, `later_BUILDER-B.md`,
+`later_BUILDER-C.md`, `later_CHECKER-V.md`, `later_CHECKER-V2.md`, `later_CHECKER-B.md`. This is their sum.
+
+**First, what the final evaluation showed (K-701; D-446, D-447): the stop for a missing outline is stricter than the
+outline the placer reads - a limit that was named when the stop was built and not acted on.** The place row of the
+second holdout board ended 3.3 s into `pcbx all` (the row took 7.5 s) with exit code 5: "the outline on Edge.Cuts does not close: it is
+open between (80.1300, 53.9000) and (89.3700, 53.9000) mm, a gap of 9.2400 mm; 9 drawings of footprints on Edge.Cuts
+move with their parts and are not asked. Nothing was placed, no result board is written." `Board.outline_found`
+(B-372, the owner's addition of 2026-12-06) asks the board's own drawings alone wherever the board draws on
+Edge.Cuts; `Board.outline`, which the placer works on, chains ALL Edge.Cuts lines, those of footprints included. A
+board whose outline closes only together with a footprint's edge lines - an edge connector that brings its own cut,
+for example - is therefore stopped as "does not close". Whether that is the case on this board is NOT MEASURED: the
+run's own words carry a gap of 9.24 mm in the board's own drawings and nine footprint drawings that are not asked, no
+more; nobody opened the board for the evaluation, and the row is reported as it came out and is not run again. The
+picture of the row's input, laid behind the evaluation on the owner's order (section 9, Figure 11), shows by
+CHECKER-B's look a notch at the top edge at a connector where the gap is named - a look at a picture, not a
+reading of the board: it does not say whether the nine footprint drawings close the outline as KiCad reads it.
+THE LIMIT WAS NAMED BEFORE THE HOLDOUT, three times: by its builder at `done` ("an outline that only closes together
+with a footprint's line is `not_closed` for the stop ..., while `Board.outline` would close it",
+`tmp/builder/report_B-372.md`), by its checker's report under "told, not judged" with a case of its own
+(`results/verify/B-372.md`, `side_of_a_part`) and in the checker's later-file. The accept did not ask it, no test
+builds such a board, no input of the benchmark has an Edge.Cuts drawing in a footprint - and the coordinator read
+"edges", asked no ruling and gave no task. The final evaluation did not find the limit; it showed a real board on which it may decide.
+WHAT IS MEASURED OF SUCH A BOARD - one toy, by CHECKER-V2: three sides drawn by the board, the fourth by a line of a
+resistor's footprint. (i) On the engine as it was BEFORE the stop, the resistor not locked and lying off the board
+with the unplaced parts: the placer moved it, the judge refused the placed board at every judgement
+(invalid_outline 0 -> 2 to 4) and the run published the input as it came - exit code 1, 9 of 9 connections open,
+40 s, the reason in its report and its log. There the stop takes no placed board away: it adds the place of the gap
+in mm and what to do, in 3 s. (ii) On the tree as it ships (job_way_out_20261206-201457, behind the evaluation): a
+part that already STANDS ON THE BOARD is not moved by the placer, locked or not. So the case in which the stop
+refuses a board the engine could have placed is a part that stands on the board; the engine of before the stop was
+not run on that case.
+THE USER'S WAY OUT TODAY IS MEASURED on that toy in four forms: draw the missing piece on Edge.Cuts and run again -
+`pcbx place` in all four forms and `pcbx all` in three end with exit code 0, every part that lay off the board
+placed, 0 of 9 connections open, the judge's gate ok: with the part that carries the edge line standing on the board
+free, standing on it locked, with the footprint's own line taken off Edge.Cuts, and - `pcbx place` alone - with the
+part lying off the board (it is then placed with its line). As long as the footprint's
+line stays on Edge.Cuts under the drawn piece, KiCad's DRC reports `invalid_outline` (1) on that board - on the
+input and on the result alike, which is why the judge does not refuse it; taking the footprint's line off
+Edge.Cuts gives a board without it. Not measured: a turned part, a cut of more than one line, any board but this toy.
+THE MEND, in its builder's words (BUILDER-A names it a miss of B-372, not an intention: the rule "the board's own
+drawings first" was made for a part's closed cut-out that lies beside the board with its unplaced part), three
+places: (a) `outline_found()` - the board's own drawings first, as today; where they close NO loop, ask ALL
+Edge.Cuts lines together, the very lines `Board.outline` chains: if they close, the answer is 'one' and names the
+footprints whose drawings the outline needs; if they close nothing either, the stop as today; (b) the run says one
+line in `log.txt` and `report.md` - the outline closes only together with the drawings of these parts; (c) a part
+whose drawing closes the outline must not move, or the board that is published has no outline: the placer counts
+"draws a piece of the outline" as one more reason for a fixed part (`PlacementModel._classify`). By the toy above
+(a) alone would place nothing where the part lies off the board - there it needs (c). WHERE THE MEND STANDS: (a) and (b) are WRITTEN AND UNIT-TESTED IN A COPY - not stamped, not in the tree (BUILDER-A; its
+new forms of the package's geom.py eef6d6063906, board.py 7d78dc98e708, run.py 71fed2789601 and of the test module
+test_no_outline.py 85eff2acbe78 lie flat in `tmp/builder/d446_files/` and at their places in the copy
+`tmp/builder/engine_1206_d446`, which differs from the tree in these four files). In it the stop STAYS where a part that carries a piece of the outline is not locked - with the part
+named and "lock it in KiCad and run the command again" (written before the way out above was measured: drawing the
+piece is the other way) - and there is NO stop where every such part is locked. Its one job behind the evaluation
+(job_d446_job_20261206-201523): the module's 40 tests green, the 28 of before among them; two real `pcbx place` on a
+made-up board whose outline is closed by a capacitor's drawing - the part free: exit code 5 in 0.5 s, the part named;
+the part locked: the run goes on, the judge says ok three times, the published board reads one closed outline - on
+a board where no part had to be placed, so it shows the stage going on, not a placement around the held part.
+(c) is WRITTEN AND UNIT-TESTED IN A CLONE of that copy (BUILDER-C; its new forms of the placer's model.py 81072fd38129 and
+run.py 8bbc361fccd0 (there as place_run.py) and the new test module test_place_outline_parts.py 64f206ff82d7 lie flat in
+`tmp/builder-c/d446/next/` and at their places in the clone `tmp/builder-c/engine_d446_c` -
+seven tests, one of them a whole `pcbx place` on a made-up board whose notch is drawn by a capacitor that lies off
+the board): five of the seven fail without (c), all are green with it, and every other place module is green in
+the clone - four whole (test_place_mounting_holes, test_place_mounting_holes_whole_run, test_place_prejudge,
+test_place_promise), seven in their quick form (test_place_model, test_place_loop, test_placer,
+test_place_candidates, test_place_measure, test_place_planes, test_place_thermal). WHAT THE MEND STILL NEEDS before it can go into a
+tree, none of it done: the stop's text is to name both ways out; with (c) laid in, two tests of (a) and (b) are
+turned by design (three failures in `test_no_outline`); no checker has stamped any of its seven files. That
+board is no holdout for the mend any more - and since the owner's order of 2026-12-06 20:36 put the pictures of both
+set-aside boards into this report (section 9), neither is a board that nobody has seen: a later round needs new
+set-aside boards.
+
+**1. In the tree behind a switch, OFF, never judged** (each stamped by a checker: with the switch off every run publishes
+the same board - measured on rows' bytes for some, read in the code and held by the suites for L-759 and the clause
+of L-747; run.json names a switch that was asked, on or off; `PCBX_TRY=<id>` turns one on for a single run):
+
+| Switch | What it does | What is known of it | What a judgement needs |
+|---|---|---|---|
+| L-761 (B-365, third form) | the flow for a board with two signal layers beside planes: an external router lays the general nets first | builders' rows on video_4layer.route: 48.55 (night, quiet PC - with `--backend fastroute` NAMED on the command line, not the flow's own choice), 43.584 and 44.236 (in forms changed on those rows) against K-504's 23.510. NO ROW RAN ON THE THIRD FORM's BYTES. Its builder's number for the route row: 48.5 (low 44, high 52); no place row ran in any form. It acts only with L-724 AND L-762 tried beside it: `PCBX_TRY=L-761,L-724,L-762` - alone it changes nothing and says so in the log | the row as a pair with two OFF sides (about an hour a side; 1.8 GB at its height, 3.0 GB committed), then video_4layer.place |
+| L-759 (B-362) with the clause of L-747 (B-348, B-371) | the pads the input brings starved get their spokes before the checkpoint is judged; a pad the run's own copper starves gets its track ended nearer | ONE clock sample of its builder with both on: foc_g431.route 64.542 / 78 of 241 open / no DRC error, against the kept state's own 50.936 / 127 open / no DRC error with neither (the sixth step's OFF sides; K-504: 37.186 / 127 / 11 errors); an earlier sample with L-759 alone read 47.151 / 113 open / 1 error, ended at its checkpoint under another row's load | foc_g431.route and foc_g431.place as pairs (61 and 92 minutes a side); L-747 itself ended the loop as WITHDRAWN = not judged |
+| L-763 (B-367) | the retry list asks every net a backend left open once, plainly, before any rip-up | its builder's one row with the flow: 55.323 / 263 open against 44.236 / 354; two things that row showed against it (fast nets asked plainly lose their reference; the nets the list had worked on end 13 connections worse) are to be mended first | the mend, then video_4layer.route with L-761 |
+| L-724 (B-350) | the look: an accepted look at the board is the checkpoint a refused run falls back to | 30.180 on its builder's row (video_4layer.route) | its row as a pair |
+| L-755 (B-357) | a run that placed tells the last stage so, and the ground planes promised to the judge are measured on the placed board as well | video_4layer.place 29.378 with L-751, L-724 and L-755 tried against K-504's 25.926 (a builder's row) | video_4layer.place as a pair |
+| L-762 (B-366) | the exact check measures copper at the board's edge against the Edge.Cuts lines as the file has them | asked on ten rows of the 39 (its builder's scan). Two pairs ran: ecc83_tube_amp.route and complex_hierarchy.route, both sides K-504's bytes - 0.000. On K-504's boards the two measures decide differently about no track or via; what it can move are the two video rows, where a router presses copper to the edge | the two video rows, with L-761 |
+| L-756 (B-358) | the designer's zones whose fill hangs on nothing are tied to their net by vias (esc_rev1's isolated copper), with the owner's word `via_in_pad: tabs` | JUDGED on 2026-12-06 and NOT kept: esc_rev1.route +1.153 (isolated_copper 40 -> 12; the input's eleven starved thermal reliefs stay where the run without it had the time for ten manual spokes - with that time its builder's morning row read 49.825), esc_rev1.place -13.941 (routed 59 % -> 33 %: the tied ground zones are read by the judge and 241 items go at the checkpoint), automation.route -0.048, six rows 0.000; h743_fc.route not run; asked and not judged: h743_fc.place, video_4layer.place (automation.place not known) | its mend (point 5), then pairs on esc_rev1.place and esc_rev1.route |
+
+What no pass of the tests covers: the suites WITH ONE OF THESE SWITCHES TRIED on the bytes of the two last moves of
+2026-12-06 - each was green with its switch on in its builder's and its checker's copies before those moves, and the
+full pass of the tests runs the tree as it ships, with every one of them off (the own modules of L-763 and L-755,
+`pcbx/tests/test_route_ask_first.py` and `test_place_promise.py`, turn their switch on themselves and are in the
+pass; `test_backend_adopt` and `test_route_run` were never run with L-763 tried). Nor did anybody run the eight test
+files turned on the last day (B-377, B-378) with their id TRIED - named in `PCBX_TRY` on an improvements file that
+does not keep it: they were run with L-702 kept and with it not kept.
+
+**Also in the tree behind a switch, off:** the four candidates the loop judged and took back on 2026-12-03 whose code
+was not taken out - L-703 (the controller's fan-out before its own capacitors), L-732 (the sweep of copper that
+hangs on nothing; its repair is B-324R, point 2), L-733 (a checkpoint published with its spokes), L-735 (a stitching
+via for a pad the blocks' own copper starves) - each with its entry in `IMPROVEMENTS.md`; and L-738 (B-506R: the
+placement model counts two spokes that a neighbour's copper joins as ONE piece, as KiCad's fill does), stamped and
+never a candidate - with it the place rows do not stand part by part (D-342; one sample: public_devobordo.place
+62.8 with it against 72.8 without on a state with nothing kept, the same score on the kept state).
+
+**2. Built or stamped, NOT in the tree:** B-332 / L-741 (a place is legal for a pad's thermal relief on the placement
+alone - stamped, never moved); B-343 / L-744 and B-345 (built and tested, their rows not run); B-326 / L-749 (the key
+`via.single` of rules.json - built and tested, its pair not judged); B-324R (the repair of L-732's sweep); B-328 / L-737 and
+B-354 / L-752 (built and unit-tested on the route stage's file of 2026-12-03 and of 2026-12-05, their rows never run;
+to be laid on today's file again); B-347 / L-746 (a module and 13 tests written, in no copy, never run); B-355 / L-753 (no code: a measuring script
+whose job never ran); B-369 / L-765 (written, no job run; its number +0.13); K-519 (the judge's side of the escape of a fast net's own SMD pad, D-422 /
+N-030: fifteen tests and the drafts of the gate's two functions are written, no job ran, nothing is laid in).
+
+**3. Refuted by its own row and closed:** B-356 / L-754 (the via that stands on the lattice, second form: built as
+its accept asks, video_4layer.route 31.055 against 30.180 where +14 was said, and the other nets with fewer
+connections laid - FAILED by CHECKER-V2, `results/verify/B-356.md`; not in the tree, D-417). B-351 / L-750 (HR-SI-05
+in the router's fields: h743_fc.place 61.5 against 66.7, D-426). Its reading is worth more than the candidate (B-375's table,
+`tmp/builder-c/b375/TABLE.md`): 339 of K-504's 2,284 open connections end on a take-off's sentence ("taken off
+again: the judge refused the board with this copper"; 22 of the 39 rows hold a take-off), 180 of them at a run's
+end, in take-offs nothing follows; a take-off of EVERYTHING the run laid stands in one row of the 39,
+h743_fc.place. The tasks that would work on it (B-354 / L-752, B-328 / L-737; point 2) are not in the tree and were
+never judged. Two more
+places that L-750's row showed are held by no task (`tmp/builder-c/report_B-351.txt`, section 5 c): the settle's
+last round falls back BELOW the board that was accepted with the placed board (on that row the 550 accepted items
+of the blocks went with the rest, and the checkpoint was accepted with 0 items); and a net refused twice for the
+same finding is laid the same way a third time (/UART3_TX three times into the same neck, about 100 s each).
+
+**4. A reading and a number, no code:** B-363 / L-760 (the last stage leaves a third to a half of a row's time
+unused: +0.12 said), B-370 / L-764 (the escape of a fast net's own SMD pad, D-422 / N-030 - the engine's side, not started), B-359 / L-731
+(a plane of the plan that carries no ground on the input is no width plane), B-361 / L-758 (a block is not placed and
+routed twice for connections no place can change), B-511R (behind L-735).
+
+**5. Mends that are named and not built:**
+- L-702 (kept): on public_devobordo.route the "second router's board" was the child run's OWN router on a shorter
+  clock, and the row lost 1.593. The mend is one condition in `pcbx/route/backends/_second.py` (`_opinion`: the second
+  board is taken only where the child's record names an external router) and a look at `room` (the time kept back).
+  The rule "fewer open, then fewer vias" does not see what the judge counts as engineering.
+- L-702 (kept), a second mend, in two places of two files: a run that stopped laying copper because its memory limit
+  was reached (D-148: "a result, not a PC without memory") still starts the child run - `lay` hands nothing of the
+  memory on in what it tells `_opinion` (`pcbx/route/run.py`), and `_opinion` asks the layers, the switch, open
+  connections or vias and the time, not the memory stop. No row of the judged twelve showed it; found by
+  CHECKER-V's reading on 2026-12-06 and MEASURED by BUILDER-A the same evening in a test (pw_test2 with a memory
+  limit of 1 MB, L-702 kept: the child run was started behind the memory stop, ran 11 s and brought 8 open and no
+  via; the own board stayed). Not changed: the tree was frozen for L-756's judgement and final behind it.
+- L-702 (kept), what it costs the tests: every `pcbx route` with the own router on a two-layer board that ends with an
+  open connection or a via and has room starts a child run; a test that plants a fault in the own router and reads
+  what its settling does now asks for the own router alone (B-377 turned seven tests of `pcbx/tests/test_route_look.py` and `pcbx/tests/test_route_run.py` that way: they run the own router alone, and no test asserts what the kept engine does behind their faults).
+- L-756 (not kept), by its builder's reading of the judged sides: (a) the tie BEHIND the checkpoint, as a step of its own with a
+  judgement of its own, and only where that judgement fits beside what the clock holds back - the critical nets are accepted
+  then and a refusal costs the tie's vias alone; (b) before a via is laid between two pieces of a net's copper, the zone it
+  would make live is read as the judge will read it (the necks of its fill under the net's current), and a zone whose necks
+  would be refused is left as it came; (c) on esc_rev1.route the twelve pieces of /current sensing/U stay untied - the tie's
+  own reading of the judge asks no count for the one via in the tab, the run's reading on KiCad's real fill asks 18 and takes
+  the via off again; the cause is not known; (d) the row's end needs the time for the spokes of the input - the
+  judged side was accepted with 132 s left where they take about 257 s. Not measured: a row through an external
+  router; which other tests see another engine where L-756 is kept (measured on four of 46 modules).
+- L-763: the two things of point 1.
+- The flow's first-pass hold and its wider guard were taken out on its own rows (D-424, D-428); each could come back
+  as a candidate of its own.
+
+**6. Not run:** the fifth step of the loop as it was planned (CHECKER-B's forms are kept); L-747's rounds;
+video_4layer.place in any step; h743_fc.route for L-756; and ONE FULL RUN OF THE 39 ROWS WITH EVERYTHING KEPT TOGETHER -
+every gain of the loop is a sum of pairs on single rows, the mean of the 39 with all kept candidates in one run was
+never measured (K-504, the last full run, is of 2026-12-04; a full run costs six to eight hours on this PC today).
+
+**7. The owner's three additions of 2026-12-06 - what is not in them:** what B-373 added to the plugin - the line
+'Draw the outline from a size ...' in the report window, its box and the second run window - was never seen in a
+real KiCad window by an agent: the owner allowed a real window for K-601 alone (2026-12-05, real clicks in KiCad
+9.0.6, `results/verify/phase6_verification.md`), and the box was built after it; its handlers are tested with the
+window built in KiCad's own Python and never shown. What K-601 itself did not see in a real window stands in that
+file (among it: `place` and `all` through the button, the two 'Open ...' buttons, a screen scaled above 100 %). A
+template instead of a size, rounded corners and drawing into the open board through KiCad's API are not built. The
+box's least size is a necessary bound only (the parts' area and the two sides of the largest part): a board at it
+cannot be routed, and no bound says how much room the tracks need; `all` through the box was never run, the run
+behind the box was tried on one small fixture, and KiCad's own check of the drawn rectangle was not asked. Mounting holes: a hole whose corner is taken
+stands along the edge and is still named for the corner; a locked hole is not moved; a hole without a symbol is not
+placed first - the loop places it like any other part (CHECKER-V2's case: four board-only holes laid off the board
+end in a row near the upper edge); a hole of the schematic that already stands on the board, unlocked, was not
+measured (every such part of the 18 place inputs is locked). ONE whole run of `pcbx place` on a real board was made by its builder (BUILDER-C, 17:42 - 17:48;
+`tmp/builder-c/b374/REAL_RUN.md`): public_rp2040_minimal's place input with its four mounting holes unlocked and laid
+off the board - the four stand before the first block, one in each corner region, each 9.25 mm and 3.0 mm from the
+sides with its whole courtyard on the board (the corners themselves are taken by locked pin headers; the designer has
+them 12.0 mm and 4.0 / 3.8 mm in); the run ends with exit code 1, 39 of 148 connections open - 34 of them on the nets
+between the blocks, which `pcbx place` leaves to `pcbx route`, 5 inside blocks this run did not close. It is one run on one board beside six other jobs - no pair, no row, no score; `pcbx all` on such an input and
+a board whose holes come from a schematic alone were not measured. The stop for
+a missing outline: the edges CHECKER-V2 names in `results/verify/B-372.md`, and its builder's own - a board whose
+only closed loop on Edge.Cuts is drawn in a footprint takes that loop for its outline, and `pcbx route` on a board
+without an outline routes on the board's bounds as before (`docs/later/later_BUILDER-A.md`).
+
+**8. Rulings that are the owner's to overrule** (each made so that work could go on, each written down where it was
+made): D-413 / `ACCEPTANCE_NOTES.md` N-029 (`via_in_pad: tabs` - a via of the pad's own net may stand in a FET's tab
+on its own pour, on the ground of his own report of that board); D-422 / N-030 (the escape from a fast net's own
+pad); D-430 (what "judged without a long new run" means); D-436 / D-443 (what "only the holdout keeps the gate"
+means, and the one condition that stayed: the old gate's floor of free commit); and the older ones of this section.
+
+**9. Tools and tests:**
+- Two runs of one test module in one tree share its scratch folder and can take each other's files away (found
+  during the full pass of 2026-12-06: `pcbx/_runs/...` carries no process id). Copies are the swarm's answer; a
+  folder name with the process id would end it.
+- A test that means "this switch is off" must say so through `PCBX_IMPROVEMENTS_FILE`, because `PCBX_TRY` cannot
+  turn a kept id off (nine tests of B-378 and three of B-377 were turned that way on 2026-12-06, with four more of B-377 that were green only by a tie or by the child run's luck; the look's test that counts the judge's askings was turned the other way - it takes L-702 as the engine has it and reads from run.json which board it was. Two more classes say 'off' by the plain environment and are green only because their ids are not kept - `pcbx/tests/test_placer.py` for L-703 and `pcbx/tests/test_place_prejudge.py` for L-735, read by BUILDER-C and not run). CASE-157 names ten red tests, as were known when it was written -
+  thirteen were measured.
+- A move of a shared package is to be followed by `tests/test_shared_modules.py`: its test of
+  `pcbx.route.backends.best` was red for eighteen hours behind B-318R's keyword `judge` and was found by the full
+  pass alone. Every stamp of those hours ran the modules its change touched; "run everything" is another
+  instrument and had never been run to its end.
+- The runner `run_tests.py`, by CHECKER-V2's reading (`results/verify/C-710.md`): an unexpected success is counted
+  under 'failed' and not named; `--results` beside `--resume` is not read; an `--only` that matches nothing ends
+  with exit code 1 and 'TOTAL 0 modules'; a module's own children print into its output file; a module whose every
+  class is skipped before a test starts counts as not green (`pcbx/tests/test_route_identities.py` would, on a PC
+  where KiCad is not found); the task's title and accept still say 65 / 62 modules where the list has 85.
+- `knowledge/improvements.yaml` does NOT name L-756 under `reverted`, and its last comment still says that L-756
+  'is judged'. The verdict stands in `swarm/TASKS.json` and `IMPROVEMENTS.md`; the list is read only by the form
+  check 'both kept and reverted' (`pcbx/improve.py`) and changes no run. It was found between the tests' stamp and
+  the holdout's release and left as it was, so that the tests and the holdout measured the bytes that are
+  delivered; the id is to be added with the next change of that file.
+- The memory gate as it is left (CHECKER-V2, `results/verify/K-521.md`): with the three switches as they stand at
+  the run's end (gate rule `k701`, cap rule `soft`, low-RAM self-end `off`) no job is held at its start for RAM and
+  none is ended for short RAM outside a run whose label names K-701 - a job ends for its memory only above its
+  ceiling (twice its `--max-mb`, at most 3 GB); that run is known by its LABEL alone, which the tool does
+  not check; `start_gate`'s doc string still describes the gate of before. `python tools/swarm.py gate-rule on`
+  brings the gate back for every job.
+- A coordinator's task has no checker in the swarm tool: `verify-claim` takes BUILDER tasks only. For C-710 the
+  claim was written by the coordinator's hand under the checker's name; the stamp is the checker's own call.
+- The knowledge base holds 161 cases (`knowledge/cases/`); by the field `status` of each case's test 86 say `pass`,
+  55 `partial`, 17 `todo`, 2 `implemented` and 1 `open` - 73 cases whose test is not whole. Their form is held by
+  `tests/test_rules_and_knowledge.py`; what each still owes is its own field `note`.
+- `pcbx/checker/tests/test_batch_weakness.py` has one test skipped (CHECKER-B's: its stored dry run is no longer
+  there); the second runs' own records are removed with the row's folder.
+- The new sample boards in `boards_new/` have no profile, no judge input and no row - seven of the ten are in
+  KiCad 6's or 7's format and want a copy in KiCad 9's before pcbx reads them. Five points of them are left to the
+  owner (K-520): four on licences, named in `LICENSES.md`, and KiCad 9's own check of two boards - `buspirate5`'s
+  outline is read as not closed (9 x invalid_outline) and `cynthion` has 4 shorting_items (`boards_new/README.md`).
+
+### What still fails, and why - the findings as they were written
+
 
 - **Found in the night of 2026-12-02 / 03 (not final; each is a finding, none is mended in the judged state):**
   (1) *A row can come back empty under load.* When the first judgement of the critical nets is late and refuses, and no
@@ -1279,3 +1933,146 @@ To be completed at the end. Known already:
   inner ground plane of a derived plan is promised only from 86 % ground on the input (royalblue54l_feather 81.8 %
   and video_4layer 83.7 % are not promised - the designers' own boards end at 78.1 % and 76.6 % there and have
   no plane for the judge -, synth_led_6layer 87.5 % is). The two holdout boards are its only test.
+
+## 9. The key boards before and after (pictures)
+
+Added on the owner's order of 2026-12-06 20:36 (D-448): the two boards of the final evaluation, video_4layer,
+esc_rev1, h743_fc and multichannel_mixer. BEFORE is the input a row gives pcbx - on a route row the designer's
+placement with every track and via taken off, on a place row the outline with the parts that are fixed, every other
+part still to be placed. AFTER is the board pcbx published for that row. The pictures are the engine's own: every run
+writes `before.png` and `after.png` into its folder, one panel a copper layer; the coloured copper is the input's
+(pads and zones), the white copper is what the run laid ("white = highlighted" in the picture's own title line).
+They are copied into `report_images/`, not drawn again; each caption names the file it was copied from.
+
+Which runs: for the two set-aside boards the final evaluation itself (K-701; the seven pictures were laid by
+CHECKER-B, whose evaluation it was). For the four benchmark boards the last full run of all 39 rows (K-504,
+2026-12-04). What the loop kept since then moved these rows little, with one exception that is shown:
+multichannel_mixer.route, where the second router (L-702) completes the board. Figures 19 and 23 say where a place
+row left parts unplaced. By CHECKER-B's files the kept state's
+own boards of two more of these rows are slightly other ones - h743_fc.route 77.507 with 113 connections open and
+h743_fc.place 67.531 with 131 open since L-736 (`results/runs/step3y_h743_fc.route_vmr`,
+`results/runs/step3y_h743_fc.place_vm`) - and esc_rev1.place runs to its clock: the sixth step's sides without the
+tie read 49.629 with 100 open.
+
+### 9.1 The two boards of the final evaluation (K-701)
+
+The numbers are those of section 7. The pictures were laid behind the evaluation, after CHECKER-B's record was
+written; with them the two boards are no longer boards that nobody has seen (section 8).
+
+![Figure 5 - holdout_sensor_board, route row: the input](report_images/holdout_sensor_board_route_before.png)
+
+*Figure 5 - holdout_sensor_board, route row - the input: 150 x 100 mm, 64 parts on the designer's placement, no track and no via (CHECKER-B's copy of the row's `before.png`, 5d67f0adae86).*
+
+![Figure 6 - holdout_sensor_board, route row: pcbx's board](report_images/holdout_sensor_board_route_after.png)
+
+*Figure 6 - holdout_sensor_board, route row - pcbx's board: score 91.154 against 93.856 for the designer's layout, every connection routed, no DRC error, 1,411 track pieces and 204 vias - the second router's board (L-702) (CHECKER-B's copy of the row's `after.png`, ff33d60382b4).*
+
+![Figure 7 - holdout_sensor_board, place + route row: the input](report_images/holdout_sensor_board_place_before.png)
+
+*Figure 7 - holdout_sensor_board, place + route row - the input: the outline with the fixed parts; 43 of the 64 parts are placed by the run (CHECKER-B's copy of the row's `before.png`, d63784f1b74f).*
+
+![Figure 8 - holdout_sensor_board, place + route row: pcbx's board](report_images/holdout_sensor_board_place_after.png)
+
+*Figure 8 - holdout_sensor_board, place + route row - pcbx's board: score 90.487 against 93.856 for the designer's layout, 97.32 % routed (4 connections open), no DRC error, 567 track pieces and 161 vias (CHECKER-B's copy of the row's `after.png`, fb040a9d6376).*
+
+![Figure 9 - holdout_tinytapeout_rp2040, route row: the input](report_images/holdout_tinytapeout_rp2040_route_before.png)
+
+*Figure 9 - holdout_tinytapeout_rp2040, route row - the input: 104.5 x 81.0 mm, 309 parts on the designer's placement (the board's own name is tinytapeout-demo), no track and no via (CHECKER-B's copy of the row's `before.png`, 154ba788fb60).*
+
+![Figure 10 - holdout_tinytapeout_rp2040, route row: pcbx's board](report_images/holdout_tinytapeout_rp2040_route_after.png)
+
+*Figure 10 - holdout_tinytapeout_rp2040, route row - pcbx's board: score 81.145 against 80.618 for the designer's layout (which has 75 DRC errors by the same judge), 85.57 % routed (72 connections open), no DRC error, 1,314 track pieces and 302 vias (CHECKER-B's copy of the row's `after.png`, dc7bd9099d38).*
+
+![Figure 11 - holdout_tinytapeout_rp2040, place + route row: the input - the row has no result](report_images/holdout_tinytapeout_rp2040_place_before.png)
+
+*Figure 11 - holdout_tinytapeout_rp2040, place + route row - the input, and the only picture of this row: `pcbx all` stopped with exit code 5 at the outline check and published no board; by CHECKER-B's look the outline has a notch at the top edge at a connector, where the engine names its gap of 9.24 mm - the look does not say whether the nine footprint drawings close the outline as KiCad reads it (CHECKER-B's copy of the row's `before.png`, ddaca5c988e9).*
+
+### 9.2 video_4layer - the board on which pcbx is furthest from the designer
+
+Both rows end with KiCad's list of open connections full: 499 are listed where the published boards have 1,019 and
+1,011 open (the unrouted input: 1,345 of the board's 1,458; N-018), so the score reads the copper that was laid only
+through the engineering checks. The flow that lays this board's general nets with an
+external router first (L-761) is in the tree, off and not judged (section 8, point 1).
+
+![Figure 12 - video_4layer, route row: the input](report_images/board_video_4layer_route_before.png)
+
+*Figure 12 - video_4layer, route row - the input: the designer's placement with every track and via taken off (`results/runs/k504_baseline/video_4layer.route/out/before.png`).*
+
+![Figure 13 - video_4layer, route row: pcbx's board](report_images/board_video_4layer_route_after.png)
+
+*Figure 13 - video_4layer, route row - pcbx's board in the last full run (K-504): score 23.510 against 89.593 for the designer's layout, 499 open connections listed (the list's end, N-018; 1,019 of 1,458 are open), no DRC error, 252 vias (`results/runs/k504_baseline/video_4layer.route/out/after.png`).*
+
+![Figure 14 - video_4layer, place + route row: the input](report_images/board_video_4layer_place_before.png)
+
+*Figure 14 - video_4layer, place + route row - the input: the outline with the fixed parts, every other part still to be placed (`results/runs/k504_baseline/video_4layer.place/out/before.png`).*
+
+![Figure 15 - video_4layer, place + route row: pcbx's board](report_images/board_video_4layer_place_after.png)
+
+*Figure 15 - video_4layer, place + route row - pcbx's board in K-504: score 25.926 against 89.593 for the designer's layout, 499 open connections listed (N-018; 1,011 of 1,458 are open), no DRC error, 244 vias (`results/runs/k504_baseline/video_4layer.place/out/after.png`).*
+
+### 9.3 esc_rev1 - the owner's ESC (the board's file is named foc_g431_rev1)
+
+The power nets of this board cannot meet the width rule (section 8), so on both rows they stay open and are named;
+of the route row's 42 DRC errors 40 are isolated copper of the designer's own zones, which the change L-756 ties to
+their net - judged on the last day and not kept (section 5).
+
+![Figure 16 - esc_rev1, route row: the input](report_images/board_esc_rev1_route_before.png)
+
+*Figure 16 - esc_rev1, route row - the input: the designer's placement and his copper zones (ground, battery, phases), every track and via taken off (`results/runs/k504_baseline/esc_rev1.route/out/before.png`).*
+
+![Figure 17 - esc_rev1, route row: pcbx's board](report_images/board_esc_rev1_route_after.png)
+
+*Figure 17 - esc_rev1, route row - pcbx's board in the last full run (K-504): score 48.272 against 82.369 for the designer's layout, 65.16 % routed (85 connections open), 42 DRC errors, 37 vias (`results/runs/k504_baseline/esc_rev1.route/out/after.png`).*
+
+![Figure 18 - esc_rev1, place + route row: the input](report_images/board_esc_rev1_place_before.png)
+
+*Figure 18 - esc_rev1, place + route row - the input: the outline with the fixed parts, every other part still to be placed (`results/runs/k504_baseline/esc_rev1.place/out/before.png`).*
+
+![Figure 19 - esc_rev1, place + route row: pcbx's board](report_images/board_esc_rev1_place_after.png)
+
+*Figure 19 - esc_rev1, place + route row - pcbx's board in the last full run (K-504): score 50.561 against 82.369 for the designer's layout, 52.87 % routed (115 connections open), 1 DRC error, 65 vias, 1 of the 100 parts to place left unplaced (`results/runs/k504_baseline/esc_rev1.place/out/after.png`).*
+
+### 9.4 h743_fc - the owner's flight controller, eight copper layers
+
+![Figure 20 - h743_fc, route row: the input](report_images/board_h743_fc_route_before.png)
+
+*Figure 20 - h743_fc, route row - the input: the designer's placement with every track and via taken off (`results/runs/k504_baseline/h743_fc.route/out/before.png`).*
+
+![Figure 21 - h743_fc, route row: pcbx's board](report_images/board_h743_fc_route_after.png)
+
+*Figure 21 - h743_fc, route row - pcbx's board in the last full run (K-504): score 77.111 against 95.583 for the designer's layout, 77.02 % routed (114 connections open), no DRC error, 360 vias (`results/runs/k504_baseline/h743_fc.route/out/after.png`).*
+
+![Figure 22 - h743_fc, place + route row: the input](report_images/board_h743_fc_place_before.png)
+
+*Figure 22 - h743_fc, place + route row - the input: the outline with the fixed parts, every other part still to be placed (`results/runs/k504_baseline/h743_fc.place/out/before.png`).*
+
+![Figure 23 - h743_fc, place + route row: pcbx's board](report_images/board_h743_fc_place_after.png)
+
+*Figure 23 - h743_fc, place + route row - pcbx's board in the last full run (K-504): score 66.720 against 95.583 for the designer's layout, 72.18 % routed (138 connections open), no DRC error, 306 vias, 6 of the 155 parts to place left unplaced (`results/runs/k504_baseline/h743_fc.place/out/after.png`).*
+
+### 9.5 multichannel_mixer - two copper layers, and what the last kept change does
+
+On a board with two copper layers the kept change L-702 starts a second run that hands the general nets to the
+open-source routers and takes its board when it is the better one: on this row the second run's board - freerouting
+for the general nets - closes the six connections the own router leaves open, with 44 vias for 82 (section 5, the
+closing step; the picture is of that step's side with L-702 on, not of a new run of the delivered tree).
+
+![Figure 24 - multichannel_mixer, route row: the input](report_images/board_multichannel_mixer_route_before.png)
+
+*Figure 24 - multichannel_mixer, route row - the input: the designer's placement with every track and via taken off (`results/runs/k504_baseline/multichannel_mixer.route/out/before.png`).*
+
+![Figure 25 - multichannel_mixer, route row: the own router's board](report_images/board_multichannel_mixer_route_after.png)
+
+*Figure 25 - multichannel_mixer, route row - the own router's board in the last full run (K-504; the closing step's side without L-702 published the same bytes): score 81.121 against 79.100 for the designer's layout, 97 % routed (6 connections open), no DRC error, 82 vias - the designer's layout has 24 DRC errors by the same judge (`results/runs/k504_baseline/multichannel_mixer.route/out/after.png`).*
+
+![Figure 26 - multichannel_mixer, route row: the second router's board (L-702, kept)](report_images/board_multichannel_mixer_route_after_second_router.png)
+
+*Figure 26 - multichannel_mixer, route row - the second run's board (freerouting for the general nets) on the closing step's side with L-702 on, the switches of today's kept list: score 91.913, every connection routed, no DRC error, 44 vias - taken because it has 0 open and 44 vias where the own router's has 6 and 82 (`results/runs/step5y_multichannel_mixer.route_t/multichannel_mixer.route/out/after.png`).*
+
+![Figure 27 - multichannel_mixer, place + route row: the input](report_images/board_multichannel_mixer_place_before.png)
+
+*Figure 27 - multichannel_mixer, place + route row - the input: the outline with the fixed parts, every other part still to be placed (`results/runs/k504_baseline/multichannel_mixer.place/out/before.png`).*
+
+![Figure 28 - multichannel_mixer, place + route row: pcbx's board](report_images/board_multichannel_mixer_place_after.png)
+
+*Figure 28 - multichannel_mixer, place + route row - pcbx's board in the last full run (K-504): score 93.368 against 79.100 for the designer's layout, 97.5 % routed (5 connections open), no DRC error, 155 vias (`results/runs/k504_baseline/multichannel_mixer.place/out/after.png`).*

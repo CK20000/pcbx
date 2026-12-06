@@ -17,6 +17,8 @@ NAMED with its reason. Exit code 0 only when every module's process ended 0 and 
 module that crashes, cannot be imported, is ended at its limit, or runs no test at all counts as failed and is named.
 
 --quick              skips tests marked slow (they read the environment variable PCBX_QUICK=1)
+-v                   every test's name as unittest prints it; without -v a module's own output is shown only when the
+                     module is not green (the last 6000 characters: the traceback of what failed)
 -k NAME              only the tests whose name holds NAME (a module that then runs no test is not counted as failed)
 --only NAME          only the modules whose path holds NAME (may be given more than once)
 --list               names the modules and starts nothing
@@ -108,6 +110,23 @@ def modules(only=()) -> list:
 
 
 # --------------------------------------------------------------------------- one module, in its own process
+OUTPUT_TAIL = 6000                  # of a module that is not green: so much of what its process printed is shown
+
+
+class Counted(unittest.TextTestResult):
+    """The tests that PASSED, counted. unittest keeps no such number, and `run - failed - errors - skipped` is wrong where
+    a class is skipped or breaks in setUpClass (`skipped` / `errors` grow, the tests run do not) and where one test fails
+    in several subtests (CHECKER-V2's reading of 2026-12-06, C-710)."""
+
+    def __init__(self, *arguments, **keywords):
+        super().__init__(*arguments, **keywords)
+        self.passed = 0
+
+    def addSuccess(self, test):
+        super().addSuccess(test)
+        self.passed += 1
+
+
 def run_child(options) -> int:
     """The process of ONE module: load it as the one-process command did, run it, write its numbers as JSON."""
     relative = options["child"]
@@ -122,7 +141,7 @@ def run_child(options) -> int:
         loader.testNamePatterns = [f"*{options['k']}*"]
     top = str(ROOT) if packaged(folder) else str(ROOT / folder)
     suite = loader.discover(str(module.parent), pattern=module.name, top_level_dir=top)
-    result = unittest.TextTestRunner(verbosity=2 if options["verbose"] else 1).run(suite)
+    result = unittest.TextTestRunner(verbosity=2 if options["verbose"] else 1, resultclass=Counted).run(suite)
     numbers = {
         "run": result.testsRun,
         "failed": len(result.failures) + len(getattr(result, "unexpectedSuccesses", [])),
@@ -131,7 +150,7 @@ def run_child(options) -> int:
         "skips": [[test.id(), str(reason)] for test, reason in result.skipped],
         "not_ok": [test.id() for test, _trace in list(result.failures) + list(result.errors)][:50],
     }
-    numbers["ok"] = numbers["run"] - numbers["failed"] - numbers["errors"] - numbers["skipped"]
+    numbers["ok"] = result.passed + len(getattr(result, "expectedFailures", []))    # counted, not computed
     numbers["peak_mb"] = own_peak_mb()
     if options["child_result"]:
         Path(options["child_result"]).write_text(json.dumps(numbers), encoding="utf-8")
@@ -181,14 +200,29 @@ def run_module(relative: str, options) -> dict:
         command += ["-k", options["k"]]
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     started = time.time()
-    process = subprocess.Popen(command, cwd=str(ROOT), creationflags=flags)
+    # A hidden process has no console anybody sees: what the module prints - the names under -v, the traceback of a
+    # test that fails - is kept in a file and printed by `main` under -v and for a module that is not green
+    # (CHECKER-V2's measurement of 2026-12-06: with -v not one line of a module reached the caller).
+    out_handle, out_file = tempfile.mkstemp(prefix="run_tests_", suffix=".out")
     why = ""
+    with os.fdopen(out_handle, "wb") as sink:
+        process = subprocess.Popen(command, cwd=str(ROOT), creationflags=flags, stdin=subprocess.DEVNULL,
+                                   stdout=sink, stderr=subprocess.STDOUT)
+        try:
+            code = process.wait(timeout=options["module_limit_s"] or None)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            code = process.wait()
+            why = f"ended at its limit of {options['module_limit_s']:.0f} s"
     try:
-        code = process.wait(timeout=options["module_limit_s"] or None)
-    except subprocess.TimeoutExpired:
-        process.kill()
-        code = process.wait()
-        why = f"ended at its limit of {options['module_limit_s']:.0f} s"
+        printed = Path(out_file).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        printed = ""
+    finally:
+        try:
+            os.remove(out_file)
+        except OSError:
+            pass
     row = {"module": relative, "exit": code, "seconds": round(time.time() - started, 1), "peak_mb": None,
            "ended": datetime.now().astimezone().isoformat(timespec="seconds")}
     try:
@@ -211,6 +245,7 @@ def run_module(relative: str, options) -> dict:
         if not why and code == 0 and numbers["run"] == 0 and not options["k"]:
             row["why"] = "ran no test at all"
     row["green"] = bool(code == 0 and numbers is not None and not row["why"])
+    row["_printed"] = printed                                   # for `main` alone: never written into a results file
     return row
 
 
@@ -302,11 +337,17 @@ def main(argv=None) -> int:
             continue
         print(f"[{position}/{len(wanted)}] {module}", flush=True)
         row = run_module(module, options)
+        printed = row.pop("_printed", "")
         rows.append(row)
         print(f"    exit {row['exit']}   run {row['run']}   OK {row['ok']}   failed {row['failed']}   errors "
               f"{row['errors']}   skipped {row['skipped']}   {row['seconds']:.0f} s"
               + (f"   peak {row['peak_mb']:.0f} MB" if isinstance(row.get("peak_mb"), (int, float)) else "")
               + (f"   - {row['why']}" if row.get("why") else ""), flush=True)
+        if printed.strip() and (options["verbose"] or not row["green"]):
+            shown = printed if options["verbose"] else printed[-OUTPUT_TAIL:]
+            print("    what the module's process printed" + ("" if options["verbose"] or len(printed) <= OUTPUT_TAIL
+                                                          else f" (its last {OUTPUT_TAIL} characters)") + ":", flush=True)
+            print("\n".join("      " + line for line in shown.rstrip("\n").split("\n")), flush=True)
         if results_file:
             with open(results_file, "a", encoding="utf-8") as handle:
                 handle.write(json.dumps(row) + "\n")

@@ -441,8 +441,10 @@ rules:
   - id: HR-MFG-03
     title: No via in a pad unless the profile allows it
     rule: >
-      pcbx puts no via with its hole overlapping an SMD pad unless the manufacturing profile sets
-      via_in_pad: true (filled and capped vias ordered). The default profile does not.
+      pcbx puts no via with its hole overlapping an SMD pad unless the manufacturing profile allows it:
+      via_in_pad: true (filled and capped vias ordered) allows it on every pad; via_in_pad: tabs allows a via
+      of the pad's own net on a pad whose smaller side is at least tab_min_side_mm (3.0) and that lies to at
+      least 0.9 in zone fill of its own net (ACCEPTANCE_NOTES N-029, D-413). The default profile allows neither.
     judged_on: new_copper
     check: E15
     params: {via_in_pad_allowed: false}
@@ -450,6 +452,7 @@ rules:
     source:
       - "docs/TASK_BRIEF.md#manufacturing-jlcpcb-profile-by-default (no via-in-pad unless the profile allows it)"
       - "sources/FC/H743_FC/analysis/FINDINGS.md:214 (MF-2: 72 vias touch pads: the order must use filled and capped vias)"
+      - "sources/simulation/PCB_REPORT.md:242, 325, 498, 603 (foc_g431_rev1: the tabs sit on via fields, vias not filled - via_in_pad: tabs)"
 
   - id: HR-MFG-04
     title: Teardrops on new track pieces

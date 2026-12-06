@@ -1,0 +1,41 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-157
+title: 'A kept switch is on for every test: ten tests of its neighbours took ''not named in PCBX_TRY'' for ''off''
+  and one counted the judge''s calls'
+when: '2026-12-06'
+board: bench/boards/synth_led_2layer
+failure: 'L-702 (the second router on boards with two copper layers) was kept at 14:43 on its judged pairs: +18.726
+  over twelve rows. The kept list is the engine''s default from that minute. For half an hour nobody knew that ten
+  tests of the tree were red with it: one test of the look (test_route_look.ThroughTheStage) compared the list of
+  the judge''s calls and saw a fourth, `gate_second`; nine tests of L-702''s own neighbours (test_backend_second,
+  test_route_flow_backend, test_backend_adopt, test_backend_best) made their ''switch off'' side by taking the id
+  out of PCBX_TRY - and PCBX_TRY cannot turn a kept id off. A checker found it at 15:06 only because the copy of its
+  off look happened to carry the new kept list; its first look, made on a copy of before the verdict, had passed everything.
+  The engine was right by its builder''s reading: the second run is asked behind every end of the laying, also behind
+  a fall back to a checkpoint.'
+fix: 'B-377 and B-378 (2026-12-06, test files only): a test that means ''this switch is off'' points PCBX_IMPROVEMENTS_FILE
+  at a scratch copy of the improvements file whose `kept` does not name the id (the way of pcbx/tests/test_route_exact_mask.py);
+  ''on'' stays PCBX_TRY; a test that counts the judge''s calls names the switches it stands on. The builder of L-756
+  turned its two modules the same way BEFORE that candidate''s verdict.'
+lesson: 'A keep is a change of the default, and the suites must be run WITH THE ID KEPT before the verdict is written
+  - by its builder, on the kept list as it will stand. ''Every switch off'' is not a fixed engine: an off look made
+  on a copy of before a keep measures another program than the tree runs. And a test may not say ''off'' by leaving
+  a name out of a list that is only one of two ways to turn the thing on.'
+rules: []
+source:
+- swarm/INBOX/COORDINATOR.md 2026-12-06T15:05:42 and 15:12:48 (CHECKER-V), 15:12:00 and 15:45:49 (BUILDER-B)
+- DECISIONS.md D-439, D-441
+- GOAL_CHECK.md check 26 (point 5)
+test:
+  owner: BUILDER-B
+  kind: unit
+  target: pcbx/tests/test_backend_second.py, test_route_flow_backend.py, test_backend_adopt.py, test_backend_best.py,
+    test_route_look.py
+  given: the tree's kept list with L-702 in it
+  expect: every test that means 'off' is green with the id kept and with it not kept; the look's test holds with a
+    fourth call of the judge that is `gate_second`
+  implemented_in: pcbx/tests/test_backend_second.py, pcbx/tests/test_route_flow_backend.py, pcbx/tests/test_backend_adopt.py,
+    pcbx/tests/test_backend_best.py, pcbx/tests/test_route_look.py, pcbx/tests/test_route_run.py
+  status: implemented
+  note: the rule of work 'the suites with the id kept before the verdict' is the coordinator's and stands in REPORT.md
+    section 8

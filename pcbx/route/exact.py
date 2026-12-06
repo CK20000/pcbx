@@ -32,12 +32,17 @@ What is checked (HR-TOOL-01, HR-MFG-05, HR-SI-07, HR-SI-08; CASE-013):
     copper to the edge   to the board outline and its cut-outs (the centre lines of Edge.Cuts) and to the graphics
                          on the Margin layer WITH their stroke - KiCad measures to the drawn line there (CHECKER-B's
                          verification of B-306: 20 of 20 steps inside the half stroke of pw_test1's rectangle);
-                         `rules.board["edge_clearance"]`; copper outside the outline
+                         `rules.board["edge_clearance"]`; copper outside the outline. B-366 (behind the switch
+                         L-762): the lines are the Edge.Cuts centre lines AS THE FILE HAS THEM where the outline's
+                         boundary is not them - `Board.outline` chains the lines by snapping their end points to
+                         0.01 mm (`_edge_lines_as_filed`)
     rule areas           a track in an area that forbids tracks on that layer, a via in one that forbids vias: any
                          overlap ("items_not_allowed"); areas with holes keep their holes (CASE-008)
     sizes                track width, via diameter, drill and annular ring against the minima in force for the net
     via in pad           the hole of a new via over an SMD pad - reported as "via_in_pad"; the caller decides by the
-                         manufacturing profile
+                         manufacturing profile. `Exact.tabs` ({pad name: net}, B-358 behind L-756; empty unless the
+                         caller fills it from pcbx.route.tabs.pads): the hole of a via OF THAT NET over that pad is
+                         not reported - the owner's `via_in_pad: tabs` (ACCEPTANCE_NOTES N-029)
     regions              zones named in `regions` (supply regions on the power layer) are hard copper of their net:
                          a land of another net must stay outside the fill by the larger of the zone clearance and
                          the pair's clearance ("region"). Other zone fills are no obstacle: KiCad refills them.
@@ -212,6 +217,34 @@ def _pad_geometry(pad, layer: str):
 
 
 MARGIN_HALF_UNKNOWN = 0.1    # half stroke taken for a Margin graphic whose width could not be read (wider = safer)
+EDGE_SNAP_MM = 0.01          # pcbx.geom.chain_loops: the lattice `Board.outline` snaps the end points of Edge.Cuts lines to
+EDGE_SNAP_REACH = 0.0075     # a line of the file the outline is made of lies this near its boundary (the snap moves an
+#                              end point by at most 0.0071 mm) - below the 0.01 mm the quick test `_inner` has to spare
+
+
+def _off_the_lattice(lines) -> bool:
+    """An end point of one of the lines is off the lattice `Board.outline` snaps the end points to."""
+    return any(abs(round(value / EDGE_SNAP_MM) * EDGE_SNAP_MM - value) > 1e-9
+               for points in lines for point in (points[0], points[-1]) for value in point)
+
+
+def _edge_lines_as_filed(board, outline):
+    """B-366 (switch L-762): the Edge.Cuts centre lines THE OUTLINE IS MADE OF, AS THE FILE HAS THEM, as one geometry -
+    what KiCad's DRC measures the copper-to-edge clearance against. -> None where the outline's boundary is those
+    lines already. `Board.outline` chains the lines to a polygon by snapping their END POINTS to EDGE_SNAP_MM
+    (pcbx.geom.chain_loops), so its boundary lies beside a line wherever an end point is off that lattice - by up to
+    0.0071 mm. video_4layer: the edge at x = 173.609 stands in the outline at 173.61, and a track 0.0090 mm from the
+    line passed a clearance of 0.01 mm that KiCad then refused (three findings on every run of that board).
+    A line the outline is not made of (one that closes no loop) is left out, as it was."""
+    lines = [points for points in (getattr(board, "edge_lines", None) or []) if len(points) >= 2]
+    if not _off_the_lattice(lines):
+        return None
+    boundary = outline.boundary
+    lines = [points for points in lines
+             if float(shapely.distance(shapely.points(points), boundary).max()) <= EDGE_SNAP_REACH]
+    if not _off_the_lattice(lines):
+        return None
+    return shapely.unary_union([LineString(points) for points in lines])
 
 
 def _margin_strokes(board) -> List[tuple]:
@@ -835,6 +868,7 @@ class Exact:
         self._net_rules: Dict[tuple, object] = {}
         self._stop: Optional[int] = None
         self._mask_kept: Optional[tuple] = None           # what the board file holds for the mask rule (`_mask_file`)
+        self.tabs: Dict[str, str] = {}                    # B-358: {pad name: net} - a via of that net may stand in it
         self.rebuild()
 
     # ------------------------------------------------------------------ the solder mask
@@ -930,6 +964,12 @@ class Exact:
             shapely.prepare(self._edge)
             if self._outline is not None:
                 self._edge_cuts = self._outline.boundary
+                # B-366 (asked only on a board with an end point of an Edge.Cuts line off the outline's lattice): the
+                # lines as the file has them are the measure; the outline polygon still says what lies outside, and
+                # the quick test below stays true (`_inner_margin` spares 0.01 mm, the lines lie within 0.0071)
+                filed = _edge_lines_as_filed(board, self._outline)
+                if filed is not None and improve.on("L-762"):
+                    self._edge_cuts = filed
                 shapely.prepare(self._edge_cuts)
             for geometry, _ in self._margin:
                 shapely.prepare(geometry)
@@ -1365,6 +1405,8 @@ class Exact:
             name, net, lo, hi = self._smd[row]
             if lo > shape["hi"] or hi < shape["lo"]:
                 continue
+            if self.tabs and net and shape["net"] == net and self.tabs.get(name) == net:
+                continue                                  # B-358: a tab, and the via is of its own net (N-029)
             gap = shapely.distance(shape["geom"], self._smd_shapes[row]) - shape["hole"]
             if gap < -EPS:
                 problems.append(self._problem("via_in_pad", index, f"pad {name}", net, None, None, gap, 0.0,

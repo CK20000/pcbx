@@ -16,6 +16,11 @@ writes its results into a run folder (pcbx works on a COPY, hard rule HR-OUT-01)
     job.result_board()                         # the board a route / place / all run published (a COPY), or None
     job.can_push(); push = job.push()          # after `route`: the new tracks and vias into the board open in KiCad,
                                                # by a process of the ES Python (pcbx.plugin.push) - never from here
+    job.wants_outline()                        # `place` / `all` stopped for a board without any outline (pcbx's exit
+                                               # code 5, 'no_item'): outline_ask(board) says the least size,
+                                               # outline_draw(board, width, height) has pcbx.plugin.outline draw it
+                                               # into a COPY of the project - never from here -, and
+                                               # start(action, answer["board"], drawn=answer) runs again on that copy
 
 Where the ES folder is found, in this order:
     1. the environment variable PCBX_HOME
@@ -54,6 +59,20 @@ CHECK_FAILED = ("done - with open connections or failed checks (a result, not a 
 # ended from outside. {0}: the file, {1}: 'check' or 'run' (B-604)
 NO_VERDICT = ("ended with exit code 1 and left no {0}: that is no verdict of the {1} - the engine ended before it had "
               "finished; what it printed, if anything, is in this window")
+# ... and a 5 is pcbx's "the board has no ONE closed outline on Edge.Cuts" (pcbx.run.EXIT_NO_OUTLINE, task B-372):
+# `place` and `all` stop before they place a part and write run.json with the key `no_outline`. {0}: the engine's own
+# sentence, {1}: what it found on Edge.Cuts. Said only over a run folder whose run.json holds that key (B-373)
+EXIT_NO_OUTLINE = 5
+NO_OUTLINE = "nothing was placed - {0}: {1}"
+NO_OUTLINE_SENTENCE = "draw a closed board outline on Edge.Cuts first"      # pcbx.run.NO_OUTLINE_SENTENCE
+# where the board ITSELF has no item on Edge.Cuts - pcbx's 'no_item'; a slot a part draws there is no outline -
+# the window offers to draw the outline from a size (B-373)
+OUTLINE_OFFER = ("This board has no outline at all. pcbx can draw one for you - a rectangle of a size you enter - into "
+                 "a COPY of the project and run the same command again on that copy. Your board file is not written.")
+OUTLINE_BUTTON = "Draw the outline from a size ..."
+OUTLINE_INTRO = ("pcbx draws ONE rectangle on Edge.Cuts, as wide and as high as you say, into a COPY of the project and "
+                 "runs the same command again on that copy. Your board file is not written.")
+OUTLINE_TIMEOUT = 120                    # seconds the box waits for pcbx.plugin.outline (it reads the board once)
 DONE = {"check": "done: every check passed",
         "rules": "done: classes, currents and rules are in the run folder, written on a COPY of the project",
         "route": "done: every connection is made; the routed board is a COPY in the run folder",
@@ -140,6 +159,17 @@ def push_command(home, out, dry_run=False):
     return argv + ["--dry-run"] if dry_run else argv
 
 
+def outline_command(home, board_path, width=None, height=None, out=None):
+    """The command that draws the board outline from a size into a COPY of the project - a process of the ES Python
+    again (pcbx.plugin.outline; this package never writes a board). Without a size: the question the box asks first
+    (--ask). The size goes as the user typed it: pcbx.plugin.outline reads it and says what is wrong with it."""
+    argv = [engine_python(home), "-m", "pcbx.plugin.outline", os.path.abspath(board_path)]
+    if width is None and height is None:
+        return argv + ["--ask"]
+    argv += ["--width=" + str(width), "--height=" + str(height)]
+    return argv + ["--out=" + os.path.abspath(out)] if out else argv
+
+
 def report_label(path):
     """What the button says that opens the file Job.report_path() names: 'Open check.json' when that is the file -
     `pcbx check` writes no report - and 'Open the report' for a report (report.md, rules_report.md, REFUSED.md) and
@@ -162,8 +192,13 @@ def file_stamp(path):
 class Job:
     """One run of the engine in its own process."""
 
-    def __init__(self, action, board_path, home, out, process, log_path, argv, held_before=None):
+    def __init__(self, action, board_path, home, out, process, log_path, argv, held_before=None, time_limit=None,
+                 drawn=None):
         self.action, self.board_path, self.home, self.out = action, board_path, home, out
+        self.time_limit = time_limit         # the seconds the run was given (--time-limit; None: none): the run that
+                                             # follows a drawn outline gets the same (B-373)
+        self.drawn = drawn                   # the answer of outline_draw() when this run was started on the COPY that
+                                             # got its outline drawn (B-373), else None
         self.process, self.log_path, self.argv = process, log_path, argv
         self.started = datetime.datetime.now()
         self.ended = None                    # the moment this Job first saw that the engine had ended: `seconds` stops
@@ -238,6 +273,11 @@ class Job:
                 return NO_VERDICT.format(wrote, "check" if self.action == "check" else "run")
             if self.action == "check":
                 return CHECK_FAILED
+        if code == EXIT_NO_OUTLINE:                          # pcbx's own 5 comes with run.json's `no_outline` (B-373)
+            found = self.record().get("no_outline")
+            if isinstance(found, dict):
+                return NO_OUTLINE.format(found.get("message") or NO_OUTLINE_SENTENCE,
+                                         found.get("detail") or "see the report")
         return EXIT_MEANING.get(code, "ended with exit code " + str(code))
 
     def left(self, limit=12):
@@ -354,6 +394,23 @@ class Job:
         return (self.done() and self.action == "route" and code in (0, 1) and self.result_board() is not None
                 and not record.get("moved_parts"))
 
+    def no_outline(self):
+        """What a run that stopped for the board's outline found: run.json's `no_outline`, which pcbx writes with its
+        exit code 5 (pcbx.run.EXIT_NO_OUTLINE, task B-372) - {'message', 'found', 'detail', ...}; None for every other
+        run. The run's own exit code counts: after a stop by the user the one in run.json (B-603)."""
+        record = self.record()
+        code = record.get("exit_code") if self.stopped_after is not None else self.exit_code
+        found = record.get("no_outline")
+        return found if code == EXIT_NO_OUTLINE and isinstance(found, dict) else None
+
+    def wants_outline(self):
+        """May the window offer to draw the outline from a size (B-373)? Only where the run stopped because the board
+        ITSELF has no item on Edge.Cuts (pcbx's 'no_item'; a slot a part draws there is no outline) - an outline that
+        is open, several loops or a line without area are the user's drawing, to mend in KiCad - and never for a run
+        that was itself started on a drawn outline: that one cannot stop for it a second time."""
+        found = self.no_outline() if self.done() else None
+        return bool(found) and found.get("found") == "no_item" and not self.drawn
+
     def push(self, dry_run=False):
         """Start the push as a process of its own -> PushJob (poll done(), then exit_code and text())."""
         argv = push_command(self.home, self.out, dry_run)
@@ -385,14 +442,16 @@ class Job:
         else:
             head = ["pcbx " + self.action + ": " + self.meaning() + "  (exit code " + str(self.exit_code) + ", "
                     + ("%.0f" % self.seconds) + " s)"]
-        lines = head + ["board (saved file): " + self.board_path,
-                        "run folder: " + self.out,
-                        "command: " + " ".join(self.argv), ""]
+        boards = ["board (saved file): " + self.board_path]
+        if self.drawn:                                   # the run was made on the COPY that got its outline (B-373)
+            boards = outline_lines(self.drawn, self.board_path)
+        lines = head + boards + ["run folder: " + self.out,
+                                 "command: " + " ".join(self.argv), ""]
         # after a stop a result board and a report are shown only when they are this run's whole result
         whole = self.stopped_after is None or self.stopped_with() == "whole"
         result = self.result_board() if whole else None
         if result:
-            lines.insert(len(head) + 2, "result board (a COPY - your board file is unchanged): " + result)
+            lines.insert(len(head) + len(boards) + 1, "result board (a COPY - your board file is unchanged): " + result)
         printed = self.log(6000).strip()
         if printed:
             lines += ["--- what pcbx printed ---", printed, ""]
@@ -438,9 +497,79 @@ class PushJob:
         return (said + "\n" if said else "") + "(" + meaning + ")"
 
 
-def start(action, board_path, home=None, out=None, time_limit=None):
+def _number(value):
+    """A length as it is said: at most three decimals, no trailing zeros ('?' for what is no number)."""
+    try:
+        return ("%.3f" % float(value)).rstrip("0").rstrip(".")
+    except (TypeError, ValueError):
+        return "?"
+
+
+def outline_lines(drawn, board_path):
+    """The two lines that stand for 'board (saved file): ...' in the text of a run that was made on the COPY that got
+    its outline drawn: which copy, which size - and that the user's own board file is not written."""
+    size = _number(drawn.get("width_mm")) + " x " + _number(drawn.get("height_mm")) + " mm"
+    return ["board (a COPY of your project with the outline " + size + " drawn by pcbx): " + board_path,
+            "your own board file (not written - it has no outline still): " + str(drawn.get("source"))]
+
+
+def outline_answer(argv, home, timeout=OUTLINE_TIMEOUT):
+    """Run a command of pcbx.plugin.outline to its end -> its answer: the JSON object of the last line it printed,
+    with 'exit_code' and 'printed' added. Whatever goes wrong comes back as an answer that says so - 'drawn' False,
+    'can_draw' False, 'refused': the sentence - for the box to show; nothing is raised. No window; KiCad's own Python
+    is kept out of the engine's environment, as in start()."""
+    import json
+    environment = dict(os.environ)
+    for name in ("PYTHONHOME", "PYTHONPATH", "PYTHONSTARTUP"):
+        environment.pop(name, None)
+    environment["PYTHONIOENCODING"] = "utf-8"
+    failed = {"drawn": False, "can_draw": False, "exit_code": None, "printed": ""}
+    try:
+        done = subprocess.run(argv, cwd=home, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, env=environment, creationflags=NO_WINDOW, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return dict(failed, refused="pcbx did not answer within " + str(timeout) + " s: nothing was drawn")
+    except OSError as error:
+        return dict(failed, refused="pcbx could not be started: " + str(error))
+    printed = done.stdout.decode("utf-8", errors="replace")
+    lines = [line for line in printed.splitlines() if line.strip()]
+    answer = None
+    if lines:
+        try:
+            answer = json.loads(lines[-1])
+        except ValueError:
+            answer = None
+    if not isinstance(answer, dict):
+        answer = dict(failed, refused="pcbx gave no answer (exit code " + str(done.returncode) + "): "
+                      + (lines[-1] if lines else "it printed nothing"))
+    answer["exit_code"], answer["printed"] = done.returncode, printed
+    return answer
+
+
+def outline_ask(board_path, home=None, timeout=OUTLINE_TIMEOUT):
+    """What the box says before a size is entered -> {'can_draw', 'why_not', 'bound', 'where', 'parts', 'least', ...}:
+    may an outline be drawn, the least size the parts can stand on and where it comes from, where the rectangle will
+    lie (pcbx.plugin.outline --ask). Nothing is written."""
+    home = home or find_home()
+    return outline_answer(outline_command(home, board_path), home, timeout)
+
+
+def outline_draw(board_path, width, height, home=None, out=None, timeout=OUTLINE_TIMEOUT):
+    """Have pcbx.plugin.outline draw the outline `width` x `height` - in mm, as the user typed them - into a COPY of
+    the project -> its answer: 'drawn' True with 'board' (the copy's board file), or 'drawn' False with 'refused'
+    (the sentence: no positive number, smaller than the parts can stand on, ...). The board file itself is never
+    written - not from here and not there."""
+    if not str(width).strip() or not str(height).strip():
+        return {"drawn": False, "exit_code": None, "printed": "",
+                "refused": "enter a width and a height in mm, e.g. 80 and 50"}
+    home = home or find_home()
+    return outline_answer(outline_command(home, board_path, width, height, out), home, timeout)
+
+
+def start(action, board_path, home=None, out=None, time_limit=None, drawn=None):
     """Start `python -m pcbx <action> <board> --out <out>` with the Python of the ES folder. Returns a Job at once.
-    The board must be a saved .kicad_pcb file; nothing is done to it here."""
+    The board must be a saved .kicad_pcb file; nothing is done to it here. `drawn`: the answer of outline_draw() when
+    `board_path` is the COPY that got its outline drawn - the Job keeps it and its text says so (B-373)."""
     if not board_path or not os.path.isfile(board_path):
         raise LauncherError("the board has no file yet: save it first (pcbx works on the saved file)")
     home = home or find_home()
@@ -459,7 +588,8 @@ def start(action, board_path, home=None, out=None, time_limit=None):
     with open(log_path, "w", encoding="utf-8") as log:
         process = subprocess.Popen(argv, cwd=home, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                    env=environment, creationflags=NO_WINDOW)
-    return Job(action, os.path.abspath(board_path), home, os.path.abspath(out), process, log_path, argv, held_before)
+    return Job(action, os.path.abspath(board_path), home, os.path.abspath(out), process, log_path, argv, held_before,
+               time_limit=time_limit, drawn=drawn)
 
 
 def run(action, board_path, home=None, out=None, timeout=None, time_limit=None):
