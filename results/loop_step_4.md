@@ -1,6 +1,8 @@
 # The fourth judged step of the loop (K-513): each row its own pair on ONE kept state
 
-Made 2026-12-06T03:45:41 by `python tmp/checker-b/step3_table.py` from the run folders `results/runs/step4*`, the pairs file `tmp/checker-b/step4_pairs.json` (37e772cc39a6) and my jobs' END lines. Nothing here is judged again; the verdicts are the coordinator's.
+Made 2026-12-06T08:20:05 by `python tmp/checker-b/step3_table.py` from the run folders `results/runs/step4*`, the pairs file `tmp/checker-b/step4_pairs.json` (37e772cc39a6) and my jobs' END lines. Nothing here is judged again; the verdicts are the coordinator's.
+
+**THE STEP IS CLOSED (D-421, the coordinator 2026-12-06 08:17): L-751 is KEPT (D-412); L-747 was NOT RUN in this step - its two rows move to the step of tier 2.**
 
 The batch (frozen 2026-12-06 00:44, D-411): **L-747** (BUILDER-A, B-348, tier 2: `_spokes` asks `_spoke_by_pad`, with its clause 'ended nearer') and **L-751** (BUILDER-A, B-353: the sense pads of a shunt held back on a shunt net without an estimated current), on the plain code B-342 (the manual spokes in a fixed order) and B-318R. Kept before the step: L-722, L-725, L-734, L-742, L-726, L-736 (knowledge/improvements.yaml 0aae5f60922c) - they are kept IN THE TREE, no side carries them by PCBX_TRY.
 
@@ -22,6 +24,8 @@ How the step is run (the plan `tmp/checker-b/step4_plan.txt`, made by `tmp/check
 | `foc_g431.route` | NOT RUN YET | nothing | not run; not run | not run | - | no | - | - | - | no row.json: step4s_foc_g431.route_off, step4s_foc_g431.route_off2, step4s_foc_g431.route_s |
 
 **The sum of the counted differences: +0.000 over 0 of 2 rows (+0.0000 on the mean of the 39). Boards worse on a count: none. Rows not decided: `foc_g431.place` (NOT RUN YET); `foc_g431.route` (NOT RUN YET).**
+
+The coordinator's verdict: NO VERDICT - NOT RUN IN THIS STEP (D-421, the coordinator 2026-12-06 08:17, before any number of L-747): its two rows (`foc_g431.route`, `foc_g431.place`) move to the step of tier 2, where L-759 and L-756 name the same rows and the BEFORE sides serve all three; its code stays in the tree behind its switch. The six sides below were planned (the job `step4s`) and never started: no run folder of theirs exists.
 
 ### L-751 (switch L-751)
 
@@ -71,6 +75,7 @@ No such row has been read yet.
 ## What was not run
 
 - esc_rev1.place for L-747 is NOT READ (D-415, the coordinator 2026-12-06 03:41, before any number of L-747's rounds): the row is a coin of fifteen points on every state since 2026-12-02 - BUILDER-B counted its ten published samples (tmp/builder-b/b359/NUMBER.md cebfab995c74): five without the plane (In1.Cu carries 0.0 % ground, each with the same six isolated_copper) mean 38.3, five with it (88 to 92 %) mean 53.2; a round of three there reads the coin, not the candidate. The first side of the row on a state where the plane is tied (L-756) is read against that state's BEFORE sides, and a board worse than every one of them reopens the verdict. L-747's sentence stood on it 1, 1, 1 in step3m and 1, 0, 0 in step3v.
+- L-747's two rounds of three (`foc_g431.route`, then `foc_g431.place`: off, off2 and s at once each; the job `step4s`) were NOT RUN (D-421, the coordinator 2026-12-06 08:17). The owner paused the swarm 06:03 - 07:17 for a disk move (the folder stands on `D:\vector\ES` now, its old name is a junction to it); since then the PC has less RAM free (the owner's own programs; the coordinator's number for before the pause: 5.5 GB with no job of a chat): my 13 looks of `tools/free_memory.py` 07:36 - 08:17 show 2.45 - 3.85 GB, and with no job of the chats in the list 3.30 - 3.85 GB (4 looks; at the hold, 08:14:36 and 08:15:35: 3.85 and 3.82 GB). A round of three needs 3.7 - 4.3 GB on `foc_g431.route` (2574 MB of sides by K-504's peaks, 3183 MB by the highest peak of the row's 14 sides so far, plus the runner's floor of 1024 MB and about 100 MB for driver, wrapper and watchers) and 4.1 - 4.4 GB on `foc_g431.place` (2995 / 3309 MB of sides). The coordinator gave the one place of about 3.8 GB to tier 1 (the owner's order of 23:23). Prepared and not used, kept beside the step's files (which stand as frozen by D-411): the two rounds as two jobs (`tmp/checker-b/step4_batch_two_jobs_adc049618114.json`, its plan `step4_plan_two_jobs_af46ddb3d426.txt`, its pairs `step4_pairs_two_jobs_d753bf4acca2.json`) and each row as two pairs, two sides at once - off beside s, then off2 beside s2, the weaker ON sample counting (`tmp/checker-b/step4_batch_pairs_form.json`, `step4_plan_pairs_form.txt`, `step4_pairs_pairs_form.json`); both forms were planned by the wrapper's own `--plan` with no instrument changed.
 
 ## Remarks
 
