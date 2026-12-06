@@ -6,7 +6,7 @@ An offline, rule-based placer, router and checker for KiCad 9 boards. pcbx is an
 
 It started as a side effect of designing a flight controller. Review findings from that board were turned into written rules, the rules into tests, and the tests into a tool that could be measured against the original human layouts.
 
-**Status: finished and experimental (closed 6 Dec 2026).** All 66 items of the project checklist are verified, the 85 test modules pass (2,130 tests: 2,125 passed, 5 skipped, 0 failed) and the two held-out boards were run once. pcbx is a working tool, not a replacement for a designer: on real, dense boards it is about 10 points behind a human layout and leaves roughly a fifth of the connections unrouted (numbers below). It does not guarantee a routable result, and it was developed and tested on one person's boards, on Windows with KiCad 9.0.6.
+**Status: experimental. Version 1.0 was closed on 6 Dec 2026; version 2 is in progress and the numbers below are v1's.** All 66 items of the project checklist are verified, the 85 test modules pass (2,130 tests: 2,125 passed, 5 skipped, 0 failed) and the two held-out boards were run once. pcbx is a working tool, not a replacement for a designer: on real, dense boards it is about 10 points behind a human layout and leaves roughly a fifth of the connections unrouted (numbers below). It does not guarantee a routable result, and it was developed and tested on one person's boards, on Windows with KiCad 9.0.6.
 
 ## Install
 
