@@ -1,0 +1,25 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-028
+title: Length of fast nets without reference copper
+when: '2026-11-29'
+failure: Rev A had 93.17 mm of the 23 fast nets without ground above or below; Rev B 48.44 mm.
+fix: Ground pours on In4 and In5, the two SPI nets moved.
+lesson: 'Measured definition: reference copper under the full track width on one of the two neighbouring layers, sampled
+  every 0.05 mm; about 0.4 mm per via end is unavoidable.'
+rules:
+- HR-SI-02
+source:
+- sources/FC/H743_FC/analysis/REV_B_LOG.md:175
+- sources/FC/H743_FC/analysis/REV_B_LOG.md:180
+- sources/FC/H743_FC/analysis/REV_B_LOG.md:206
+test:
+  owner: CHECKER-V
+  kind: board
+  target: pcbx.checker E1 ref.fast_net_reference
+  given: boards/h743_fc/H743_FC.kicad_pcb (Rev B)
+  expect: per net within 0.3 mm of the table for at least 20 of its 23 nets, e.g. /USB_DM 2.53, /USB_DP 2.44, /SPI4_MISO
+    0.00, /MCU/HSE_IN 0.00, /VIDEO_IN 4.28, /SPI2_MISO 5.93; sum within 3 mm of 48.44
+  implemented_in: pcbx/checker/tests/test_checks_si.py::H743.test_case_028_length_without_ground_per_net (+ _lengths_and_vias_of_the_table)
+  status: pass
+  note: 'K-204, re-run by the coordinator 2026-12-01: fast-net table reproduced on 23 of 23 nets within 0.3 mm; sums
+    93.32 mm (notes 93.17) Rev A and 48.72 mm (notes 48.44) Rev B'

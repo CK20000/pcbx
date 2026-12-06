@@ -1,0 +1,20 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-038
+title: USB impedance from the stackup
+failure: 'The notes calculated the outer-layer USB pair with IPC-2141: h 0.2234 mm, er 4.25, t 0.035 mm, w 0.30 mm,
+  s 0.18 mm gives 90.00 ohm.'
+fix: (a reference calculation, kept)
+lesson: The rules engine reproduces the hand calculation from the stackup of the board file.
+rules: []
+source:
+- sources/FC/H743_FC/LAYOUT_NOTES.md:79
+- sources/FC/H743_FC/LAYOUT_NOTES.md:50
+test:
+  owner: BUILDER-B
+  kind: unit
+  target: pcbx.rules.impedance.microstrip_zdiff(w, s, h, t, er)
+  given: w = 0.30, s = 0.18, h = 0.2234, t = 0.035, er = 4.25
+  expect: 90.0 ohm within 1 %
+  implemented_in: pcbx/tests/test_rules_math.py::Impedance.test_case_038_usb_pair_of_the_notes
+  status: pass
+  note: 'B-104, re-run by the coordinator 2026-12-01: 0.30/0.18 mm at h 0.2234 mm, er 4.25 gives 90 ohm within 1 %'

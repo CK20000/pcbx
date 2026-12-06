@@ -1,0 +1,31 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-147
+title: The verification queue named seven failures 'being repaired' for up to 2 d 16 h - for six of them that was true of
+  nobody
+when: '2026-12-05'
+board: ''
+failure: 'The dashboard''s queue showed seven tasks as ''FAILED with <checker>: <builder> repairs, then <checker> again'',
+  the oldest for 2 d 16 h. For six of them the sentence described nobody''s work: their repairs had been built under ids
+  of their own - the coordinator''s habit of a repair task B-xxxR beside the failed one - or their switch had been taken
+  back, and the failed task itself was never looked at again. The owner ordered: ''repair, verify again, or close each one.'''
+fix: 'D-382: a status `closed`, written by the coordinator alone, with a field `closed` = {by, time, was, how, see, why,
+  order} that each task''s builder and checker read and corrected (three corrections, written into the fields); no checker''s
+  stamp is touched - the RECORD of the failure stays, the queue''s row goes. Six were closed at 04:12 on the day of the
+  order; the seventh (B-318) was repaired, verified again and closed on that PASS at 06:00. The tool learns the word with
+  C-709''s swap.'
+lesson: A queue has to offer every way a thing can really end. Where it knows only 'pass' and 'fail, being repaired', whatever
+  ends differently stays in it as a claim about work nobody is doing.
+rules: []
+source:
+- DECISIONS.md D-382, D-385, D-388
+- docs/SWARM_BRIEF.md (the owner's order of 2026-12-05 03:51)
+- swarm/TASKS.json (the fields `closed`)
+test:
+  owner: COORDINATOR
+  kind: unit
+  target: '`tools/swarm.py` (the status `closed`: `close`, the status line, `depends_on`)'
+  given: a task with a failed stamp that is closed
+  expect: it leaves the 'VERIFICATION FAILED' line, counts as settled for `depends_on`, and keeps its stamp
+  implemented_in: tests/test_job_tool.py / tests/test_rules_and_knowledge.py in tmp/coordinator/tool_c709/copy
+  status: partial
+  note: in the copy with C-709; until the swap the tree's tool still prints the closed tasks as failed

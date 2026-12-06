@@ -1,0 +1,29 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-082
+title: The guard against swapped names stood in the command line, and the function behind it took anything
+when: '2026-12-02'
+board: ''
+failure: '07:10 - 07:15: the coordinator called `SW.send(to, sender, text)` from Python with the two names swapped
+  - after an interpreter restart (a wait without its time limit) the helper it had used was gone, because it had lived
+  only in the interpreter''s memory. Five messages - a question and two rulings for BUILDER-A, a ruling for CHECKER-V,
+  an interface line for BUILDER-B - lay in the coordinator''s own inbox, signed with the workers'' names. BUILDER-A
+  found his two at 07:23 by reading that file. The guard of CASE-078 was in the command line only.'
+fix: '`tools/swarm.py` 23dd10d654ea (07:42, copy - 15 protocol tests - one rename): `send()` itself raises ValueError
+  with the text of the command''s refusal and writes nothing. The coordinator''s session helpers are a file (`tools/coordinator_session.py`;
+  `tell(to, text)` always sends from the COORDINATOR). All five messages were sent again at 07:26.'
+lesson: 'A guard belongs in the function every door leads to, not in one of the doors (CASE-080 says the same of `run_program`).
+  And what a chat needs in order to work must be a file: memory is lost at the first restart.'
+rules: []
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-02T07:23 (BUILDER-A), 07:24 (the coordinator's record)
+- DECISIONS.md D-200; knowledge/cases CASE-078
+test:
+  owner: COORDINATOR
+  kind: unit
+  target: tools/swarm.py send (the function)
+  given: send('COORDINATOR', 'BUILDER-A', 'COORDINATOR to BUILDER-A - ...') from Python; then the right order, a line
+    to oneself, a copy to a third chat
+  expect: ValueError 'NOT SENT' with the command as it was meant, nothing written; the three others are written
+  implemented_in: tests/test_rules_and_knowledge.py::SwarmProtocol::test_the_function_send_refuses_the_swapped_names_as_the_command_does
+  status: pass
+  note: fails on swarm.py 588148f20c67 (shown before the swap); 15 protocol tests OK on the copy and on the live file

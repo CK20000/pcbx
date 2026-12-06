@@ -1,0 +1,41 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-088
+title: A gap between two judged runs filled to its memory bound ran the PC at 97 % CPU, and every clock-bound row measured
+  in it came back empty
+when: '2026-12-03'
+board: bench/boards/esc_rev1/route/foc_g431_rev1.kicad_pcb
+failure: 'The first gap of the loop''s batch (01:00 - 02:06) let every chat run two jobs of 2 GB, 9 GB over all - a bound
+  in memory only. Five to six jobs, pairs among them, ran the PC (6 cores, 12 threads) at 97 % CPU. CHECKER-V''s own row
+  esc_rev1.route with L-701 on ended with 160 of 244 connections open - the input''s count - where the OFF run of the same
+  tree has 105: one round of judging took about 274 s, the first judgement came at 1079 s and refused two track ends that
+  hang on nothing, no accepted board stood to fall back to, 721 s were left where the settle asks 3 x 274 + 40 = 862 s for
+  a normal round, so the take-off ''at the last judgement that fits'' took all 117 items and the empty board was accepted
+  with 853 s held back. BUILDER-A''s three runs of foc_g431.route in the same gap ended the same way without L-701: threshold
+  742 s (3 x 234 + 40), 683 s left, all 283 items of 25 nets taken for three named breaks, the emptied board judged in 21
+  s. Four rows of a gap''s hour were worth nothing, and one of them took a switch out of the judged run (D-273).'
+fix: 'A gap has a CPU bound as well as its memory bound (D-276; swarm/INTERFACES.md 0): at most six row processes at once
+  over all chats, a pair counted as two, the deciding pairs of CHECKER-B first; a row that must not end by its clock gets
+  a slot from the coordinator with at most three other row processes - the judged run''s own load. Memory is counted as
+  CHECKER-B measured it: 5.6 GB free with nothing running, about 4.6 GB for the rows of all chats. The next gap (G1, D-279)
+  was planned as a table - every job with its minute, its MB and the sum at every minute. The rule that emptied the rows
+  is a task of its own (B-328, switch L-737): the all-off round counted at what an emptied board''s judgement takes.'
+lesson: 'A row''s limit is wall-clock time: a bound on memory alone lets the processor decide what a row measures. Free
+  minutes between two judged runs are planned like a judged run - who runs what, when, beside whom - or they produce numbers
+  that say only how loaded the PC was.'
+rules: []
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-03T01:34:53 (CHECKER-V), 01:38 and 03:07:46 (BUILDER-A), 02:50:35 (CHECKER-B)
+- DECISIONS.md D-263, D-273, D-276, D-279; swarm/INTERFACES.md 0
+- results/verify/B-303R.md sections 2 and 3
+test:
+  owner: COORDINATOR
+  kind: process
+  target: the coordinator's plan of a gap (swarm/INTERFACES.md 0; tools/coordinator_pause.py GAP_ROW_PROCESSES)
+  given: a gap between two judged runs in which every chat wants rows of boards
+  expect: a table with every row job's minute, MB and the sum at every minute; at most six row processes at once, a pair
+    counted as two; a row that must not end by its clock in a slot with at most three other row processes
+  implemented_in: tmp/coordinator/morning_plan.md Phase 0 (the first plan made by the rule); tests/test_coordinator_pause.py::GapClose
+    (the closing line and the GO)
+  status: partial
+  note: 'the bound is held by the coordinator''s plan, not by a tool: tools/job.py sums memory only. A count of row processes
+    in the job tool is for its next swap, after the pause of 15:00'

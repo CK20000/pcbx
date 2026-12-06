@@ -1,0 +1,36 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-066
+title: An answer in the order of memory addresses gave one board two verdicts
+when: '2026-12-01'
+board: boards/foc_g431/foc_g431.kicad_pcb
+failure: 'pcbx.route.connectivity (B-307) kept its nodes under id(item) and walked Python sets of those keys: WHAT
+  was joined was always right, but the order of the pieces of a net, of the items inside a piece, of the neighbours
+  in the graph and of equal-length links in opens() followed the memory addresses of the process. The adoption gate
+  keeps the heaviest piece of a net that fell apart - and a pour of /inverter/V in two parts with the same number
+  of pads made it keep whichever came first: the same raw board of foc_g431 / freerouting (byte-identical file, byte-identical
+  KiCad fill) was adopted with 160 -> 75 open connections through adopt_raw and 160 -> 73 through a scratch call of
+  the same code. Each way repeated itself (the allocation pattern of a process is stable) and five values of PYTHONHASHSEED
+  changed nothing, so no repeated run of one test could show it; two loads of one file gave the pieces of 46 of 80
+  nets in another order.'
+fix: Every node gets its number in board order when it is put in (pads by footprint, tracks, vias, zone pieces; later
+  add() calls go on counting); components / graph / bridges / opens answer in that order. The content of every answer
+  is unchanged (its tests against KiCad pass). The gate breaks ties 'in the order of the board file' and says so (DECISIONS
+  D-169 d). pcbx/route/connectivity.py 37690a74; verified again by CHECKER-B on 42 boards.
+lesson: 'Nothing that a result depends on may be iterated in set or id() order - not even when every single answer
+  is correct: a tie somewhere downstream turns the order into a verdict. Determinism is tested across TWO LOADS (and
+  two processes), not by running the same call twice.'
+rules: []
+source:
+- 'swarm/inbox/COORDINATOR.md 2026-12-01T21:03 and T22:04 (BUILDER-B: the defect, the measurement, the repair)'
+- DECISIONS.md D-169
+test:
+  owner: BUILDER-B
+  kind: board
+  target: pcbx.route.connectivity.Connectivity (components, graph, bridges, opens)
+  given: foc_g431 loaded twice in one process
+  expect: every answer comes in the same order on both loads, and the pieces in the order of the board file
+  implemented_in: pcbx/tests/test_route_connectivity.py::Order::test_two_loads_of_one_file_answer_in_the_same_order,
+    ::Order::test_the_pieces_come_in_the_order_of_the_board_file
+  status: pass
+  note: reported green by BUILDER-B 2026-12-01 21:42 (23 tests of the file) and looked at again by CHECKER-B 22:04;
+    not re-run by the coordinator yet

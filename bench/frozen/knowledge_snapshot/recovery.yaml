@@ -1,0 +1,126 @@
+# knowledge/recovery.yaml - "if blocked by X, try A, then B, then C".
+#
+# The router and the placer look the blocker of an open connection up here and try the steps in order; the first
+# step that closes the connection with every hard rule intact is kept. Every step that changes something outside
+# the net itself (a neighbour nudged, a part moved, a via in a pad, a narrower neck) is one row in deviations.csv.
+# A step marked `needs: user` is never taken by pcbx on its own: it is written to open_nets.csv as a suggested fix.
+# Costs order the "two cheapest fixes" that open_nets.csv must name (HR-OUT-04).
+# Only the coordinator edits this file. Every step has a source in the owner's notes.
+schema: 1
+
+limits:                                # the same numbers as preferences.yaml -> placement.nudges
+  passive_move_max_mm: 1.0
+  via_shift_max_mm: 0.5
+  track_nudge_max_mm: 0.5
+  rip_up_depth_max: 6                  # nets ripped for one open connection (the adopted autorouter run used 6)
+  rip_ups_per_net_max: 3               # ASSUMED: a net is ripped at most three times, then it becomes dear
+  retry_passes_at_end: 2               # passes over the open list at the end ("retry the list at the end")
+  source:
+    - "sources/FC/H743_FC/LAYOUT_NOTES.md:222 ; :187 ; :129 (max-ripup 6)"
+    - "docs/TASK_BRIEF.md#method (retry the list at the end)"
+
+blocker_classes:                       # how a blocker is recognised (the three classes of ROUTING_BLOCKERS.csv plus the ones met later)
+  end_boxed_in:
+    recognise: "a pad or track end whose free copper island on its layer is closed by other nets and holds no legal via site (island area and the hemming nets are logged)"
+    share_on_h743: "24 of 61 open connections"
+    source: "sources/FC/H743_FC/validation/ROUTING_BLOCKERS.csv (class 'end boxed in, no via site')"
+  no_via_site_reachable:
+    recognise: "the end has free copper but no legal via site within its reach on any allowed layer pair"
+    share_on_h743: "7 of 61"
+    source: "sources/FC/H743_FC/validation/ROUTING_BLOCKERS.csv (class 'no via site reachable')"
+  ends_free_no_path:
+    recognise: "both ends can leave, but no common path exists on the allowed layers (a trunk, pour or bus cuts the board)"
+    share_on_h743: "30 of 61"
+    source: "sources/FC/H743_FC/validation/ROUTING_BLOCKERS.csv (class 'ends free, no common path'); sources/FC/H743_FC/ROUTING_LESSONS.md:13"
+  short_of_room:
+    recognise: "a path exists at zero width; along it the clear width is below the track width plus clearance by a known amount (log the place and the missing mm)"
+    source: "sources/FC/H743_FC/LAYOUT_NOTES.md:206 (short of room by 0.16 mm, 0.11 mm, 0.13 mm ...)"
+  order_reversed:
+    recognise: "a fan-out whose pin order at the two ends is reversed on the layer: no search can untangle it"
+    source: "sources/FC/H743_FC/ROUTING_LESSONS.md:25 (failure 6)"
+  power_no_corridor:
+    recognise: "a supply link finds no corridor of its required width"
+    source: "sources/FC/H743_FC/ROUTING_LESSONS.md:36"
+  splits_power_region:
+    recognise: "the only path or via site lies in or cuts a supply region on the power layer"
+    source: "sources/FC/H743_FC/FAILURE_LOG.md:113 ; :115"
+  cuts_ground_pour:
+    recognise: "the route would cut the only ground connection of a pad (a pour neck)"
+    source: "sources/FC/H743_FC/LAYOUT_NOTES.md:260 (SWDIO route not kept: it cuts the only ground of C328.2); sources/FC/H743_FC/ROUTING_LESSONS.md:24"
+  reference_missing:
+    recognise: "a fast net can only close on a layer without a reference, or over a plane gap"
+    source: "sources/FC/H743_FC/analysis/REV_B_LOG.md:167"
+  placement_infeasible:
+    recognise: "a rule cannot be met by any route with the parts where they are (straight-line lower bound between the pad copper exceeds the limit)"
+    source: "sources/FC/H743_FC/LAYOUT_NOTES.md:54 (physical impossibility with frozen placement: HSE_OUT 3.266 mm against 2 mm)"
+  tool_fault:
+    recognise: "the search fails everywhere, or returns nothing where a lane exists"
+    source: "sources/FC/H743_FC/ROUTING_LESSONS.md:27 ; :29"
+
+recipes:
+  end_boxed_in:
+    - {step: 1, do: reroute_hemming_net, cost: 2, what: "rip the net that hems the pad and lay it again away from this pad (cheapest fix 1 of the notes)", source: "sources/FC/H743_FC/validation/ROUTING_BLOCKERS.csv (column 'Cheapest fix 1': re-route <net> away from this pad)"}
+    - {step: 2, do: remove_own_stitch_via, cost: 1, what: "remove a GND stitch via of our own that sits in the only escape lane", source: "sources/FC/H743_FC/ROUTING_LESSONS.md:38"}
+    - {step: 3, do: reuse_same_net_via, cost: 1, what: "end the layer change on an existing via of the same net within 0.3 mm instead of adding one", source: "sources/FC/H743_FC/ROUTING_LESSONS.md:37"}
+    - {step: 4, do: neck_down, cost: 3, what: "leave the pad at the minimum width for less than 2 mm (HR-MFG-02), widen after", source: "docs/TASK_BRIEF.md#manufacturing-jlcpcb-profile-by-default"}
+    - {step: 5, do: rotate_passive_180, cost: 4, what: "turn the two-pad part 180 degrees about its own centre when its other pad has the way out", source: "sources/FC/H743_FC/LAYOUT_NOTES.md:237 (C602)"}
+    - {step: 6, do: move_passive, cost: 5, limit_mm: 1.0, what: "move the passive to the nearest place where BOTH pads are clear of foreign copper and have a way out", source: "sources/FC/H743_FC/validation/ROUTING_BLOCKERS.csv (column 'Cheapest fix 2': move the part ~0.5 mm); sources/FC/H743_FC/FAILURE_LOG.md:105"}
+    - {step: 7, do: via_in_pad, cost: 8, needs: profile, what: "a via in the pad - only when the manufacturing profile allows via_in_pad", source: "sources/FC/H743_FC/report/H743_FC_Design_Report.html section 7.5 (vias in pads where a pad has no other way out, approved by the design lead)"}
+    - {step: 8, do: move_ic_block, cost: 20, needs: placer, what: "in pcbx place / all: unlock the block and re-place it; in route-only mode: suggest it", source: "docs/TASK_BRIEF.md#method (if not, move the part now)"}
+  no_via_site_reachable:
+    - {step: 1, do: shift_neighbour_vias, cost: 2, limit_mm: 0.5, what: "shift neighbouring vias by up to 0.5 mm to open a site", source: "sources/FC/H743_FC/LAYOUT_NOTES.md:187"}
+    - {step: 2, do: remove_own_stitch_via, cost: 1, what: "free a site taken by a stitch via", source: "sources/FC/H743_FC/ROUTING_LESSONS.md:38"}
+    - {step: 3, do: route_on_pad_layer, cost: 3, what: "stay on the pad's own layer to the first open site, even if longer", source: "sources/FC/H743_FC/LAYOUT_NOTES.md:117 (legs on F.Cu without vias)"}
+    - {step: 4, do: through_hole_pad_as_via, cost: 1, what: "change layer at a through-hole pad of the same net", source: "KiCad layout skill text: a through-hole pin changes layer without a via (ASSUMED as general practice)"}
+    - {step: 5, do: via_in_pad, cost: 8, needs: profile, what: "as above", source: "sources/FC/H743_FC/ROUTING_LESSONS.md:44 (3 of 52 opens routed only with a via in a pad)"}
+    - {step: 6, do: move_passive, cost: 5, limit_mm: 1.0, what: "as above", source: "sources/FC/H743_FC/LAYOUT_NOTES.md:222"}
+  ends_free_no_path:
+    - {step: 1, do: rip_up_reroute, cost: 2, what: "negotiated rip-up: lay the connection over what is there, rip what it crosses (at most rip_up_depth_max nets), lay those again; keep only if nothing is lost", source: "sources/FC/H743_FC/ROUTING_LESSONS.md:53 ; :70"}
+    - {step: 2, do: other_layer_pair, cost: 2, what: "search the other allowed signal layers with the layer costs of the plan", source: "sources/FC/H743_FC/LAYOUT_NOTES.md:129"}
+    - {step: 3, do: path_first_room_second, cost: 3, limit_mm: 0.5, what: "search a zero-width line, then nudge the neighbouring tracks sideways (relaxation) until the line has its width plus clearance; vias may shift up to 0.5 mm", source: "sources/FC/H743_FC/LAYOUT_NOTES.md:185"}
+    - {step: 4, do: reorder, cost: 4, what: "lift the group and lay it again in another order: many short nets first, the long lines that took the room last", source: "sources/FC/H743_FC/report/H743_FC_Design_Report.html section 7.5"}
+    - {step: 5, do: move_trunk_to_edge_or_pour, cost: 6, what: "re-plan the wide supply trunk that cuts the board: along the edge, or as a region on the power layer", source: "sources/FC/H743_FC/ROUTING_LESSONS.md:63 ; :68"}
+    - {step: 6, do: add_layers, cost: 50, needs: user, what: "suggest more copper layers (the H743 went from 6 to 8)", source: "sources/FC/H743_FC/report/H743_FC_Design_Report.html section 7.5"}
+  short_of_room:
+    - {step: 1, do: path_first_room_second, cost: 2, limit_mm: 0.5, what: "nudge the named neighbours by the missing amount", source: "sources/FC/H743_FC/LAYOUT_NOTES.md:233 (BUZZER, SPI2_MOSI closed this way)"}
+    - {step: 2, do: neck_down, cost: 3, what: "0.10 mm for less than 2 mm through the pinch", source: "sources/FC/H743_FC/LAYOUT_NOTES.md:96 (SCK 0.10 mm neck between two vias)"}
+    - {step: 3, do: shift_neighbour_vias, cost: 3, limit_mm: 0.5, what: "move the via that makes the pinch", source: "sources/FC/H743_FC/LAYOUT_NOTES.md:253"}
+    - {step: 4, do: finer_grid, cost: 1, what: "search again at half the grid step, then a quarter, margin 0, before calling it blocked", source: "sources/FC/H743_FC/ROUTING_LESSONS.md:29"}
+    - {step: 5, do: relax_rule, cost: 30, needs: user, what: "suggest a rule change the manufacturer allows (the H743: hole-to-copper 0.25 -> 0.20 mm) - never applied by pcbx itself", source: "sources/FC/H743_FC/ROUTING_LESSONS.md:39"}
+  order_reversed:
+    - {step: 1, do: change_layer_one_net, cost: 2, what: "write down the pin order at both ends; where reversed, one net changes layer", source: "sources/FC/H743_FC/ROUTING_LESSONS.md:25"}
+    - {step: 2, do: rotate_target_part, cost: 6, needs: placer, what: "turn the target part so the orders agree", source: "sources/FC/H743_FC/LAYOUT_NOTES.md:117 (Y501 turned 180 degrees)"}
+  power_no_corridor:
+    - {step: 1, do: pour_link, cost: 2, what: "make the link as a pour with its own priority; record the neck width", source: "sources/FC/H743_FC/ROUTING_LESSONS.md:36 ; :28"}
+    - {step: 2, do: region_on_power_layer, cost: 3, what: "extend the rail's region on the power layer and drop vias into it", source: "sources/FC/H743_FC/LAYOUT_NOTES.md:113"}
+    - {step: 3, do: parallel_vias, cost: 2, what: "more vias for the current instead of a wider single path", source: "sources/FC/H743_FC/analysis/FINDINGS.md:90"}
+    - {step: 4, do: edge_trunk, cost: 4, what: "take the trunk along the board edge", source: "sources/FC/H743_FC/ROUTING_LESSONS.md:68"}
+    - {step: 5, do: leave_open_and_log, cost: 0, what: "never lay it narrower than the current needs: leave it open and log it (HR-PWR-01)", source: "knowledge/hard_rules.yaml#HR-PWR-01"}
+  splits_power_region:
+    - {step: 1, do: other_via_site, cost: 2, what: "choose a site whose land plus zone clearance stays outside every supply region", source: "sources/FC/H743_FC/FAILURE_LOG.md:115"}
+    - {step: 2, do: jog_track, cost: 2, limit_mm: 0.5, what: "jog the blocking track so the pour still passes (I2C1_SCL was jogged 0.48 mm)", source: "sources/FC/H743_FC/ROUTING_LESSONS.md:26"}
+    - {step: 3, do: reshape_region, cost: 6, what: "widen the region locally round the new via and verify one piece, same vias, area", source: "sources/FC/H743_FC/LAYOUT_NOTES.md:253 (5V_BEC region widened locally, +1.2 mm2)"}
+    - {step: 4, do: longer_route, cost: 4, what: "take the longer way that leaves the region alone and report the cost (SPI3_SCK: 18.50 -> 35.22 mm, 2 -> 4 vias)", source: "sources/FC/H743_FC/analysis/REV_B_LOG.md:165"}
+  cuts_ground_pour:
+    - {step: 1, do: ground_first, cost: 2, what: "give the pad that would lose its pour a ground track or via first, then lay the route", source: "sources/FC/H743_FC/ROUTING_LESSONS.md:24"}
+    - {step: 2, do: other_layer_pair, cost: 2, what: "another layer", source: "sources/FC/H743_FC/LAYOUT_NOTES.md:260"}
+    - {step: 3, do: leave_open_and_log, cost: 0, what: "do not keep a route that cuts a pad's only ground", source: "sources/FC/H743_FC/LAYOUT_NOTES.md:260"}
+  reference_missing:
+    - {step: 1, do: other_layer_pair, cost: 2, what: "move the net to a layer with a reference (HR-SI-01), accepting more length and vias; add a ground via beside each layer change where a legal site exists", source: "sources/FC/H743_FC/analysis/REV_B_LOG.md:165 ; :171"}
+    - {step: 2, do: add_gnd_pour_under, cost: 4, what: "add or extend a ground pour on the neighbouring layer under the run (clearance 0.2 mm, islands removed)", source: "sources/FC/H743_FC/analysis/REV_B_LOG.md:168"}
+    - {step: 3, do: leave_rest_and_log, cost: 0, what: "keep the unavoidable remainder as short as possible and log it as a deviation with its length (SPI2_MISO: 6.43 mm stay on In4)", source: "sources/FC/H743_FC/analysis/REV_B_LOG.md:166"}
+  placement_infeasible:
+    - {step: 1, do: stop_and_report, cost: 0, what: "compute the straight-line lower bound between the pad copper; when it exceeds the limit, do not search - report the bound", source: "sources/FC/H743_FC/LAYOUT_NOTES.md:54"}
+    - {step: 2, do: move_support_part, cost: 5, needs: placer, what: "move the support part to the nearest free site (the feedback divider was moved, not guarded)", source: "sources/FC/H743_FC/LAYOUT_NOTES.md:114"}
+    - {step: 3, do: rotate_target_part, cost: 6, needs: placer, what: "turn the part (Y501 turned 180 degrees)", source: "sources/FC/H743_FC/LAYOUT_NOTES.md:117"}
+  tool_fault:
+    - {step: 1, do: self_test, cost: 0, what: "before blaming the board run the tool's own cases: a lane exactly one track wide, a keep-out with a hole, NPTH holes in the dump", source: "sources/FC/H743_FC/ROUTING_LESSONS.md:29 (always test the tool before blaming the board)"}
+
+never:                                 # things that were tried and did not help, or are not allowed
+  - {what: "more vias per net (up to 6) as a general cure", why: "3 of 52 opens routed, all three needing a via in a pad", source: "sources/FC/H743_FC/ROUTING_LESSONS.md:44"}
+  - {what: "slow signals on the GND planes", why: "0 of 52: a boxed-in pad has no via site, and a through via needs the same room on every layer", source: "sources/FC/H743_FC/ROUTING_LESSONS.md:45"}
+  - {what: "hand-patching one net at a time once each open needs a neighbour moved first", why: "stalls (61 on the H743)", source: "sources/FC/H743_FC/ROUTING_LESSONS.md:46"}
+  - {what: "a DRC exclusion, or a rule relaxed by pcbx itself", why: "never weaken a rule to make a result pass", source: "docs/TASK_BRIEF.md#rigour-rules"}
+  - {what: "smaller vias than the profile (0.30 / 0.15)", why: "ruled out by the owner", source: "sources/FC/H743_FC/report/H743_FC_Design_Report.html section 7.6 run G"}
+  - {what: "an autorouter run over many nets at once with an all-or-nothing gate", why: "16 gains thrown away for 5 losses; run net groups one at a time", source: "sources/FC/H743_FC/ROUTING_LESSONS.md:52 ; :59"}
+  - {what: "genetic algorithm or annealing on power regions", why: "almost every random change breaks 'one piece' or the neck rule", source: "sources/FC/H743_FC/LAYOUT_NOTES.md:138"}

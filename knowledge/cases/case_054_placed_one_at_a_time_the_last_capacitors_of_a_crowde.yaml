@@ -1,0 +1,31 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-054
+title: Placed one at a time, the last capacitors of a crowded IC find their pin built in
+failure: 'On the unplaced public_rp2040_minimal each of the twelve 100 nF capacitors was given its best place in turn:
+  9 of 12 came within 1.0 mm of a supply pin, the last three found every free place at their pins taken by the capacitors
+  placed before them (the designer''s own layout: 0 of 12). The same greedy order sends a crystal that sits next to
+  the USB pins out to the 5.0 mm leg limit, because the preferred 8 mm to a noisy net pulls it (4 per mm) harder than
+  its wire length holds it (3 per mm, both weights ASSUMED).'
+fix: 'To be done in the block placer (B-502): the capacitors of one IC are placed together (the set of places is chosen
+  for all pins at once), or a place is taken back when a later part of the block finds none within its limit; the
+  block is not locked while a part of it is over a limit that a different order would keep.'
+lesson: 'The best place for one part is not the best set of places for a block: what shares a scarce strip of board
+  (the rim of an IC) has to be placed as a set.'
+rules:
+- HR-METHOD-05
+- HR-METHOD-07
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-01T08:13 (BUILDER-C, B-503; measured on the 18 human place rows)
+- knowledge/preferences.yaml placement.limits.decoupling_to_pin_max (1.0 mm)
+test:
+  owner: BUILDER-C
+  kind: board
+  target: pcbx.place (block placer, B-502)
+  given: 'the unplaced input of public_rp2040_minimal: U1 with twelve 100 nF capacitors'
+  expect: 'all twelve capacitors within 1.0 mm of a supply pin after the block of U1 is placed (measured with one
+    part at a time: 9 of 12)'
+  implemented_in: pcbx/tests/test_place_loop.py::TestCase054::test_all_twelve_capacitors_within_one_millimetre, ::TestCase054::test_one_at_a_time_leaves_pins_without_a_capacitor
+  status: pass
+  note: 'B-504 (BUILDER-C, 2026-12-01 17:00): public_rp2040_minimal 26 of 26 parts, 12 of 12 decoupling capacitors
+    within 1.0 mm with sets, 11 of 12 one at a time; the judge''s E4 15 of 15 (human 2). TestCase054 re-run by the
+    coordinator 17:06: 2 tests OK (48 s). The verification of B-504 is CHECKER-V''s.'

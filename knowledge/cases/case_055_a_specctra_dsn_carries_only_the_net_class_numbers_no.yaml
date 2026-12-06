@@ -1,0 +1,33 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-055
+title: A Specctra DSN carries only the net-class numbers, not the custom rules
+failure: 'KiCad writes the track width, clearance and via of the NET CLASSES into a Specctra DSN. The custom rules
+  of the .kicad_dru - wider supply tracks, a smaller via for the board - are unknown to a DSN router even when the
+  rule file lies beside the design. On h743_fc Freerouting laid 1247 tracks of 0.2 mm where the rules in force ask
+  0.4 and 0.8 mm; KiCad''s track_width errors went from 0 to 199 or more (the list is capped, CASE-048). The owner
+  had noted the same of his own board: the net class still says 0.2 mm clearance and a 0.6 mm via, the .kicad_dru
+  rules are what DRC enforces.'
+fix: Before an external router runs, the sizes of the rules in force (width, clearance, via per net) are written into
+  the DSN as classes of their own (pcbx.route.backends._specctra.set_sizes); nets move into a copy of their class,
+  nothing else in the file changes. The adoption gate measures every new run against the width in force (_adopt._narrow_runs)
+  before a result is taken.
+lesson: An exchange format carries what its author thought of. Check what actually arrives on the other side, and
+  hand over the rules DRC will judge by - not the ones the file format has a field for.
+rules:
+- HR-TOOL-02
+- HR-PWR-01
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-01T08:17 (BUILDER-B, B-302; measured with Freerouting 2.6.0 and KiCad 9.0.6)
+- sources/FC/H743_FC/ROUTING_LESSONS.md:11 (the netclass still says 0.2 mm / 0.6 mm; the .kicad_dru rules are what
+  DRC enforces)
+- pcbx/ext/ROUTER_SURVEY.md (measured findings)
+test:
+  owner: BUILDER-B
+  kind: unit
+  target: pcbx.route.backends._specctra.set_sizes
+  given: a DSN exported by KiCad and the sizes of the rules in force for its nets
+  expect: every net with a size of its own is in a class that carries that width, clearance and via; the rest of the
+    file is unchanged
+  implemented_in: pcbx/tests/test_backend_specctra.py::Classes::test_sizes_of_the_rules_in_force_go_into_classes_of_their_own,
+    pcbx/tests/test_backend_adopt.py::Helpers::test_runs_narrower_than_the_class_width_are_measured
+  status: pass

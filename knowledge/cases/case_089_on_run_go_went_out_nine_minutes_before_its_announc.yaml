@@ -1,0 +1,37 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-089
+title: '''ON RUN GO'' went out nine minutes before its announced minute, and two short jobs that kept the announced bound
+  ran into the judged run'
+when: '2026-12-03'
+board: ''
+failure: The coordinator had announced 'every gap job ENDED by 02:10, ON RUN GO about 02:15'. At 02:06 swarm/JOBS.json was
+  empty; the coordinator sent the GO to CHECKER-B and the line 'the gap is closed' to the others in the same minute. BUILDER-C
+  had started a list of two small control rows at 02:07:27 on the announced bound (one ran 02:07:32 - 02:08:13, 41 s, 417
+  MB), CHECKER-V a sequence at 02:06:32 (one job 02:07:18 - 02:08:53, 95.5 s, peak 589 MB); the judged run started 02:07:29.
+  Both jobs ran at below-normal priority and ended by themselves; both chats stopped their next step and reported within
+  five minutes. The run stands - by the probe of D-239 a lane loses about a tenth of its speed beside two such threads,
+  at most about 9 s of a row - and the rows are named in the pair's table. An empty JOBS.json says what runs now, not what
+  a chat that trusts an announced minute is about to start.
+fix: 'swarm/INTERFACES.md 0 (D-276): the line ''THE GAP IS CLOSED'' goes to all six chats at least five minutes before ''ON
+  RUN GO''; the GO never goes out before the announced minute; from the closing line on nothing is started; a chat reads
+  `status` and its inbox in the same call as any start within 15 minutes of a gap''s end; a wrapper asks the job tool for
+  a judged run before every row. tools/coordinator_pause.py: `close_gap(run_name, minute)` refuses a GO less than five minutes
+  ahead, `go_allowed(closed, go)` is asked before every GO.'
+lesson: An announced minute is a promise other chats plan on; being early breaks it as surely as being late. Close first,
+  wait, then start - and let a function say whether the start is allowed.
+rules: []
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-03T02:09:43 (BUILDER-C), 02:12:15 (CHECKER-V)
+- DECISIONS.md D-239, D-261, D-276; swarm/INTERFACES.md 0; swarm/START_COORDINATOR.md 3 (item 13)
+test:
+  owner: COORDINATOR
+  kind: unit
+  target: tools/coordinator_pause.py close_gap, go_allowed
+  given: a closing line at 02:00, an announced GO at 02:15, the clock at 02:06, JOBS.json empty; a GO asked three minutes
+    after its closing line; a job, a judged run or a refresh in flight
+  expect: (False, ['the announced minute 02:15 is not reached']); ValueError and no line sent; False with one reason for
+    each
+  implemented_in: tests/test_coordinator_pause.py::GapClose::test_the_case_of_02_06_the_announced_minute_is_not_reached_although_no_job_runs
+  status: pass
+  note: 14 tests of tests/test_coordinator_pause.py green in the coordinator's session 02:40 and as a job with the venv's
+    python 02:41 (tmp/coordinator/jobs, name pause_tests)

@@ -1,0 +1,24 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-043
+title: 'Courtyards may touch: KiCad reports an overlap only from 0.010 mm'
+failure: 'A placement test that forbids touching courtyards refuses places KiCad accepts; one that allows any overlap
+  below a guessed tolerance accepts places KiCad rejects. Measured on 14 pairs with overlaps from -0.002 to 0.050
+  mm: KiCad 9.0.6 reports courtyards_overlap from an overlap of 0.010 mm, at 0.009 mm nothing (it shrinks every courtyard
+  by 0.005 mm first). pw_foc_drive C26 / U2 overlap by 0.0015 mm in the human board without a finding.'
+fix: 'pcbx.place.legal takes KiCad''s own threshold: touching is legal, an overlap of 0.010 mm or more is refused.'
+lesson: Take a threshold from the tool that judges, by measurement, not from a guess. Parts may be packed courtyard
+  to courtyard.
+rules: []
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-01T05:44 (BUILDER-C, B-500; measured with KiCad 9.0.6)
+- pcbx/tests/test_place_model.py
+test:
+  owner: BUILDER-C
+  kind: board
+  target: pcbx.place.legal.check
+  given: the fixture pcbx/tests/fixtures/c/place_small and 14 courtyard pairs with overlaps from -0.002 to 0.050 mm
+  expect: 'the model and KiCad''s DRC agree on every pair: nothing below 0.010 mm of overlap, courtyards_overlap from
+    0.010 mm'
+  implemented_in: pcbx/tests/test_place_model.py::WithKiCad.test_kicad_courtyard_threshold_is_10_um (+ TestLegal.test_courtyards_may_touch_kicad_reports_from_10_um)
+  status: pass
+  note: B-500, 36 tests; re-run by the coordinator 2026-12-01

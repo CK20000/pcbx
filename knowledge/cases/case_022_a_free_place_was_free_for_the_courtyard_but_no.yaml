@@ -1,0 +1,21 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-022
+title: A 'free place' was free for the courtyard but not for the pads
+failure: 'The place named for a 1 uF at pin 75 put its ground pad on the 3V3_MCU track: the room check had tested
+  courtyards against parts and vias only.'
+fix: Test each pad against the copper of every other net on its layer (and against silkscreen).
+lesson: A place is free only when both pads are clear of foreign copper.
+rules: []
+source:
+- sources/FC/H743_FC/FAILURE_LOG.md:105
+- sources/FC/H743_FC/FAILURE_LOG.md:106
+test:
+  owner: BUILDER-C
+  kind: fixture
+  target: pcbx.place.legal(part, position)
+  given: an 0402 candidate whose courtyard is free but whose pad overlaps a foreign track
+  expect: the position is illegal and the reason names the track's net
+  implemented_in: pcbx/tests/test_place_model.py::TestLegal.test_case_022_a_free_courtyard_is_not_a_free_place
+  status: pass
+  note: 'B-500, re-run by the coordinator 2026-12-01: a place with a free courtyard is refused because pad C2.1 lies
+    on a track of /SIG on F.Cu; target pcbx.place.legal.check'

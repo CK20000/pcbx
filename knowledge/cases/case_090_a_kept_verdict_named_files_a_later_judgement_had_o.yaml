@@ -1,0 +1,39 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-090
+title: A kept verdict named files a later judgement had overwritten, and the run's last spokes were not laid
+when: '2026-12-03'
+board: bench/boards/public_rp2040_minimal/route/RP2040_minimal.kicad_pcb
+failure: '`pcbx.run.Run` keeps every verdict of a run by (sha256 of the judged board, the judge''s arguments) and judged
+  every board in ONE scratch folder (work/pcbx_out/gate/after). L-733 (B-325) judged a copy of the checkpoint with its spokes
+  in that folder. The run''s own verdict for its last board was then taken over for the same bytes without a second judgement,
+  and `_spoke_the_rest` read ''the judge''s files'' - the copy''s: no starved pad, no spoke. BUILDER-A''s probe (public_rp2040_minimal,
+  three nets, no time limit; job B-325_set_copy_probe_20261203-014940): the copy was made and accepted (6 pads, starved
+  6 -> 0, 25 s) and a run that did NOT fall back published 6 starved thermals where L-722 alone gives 0. Found by its builder
+  before the change was judged.'
+fix: 'BUILDER-A''s merged state (tmp/builder/engine_merged; pcbx/run.py 8687e7bb0af3, pcbx/route/run.py 2bb022bcf62f - not
+  in the tree at the time of writing; D-275): `Run.judge(..., work=None)` takes a keyword-only scratch folder (None = the
+  folder every judgement was always written into; the folder is no part of the key a verdict is kept under); `Run.holds_the_files_of(board,
+  verdict)` says by the sha256 of the board judged last in the verdict''s folder whether its files are that board''s; `_spoke_the_rest`
+  asks it first and reads no other board''s report; the checkpoint''s own report and fill are kept beside it. Left open
+  and said: with L-702 on, a run whose backend''s question was judged last lays no end spokes.'
+lesson: What is read from a judgement is read by the identity of the board it was made for, never by the place where the
+  last judgement happened to write. A cache that keeps a verdict must keep - or refuse to vouch for - everything the verdict
+  points to.
+rules: []
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-03T02:02:17 and 03:07:14 (BUILDER-A)
+- DECISIONS.md D-269, D-275, D-279; swarm/INTERFACES.md 5.6
+test:
+  owner: BUILDER-A
+  kind: unit
+  target: pcbx/run.py Run.judge(work=...), Run.holds_the_files_of; pcbx/route/run.py _spoke_the_rest
+  given: a real Run and a judge stand-in that writes its files as the real one; a copy judged between the run's last judgement
+    and its end
+  expect: a run that does not fall back publishes the starved count L-722 alone gives; the same bytes and arguments judged
+    in two folders are one kept verdict
+  implemented_in: class ARunThatDoesNotFallBackPublishesWhatL722AloneGives in BUILDER-A's merged test files (pcbx/tests/test_route_checkpoint_spokes.py,
+    test_route_spokes_rest.py)
+  status: todo
+  note: 'in the copy: fails on run.py bb7dc71c5e9f with ''unexpectedly None'' (9 of 36; job B-325_b325r_fails_on_bb7dc_c_20261203-023317),
+    green on the merged state (49 OK; job B-325_merged_unit_tests_a_20261203-025217). Becomes pass, with the file named,
+    when the set has moved into the tree and `done B-325` is verified'

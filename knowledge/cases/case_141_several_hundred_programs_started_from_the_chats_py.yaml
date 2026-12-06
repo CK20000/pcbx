@@ -1,0 +1,31 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-141
+title: Several hundred programs started from the chats' Python tool each got a console window of their own while the owner
+  sat at the PC - and the coordinator had answered 'not the workers' before anything was counted
+when: '2026-12-04'
+board: ''
+failure: 'The owner asked at 20:22 whether the workers caused the things opening on his laptop. The coordinator answered
+  ''not the workers'' at 20:25. CHECKER-B, looking at its own answer, found at 20:30: the Python tool''s process has no
+  console (`GetConsoleCP()` is 0), so a program started from it with a plain `subprocess` call gets a console of its own
+  for as long as it runs - a black window that may flash and take the focus. Counted from each chat''s own calls between
+  18:31 and 20:33: several hundred such starts, 154 by one chat alone. The coordinator''s answer was taken back in the owner''s
+  line (D-367).'
+fix: Every start from a chat's Python tool carries `creationflags=subprocess.CREATE_NO_WINDOW`; the sentence stands in all
+  nine START files and in the helpers (`run_tool`). Whether Windows had SHOWN each window was not tested - a test would
+  have made one.
+lesson: 'When the person at the PC asks ''is it you?'', count before answering. And a child process inherits what its parent
+  has: a parent without a console gives every child a new one.'
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (cases of the evening of 2026-12-04)
+- DECISIONS.md D-367
+- docs/SWARM_BRIEF.md (the owner's words of 2026-12-04 20:22)
+test:
+  owner: COORDINATOR
+  kind: static
+  target: the helper files tools/coordinator_*.py, run_tests.py and the START files
+  given: every `subprocess.run` / `Popen` in the swarm's own tools
+  expect: each carries CREATE_NO_WINDOW; each START file carries the rule
+  implemented_in: tests/test_run_tests.py (run_tests.py starts every module hidden); no test reads the helpers
+  status: partial
+  note: a static check over tools/ for a `subprocess` call without the flag is to be added after the loop

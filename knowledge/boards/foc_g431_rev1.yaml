@@ -1,0 +1,17 @@
+# FOC ESC rev1 (STM32G431) - what the owner's reports fix for this board. Coordinator-owned.
+schema: 1
+board: foc_g431_rev1
+currents:        # firmware current limit: 24.7 A rms = 35 A peak phase current - sources/simulation/PCB_REPORT.md:124
+  "+BATT":               {amps: 24.7, basis: user, source: "sources/simulation/PCB_REPORT.md:124 (taken equal to the phase current limit, ASSUMED for the bus)"}
+  /current sensing/Tu:   {amps: 24.7, basis: user, source: "sources/simulation/PCB_REPORT.md:124"}
+  /current sensing/Tv:   {amps: 24.7, basis: user, source: "sources/simulation/PCB_REPORT.md:124"}
+  /current sensing/Tw:   {amps: 24.7, basis: user, source: "sources/simulation/PCB_REPORT.md:124"}
+  /current sensing/U:    {amps: 24.7, basis: user, source: "sources/simulation/PCB_REPORT.md:124 (low-side return through the shunt)"}
+  /current sensing/W:    {amps: 24.7, basis: user, source: "sources/simulation/PCB_REPORT.md:124 (low-side return through the shunt)"}
+voltages:
+  "+BATT": 25.2            # 6S bus used in the reports - sources/simulation/PCB_REPORT.md:18
+ground:                    # the ground is a star: power ground cut from signal ground by rule areas, joined at the battery - pad
+  star: true               # sources/simulation/PCB_REPORT.md:104
+manufacturing:
+  profile: jlcpcb
+  solder_on_open_mask_mm: 0.0      # 0.1 or 0.3 when the owner solders the open-mask copper - PCB_REPORT.md:71

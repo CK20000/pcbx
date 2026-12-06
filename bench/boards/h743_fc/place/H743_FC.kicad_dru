@@ -1,0 +1,8 @@
+(version 1)
+(rule "Board minimum copper clearance" (constraint clearance (min 0.1mm)))
+(rule "Signal routing" (constraint track_width (min 0.1mm) (opt 0.15mm)))
+(rule "Through via geometry" (constraint via_diameter (min 0.4mm) (opt 0.4mm)) (constraint hole_size (min 0.2mm) (opt 0.2mm)))
+(rule "High current copper" (condition "A.NetName == '/VBAT_PAD' || A.NetName == '/5V_BEC' || A.NetName == '/10V_VTX' || A.NetName == '/Power/10V_RAW'") (constraint track_width (min 0.8mm) (opt 0.8mm)))
+(rule "Logic supplies" (condition "A.NetName == '/5V_SYS' || A.NetName == '/3V3_MCU' || A.NetName == '/Sensors/3V3_*' || A.NetName == '/MCU/3V3_A'") (constraint track_width (min 0.4mm) (opt 0.4mm)))
+(rule "USB pair" (condition "A.NetName == '/USB_DP' || A.NetName == '/USB_DM'") (constraint track_width (opt 0.30mm)) (constraint diff_pair_gap (opt 0.18mm)))
+(rule "Grommet occupancy" (condition "A.intersectsArea('GROMMET_*') && A.Reference != 'H1' && A.Reference != 'H2' && A.Reference != 'H3' && A.Reference != 'H4'") (constraint disallow pad footprint))

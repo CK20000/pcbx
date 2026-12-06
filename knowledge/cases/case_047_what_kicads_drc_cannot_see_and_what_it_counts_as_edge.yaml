@@ -1,0 +1,41 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-047
+title: What KiCad's DRC cannot see, and what it counts as the board edge
+failure: 'Three traps met while a geometry check was compared with KiCad''s DRC (B-306 and its verification by CHECKER-B).
+  (1) A track or via that touches nothing but ONE pad of a foreign net is given the net of that pad when KiCad loads
+  the board: the isolated short disappears from the report (candidate of GPIO17 written with net 36, reported as ''Track
+  [GPIO22]'', no error; 56 of 800 candidates were renamed this way). (2) KiCad''s copper_edge_clearance also counts
+  graphics on the Margin layer, and measures to their DRAWN line - the centre line widened by half the stroke - while
+  on Edge.Cuts it measures to the centre line: on pw_test1 (a rectangle on Margin, stroke 0.15 mm, edge clearance
+  0) copper 0.000, 0.040 and 0.074 mm from the centre line is an error, 0.076 mm is clean. The first version of the
+  exact check measured to the centre line of both: 20 of 20 steps inside the 0.075 mm band passed it and failed in
+  KiCad - a miss, and the verification failed on it. (3) KiCad has no DRC test for copper beyond the board outline
+  (12 of 800 candidates).'
+fix: A test of a geometry check against KiCad anchors each candidate on a pad of its own net. The board model gives
+  the Margin graphics with their stroke (Board.margin_lines, Board.margin_strokes) and the exact check keeps the edge
+  clearance from the drawn line; copper beyond the outline is refused by the exact check itself.
+lesson: 'KiCad repairs net codes on load and has no test for copper off the board, so ''KiCad reports nothing'' is
+  not proof that copper is right - pcbx''s own exact check must find it by geometry. The edge is Edge.Cuts AND Margin,
+  and the two are not measured alike: an agreement test needs a ladder of steps across every limit, not only random
+  candidates (2 of 800 random ones fell into the band).'
+rules:
+- HR-TOOL-01
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-01T06:41 (BUILDER-B, B-306; measured with KiCad 9.0.6)
+- 'swarm/inbox/COORDINATOR.md 2026-12-01T08:26 and 08:29 (CHECKER-B, verification of B-306: results/verify/B-306.md)'
+- 'swarm/inbox/COORDINATOR.md 2026-12-01T08:37 (BUILDER-B: drc_test_provider_edge_clearance sets the stroke to 0 on
+  Edge.Cuts only)'
+- pcbx/tests/test_route_exact.py
+test:
+  owner: COORDINATOR
+  kind: unit
+  target: pcbx.board.Board.margin_lines / margin_strokes; pcbx.route.exact.Exact
+  given: boards/pw_test1 (a rectangle on the Margin layer, stroke 0.15 mm)
+  expect: margin_lines has that rectangle, closed, inside the bounds of the board, margin_strokes the same points
+    with stroke 0.15 and not filled; boards without Margin graphics give []; the exact check and KiCad agree on every
+    step of a ladder across the half-stroke band
+  implemented_in: tests/test_board_model.py::LocalClearance.test_graphics_on_the_margin_layer_are_read, pcbx/tests/test_route_exact.py::AgreementWithKiCad::test_beside_a_margin_graphic_kicad_measures_to_the_drawn_line,
+    ::MarginGraphics::test_margin_zero_beside_a_margin_graphic_counts_its_stroke
+  status: pass
+  note: B-306 passed CHECKER-B's second verification 09:13 (Margin ladder 96 of 96 steps agree with KiCad, 800 candidates
+    0 misses)

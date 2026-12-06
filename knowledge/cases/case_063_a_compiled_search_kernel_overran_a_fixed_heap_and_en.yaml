@@ -1,0 +1,33 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-063
+title: A compiled search kernel overran a fixed heap and ended the run without a word
+when: '2026-12-01'
+board: bench/boards/public_motormonster/route/MotorMonster.kicad_pcb
+failure: '`pcbx route` on public_motormonster.route ended twice at 255 s with exit code 0xC0000005 (access violation)
+  and an EMPTY stderr - no traceback, nothing in the log. The numba kernel of the path search pushed every source
+  cell into a heap of 65 536 places without looking at its size; it is compiled without bounds checks. The rip-up
+  handed it all cells of the largest group of a net (Vdrive: large pads and a trunk) - more than the heap holds. Nine
+  tier 1 rows had run for hours without meeting it; on public_devobordo the run before the repair had one track more
+  than the four runs after it (372 against 371) - taken to be the same overrun changing memory without a crash, not
+  proven.'
+fix: The heap has room for all sources; cells outside the arrays are neither sources nor targets. Found with `python
+  -X faulthandler`, which named pcbx/route/search.py find_path <- ripup.blockers. Long runs of the benchmark are started
+  with `-X faulthandler` so that a native crash leaves at least the Python stack.
+lesson: 'Code compiled without bounds checks is tested with inputs larger than every fixed buffer it has - and a silent
+  overrun is worse than the crash: it changes results. One board of the next size finds what nine small ones do not.
+  A process that can die natively is started so that it says where.'
+rules: []
+source:
+- 'swarm/inbox/COORDINATOR.md 2026-12-01T15:53 (BUILDER-A, report at the end of B-305, point 3: measured on public_motormonster.route
+  and public_devobordo.route)'
+test:
+  owner: BUILDER-A
+  kind: unit
+  target: pcbx.route.search.find_path (the numba kernel) through pcbx.route.core
+  given: a net whose source group has more cells than the first heap held (65 536), and source cells outside the arrays
+  expect: the search returns a path or none - no crash, no write outside the arrays; cells outside are neither sources
+    nor targets
+  implemented_in: pcbx/tests/test_route_core.py::MarginZero::test_a_net_with_more_source_cells_than_the_first_heap_holds_is_searched_and_cells_outside_are_no_sources
+  status: pass
+  note: re-run by the coordinator 2026-12-01 16:02 (1 test OK, 1.2 s); test_route_run --quick 13 tests OK (166 s)
+    at 15:58

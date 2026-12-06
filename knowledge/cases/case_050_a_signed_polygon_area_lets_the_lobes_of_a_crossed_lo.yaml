@@ -1,0 +1,26 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-050
+title: A signed polygon area lets the lobes of a crossed loop cancel
+failure: 'The loop area of a commutation or hot loop was taken with the shoelace formula over the pad positions in
+  their electrical order. When the search laid the capacitor across the bridge the polygon crossed itself and its
+  two lobes cancelled: the search found ''loops'' of 0.007 mm2 that were really a figure of eight several mm2 large,
+  and preferred them to every honest loop.'
+fix: The area of a loop is the sum of the absolute areas of all its lobes (the polygon is cut at its crossing points),
+  the same measure the judge uses in checks_power.loop_area. The vectorised area of the placer is compared with the
+  judge's on 1500 random polygons of 3 to 7 corners (difference below 1e-9 mm2), and a bow tie of two 1 mm2 lobes
+  gives 2.0 mm2, not 0.
+lesson: 'An optimiser finds the hole in the measure before it finds a better layout: every quantity that is minimised
+  must be bounded below by the physics, and must be the judge''s measure, not a cheaper cousin.'
+rules:
+- HR-TOOL-01
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-01T08:13 (BUILDER-C, B-503; measured on the 18 human place rows)
+- pcbx/checker/checks_power.py loop_area (the judge's measure, CHECKER-V)
+test:
+  owner: BUILDER-C
+  kind: unit
+  target: pcbx.place.score.polygon_area
+  given: 300 random polygons each of 3, 4, 5, 6 and 7 corners, and a bow tie (0,0) (2,2) (0,2) (2,0)
+  expect: equal to pcbx.checker's loop_area within 1e-9 mm2; the bow tie has 2.0 mm2
+  implemented_in: pcbx/tests/test_place_candidates.py::TestNumbers::test_loop_area_is_the_judges
+  status: pass

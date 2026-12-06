@@ -1,0 +1,23 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-005
+title: Linking round a pad cut that pad off its ground pour
+failure: The 5V_SYS link from U502 pin 24 to pin 21 cut the ground pour of pin 23 between them. Later a SWDIO route
+  cut the only ground of C328.2 the same way.
+fix: Plan the escape of the pad in between first (ground track or via), or route on another layer; a route that cuts
+  a pad's only ground is not kept.
+lesson: Pads between two pads of another net lose their pour when you link round them.
+rules:
+- HR-OUT-02
+source:
+- sources/FC/H743_FC/ROUTING_LESSONS.md:24
+- sources/FC/H743_FC/LAYOUT_NOTES.md:260
+test:
+  owner: BUILDER-A
+  kind: fixture
+  target: pcbx.route (any backend) + gate
+  given: 'generated 2-layer fixture: pads A (net N1), B (GND, joined to GND only by the pour), C (N1) in a row on
+    one layer'
+  expect: 'after routing N1, KiCad DRC shows 0 unconnected on GND: B got its own ground first or N1 went another way'
+  implemented_in: 'pcbx/tests/test_route_critical.py::PadsOnPours::test_case_005_a_route_does_not_cut_a_pad_off_its_pour
+    (+ ::test_without_the_guard_the_same_route_cuts_the_pad_off: KiCad then lists GND open)'
+  status: pass

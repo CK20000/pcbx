@@ -1,0 +1,33 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-052
+title: Which IC a capacitor is for cannot be read from the netlist - trust the block, choose the pin late
+failure: 'When several ICs share a supply rail the netlist does not say which decoupling capacitor belongs to which
+  pin, and every early guess is only a hint. Measured against the nearest IC on the 18 human layouts (B-501): dealing
+  the capacitors out in the order of the references (each IC its share by its pins on the rail) and ''nearest symbol
+  in the drawing'' are each right for 266 of 321 (82.9 %); on the unplaced H743, against the owner''s CAPS table,
+  the reference order gives 68 of 68 and the drawing 65 of 68. Measured again with the candidate search (B-503): the
+  `serves.at` entry of blocks.json is right for 247 of 321, the classifier''s decoupling list for 199 of 266, while
+  the right IC is in the capacitor''s BLOCK for 265 of 321. A placer that fixes the pin before placing sends every
+  wrongly guessed capacitor to the wrong pin.'
+fix: 'The block says which ICs a capacitor may serve; the pin is chosen when the capacitor is placed, by demand: the
+  power_in pins of the ICs of its block that have no capacitor of at most 1 uF within 1.0 mm yet. Capacitors of one
+  value on one rail are interchangeable, so the score does not depend on the guess. The capacitors of a regulator
+  stay at the regulator. A hybrid guess (drawing when clearly nearest, else reference order: 276 of 321, but 67 of
+  68 on the H743) is kept as a switch.'
+lesson: 'Do not decide early what the layout can decide later with more information: keep the set of candidates (the
+  block), and bind the pin at the moment the part is put down.'
+rules:
+- HR-METHOD-05
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-01T06:25 (BUILDER-C, B-501)
+- swarm/inbox/COORDINATOR.md 2026-12-01T08:13 (BUILDER-C, B-503; measured on the 18 human place rows)
+- 'sources/FC/H743_FC/LAYOUT_NOTES.md (CAPS table: 68 capacitors and their pins)'
+test:
+  owner: BUILDER-C
+  kind: fixture
+  target: pcbx.place.candidates.Plan.unserved / Plan.targets
+  given: 'fixture place_blocks: U1 with two +3V3 supply pins (1 and 8), capacitors C1, C2, C3 on the rail'
+  expect: with C1 at pin 8 the open pin for C2 is pin 1; after C2 stands within 1.0 mm of pin 1 a third capacitor
+    may go to either; with C1 moved away pin 8 is open again and pin 1 is not
+  implemented_in: pcbx/tests/test_place_candidates.py::TestFixture::test_pins_that_have_no_capacitor_yet
+  status: pass

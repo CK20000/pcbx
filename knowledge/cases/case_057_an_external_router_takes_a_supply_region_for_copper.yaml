@@ -1,0 +1,37 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-057
+title: An external router takes a supply region for copper that will be poured again
+failure: 'Freerouting on h743_fc put 168 of its 263 vias on or beside a supply region of In3. To a DSN router a zone
+  is copper that re-flows round whatever it lays; keep-outs written into the DSN were not kept reliably. Each such
+  via cuts into a region the owner''s rule protects (HR-SI-08: a strip of 0.45 mm of the 10 V region was lost that
+  way in Rev B), and KiCad''s DRC has no finding for it.'
+fix: 'The adoption gate finds copper of other nets on or beside a supply region and judges it on KiCad''s own fill.
+  Until 2026-12-01 10:27 every such via was stripped with its net (the literal rule of the notes: 817 items of 95
+  nets on that run). The owner then refined the rule (ACCEPTANCE_NOTES N-023): a via of another net stays when the
+  region is in no more pieces, keeps its pads and vias and every neck the via bounds still carries its current (IPC-2152);
+  a track of another net in a region is still a break. A board-wide supply PLANE is passed freely (N-021). The gate
+  only ever trusts the fill KiCad made, never a predicted one.'
+lesson: A general router optimises what its file format can say. What it cannot be told has to be made physically
+  impossible for it (locked copper), or taken out of its result before the result is adopted.
+rules:
+- HR-SI-08
+- HR-METHOD-08
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-01T08:17 (BUILDER-B, B-302; measured with Freerouting 2.6.0 and KiCad 9.0.6)
+- sources/FC/H743_FC/FAILURE_LOG.md:113 and :115 (vias that split or notched the In3 regions)
+- ACCEPTANCE_NOTES.md N-021 (plane and region), N-023 (the owner's refined rule, 2026-12-01)
+test:
+  owner: BUILDER-B
+  kind: fixture
+  target: pcbx.route.backends._adopt (zone_kinds, the gate's region and plane tests)
+  given: a real region - h743_fc In3 /3V3_MCU (zone clearance 0.15 mm) with a via of another net on it, one half a
+    clearance beside it and the region's own via - and a plane - synth_led_6layer +9V on In2 (88.7 % of the outline)
+    with a via and a track of another net in it
+  expect: 'region: the via on it and the via beside it are breaks of HR-SI-08, its own via is not, it may not lose
+    area unless its own net was routed; plane: the via passes and the lost area is reported, the track is a break,
+    a plane in more pieces or one that lets go of a pad is a break (ACCEPTANCE_NOTES N-021)'
+  implemented_in: pcbx/tests/test_backend_adopt.py::PlanesAndRegions (8 tests, in --quick), ::ThroughAPlane (3 tests
+    with KiCad, not in --quick)
+  status: pass
+  note: the region part of the gate changes with task B-312 (the owner's refined rule); the tests named here are those
+    of B-308

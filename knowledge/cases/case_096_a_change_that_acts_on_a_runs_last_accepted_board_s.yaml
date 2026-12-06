@@ -1,0 +1,36 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-096
+title: A change that acts on a run's last accepted board showed nothing on a row that returned its checkpoint - and which
+  of the two a row does followed the load
+when: '2026-12-02'
+board: bench/boards/foc_g431/route/foc_g431.kicad_pcb
+failure: 'L-722 lays manual spokes on the board the judge ACCEPTED last. BUILDER-A, foc_g431.route with L-722 (22:32): at
+  81 % CPU and 5.7 jobs beside, the critical nets were accepted at 1311 s of 1800, 621 s were held back, the other nets
+  got 0.04 s, the accepted board stood and got its spokes (starved 11 -> 4). In K-501, on a quieter PC, the other nets were
+  laid, the last board was refused and the checkpoint returned: no spokes (11 -> 11). CHECKER-B measured the same two ends
+  on esc_rev1.route on ONE state: 32.227 (144 open, the checkpoint, beside two long rows) and 43.938 (105 open, the last
+  board accepted, beside two short rows). So a pair on such a row can be decided by what ran beside it, and a builder''s
+  own pair for L-701 (+4.08) lay inside that spread of 11.7 points.'
+fix: 'How a pair is read was fixed before its second run existed (D-261): exact on rows that end inside their limit; on
+  a row that ends by its clock a loss or a deciding gain counts only when it shows again with both sides run side by side
+  under one load; what a run shows inside itself counts as it is. Every report names which of three ways a side ended: spokes
+  laid; checkpoint returned; accepted but no time for one more judgement. The change that gives the checkpoint the same
+  treatment is B-325 / L-733 - judged together with L-734 on L-722, not alone.'
+lesson: The rule for reading a noisy number is written before the number is known, or it is written by the number. A change
+  that needs a certain end of the run is judged together with the change that covers the other end - or its gain depends
+  on the weather.
+rules: []
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-02T21:58 and 22:29 (CHECKER-B), 22:32 (BUILDER-A)
+- DECISIONS.md D-219, D-261, D-264, D-269; results/runs/k501_all, k501_again
+test:
+  owner: CHECKER-B
+  kind: process
+  target: 'the table of a pair (bench: load_pair.py; results/loop_batch_1.md)'
+  given: a row that ends at 90 % of its limit or more, with a stage out of its time, or with `returned_checkpoint`, on either
+    side of a pair
+  expect: the row's two numbers stand with the seconds of one judgement, the time held back, `returned_checkpoint`, the
+    mean CPU and the jobs beside it; a loss or a deciding gain on it is run again side by side before it counts
+  implemented_in: CHECKER-B's side-by-side wrapper (tried on stickhub.route 2026-12-03 01:31 - 01:36); DECISIONS.md D-261
+  status: partial
+  note: the reading is a ruling, the wrapper is CHECKER-B's scratch tool; a place for it in bench/ is for after the pause

@@ -1,0 +1,38 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-084
+title: KiCad names one overlap of a track with copper text clearance or shorting_items by the order of two uuids
+when: '2026-12-02'
+board: bench/boards/complex_hierarchy/route/complex_hierarchy.kicad_pcb
+failure: 'After the moves of 07:40 - 08:01 one test was red in the tree and green in a copy with byte-identical sources
+  (BUILDER-B, 08:11 - 08:24): KiCad''s DRC named a +12V track laid across the copper text ''Complex hierarchy Demo''
+  `clearance` in one run and `shorting_items` in the other. The two staged boards differed only in the random uuids
+  of the tracks the test added. Measured with KiCad 9.0.6 on one engine: a track whose uuid sorts BELOW the text''s
+  is reported as `clearance` (''actual 0.0000 mm'', items track, text); one whose uuid sorts ABOVE it as `shorting_items`
+  (''nets <no net> and +12V'', items text, track). KiCad tests the pair with the lower uuid first and calls an overlap
+  a short only when the second item has a net. The test had been green in 78 % of its runs by chance; the first suspicion
+  fell on the foundation files moved the same hour (C-704), which were not at fault.'
+fix: 'The test lays the track twice, its uuid forced one below and one above the text''s, and asserts both names (`pcbx/tests/test_route_exact.py`
+  17b4d1139f60, BUILDER-B, in the tree 08:30); `pcbx.route.exact` refuses the track either way. Nothing of the judge
+  is changed: both names are errors, a new track across copper without a net is counted once under either, and existing
+  items keep their uuids between input and result.'
+lesson: 'A tool''s NAME for a finding can depend on something that is not geometry. A test that compares names must
+  pin every input the tool reads - here the uuids (`Board.seed_uuids`); and before a red test is blamed on the files
+  that moved last, run it twice on the old bytes: a test that passes four times in five is a coin. Whoever counts
+  one violation type apart from another must know which pairs KiCad can name two ways.'
+rules:
+- HR-OUT-03
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-02T08:17, 08:24, 08:32 (BUILDER-B); tmp/builder-b/exact_red/uuid/result.txt
+- knowledge/cases CASE-061 (text on a copper layer is copper without a net)
+test:
+  owner: BUILDER-B
+  kind: board
+  target: pcbx.route.exact against KiCad's DRC
+  given: 'complex_hierarchy: a +12V track across the copper text, its uuid one below and one above the text''s'
+  expect: 'KiCad: `clearance` below, `shorting_items` above; `exact` names the track a short and refuses it both times'
+  implemented_in: pcbx/tests/test_route_exact.py::AgreementWithKiCad::test_text_on_a_copper_layer_is_copper_without_a_net
+  status: pass
+  note: '4 of 4 green in the tree 08:30 - 08:31 (BUILDER-B); before the repair red in 22 % of the runs. CHECKER-V
+    2026-12-02 09:29: no place in the gate or in the score counts `clearance` against `shorting_items` - an error
+    on new copper is named by its items (rule_kicad_on_new_copper) whatever the type counts say; no change of the
+    judge follows'

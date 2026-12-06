@@ -1,0 +1,31 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-094
+title: A reader of KiCad's DRC report knew 'Pad' and not 'PTH pad', twice in two stages
+when: '2026-12-03'
+board: bench/boards/public_devobordo/route/devboard.kicad_pcb
+failure: 'pcbx/route/run.py names the starved pads of a board with `_starved_names` / `_named_in`, which read KiCad''s report
+  with the pattern ''Pad (\S+) \[(.*)\] of (\S+)''. KiCad calls a through-hole pad ''PTH pad 8 [GND] of J5''. On public_devobordo.route''s
+  last judged board KiCad names J5.8 starved and the reader returns nothing: in the path ''the time for the spokes and one
+  more judgement was not there'' the pad keeps neither spoke nor name, in the log and in run.json - the pad the repaired
+  clause of B-321R was written for. Found by CHECKER-V2 before its stamp (job B-321R_b321r_names_20261203-022502). The same
+  defect had been named for the placer''s reader the afternoon before (CHECKER-V''s notes for B-506, 2026-12-02 14:08: ''PTH
+  pad 2 [GND] of C1''; through-hole pads were never asked).'
+fix: 'BUILDER-A''s merged pcbx/route/run.py (2bb022bcf62f, not in the tree at the time of writing) reads both forms and
+  has a test with a through-hole pad that fails on bb7dc71c5e9f. The paths that go pad by pad were right already: pcbx.place.mend
+  finds the pad by the uuid of the item.'
+lesson: A report of KiCad is read by the item's uuid, not by the words KiCad happens to print for one kind of pad. A defect
+  found in one stage's reader is looked for in every other reader the same day.
+rules: []
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-03T02:25:59 (CHECKER-V2), 03:07:14 (BUILDER-A)
+- tmp/coordinator/pending_knowledge.md (CHECKER-V's notes of 2026-12-02 14:08); DECISIONS.md D-277
+test:
+  owner: BUILDER-A
+  kind: unit
+  target: pcbx/route/run.py _starved_names, _named_in
+  given: a DRC report with 'PTH pad 8 [GND] of J5' as a starved thermal relief
+  expect: J5.8 is named, in the log and in run.json, also where no spoke could be laid
+  implemented_in: the through-hole test of BUILDER-A's merged pcbx/tests/test_route_spokes_rest.py (2e067e592598)
+  status: todo
+  note: one of the 9 tests that fail on bb7dc71c5e9f; becomes pass, with its name, when the set has moved and `done B-321R`
+    on the new hash is verified

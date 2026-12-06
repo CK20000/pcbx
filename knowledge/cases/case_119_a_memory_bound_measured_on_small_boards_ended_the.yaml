@@ -1,0 +1,25 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-119
+title: A memory bound measured on small boards ended the job on the real one
+when: '2026-12-03'
+board: ''
+failure: 'Two checkers gave a job the peak they had measured on small boards as its `--max-mb`: CHECKER-V2''s job ended
+  on the real board (07:16), and CHECKER-B''s four-side trial held 1414 MB against a bound of 1400 (05:08). Both said so
+  at once and ran again with the measured peak.'
+fix: A bound is taken from the board the job will run - the row's peak in the last full run (`--peaks-of`, as CHECKER-B's
+  wrapper does since) - with room above it. A job that ends on its bound names the bound as its cause in its END line.
+lesson: A bound comes from the case it has to hold for. And a void job that names its cause costs a minute; a bound raised
+  under a judged run costs the run's quiet.
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (the morning of 2026-12-03)
+- swarm/INBOX/COORDINATOR.md 2026-12-03 05:08 (CHECKER-B), 07:16 (CHECKER-V2)
+test:
+  owner: CHECKER-B
+  kind: process
+  target: tmp/checker-b/pair_runs.py (`--peaks-of`, `--budget-mb`)
+  given: a round planned for rows of a full run
+  expect: each side's bound is the row's own peak of that run plus room; the plan prints the MB held at every start
+  implemented_in: tmp/checker-b/pair_runs.py --plan (the timelines of tmp/checker-b/step3_plan.txt)
+  status: partial
+  note: the wrapper's own plan; no unit test under tests/

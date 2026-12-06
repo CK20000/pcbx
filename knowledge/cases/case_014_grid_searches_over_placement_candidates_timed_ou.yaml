@@ -1,0 +1,21 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-014
+title: Grid searches over placement candidates timed out three times
+failure: Looping an exact collision check over a 2-D grid of candidate places timed out at 120 s and 300 s.
+fix: Prefilter with bounding boxes (numpy) or an STRtree; cut the obstacle list to the search window.
+lesson: Prefilter before any grid search.
+rules: []
+source:
+- sources/FC/H743_FC/FAILURE_LOG.md:61
+- sources/FC/H743_FC/FAILURE_LOG.md:63
+- sources/FC/H743_FC/FAILURE_LOG.md:99
+test:
+  owner: BUILDER-C
+  kind: perf
+  target: pcbx.place.legal positions
+  given: boards/h743_fc_checkpoints/pre_routing/H743_FC.kicad_pcb, 10 000 candidate places for one 0402
+  expect: all candidates classified in under 15 s
+  implemented_in: pcbx/tests/test_place_model.py::WithKiCad.test_case_014_ten_thousand_places_in_seconds
+  status: pass
+  note: 'B-500, re-run by the coordinator 2026-12-01: 10 000 places of one 0402 on the pre_routing checkpoint in 0.44
+    s (limit 15 s) with pcbx.place.legal.check_many'

@@ -1,0 +1,23 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-002
+title: KiCad Python crashed on a zone layer it is not on and on a via width without a layer
+when: '2026-11-25'
+failure: '`ZONE.GetFilledPolysList(F_Cu)` on a zone not on that layer and `PCB_VIA.GetWidth()` without a layer ended
+  the native process (0xC0000409).'
+fix: Check `IsOnLayer` / `HasFilledPolysForLayer`; use `GetWidth(layer)`; one board per process.
+lesson: Geometry is read from the file by pcbx's own reader; KiCad's Python is used only for the few things only KiCad
+  can do (fill, DSN/SES, footprint moves), each in its own process.
+rules:
+- HR-TOOL-01
+source:
+- sources/FC/H743_FC/ROUTING_LESSONS.md:21
+- sources/FC/H743_FC/FAILURE_LOG.md:45
+- sources/FC/H743_FC/FAILURE_LOG.md:26
+test:
+  owner: COORDINATOR
+  kind: board
+  target: pcbx.kicad.refill_zones(board_path)
+  given: a copy of boards/h743_fc_checkpoints/block_5/H743_FC.kicad_pcb (multi-layer zones, 0.4/0.2 vias)
+  expect: the helper exits 0 and the saved copy has filled polygons for every zone that has a net
+  implemented_in: tests/test_board_model.py::Editing.test_strip_and_refill
+  status: pass

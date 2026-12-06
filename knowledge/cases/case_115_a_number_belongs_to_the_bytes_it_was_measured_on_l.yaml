@@ -1,0 +1,31 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-115
+title: 'A number belongs to the bytes it was measured on: lines that never run moved a row by three connections'
+when: '2026-12-03'
+board: ''
+failure: 'The merged run.py was longer only by lines that never run with every switch off. Of the nine small route rows
+  seven gave the frozen tree''s bytes, public_devobordo.route the same copper in another order of 21 GND tracks, and public_rp2040_minimal.route
+  21 open connections instead of 18: `Router._components` handed a net''s pieces out by memory address, and the addresses
+  move with the length of the modules (D-242, D-286). So ''the lines are unchanged'' did not carry a row from one file to
+  the next. The same question came back on 2026-12-05: B-327''s builder rows had run on the set''s core.py ffc58027e5a1
+  while the file that moved was b9ee18f7240b - its checker said so in the stamp and measured on the bytes that move.'
+fix: An accept that asks BUILDER numbers asks them of the file the `done` names (D-286 (2)); a stamp says on which bytes
+  each row ran; a judged comparison lies side by side on ONE set of files. The order by address itself was repaired by B-323
+  (in the tree since 2026-12-03).
+lesson: A measurement is a property of a file's bytes, not of 'the change'. When the bytes move, the number is measured
+  again or carried with the name of the file it belongs to.
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (the morning of 2026-12-03)
+- DECISIONS.md D-242, D-246, D-286
+- results/verify/B-327.md
+- results/verify/B-341.md
+test:
+  owner: CHECKER-V
+  kind: process
+  target: a `done` that carries BUILDER numbers, and its stamp
+  given: a `done` whose rows ran on another file than the one that moves
+  expect: the stamp names the bytes each number was measured on; the checker's own rows run on the bytes that move
+  implemented_in: results/verify/B-327.md, results/verify/B-341.md; pcbx/tests/test_route_order.py for the order B-323 fixed
+  status: partial
+  note: the order's test stands in the tree; the rule about numbers and bytes is held by the checkers' reading

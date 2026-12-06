@@ -1,0 +1,42 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-068
+title: A file that is open or merely asked about cannot be replaced on Windows
+when: '2026-12-01'
+board: ''
+failure: 'The benchmark runner wrote run.json, row.json, results/latest.json and its lock with os.replace and unlink
+  and no retry, and the dashboard opened results/latest.json every 2 seconds. On Windows os.replace fails with PermissionError
+  while ANY process has the target open - or asks os.stat or os.path.exists of it. Measured with two readers in a
+  loop beside the writer, 2500 replaces each: 1848 failed under open(), 1100 under os.stat, 698 under os.path.exists,
+  0 under os.scandir of the folder; a reader that opens with FILE_SHARE_DELETE spares unlink and rmtree (0 failures)
+  but not the replace (2074 failed). In a run it is microseconds per write - rare, but run.json is written in the
+  main flow of a benchmark: one such instant would have ended a judged run of hours. Nobody had seen it happen; it
+  was found while building a tab that would have read those files more often.'
+fix: 'Both sides. THE WRITER retries: bench/run_benchmark.py replace_file / remove_file (50 tries, 0.1 s apart, on
+  PermissionError) behind write_json, the history, the row files and the lock - as tools/swarm.py write_json and tools/progress_update.py
+  already did; measured again: 0 failures in 3 x 500 writes beside the same readers (1740 / 333 / 121 replaces tried
+  again, the longest write 2.88 s). THE WATCHER does not touch: tools/progress_dashboard.py learns of a change from
+  os.scandir of the folder, opens a file once per change (a runner''s file only after it has rested) and with read
+  + write + delete sharing. Also found on the way: DirEntry.stat().st_ctime is 0.0 on Python 3.12.0 (st_birthtime
+  has the creation time), and a folder''s record of a file that a job holds open is stale - the file itself must be
+  asked for its size.'
+lesson: 'On Windows reading is not harmless: every open and every stat is a lock for an instant. Whoever writes a
+  file that others read retries; whoever watches a file lists its folder. A hazard of one in ten thousand per write
+  is found by putting the reader in a loop, not by waiting for it.'
+rules: []
+source:
+- tmp/coordinator/share_probe/ (stress_writer.py, stress_reader.py, verify_runner_writers.py), tmp/coordinator/verify_runner_writers.log
+- DECISIONS.md D-168 (g) and the finding of 2026-12-01 23:03; swarm/INTERFACES.md 10
+test:
+  owner: COORDINATOR
+  kind: process
+  target: tools/progress_dashboard.py (read_once, folder_listing, shared_bytes); bench/run_benchmark.py (replace_file,
+    remove_file)
+  given: a writer that replaces, appends to, unlinks and removes the folder of a file while readers read it in a loop
+  expect: the dashboard opens a file once per change and a runner's file only after it has rested; unlink and rmtree
+    beside its reads never fail; a write of the runner that a reader blocks is tried again and goes through
+  implemented_in: tests/test_dashboard_live.py::LiveTab::test_a_file_is_opened_once_per_change_and_a_runners_file_only_after_it_has_rested,
+    ::LiveTab::test_a_log_can_be_deleted_and_its_folder_removed_while_the_window_reads_it; bench/tests/test_runner.py::Writers
+    (4 tests)
+  status: pass
+  note: tests/test_dashboard_live.py 14 OK (coordinator 22:48); bench.tests.test_runner.Writers 4 OK re-run by the
+    coordinator 23:03

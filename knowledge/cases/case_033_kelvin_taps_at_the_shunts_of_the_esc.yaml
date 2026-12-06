@@ -1,0 +1,21 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-033
+title: Kelvin taps at the shunts of the ESC
+failure: Both shunts are tapped inside their pads; the voltage between the taps is the shunt voltage within 0.007
+  %.
+fix: (a good example, kept)
+lesson: The sense track ends inside the shunt pad.
+rules:
+- HR-PWR-02
+source:
+- sources/simulation/PCB_REPORT.md:512
+test:
+  owner: CHECKER-V
+  kind: board
+  target: pcbx.checker E9 kelvin.sense
+  given: boards/esc_rev1
+  expect: 'both shunts pass: each sense track ends inside the shunt''s pad'
+  implemented_in: pcbx/checker/tests/test_checks_power.py::test_case_033_both_shunts_are_tapped_inside_their_pads
+  status: pass
+  note: 'K-206, re-run by the coordinator 2026-12-01: on esc_rev1 and esc_revB both shunts (R22, R23) are tapped inside
+    their pads'

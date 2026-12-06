@@ -1,0 +1,18 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-018
+title: Clearance beside a rotated pad was overestimated
+failure: A 0.12 mm track ended 0.095 mm from a moved, rotated pad while the tool's check said 0.1016 mm.
+fix: Treat rotated pads with their real polygon; next to rotated pads distrust anything under 0.11 mm.
+lesson: Pad polygons must match KiCad's to a micrometre, rotation included.
+rules:
+- HR-TOOL-01
+source:
+- sources/FC/H743_FC/FAILURE_LOG.md:71
+test:
+  owner: COORDINATOR
+  kind: board
+  target: pcbx.board pad polygons against pcbnew's effective polygons
+  given: every pad of every benchmark board
+  expect: area difference below 0.5 % and Hausdorff distance below 0.005 mm for every pad
+  implemented_in: tests/test_board_model.py::PadGeometry.test_pads_equal_kicads_own_geometry
+  status: pass

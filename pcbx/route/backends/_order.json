@@ -1,0 +1,82 @@
+{
+ "schema": 1,
+ "what": "The order in which pcbx.route.backends.best() tries the external routers, and what each one needs. DATA, to be rewritten from the benchmark of the external routers (CHECKER-B, K-300: results/router_benchmark_external.md) - not code.",
+ "source": "results/runs/external_k300_owner: mean routed share of the adopted boards over 21 row(s) that every backend has - freerouting 77.5 %, kicadroutingtools 73.3 %, fastroute 67.6 %, trouting 59.9 %",
+ "measured": [
+  {
+   "name": "freerouting",
+   "mean_routed_pct": 77.49,
+   "drc_errors": 90,
+   "vias": 1389
+  },
+  {
+   "name": "kicadroutingtools",
+   "mean_routed_pct": 73.31,
+   "drc_errors": 93,
+   "vias": 332
+  },
+  {
+   "name": "fastroute",
+   "mean_routed_pct": 67.56,
+   "drc_errors": 90,
+   "vias": 502
+  },
+  {
+   "name": "trouting",
+   "mean_routed_pct": 59.87,
+   "drc_errors": 94,
+   "vias": 219
+  }
+ ],
+ "rows": [
+  "automation.route",
+  "complex_hierarchy.route",
+  "ecc83_tube_amp.route",
+  "esc_rev1.route",
+  "foc_g431.route",
+  "h743_fc.route",
+  "multichannel_mixer.route",
+  "pic_programmer.route",
+  "public_devobordo.route",
+  "public_motormonster.route",
+  "public_rp2040_minimal.route",
+  "pw_foc_drive.route",
+  "pw_test1.route",
+  "pw_test2.route",
+  "royalblue54l_feather.route",
+  "stickhub.route",
+  "synth_g4_6layer.route",
+  "synth_led_2layer.route",
+  "synth_led_6layer.route",
+  "synth_unknown_parts.route",
+  "video_4layer.route"
+ ],
+ "fields": {
+  "share": "the part of the time still left that the backend gets when its turn comes (the last one gets all of it)",
+  "min_time_s": "the shortest limit the backend can do anything with; with less time left it is not started",
+  "max_copper_layers": "the backend is only tried on boards with at most this many copper layers"
+ },
+ "order": [
+  {
+   "name": "freerouting",
+   "share": 0.5,
+   "min_time_s": 60
+  },
+  {
+   "name": "kicadroutingtools",
+   "share": 0.5,
+   "min_time_s": 90
+  },
+  {
+   "name": "fastroute",
+   "share": 0.5,
+   "min_time_s": 45
+  },
+  {
+   "name": "trouting",
+   "share": 1.0,
+   "min_time_s": 120,
+   "max_copper_layers": 2
+  }
+ ]
+}

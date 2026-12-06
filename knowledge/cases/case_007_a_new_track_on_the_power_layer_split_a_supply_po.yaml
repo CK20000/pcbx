@@ -1,0 +1,23 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-007
+title: A new track on the power layer split a supply pour
+failure: 'The SPI4 fix split the L4 3V3_MCU pour: the LDO side lost the rest.'
+fix: I2C1_SCL jogged 0.48 mm so the pour passes the new vias; before adding copper near a pour neck, check which fragment
+  each via sits in.
+lesson: 'A supply region is judged by KiCad''s fill before the step is kept: one piece, same vias.'
+rules:
+- HR-SI-08
+source:
+- sources/FC/H743_FC/ROUTING_LESSONS.md:26
+- sources/FC/H743_FC/ROUTING_LESSONS.md:14
+test:
+  owner: CHECKER-V
+  kind: fixture
+  target: pcbx.checker E12 power.rail_one_piece + gate
+  given: 'generated fixture: a supply zone joining two vias through a 0.5 mm neck; then a foreign via placed in the
+    neck'
+  expect: 'before: 1 piece; after: 2 pieces; the gate rejects the step'
+  implemented_in: pcbx/checker/tests/test_checks_current.py::test_case_007_a_foreign_via_in_the_neck_of_a_supply_zone
+  status: pass
+  note: 'K-207 (CHECKER-V), re-run by the coordinator 2026-12-01 (29 tests, 92 s): a foreign via in a 0.5 mm neck
+    makes 2 pieces of 1 and compare_regions blocks it'

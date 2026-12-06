@@ -1,0 +1,28 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-105
+title: A dead chat looked alive through its runner, and a verdict was laid on rows of a job that had not ended
+when: '2026-12-02'
+board: ''
+failure: 'The benchmark runner sent a heartbeat for its chat every 5 minutes: a chat that had stopped working looked alive
+  on the dashboard for as long as its job ran. In the same hours B-303 was stamped PASS at 12:49 on rows of K-501''s job
+  while that job was still running - a verdict on numbers the run could still change.'
+fix: 'The owner''s six rules of 12:42 and 13:07, in the tools since 13:54: every job has an id and a folder of its own,
+  ends with an END line that carries the hashes of its task''s files and stands in swarm/JOBS.json while it runs; `verify
+  --job` lays a stamp only on a job that has ended, `job-check` says what a job is; the runner''s heartbeat is kept apart
+  from its chat''s (D-223, D-225).'
+lesson: A sign of life is given by the one who lives, not by a process he started. A verdict names a job that has ended
+  and the bytes it ran on.
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (added 2026-12-02 14:17)
+- DECISIONS.md D-223, D-225
+test:
+  owner: COORDINATOR
+  kind: unit
+  target: tools/job.py and `tools/swarm.py verify --job`
+  given: a job that is still running, and a job whose END line is missing
+  expect: no stamp is laid on either; a runner's heartbeat does not move its chat's
+  implemented_in: tests/test_job_tool.py (AJobThatSaysWhenItHasEnded), tests/test_rules_and_knowledge.py (SwarmProtocol)
+  status: partial
+  note: both classes stand in the tree (looked up 2026-12-05); which of their tests asks for which sentence of the fix is
+    written here when the case is published

@@ -1,0 +1,45 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-062
+title: A fence of vias cut a plane in two and every check still said one piece
+when: '2026-12-01'
+board: bench/boards/synth_led_6layer/route/synth_led_6layer.kicad_pcb
+failure: 'A row of through vias of another net, antipad to antipad across a supply plane, passed every point the gate
+  measured for ''the plane stays one connected piece'': no more pieces than before (1 -> 1), no pad or via of the
+  net lost, no added DRC error, open connections unchanged. KiCad''s fill DELETES the part of a zone that is left
+  without a pad of its net, so the cut-off part never shows as a second piece or an island: the +9V plane on In2 went
+  from 1049.9 to 264.4 mm2, the ground plane on In1 the same - three quarters of both planes gone, and the external
+  router''s result was adopted whole.'
+fix: 'One more point on KiCad''s own fill of input and result (N-023f, point 6): the copper a zone lost OUTSIDE the
+  antipads of the run''s vias of other nets (land + clearance, hole + hole clearance, grown by the zone''s minimum
+  thickness - the thin webs KiCad prunes; the pads and holes of parts the run moved count the same) may be at most
+  0.1 mm2. And a ground plane layer of the judge inputs must still have ground over 80 % of the fillable outline on
+  the result''s fill (N-023g), else it is no reference and the break names the copper that took the ground. Measured
+  with the finished gate: 22 vias across a +5V region = 336.8 mm2 gone, 43 across a +5V plane = 1217.3 mm2 - both
+  refused; the human H743 with its 219 vias through regions: 1.3 to 18.0 mm2 lost per region, all of it antipads,
+  0.000 to 0.001 mm2 outside - no cut.'
+lesson: '''One piece'' is not ''whole''. A tool that removes what it finds disconnected hides the damage from every
+  count of pieces - measure what is left against what was there. And KiCad''s island rule, as seen: a piece of fill
+  is an island when it holds no PAD (a free via does not count); if all pieces of a zone are islands KiCad keeps them
+  all, otherwise it deletes the padless ones.'
+rules:
+- HR-SI-08
+- HR-SI-01
+source:
+- 'swarm/inbox/COORDINATOR.md 2026-12-01T11:16 (CHECKER-B, verification of B-308: bench/verify/b308_gate.py pieces
+  -> results/verify_data/B-308/pieces.json)'
+- 'ACCEPTANCE_NOTES.md N-023f, N-023g, N-023h (DECISIONS D-143, D-152); the owner''s words of 2026-12-01 10:27: ''no
+  islands or cuts from vias'''
+- 'swarm/inbox/COORDINATOR.md 2026-12-01T15:28 (CHECKER-V, K-215: the numbers of the finished gate)'
+test:
+  owner: CHECKER-V
+  kind: fixture
+  target: pcbx.checker.gate - HR-SI-08 point (6) `zone_cuts`, HR-SI-01 with `ground_planes` (N-023g)
+  given: 'boards filled by KiCad: a fence of vias antipad to antipad across a supply region, across a board-wide supply
+    plane, and across a ground plane layer of planes.json; two vias whose antipads leave a web KiCad prunes'
+  expect: 'the fences are refused (cut: the lost copper outside the antipads is far above 0.1 mm2; the ground plane
+    below 80 % is no reference and the break names the fence); the pruned web between two antipads is no cut'
+  implemented_in: pcbx/checker/tests/test_gate.py::LostCopper::test_the_part_a_fence_of_vias_cut_off_is_a_cut, ::LostCopper::test_the_web_between_two_antipads_that_kicad_prunes_is_no_cut,
+    ::WithKiCad::test_n_023f_a_fence_of_vias_that_cuts_a_part_off_a_region_breaks, ::WithKiCad::test_n_023f_a_fence_across_a_board_wide_plane_breaks_as_well,
+    ::WithKiCad::test_n_023g_a_ground_plane_cut_in_two_is_no_reference_any_more
+  status: pass
+  note: 'test_gate re-run by the coordinator 2026-12-01 15:36 - 15:45: 51 tests OK (536 s, with KiCad)'

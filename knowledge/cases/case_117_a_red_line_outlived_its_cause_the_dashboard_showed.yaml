@@ -1,0 +1,29 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-117
+title: 'A red line outlived its cause: the dashboard showed a block that had been lifted'
+when: '2026-12-03'
+board: ''
+failure: The writer of PROGRESS.json added an event when an item became blocked and never took one back. The dashboard's
+  line 'Failures / blocked items recorded' lists the last four such events whatever the item's state is now - so it still
+  showed K-601's block of 05:28 after the owner had lifted it at 06:56, and he asked why (07:06).
+fix: 'D-291, in the writer alone (tools/progress_update.py), the dashboard untouched and nothing restarted: when an item
+  or a task leaves `failed` / `blocked`, every open event of it becomes kind `resolved` and keeps `was`, `resolved` (the
+  time) and `resolved_as`; nothing is deleted; `resolve TASK [NUMBER]` does it by hand for an older event and refuses what
+  is still failed or blocked.'
+lesson: 'A record of a problem needs its end as much as its beginning: whoever writes ''blocked'' also writes ''no longer''.
+  A display that lists events instead of states shows history as if it were the present.'
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (the morning of 2026-12-03)
+- DECISIONS.md D-291
+- docs/SWARM_BRIEF.md (the owner's order of 2026-12-03 07:06)
+test:
+  owner: COORDINATOR
+  kind: unit
+  target: tools/progress_update.py
+  given: an item that is set blocked and then done; a task that leaves its failure
+  expect: the event's kind is `resolved` with `was`, `resolved` and `resolved_as`; an open block stays open
+  implemented_in: tests/test_progress_update.py (ABlockThatIsLiftedIsNoOpenProblem, ATaskThatLeavesItsFailure, ResolvedByHand)
+  status: partial
+  note: 13 tests, 10 of them failing on the old writer (2026-12-03); set to `pass` at publication from the full run of run_tests.py
+    (C-710)

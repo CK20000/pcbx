@@ -1,0 +1,28 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-110
+title: A copy of the tree took the holdout along, and a junction led four more copies into it
+when: '2026-12-02'
+board: ''
+failure: '`shutil.copytree` of boards/ copied boards/_holdout into two engine copies under tmp/; four other copies reached
+  it through a junction to boards/ (HOLDOUT_LOG 15:22 - 15:37). Nothing was read. A copy under tmp/ lies outside every guard
+  that knows the holdout''s path, and the rule ''a search names a subfolder'' leads a search of one''s own scratch folder
+  straight into it. Found by the builder itself and reported unasked; the question ''does it exist in your folder - no listing''
+  was then answered by all six chats in five minutes.'
+fix: 'No copy and no junction of boards/ as a whole: a copy is made with `shutil.ignore_patterns(''_holdout'')`; `holdout_hashes.json`
+  stays in a copy because the guard needs it. The copies that held it were removed by their owners; the clean-up tool refuses
+  a path with a link on the way to it (CASE-133).'
+lesson: 'What must not be read must not be copied: a rule about a place has to follow the bytes wherever a copy or a link
+  takes them.'
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (added 2026-12-02 15:48)
+- HOLDOUT_LOG.md (2026-12-02 15:22 - 15:37)
+test:
+  owner: COORDINATOR
+  kind: static
+  target: the engine copies under tmp/ and the START files' rule on copies
+  given: a copy of the tree made as the START files say
+  expect: no folder `_holdout` and no link to boards/ in it
+  implemented_in: 'tools/cleanup.py (`refuse_reason`: a link on the way) - no test of the copies themselves'
+  status: todo
+  note: a check that walks the chats' copies for the folder's NAME without entering it is not written

@@ -1,0 +1,33 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-103
+title: 'A row without a board: a module''s own keep-out stood 1.12 mm over a supply plane, and no copper taken off can cure
+  a placement'
+when: '2026-12-02'
+board: ''
+failure: 'royalblue54l_feather.place ended with exit 3 and no board in K-501 - 0 points, the largest single loss of the
+  placer: the antenna module U1 carries a rule area of its own (no tracks, vias or pour), the board keeps a strip without
+  planes at its end for it, and the loop stood U1 1.12 mm short - the rule area took 12.32 mm2 of the VDD plane on In2 and
+  In4 (HR-SI-08 twice). The judge took all block copper off and the refusal stayed: it was the placement.'
+fix: 'B-509, switch L-725: a place is refused when a pour keep-out the footprint itself carries takes, in one connected
+  piece, more than 0.1 mm2 of a supply plane or region fill of an inner layer; an anchor may be pushed off the grid to lie
+  flush. Judged in the loop''s first batch: with L-725 on the row publishes a board - 70.414, 59 of 224 connections open,
+  DRC 0, no hard rule broken (CHECKER-B, batch1_on_three, 2026-12-03 03:16); CHECKER-V2''s own geometry on that board: U1
+  at (169.12, 105.0), its rule area takes 0.0 mm2 of all six inner zones.'
+lesson: A footprint's own keep-out is part of the legality of its place. A placement is judged for what it does to a plane
+  before any copper is laid - afterwards nothing can mend it.
+rules:
+- HR-SI-08
+source:
+- DECISIONS.md D-234, D-261; swarm/TASKS.json B-509, L-725
+- swarm/inbox/COORDINATOR.md 2026-12-03T03:17:23 (CHECKER-B), 03:21:08 (CHECKER-V2)
+test:
+  owner: BUILDER-C
+  kind: unit
+  target: pcbx/place/planes.py; pcbx/place/legal.py
+  given: a footprint with a no-pour rule area of its own at a place where the area lies over an inner supply zone, and at
+    the pushed place where it lies flush
+  expect: the first place is refused with the area taken, the second is legal
+  implemented_in: pcbx/tests/test_place_planes.py
+  status: pass
+  note: 16 unit tests OK on the tree's files (CHECKER-V2, 2026-12-03); the judged row is the proof on a board; B-509's stamp
+    follows three light pairs

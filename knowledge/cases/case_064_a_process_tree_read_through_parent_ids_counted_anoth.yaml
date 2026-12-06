@@ -1,0 +1,39 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-064
+title: A process tree read through parent ids counted another chat's job to a benchmark row
+when: '2026-12-01'
+failure: 'The benchmark runner measures the memory of a row as the working set of its process tree and may end the
+  largest row when the PC runs out of memory (K-216). The tree was read through parent ids alone. Windows keeps for
+  a process the id its starter had, and gives the id of an ended process to a new one: a program whose starter has
+  ended (every background job of the swarm - the shell that started it is gone) is then counted to whichever new process
+  gets that id. Measured with processes of its own: a new process got such an id after 18 to 105 new processes and
+  its ''tree'' read 29 to 48 MB where it holds 13 to 16 MB; at 16:38 the PC had 14 such free ids with 9247 MB of programs
+  below them. In the coordinator''s re-run of the tests one row was ended for memory it did not hold; in a real run
+  the same adds another chat''s job to a row''s peak and could end the wrong row.'
+fix: A process counts as below another only when it was created at or after it, and a step is named by its id AND
+  its creation time; the names of what was alive at a limit read the same tree. The verdict of an ended row names
+  the six largest processes that held the memory. The tests hand the watch its readings (free memory, megabytes per
+  row, the clock) instead of reading the PC; one test with real processes is marked slow.
+lesson: 'An id the operating system reuses is not an identity - pair it with the creation time. A guard that may end
+  a process is tested with the readings handed to it, not with whatever the PC does at that moment: the flaky test
+  was the defect showing itself. Found because the coordinator ran the tests again on a loaded PC - a re-run is a
+  second measurement, not a formality.'
+rules: []
+source:
+- 'swarm/inbox/COORDINATOR.md 2026-12-01T16:48 (CHECKER-B, K-216: tmp/checker-b/k216_pid_reuse.py, 4 runs of 30 ended
+  starters)'
+- 'tmp/coord_k216_tests.log (the coordinator''s re-run of 16:14: test_memory_taken_outside_the_run_ends_no_row_and_the_run_says_so,
+  rows_scored 2 != 3)'
+test:
+  owner: CHECKER-B
+  kind: unit
+  target: 'bench/run_benchmark.py: tree_processes, process_created, process_table, the memory watch'
+  given: a process table in which an older program carries the step's id as its parent id; a later owner of a step's
+    id; three rows whose readings are handed to the watch, with memory taken inside one row and outside the run
+  expect: the older program and the later owner of the id are neither measured nor ended (by parent ids alone the
+    tree read 6517 MB, with the creation time 557 MB); only a row above 3072 MB is ended when the PC is short; memory
+    taken outside the run ends no row and the run says so
+  implemented_in: bench/tests/test_runner.py::MemoryOfARow (9 tests, one with real processes marked slow)
+  status: pass
+  note: 're-run by the coordinator 2026-12-01 16:52: 9 tests OK twice in a row (19 s each) with the PC loaded; CHECKER-B
+    three times in a row at 94 to 100 % CPU'

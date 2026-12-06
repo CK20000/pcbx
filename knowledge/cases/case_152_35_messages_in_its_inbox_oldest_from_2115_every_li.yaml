@@ -1,0 +1,30 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-152
+title: '''35 messages in its inbox, oldest from 21:15'': every line had been read and answered - the mark the dashboard
+  shows had not been moved'
+when: '2026-12-04'
+board: ''
+failure: The owner wrote at 22:14 'read your inbox now' and at 22:26 that the dashboard still showed 35 unread messages,
+  the oldest from 21:15. Every one of them had been read and answered as it came - but the coordinator's helper that reads
+  the inbox marks nothing, and the tool's read mark, the number the dashboard shows, had not been moved for an hour; and
+  in those minutes one line of a builder did lie unread for eight minutes while the coordinator wrote. The same slip as
+  on 2026-12-02 16:35.
+fix: 'Mended in the tool, not by a promise (D-371 (1)): `watch_now(max_s)` - what lies unread is printed IN FULL and returned
+  at once; otherwise the read mark is moved over what was handled, and the wait returns on the FIRST line of another role.
+  It is the coordinator''s only wait since.'
+lesson: What the owner sees is the state. A number on a dashboard that lags behind the work says the work is not done, whatever
+  was done. And a slip that comes back after two days needs a mechanism, not attention.
+rules: []
+source:
+- DECISIONS.md D-371
+- docs/SWARM_BRIEF.md (the owner's words of 2026-12-04 22:14 and 22:26)
+- tools/coordinator_watch.py (`watch_now`)
+test:
+  owner: COORDINATOR
+  kind: unit
+  target: tools/coordinator_watch.py `watch_now`
+  given: an inbox with one unread line of another role, and an inbox with none
+  expect: the line is printed in full and returned at once; with none the read mark moves and the call waits
+  implemented_in: none yet
+  status: todo
+  note: the helper is the coordinator's own session tool; a test of it is to be added after the loop

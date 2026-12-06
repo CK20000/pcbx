@@ -1,0 +1,22 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-016
+title: A rejected route was only partly taken back and got saved
+failure: 'Block 7 was saved with 22 DRC errors: a rejected 0.2 mm route was partly emitted as tracks; another save
+  went out with an exact-check value of 0.094 mm.'
+fix: Reject = rebuild the state from the mark; never save while the exact check is below the clearance.
+lesson: A transaction is all or nothing.
+rules:
+- HR-TOOL-01
+- HR-OUT-03
+source:
+- sources/FC/H743_FC/FAILURE_LOG.md:67
+test:
+  owner: BUILDER-A
+  kind: unit
+  target: pcbx.board.Board.mark() / undo(mark)
+  given: lay three segments and a via, then undo to the mark
+  expect: the item list, the nets and the serialised file are identical to the state at the mark
+  implemented_in: pcbx/tests/test_route_core.py::test_case_016_a_rejected_route_leaves_nothing_behind
+  status: pass
+  note: 'B-301 (BUILDER-A), re-run by the coordinator 2026-12-01 without --quick (11 tests): rollback gives the file
+    back byte for byte'

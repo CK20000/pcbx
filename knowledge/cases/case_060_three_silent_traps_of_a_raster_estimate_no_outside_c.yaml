@@ -1,0 +1,31 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-060
+title: 'Three silent traps of a raster estimate: no outside, clipped pads, pins that go nowhere'
+failure: 'Met while the congestion estimate was built, each silent - the numbers looked plausible. (1) A distance
+  transform (scipy distance_transform_edt) on a raster that the board fills completely has no ''outside'' cell: the
+  distance to the edge is undefined and the edge clearance vanished. (2) Pads of parts that lie off the board (an
+  unplaced input) were clipped into the last grid column and asked for tracks and vias there: phantom demand along
+  the edge. (3) KiCad names the net of a pin that goes nowhere ''unconnected-(...)''; a part with two pads on one
+  such pin gave a ''connection'' that nothing has to route.'
+fix: (1) A rim of outside cells is put round the raster before the transform; the test measures the free stretch of
+  a border at the board edge (0.4 mm of 1.0 mm with 0.5 mm edge clearance). (2) A pad off the board asks for nothing.
+  (3) Nets with the prefix 'unconnected-(' are no connections.
+lesson: A raster has edges of its own. Test every field at the rim of the board and with an input that has parts beside
+  the board - the unplaced benchmark inputs are exactly that.
+rules:
+- HR-TOOL-01
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-01T08:46 (BUILDER-C, B-402; measured on the H743 6-layer checkpoints, nothing
+  tuned to them)
+- pcbx/congestion.py (the rim, UNCONNECTED_PREFIX)
+test:
+  owner: BUILDER-C
+  kind: fixture
+  target: pcbx.congestion.Congestion (border capacity, connections)
+  given: 'the congestion fixture: a board whose raster it fills completely, with a part beside the board'
+  expect: the border in the first column next to the edge has 0.4 + 0.2 mm of channel, not 1.0; every connection end
+    lies on the board; connections = pads - 1 per net of the pads on the board (11)
+  implemented_in: pcbx/tests/test_congestion.py::TestFixture::test_capacity_of_a_border, ::TestFixture::test_connections
+  status: pass
+  note: 'implemented with B-402 (BUILDER-C); test_congestion in full re-run by the coordinator 2026-12-01 21:24: 13
+    tests OK (111 s). The verification of B-402 is CHECKER-V''s.'

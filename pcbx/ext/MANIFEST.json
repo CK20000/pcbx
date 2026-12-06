@@ -1,0 +1,839 @@
+{
+ "files": {
+  "fastroute/LICENSE": {
+   "sha256": "e1c0ad728983d8a57335e52cf1064f1affd1d454173d8cebd3ed8b4a72b48704",
+   "size": 35121
+  },
+  "fastroute/NOTICE": {
+   "sha256": "b48ccf532440d3430ee1a4fe5b3f26ee34a35ae42e9e3f28ca1db94c7428185d",
+   "size": 3245
+  },
+  "fastroute/fastroute.exe": {
+   "sha256": "764d6289173d5a3c66d34bc1c1d8e3e1ceea6121a78c51c7738714ddae23f1e5",
+   "size": 4400640
+  },
+  "freerouting/LICENSE": {
+   "sha256": "e1c0ad728983d8a57335e52cf1064f1affd1d454173d8cebd3ed8b4a72b48704",
+   "size": 35121
+  },
+  "freerouting/freerouting-cli.exe": {
+   "sha256": "a5ab740d1bde66baf66221ca3ad2e4bcf816c57b9e0f1f7688eef22528ee2d5f",
+   "size": 54042624
+  },
+  "kicadroutingtools/LICENSE": {
+   "sha256": "6df0be9100e852f1749d2e88df423b0f71cab5bff7af35f749e10cf644911390",
+   "size": 1067
+  },
+  "kicadroutingtools/VERSION": {
+   "sha256": "35cb6510464522cca5b330a32ba46dc546df65bc221aa9032befdd8c391091ff",
+   "size": 7
+  },
+  "kicadroutingtools/krt_capabilities.py": {
+   "sha256": "de6a3a4fae7f12d31820aa21692db8a49517ef76798b531cd245522dc1c55e24",
+   "size": 25897
+  },
+  "kicadroutingtools/krt_registry.py": {
+   "sha256": "cd5d8770f0d4e2444c7bf0c15cb4793faded171975b1d54341c73c5cd427abf3",
+   "size": 16379
+  },
+  "kicadroutingtools/py_router/_placer_path.py": {
+   "sha256": "6f7dc70624a51fbe1142ecf29965829105666bbdf8d0ba7e739267810a815c65",
+   "size": 1194
+  },
+  "kicadroutingtools/py_router/add_gnd_vias.py": {
+   "sha256": "a026a8e94359b0fc40047f36a11796f27b110b5769d6f643c03849a970a2cde3",
+   "size": 27167
+  },
+  "kicadroutingtools/py_router/add_rule_area.py": {
+   "sha256": "c19d57de8f4c62b422745561bccab1d21b7cfb81b8983a6d2c416479f865950c",
+   "size": 15609
+  },
+  "kicadroutingtools/py_router/area_clearance.py": {
+   "sha256": "8cd4e9f1a94c97150a25e006d410d6794163bffbd3bde81bcd708ba8e8b748e3",
+   "size": 79255
+  },
+  "kicadroutingtools/py_router/art_terminals.py": {
+   "sha256": "36c2a95b374e4ddbed798b15f2af8ad0e5b17e7c1d04bd87f39f3176ab1a433d",
+   "size": 7117
+  },
+  "kicadroutingtools/py_router/autoroute.py": {
+   "sha256": "bc5b7c41c2b3e507d2ded7da346a52cf56aa647e8abf261f2cc01416320d5c9b",
+   "size": 86546
+  },
+  "kicadroutingtools/py_router/bga_fanout.py": {
+   "sha256": "6b0febcc9caf2d4e768596714f567189e084509aca380ba642fd2d883a1540d6",
+   "size": 1227
+  },
+  "kicadroutingtools/py_router/bga_fanout/README.md": {
+   "sha256": "a98d330c3f499c64cc77e817b8ada82156690417a5a2d2ce9972c6c20ca7db25",
+   "size": 31775
+  },
+  "kicadroutingtools/py_router/bga_fanout/__init__.py": {
+   "sha256": "28867eb914410c2bf1fef2f12638553373f4220eabf31103441e83c82a7f1a03",
+   "size": 333345
+  },
+  "kicadroutingtools/py_router/bga_fanout/area_view.py": {
+   "sha256": "b27ebcde6beab9a7cd9142808d15b9bf7c5a5e5ae04ab1d52f31b9ca0c25f198",
+   "size": 9384
+  },
+  "kicadroutingtools/py_router/bga_fanout/class_clearance.py": {
+   "sha256": "d0552daa6995f2d4428bc7499709935568a3446d86fe981cf9fd0d53377a1200",
+   "size": 30941
+  },
+  "kicadroutingtools/py_router/bga_fanout/collision.py": {
+   "sha256": "33c105001d4a8f284e88f9c4474254e74819cbac0411387fd53626bb01c851d9",
+   "size": 9754
+  },
+  "kicadroutingtools/py_router/bga_fanout/constants.py": {
+   "sha256": "32c557c8120905e7bb00f0a514586708121df08cab2a2fa285bd16ccc48ea049",
+   "size": 791
+  },
+  "kicadroutingtools/py_router/bga_fanout/diff_pair.py": {
+   "sha256": "204ed0b36870a72181a961d4ba23f616405b7b8f853e75118656030f092fb0c8",
+   "size": 2594
+  },
+  "kicadroutingtools/py_router/bga_fanout/escape.py": {
+   "sha256": "be8cd7502e4763472f3fe28c82503dad31cd986c3ba2e7173c7f4e2783f126d1",
+   "size": 50763
+  },
+  "kicadroutingtools/py_router/bga_fanout/flip_frame.py": {
+   "sha256": "f1a1dc5fe04f2c07c23964916965335a9795f71f2fd8661f4dc0bfdea781ab4f",
+   "size": 10315
+  },
+  "kicadroutingtools/py_router/bga_fanout/geometry.py": {
+   "sha256": "043b4e268baa4d5b13b05d1ce9963dc741456fcb2b1564f8ba8f7c1d07bf5d33",
+   "size": 38595
+  },
+  "kicadroutingtools/py_router/bga_fanout/grid.py": {
+   "sha256": "01ef19787428db3439a96193ac97e7204ef5ff7465a2e82fb308d45e537ae4e9",
+   "size": 9391
+  },
+  "kicadroutingtools/py_router/bga_fanout/layer_assignment.py": {
+   "sha256": "dbeba235c8df3010e6b929dc3b7dc57e6dcca056b3c53c546d9a936be8916c7e",
+   "size": 17172
+  },
+  "kicadroutingtools/py_router/bga_fanout/layer_balance.py": {
+   "sha256": "4729b26d92e78c19ae0bcefdb9c83ef00f9d91fedfa8b07bc109bd96cdb45d9f",
+   "size": 14119
+  },
+  "kicadroutingtools/py_router/bga_fanout/reroute.py": {
+   "sha256": "5296fd1bc39bc118b290d04f3c02ab6062d451110b7b1136c66cf4d4cf36e323",
+   "size": 72179
+  },
+  "kicadroutingtools/py_router/bga_fanout/rotate_frame.py": {
+   "sha256": "90e2efd8711175d5cde453501881711fde64bb3db30bd7c52ad4e691a7bddc96",
+   "size": 12613
+  },
+  "kicadroutingtools/py_router/bga_fanout/tracks.py": {
+   "sha256": "5a3b37ab4bc3082245067d2e0208ba4735d9d13b8dd056022de8d0b3d00967fc",
+   "size": 15367
+  },
+  "kicadroutingtools/py_router/bga_fanout/types.py": {
+   "sha256": "e7c13087edff7ceb1eb4053d13f1122f8c0e63bae5a336ecff73130e955216ac",
+   "size": 4846
+  },
+  "kicadroutingtools/py_router/bga_fanout/underpad.py": {
+   "sha256": "e24ae69d6ba39bde1e911dabbde908cd46feaed7e22913f2fa8ec41a45c849eb",
+   "size": 234910
+  },
+  "kicadroutingtools/py_router/blocking_analysis.py": {
+   "sha256": "a09b019f36beef716d31f64e1fb16c3d1555e0ce7ef477878f3e82e97d54489d",
+   "size": 45405
+  },
+  "kicadroutingtools/py_router/bresenham_utils.py": {
+   "sha256": "0da8a0d9d58a36aa6d5137ba7109ba19ff9dc6fd2e269d154d00663399c9dfd7",
+   "size": 1463
+  },
+  "kicadroutingtools/py_router/bus_corridor.py": {
+   "sha256": "fdd384c622b4219b81e751dbbeab34e026f33c5390e9de52d06269831f16c2ca",
+   "size": 9907
+  },
+  "kicadroutingtools/py_router/bus_detection.py": {
+   "sha256": "e77725dbebdc406e7e32dc19dde221addc695165bd0086939669a125c43dd584",
+   "size": 15811
+  },
+  "kicadroutingtools/py_router/chain_length.py": {
+   "sha256": "765947ae933d473b8aca16aa2fdc473c227c198ae154b1c755bf210c15022005",
+   "size": 6785
+  },
+  "kicadroutingtools/py_router/check_connected.py": {
+   "sha256": "4b526851c7a062048502f735838314275cf85a143060f8b96ad7e3a9acc7b2cc",
+   "size": 146478
+  },
+  "kicadroutingtools/py_router/check_drc.py": {
+   "sha256": "1b972db8c723bcbf2850bd76edc02cb242bee004f417729170c57683780980a8",
+   "size": 572095
+  },
+  "kicadroutingtools/py_router/check_pads.py": {
+   "sha256": "5204ccca0d4908a83bd22d49b362b6702fb7032f46e5637a2dc54f587fcbd6c8",
+   "size": 18699
+  },
+  "kicadroutingtools/py_router/check_weird.py": {
+   "sha256": "6788af672a6dc77d9fd5d22bb3753c6a06f8aebd0a5a973c34acb7c6eca4be9e",
+   "size": 66374
+  },
+  "kicadroutingtools/py_router/chip_boundary.py": {
+   "sha256": "76d3867bca3340a2f44d466df7169e6a13d159d603d386256102c784649294b9",
+   "size": 13947
+  },
+  "kicadroutingtools/py_router/cleanup_pipeline.py": {
+   "sha256": "5ec47bed273deb909b50db5fdb51144dffef721a31b411d21eabbbb165186287",
+   "size": 56526
+  },
+  "kicadroutingtools/py_router/clearance_ledger.py": {
+   "sha256": "caa7c20b4347bf79c89aae6e21a33c973ab15fd6f6e4aa4879bccecf4f4e4c1b",
+   "size": 3446
+  },
+  "kicadroutingtools/py_router/cli_banner.py": {
+   "sha256": "4a2a001891be50d49dbaa62fac8b62891268d16a519928c2b33158d78a10cf1f",
+   "size": 7796
+  },
+  "kicadroutingtools/py_router/cli_nets.py": {
+   "sha256": "5b8d45b45d53c870c1b927d83993394c62aeddaceaab31320a330b03c9c9c6d6",
+   "size": 3861
+  },
+  "kicadroutingtools/py_router/cmd_timing.py": {
+   "sha256": "be246e4f86919b3042ff739e7815a9033153c53fe373ecd98507f8317e93a206",
+   "size": 22816
+  },
+  "kicadroutingtools/py_router/congestion_field.py": {
+   "sha256": "9ba4c0588df393403664ceaa452be6447e9dabc5d1a9e9a8fa0860a73ed6e1ad",
+   "size": 16539
+  },
+  "kicadroutingtools/py_router/connectivity.py": {
+   "sha256": "e30b430d1fd8743a7dab9393a962db8d8e0c600aa900ac0a23a737be96a98f07",
+   "size": 116136
+  },
+  "kicadroutingtools/py_router/console_encoding.py": {
+   "sha256": "788397094cc7175cfe2b595b14f1d20c2ab677d3b9e3a824a030889dd45479a9",
+   "size": 3117
+  },
+  "kicadroutingtools/py_router/copy_board.py": {
+   "sha256": "dcf576e7babe709c8f9e9cee9d09585cc6998daf067e6c77fbe2274b11f54dee",
+   "size": 4996
+  },
+  "kicadroutingtools/py_router/design_rules.py": {
+   "sha256": "e1846965fb5a3ef7622f97041ccee7a11ca2203e5418b98ec5a369f8d5c3b6fd",
+   "size": 196976
+  },
+  "kicadroutingtools/py_router/diff_pair_crossover.py": {
+   "sha256": "787370eaafc1748984db4abca15930e4ab448a2d7e3cab4739c2bdafb9cd4786",
+   "size": 22640
+  },
+  "kicadroutingtools/py_router/diff_pair_custody.py": {
+   "sha256": "dc5fe953454a12d7543b8bf7b52fda092ab08268521799e4bbb66c76ccea9945",
+   "size": 66802
+  },
+  "kicadroutingtools/py_router/diff_pair_loop.py": {
+   "sha256": "a265b9c1c87158e1e824451dd350c4b2bab6d475a2ea1e600636689ef410cb1d",
+   "size": 93430
+  },
+  "kicadroutingtools/py_router/diff_pair_multipoint.py": {
+   "sha256": "4724642c830c25e8942cc214eedfd61cf59a556e28ac12ca8c64842df550d4f4",
+   "size": 68575
+  },
+  "kicadroutingtools/py_router/diff_pair_routing.py": {
+   "sha256": "f9db9b5182ca93eba304467692421cbd2f814dda41457a670a428366f9f22449",
+   "size": 361978
+  },
+  "kicadroutingtools/py_router/diff_xnet.py": {
+   "sha256": "204665ebc1494103a7e6960aa43bfd0eada9d17c70d31dc6cda8be63e5909f24",
+   "size": 6360
+  },
+  "kicadroutingtools/py_router/dru_load.py": {
+   "sha256": "6d71a22338f59711c7947f5bc8f92fb779143573670256e17c36ae96f8a2c923",
+   "size": 15008
+  },
+  "kicadroutingtools/py_router/dup_trap.py": {
+   "sha256": "f3a3cc3b91d7318b46a091d14586ce31469c3101ddcd61b325bbda90e63fa1ee",
+   "size": 8893
+  },
+  "kicadroutingtools/py_router/env_knobs.py": {
+   "sha256": "6b9fbf300e0ef6a45ef159af57ead144f38e467eb1667e9a5eaf07120cbc0c19",
+   "size": 42027
+  },
+  "kicadroutingtools/py_router/fab_notes.py": {
+   "sha256": "da068debf7414aed9c908899930c7eaf5ce51c172c7b03f9425653ff5c87de6e",
+   "size": 29576
+  },
+  "kicadroutingtools/py_router/fab_tiers.py": {
+   "sha256": "1bfbcb3f05f793c227184f285df13f9e0b96e8e8d8dc1c6680f317efd1874c02",
+   "size": 114129
+  },
+  "kicadroutingtools/py_router/fanout_hole_rule.py": {
+   "sha256": "68b6b95682eda22dd4203cb8386aa4907d79be7261d470d73ff622e4d6c28b71",
+   "size": 11989
+  },
+  "kicadroutingtools/py_router/finer_grid_rung.py": {
+   "sha256": "42e4482584b25c91738a596f1b3ffbe366633af0d419096599343fc631a7ee90",
+   "size": 3149
+  },
+  "kicadroutingtools/py_router/fix_kicad_drc_settings.py": {
+   "sha256": "1dcc975b1572f262b74795abdbbe017ce14e80b83b88c4a8a49d16c00dfbbe36",
+   "size": 204968
+  },
+  "kicadroutingtools/py_router/geometry_utils.py": {
+   "sha256": "436d547dc87f90549084dba5235877c465c16478d75d856c5e022bcb9014757f",
+   "size": 21117
+  },
+  "kicadroutingtools/py_router/global_plan.py": {
+   "sha256": "6329a9780fd0adfc34101a777c95e24b9e474fdd17b354479ebdbe0263e2a4c9",
+   "size": 57901
+  },
+  "kicadroutingtools/py_router/group_routing.py": {
+   "sha256": "829f89217d0b047f25bc6d2b3234530c0adb3150a1a0a7ac0053bac7213876bc",
+   "size": 13682
+  },
+  "kicadroutingtools/py_router/headless_plan.py": {
+   "sha256": "b840b2370efac84a6fcf758105f33eb3d8d223278c637b038b966304b53137e6",
+   "size": 13156
+  },
+  "kicadroutingtools/py_router/history_congestion.py": {
+   "sha256": "1519450ca76dfad53467838a271d5c6fa8b099509f4413a6fbbe5cd7824f810e",
+   "size": 22482
+  },
+  "kicadroutingtools/py_router/hole_rule_routing.py": {
+   "sha256": "f546335d669d3c646a52e16b8a5815bc9f991f3bbf0d6866cb284c4450139015",
+   "size": 23840
+  },
+  "kicadroutingtools/py_router/impedance.py": {
+   "sha256": "f30b8fa31476e86bc13d9b01158eca8e865ce0d7c55c6515e3778e3223d25b13",
+   "size": 72462
+  },
+  "kicadroutingtools/py_router/improvement_gate.py": {
+   "sha256": "e6ae385d2c8bedf9c651b0464f7463f387e2c8823727843ab1ee68f86cf2ddef",
+   "size": 29736
+  },
+  "kicadroutingtools/py_router/intra_pair_lane.py": {
+   "sha256": "7b726a8edc19c9c1dcafcd63aad9d6f02e21ac634b47962ce65c05256998602e",
+   "size": 12414
+  },
+  "kicadroutingtools/py_router/keep_away.py": {
+   "sha256": "9fd4bfa7178fb8f3b89ee94e45aba4ccd49b772770b248919056860f8970646d",
+   "size": 49794
+  },
+  "kicadroutingtools/py_router/kicad_dru.py": {
+   "sha256": "fd7952a8ff8681506d4c3cdf940423d022b2e0a1acffa7bc6ad911b910683e93",
+   "size": 109684
+  },
+  "kicadroutingtools/py_router/kicad_exact_fill.py": {
+   "sha256": "561bed8e846b740ad4fafecf290627fb8c8c1c18802cd884edc5d5e3748cb10a",
+   "size": 58213
+  },
+  "kicadroutingtools/py_router/kicad_locate.py": {
+   "sha256": "0fd5de7ea5024691f3e75947b1d70ea80048e77ee8c24cd78ebd3d46befb0f26",
+   "size": 27231
+  },
+  "kicadroutingtools/py_router/kicad_oracle.py": {
+   "sha256": "d27fb78597ead79d30ca4db099967814681512ef350915a17f32e1b071a4d98a",
+   "size": 209155
+  },
+  "kicadroutingtools/py_router/kicad_parser.py": {
+   "sha256": "b2f0b60c183d8f1d91e1fe4203ba4c49df9b3aefd00d0e40dc771246d752f5ce",
+   "size": 584870
+  },
+  "kicadroutingtools/py_router/kicad_quiet.py": {
+   "sha256": "663e4d02e5656615b3ceb6e3d7ac52f0313177f9cbfbcabeca9808bf2f606790",
+   "size": 1316
+  },
+  "kicadroutingtools/py_router/kicad_seg.py": {
+   "sha256": "0ef60784e6e315c4351a8c323f24d2e5b72f7cd5bebb19774c7c8924e3f02342",
+   "size": 7363
+  },
+  "kicadroutingtools/py_router/kicad_writer.py": {
+   "sha256": "41767fcc484fab51fab4feec7f78c80bcac0f0edafdd8e9c161a9e326a6ef590",
+   "size": 100118
+  },
+  "kicadroutingtools/py_router/layer_swap_fallback.py": {
+   "sha256": "c518872ceb8e7d024928d998ac41246b527cb42a5c27b2d9ff2f753707731c5d",
+   "size": 37399
+  },
+  "kicadroutingtools/py_router/layer_swap_optimization.py": {
+   "sha256": "c367a72b5335d5cd9118308fb105cd58a2d8915d197f59b5c644b232f7db6ac9",
+   "size": 131186
+  },
+  "kicadroutingtools/py_router/ledger_score.py": {
+   "sha256": "ab26896c49a5c292f66c64fd4e64d202753e26d0770ca4ef102d5d24794cfdab",
+   "size": 2971
+  },
+  "kicadroutingtools/py_router/leg_rip.py": {
+   "sha256": "9e0009698cda16528960792bf32b8edf0a1f34f63ba392dd9ca55f276f9bf6d1",
+   "size": 10978
+  },
+  "kicadroutingtools/py_router/length_matching.py": {
+   "sha256": "2a358df0d7162ccf88cc6638d73226a51372d954c306227d40dc2597899649cd",
+   "size": 264221
+  },
+  "kicadroutingtools/py_router/list_nets.py": {
+   "sha256": "c4f68ebb3f56e7ada72f5c746592b8e25eae236fae6119217782f26c0a7a58a8",
+   "size": 80153
+  },
+  "kicadroutingtools/py_router/make_plan.py": {
+   "sha256": "f4404891d5afc95f1a2b1cfd962586f5a2e8e4b779e9552e975125cf57bedeba",
+   "size": 7285
+  },
+  "kicadroutingtools/py_router/mask_artwork.py": {
+   "sha256": "e8905b20814e29f6873a003dadf2b3db535e94e0d149ec7d1168b23c09c73a8e",
+   "size": 20963
+  },
+  "kicadroutingtools/py_router/memory_debug.py": {
+   "sha256": "6c0e549c44847f57ccfbfeb36f71f2e7b04fade388e0c12d5256971835243d63",
+   "size": 5180
+  },
+  "kicadroutingtools/py_router/model_export.py": {
+   "sha256": "542fc90ca66978101a09637f97ca4b3a6d5a220cc533e3091a22372065ffa3aa",
+   "size": 12121
+  },
+  "kicadroutingtools/py_router/mounting_holes.py": {
+   "sha256": "4e23979d5b6432bcb4e611a3635e5cd7fda9749cdf40dcd97d35121232931ba8",
+   "size": 13284
+  },
+  "kicadroutingtools/py_router/mps_layer_swap.py": {
+   "sha256": "e744f54c365b8260a79885bb8faf24965384e0719c637885bba48b645bf3b432",
+   "size": 22580
+  },
+  "kicadroutingtools/py_router/net_cost.py": {
+   "sha256": "5d4964c0e296fbab73182fed2b091d6005080062d5a663ebb85f90b9e2ad9c66",
+   "size": 5289
+  },
+  "kicadroutingtools/py_router/net_keepouts.py": {
+   "sha256": "4c92417d379a7b5ff68772daa0523da540f22548349c73dd289099b0ebf073c0",
+   "size": 52794
+  },
+  "kicadroutingtools/py_router/net_ordering.py": {
+   "sha256": "d6136f53e22e3a36a2736eda91eeabe6eb5bca0676b5ec0ac659058bb8254510",
+   "size": 9843
+  },
+  "kicadroutingtools/py_router/net_queries.py": {
+   "sha256": "e1da421a9b70e21e630ba111190232f35365c9ebfdb22a7b5081177e93de85c0",
+   "size": 218531
+  },
+  "kicadroutingtools/py_router/net_rescue.py": {
+   "sha256": "89c057a25214fa1beb5cca893cf03eb2f538dde2d46368ac801d063d26cfc306",
+   "size": 138794
+  },
+  "kicadroutingtools/py_router/net_story.py": {
+   "sha256": "a54ca5aff45e80d8a27b8b15fa4f4576a2bda803a8ce2ab4b7613e94101674ac",
+   "size": 6391
+  },
+  "kicadroutingtools/py_router/obstacle_cache.py": {
+   "sha256": "5a4a64aa9de12a43c54c0d2f9f46e5cceeaa2c1c417f210b3b0b9a71990fff87",
+   "size": 90966
+  },
+  "kicadroutingtools/py_router/obstacle_costs.py": {
+   "sha256": "6ac0f6e90e13152b7893f8973de67299360841a1bccee3ff584862af9989813b",
+   "size": 37394
+  },
+  "kicadroutingtools/py_router/obstacle_map.py": {
+   "sha256": "534310dbd795304c9056a0e92e50580d6d469ca6cd0759d09686fea9fbaf18bd",
+   "size": 281106
+  },
+  "kicadroutingtools/py_router/output_writer.py": {
+   "sha256": "3913d8966da7032bda57180a77e26beb00a8cef7b10d5b548e9aca0c224e8abb",
+   "size": 26953
+  },
+  "kicadroutingtools/py_router/pack_river.py": {
+   "sha256": "d224e155a52a44534241b5e234c7663fa32e4cafeb7c104ed21587031122b2e1",
+   "size": 7275
+  },
+  "kicadroutingtools/py_router/pad_contact.py": {
+   "sha256": "c9551d2581888ab0925351b4c4b45ad2388fd0276c7f9dfde841bf564a6fd0a1",
+   "size": 16967
+  },
+  "kicadroutingtools/py_router/pair_exchange.py": {
+   "sha256": "c6bc239d917abb14845c9cc22bd94414c7573c185c64e1a1c012de5bea1445e3",
+   "size": 6108
+  },
+  "kicadroutingtools/py_router/palette_audit.py": {
+   "sha256": "d23e6c3849927c73bae1561c5b82cc9ae5c314c15bad4711f6c8bed483163851",
+   "size": 22761
+  },
+  "kicadroutingtools/py_router/paste_apertures.py": {
+   "sha256": "6c6265c2a73373a583e23e1c656df325b40643b5c7f1d139960ae05e64d9dd27",
+   "size": 27829
+  },
+  "kicadroutingtools/py_router/pcb_io_utils.py": {
+   "sha256": "2b13c8faa51c6840bac60212f1920c0386994964e8a2914f2e885c2b8834db62",
+   "size": 2467
+  },
+  "kicadroutingtools/py_router/pcb_modification.py": {
+   "sha256": "1c676bc0bb8fcc838c805a7f6c99d93aef72f3b05515d7b5792107528c1a2dee",
+   "size": 489521
+  },
+  "kicadroutingtools/py_router/phase3_routing.py": {
+   "sha256": "6d8b0c68e98a7b4fabb7ac3480c37fb310ecf4d730c965975873a25287cf65c9",
+   "size": 120108
+  },
+  "kicadroutingtools/py_router/place_fanout_clearance.py": {
+   "sha256": "f2efe47fc6fe49f7af87aceb3a0e170c4dbc117d8060b85bc3e2d5c3eee17e83",
+   "size": 2168
+  },
+  "kicadroutingtools/py_router/plane_blocker_detection.py": {
+   "sha256": "c439b516ff466034902153e29a52969d16002891506ada7d6b61d5f7ca1931d1",
+   "size": 15364
+  },
+  "kicadroutingtools/py_router/plane_component_oracle.py": {
+   "sha256": "845aee20a9d3080b1047f48023bb93fb9cebfb072962bca64e6a0a2f208ebf96",
+   "size": 12393
+  },
+  "kicadroutingtools/py_router/plane_corridor_ghosts.py": {
+   "sha256": "dd2e5cc64a7946af47cdf98b6da9a5ac530eff2a64619c4774c2c81ce208a2e1",
+   "size": 8490
+  },
+  "kicadroutingtools/py_router/plane_fill_model.py": {
+   "sha256": "72c57027a577edda6b8a6b783f0b9779a16794c0f2127292c78829f547c45068",
+   "size": 72366
+  },
+  "kicadroutingtools/py_router/plane_fragility.py": {
+   "sha256": "f0896397b7d8f82c00b2a5456d3600042727bfcacb9b83e3448e9bbfaa2f9c2a",
+   "size": 35810
+  },
+  "kicadroutingtools/py_router/plane_groups.py": {
+   "sha256": "69ca8003d72e7cff15d46f364c6db6711dc2bf161a4f18e71a6489782fd12675",
+   "size": 971
+  },
+  "kicadroutingtools/py_router/plane_io.py": {
+   "sha256": "3cf5c4ad336b9763ddd6d5a449d154f784bc600c327de2a0418dcec534a00f17",
+   "size": 51842
+  },
+  "kicadroutingtools/py_router/plane_lattice.py": {
+   "sha256": "c96af256f7f1827cf7b5d2a1ec472eda1a841f61bfa817307cb762765015c353",
+   "size": 5342
+  },
+  "kicadroutingtools/py_router/plane_obstacle_builder.py": {
+   "sha256": "865f82cf8dde356b493994e7707c4f629fa27534fe47765e359bfb8c33903b3a",
+   "size": 73760
+  },
+  "kicadroutingtools/py_router/plane_pad_tap.py": {
+   "sha256": "b50c2010d9db579b2e29da2938d3c1e30f1cd748fe9e5e3af137f808374dc945",
+   "size": 97804
+  },
+  "kicadroutingtools/py_router/plane_region_connector.py": {
+   "sha256": "5d1f317b7d949a539a691c73893d82d4fb159a35466d110367257a280b5eaffe",
+   "size": 202208
+  },
+  "kicadroutingtools/py_router/plane_resistance.py": {
+   "sha256": "13ac213ca844508852f397853234815a3b5d5675afcad593206933130322005a",
+   "size": 24686
+  },
+  "kicadroutingtools/py_router/plane_split_raster.py": {
+   "sha256": "c0e938278fde7ef7b38c31cfc8ed3d4bef6ba0e377941692b3088a4fe4f2a59f",
+   "size": 19399
+  },
+  "kicadroutingtools/py_router/plane_write_reconcile.py": {
+   "sha256": "cfe36570f5b857295fe722ec53e80ad8003dcc4056845faeb671d34d29d2dca0",
+   "size": 9064
+  },
+  "kicadroutingtools/py_router/plane_zone_geometry.py": {
+   "sha256": "8c2ba668b5a2bc40755b8701075296f3b7635813a260bc52af37282e1edaa095",
+   "size": 6972
+  },
+  "kicadroutingtools/py_router/polarity_swap.py": {
+   "sha256": "43137988ad0176462a00e9ca8d2188bf9a2ac52be3a8519b5e837b963ccf19fa",
+   "size": 9509
+  },
+  "kicadroutingtools/py_router/pour_guard.py": {
+   "sha256": "d6b84666227f99523fcb5e2d4d457336e3bf1c31db4c4f2f2e5270305fbc1c86",
+   "size": 26485
+  },
+  "kicadroutingtools/py_router/pour_promise.py": {
+   "sha256": "11c40a4e545d7476495af8da25cb1167a03a7ee537a966cf19c85a28739ee404",
+   "size": 12792
+  },
+  "kicadroutingtools/py_router/power_drop.py": {
+   "sha256": "2601dbff3228d59c1f4a065f488e55ac7bcb49289c4d66a32738356fc1f8ced1",
+   "size": 29327
+  },
+  "kicadroutingtools/py_router/protected_nets.py": {
+   "sha256": "eb9647087f2f4b7ce0568c41b92fc20f7caf300a8cb1f817e6b334e145177f5e",
+   "size": 34329
+  },
+  "kicadroutingtools/py_router/qfn_fanout.py": {
+   "sha256": "2e8aa87e7cb53c65edae3fa610f832e36f7e3d39eaed3cece5cafadd28b5d6f3",
+   "size": 1103
+  },
+  "kicadroutingtools/py_router/qfn_fanout/README.md": {
+   "sha256": "79fa07c97b70d21b5f1f5795dd343fcfc1962e251cf8b40a7ac66e2807b22447",
+   "size": 25507
+  },
+  "kicadroutingtools/py_router/qfn_fanout/__init__.py": {
+   "sha256": "9972b3149caa18284c221997f707a4fa8e52b200d78a8e62513b4061efc73417",
+   "size": 206304
+  },
+  "kicadroutingtools/py_router/qfn_fanout/geometry.py": {
+   "sha256": "b7d15858c5708f924c7c2cd4e7ac7e90a63f53b61d6b0052dba649dfdf333155",
+   "size": 6391
+  },
+  "kicadroutingtools/py_router/qfn_fanout/layout.py": {
+   "sha256": "3454a108a7d44ea19c808bb67b2cdb30915925efd718c30cc211e5bc5896b02e",
+   "size": 7835
+  },
+  "kicadroutingtools/py_router/qfn_fanout/types.py": {
+   "sha256": "4e35b90c35bb0910a3c10d508be590c6002aec1f8fc64b3cfd516b56b602a85a",
+   "size": 2446
+  },
+  "kicadroutingtools/py_router/redo_record.py": {
+   "sha256": "24019749e3b31a972f74048f3b5c00c139336ec7e8cf6a2cda134a33ec2c0389",
+   "size": 14030
+  },
+  "kicadroutingtools/py_router/reference_plane.py": {
+   "sha256": "bb1a541cb8e882f8310292d3b2d150f3249b27432d922374795800a4acaadaef",
+   "size": 19404
+  },
+  "kicadroutingtools/py_router/render_chrome.py": {
+   "sha256": "e8c82eae29a01568c0c0ff02484ca2f03599be62d3b27479220fdc16f13fced0",
+   "size": 4067
+  },
+  "kicadroutingtools/py_router/render_plan.py": {
+   "sha256": "085d706a9177430f767119bcf172019d5952a59600bd84633f53426887bf4fdc",
+   "size": 8925
+  },
+  "kicadroutingtools/py_router/render_theme.py": {
+   "sha256": "cfe8730b0011aa0da617e747ba7441d0be0917bfc5a6858f926aa72a5baec55a",
+   "size": 24338
+  },
+  "kicadroutingtools/py_router/repair_planes.py": {
+   "sha256": "576c7a1c378d3a33ca767daae2dddfc9ffda4648fbdea4f53556f2f35f148f2a",
+   "size": 247069
+  },
+  "kicadroutingtools/py_router/reroute_loop.py": {
+   "sha256": "135486796e0803a33e1c1e9aacee4a32d4bb4a7c4497b89fcc3d755289f899a8",
+   "size": 90429
+  },
+  "kicadroutingtools/py_router/return_vias.py": {
+   "sha256": "e3de8d098c12ab7bc9381bce043e4d92a9312eb62657510ff1fddaca1bdd1d66",
+   "size": 7724
+  },
+  "kicadroutingtools/py_router/rip_defer.py": {
+   "sha256": "c965f8b2cdf65d10254735049b5eebafe72c4229d9d9efbedd10bd0dd06dfdb6",
+   "size": 6592
+  },
+  "kicadroutingtools/py_router/rip_restore.py": {
+   "sha256": "c129dbee17602f65386a1753f24836daefd3cd28f7876d0fa551a1b84f0cb44e",
+   "size": 17941
+  },
+  "kicadroutingtools/py_router/rip_up_reroute.py": {
+   "sha256": "bcff861bf550950a14eb203e76e6693055d46e9cb8b5d7255f3ac51f5648413b",
+   "size": 55572
+  },
+  "kicadroutingtools/py_router/route.py": {
+   "sha256": "2fdc1726f68aa72f46a43ac3f17a8f2591e4b5108261d9b11720e746dd0bc5f5",
+   "size": 697968
+  },
+  "kicadroutingtools/py_router/route_diff.py": {
+   "sha256": "98b35cb2af90a66f5d5d3bba38a85e9d1f6df02ea4823e559b0fb133b436d6f7",
+   "size": 254040
+  },
+  "kicadroutingtools/py_router/route_movie.py": {
+   "sha256": "f86392b1940e8bfcb60779685f9481a2b590cf90d20c0c5c9f2f9560973a319b",
+   "size": 18909
+  },
+  "kicadroutingtools/py_router/route_planes.py": {
+   "sha256": "9df369fe8d23860140c1ce58d1c79394a2ced31c7b21c3d0d21e02cc3794f21a",
+   "size": 264090
+  },
+  "kicadroutingtools/py_router/route_render.py": {
+   "sha256": "52002f1e3565bcdb07f648f74f45a68d56687cc6c771881cf400006f90bf5b4c",
+   "size": 44587
+  },
+  "kicadroutingtools/py_router/route_summary.py": {
+   "sha256": "d0506b2bce5380438590a47e32011f461ddcf6da13d2d0d2ecf3c0344f8f1d5f",
+   "size": 47526
+  },
+  "kicadroutingtools/py_router/route_trace.py": {
+   "sha256": "b2af68cbd5b0c95b04ef028bd141f46a805da18ef136fab1195c5c59137889d4",
+   "size": 3989
+  },
+  "kicadroutingtools/py_router/routing_common.py": {
+   "sha256": "7f8ff492d7f16a93944f64a8e07924e6aac02de0657835525b847fb46ed73577",
+   "size": 67249
+  },
+  "kicadroutingtools/py_router/routing_config.py": {
+   "sha256": "f28fd27d705a1ca32fd907114045b9f037f3f73e0177a374f9663e8d4a4e00a8",
+   "size": 83478
+  },
+  "kicadroutingtools/py_router/routing_constants.py": {
+   "sha256": "5bd4f2aa4d42b5b8f581111bd2ef534a5a1aa53af81b7757fbecfff529c2f718",
+   "size": 3674
+  },
+  "kicadroutingtools/py_router/routing_context.py": {
+   "sha256": "7cfd11c6bc850ddfee6736a9c6c74abf6b0ed5822f5448e20347e31ada1deabf",
+   "size": 62961
+  },
+  "kicadroutingtools/py_router/routing_defaults.py": {
+   "sha256": "53c7799b5f157dce80ebf71c828419cb0f8769b86e8a88687afa16c0f3a68e85",
+   "size": 26789
+  },
+  "kicadroutingtools/py_router/routing_diagnostics.py": {
+   "sha256": "1f8d7ee1ba02189d8cf1dd43b05509055c05a7bbbebfe66efa5454106caf0c94",
+   "size": 55454
+  },
+  "kicadroutingtools/py_router/routing_exceptions.py": {
+   "sha256": "1ab8b08881444109fa0c8f95467da0b6860f0363d3bbda131d121be8a638a0e8",
+   "size": 2300
+  },
+  "kicadroutingtools/py_router/routing_state.py": {
+   "sha256": "5718dc03179bdd14fceb83362bca27033a4ea3d95deb8d07ff1941434d5178f8",
+   "size": 24659
+  },
+  "kicadroutingtools/py_router/routing_utils.py": {
+   "sha256": "a7d25f7423f4fcddc5be3ebbfedc31f3c70ae895963c23740679489ebd75e536",
+   "size": 29686
+  },
+  "kicadroutingtools/py_router/run_plan.py": {
+   "sha256": "94ae405d7268c233a4cf5965b7a6de33ebfd57a4bd7a3eaae24deeba52d2298b",
+   "size": 5926
+  },
+  "kicadroutingtools/py_router/rust_alloc.py": {
+   "sha256": "838d142cd07a85f8f78b49b8a237f783525c1a548f545195aaa3008331a7655e",
+   "size": 3301
+  },
+  "kicadroutingtools/py_router/schematic_updater.py": {
+   "sha256": "3dc6cccbadd5e61ee99b08c11557566cb030d6cadf9916352357df6bf52582d8",
+   "size": 13742
+  },
+  "kicadroutingtools/py_router/sense_branch.py": {
+   "sha256": "2499f1303c8c42bdcf4885026913e313bbb3c611365e93f68526f11167d0b95e",
+   "size": 56448
+  },
+  "kicadroutingtools/py_router/single_ended_loop.py": {
+   "sha256": "b4859025ecfcadf59d23de4b7edba6e993690b47712f785eceed0d2f45e1dd71",
+   "size": 111036
+  },
+  "kicadroutingtools/py_router/single_ended_routing.py": {
+   "sha256": "74a7b8306c40ed3a7effd9d4aa7c21036e3fed8437592043bdb171d6f654f271",
+   "size": 454822
+  },
+  "kicadroutingtools/py_router/startup_checks.py": {
+   "sha256": "57afabdf7f4f8df8a0b21b13a29991575c39a6aa4e0ad1206c92e14958daa964",
+   "size": 29993
+  },
+  "kicadroutingtools/py_router/stub_layer_switching.py": {
+   "sha256": "f698d1651da6f70e12d45aa2768f63990ac779ee6d4ce37fca7dba8126fb472f",
+   "size": 81988
+  },
+  "kicadroutingtools/py_router/swig_compat.py": {
+   "sha256": "6c3d48c24a439231901b84d08467d8c59817a8993730a499cbcdfe071d46925f",
+   "size": 3919
+  },
+  "kicadroutingtools/py_router/tap_relocation.py": {
+   "sha256": "b91f28de6b746fc9e25a3d173f626105b0dd4d923b1b6c4111c85a33dcb36884",
+   "size": 11125
+  },
+  "kicadroutingtools/py_router/tap_via_census.py": {
+   "sha256": "6e52b8844ebc2ff9a63c8ce01db1d341395f755faccf6cc1828644f7c61106bf",
+   "size": 9498
+  },
+  "kicadroutingtools/py_router/target_swap.py": {
+   "sha256": "01bc14831d34493d1b7ea5903815a79ab6e8b55e62170b8fd52b8f3b48c6e00b",
+   "size": 72767
+  },
+  "kicadroutingtools/py_router/terminal_colors.py": {
+   "sha256": "824dbf2811eb5ab677a4440bbc44e8734445d628847fbf6b43e7da367761ae24",
+   "size": 1641
+  },
+  "kicadroutingtools/py_router/tool_records.py": {
+   "sha256": "5562981217d1dc13368e23afaf9694bea0b08b5893df51df4d608af860045033",
+   "size": 15855
+  },
+  "kicadroutingtools/py_router/tuning_profiles.py": {
+   "sha256": "01b7d0918104201dfee5c266052d36fa5a41fd17a8b03b07d327693503ce8b25",
+   "size": 17395
+  },
+  "kicadroutingtools/py_router/ui_thread.py": {
+   "sha256": "fd4692bc826d52606564fc27ba218425ff9689093b9ac712e5e7ff9b9a374904",
+   "size": 8375
+  },
+  "kicadroutingtools/py_router/via_span.py": {
+   "sha256": "3c8db58a2b5e9c75ebd9908d71733b116acbf59e57c6e93d29d1875fc200520d",
+   "size": 31515
+  },
+  "kicadroutingtools/requirements.txt": {
+   "sha256": "1de705e6505942aeeb50f123030079fafce482c31c41c7e7bea542152d038de6",
+   "size": 3691
+  },
+  "kicadroutingtools/rust_router/Cargo.toml": {
+   "sha256": "0bb152c6be12a9ad636a445b92676f7de3902a20747145184fbc2afa427cae28",
+   "size": 798
+  },
+  "kicadroutingtools/rust_router/grid_router.pyd": {
+   "sha256": "0a0a4230ee14b8612e562270b6b6025aaf6b7ba4eca0d04052e437216b1ee7f1",
+   "size": 1367040
+  },
+  "trouting/LICENSE": {
+   "sha256": "5cf86feeef132e7f63317a41d89ac1d141418b590bf79c9c369d0306bf985765",
+   "size": 1067
+  },
+  "trouting/VERSION": {
+   "sha256": "187b30dc29c67352ebe986d96ccf47ccf8daed2ba9111cacfdf193e62ef12a8b",
+   "size": 7
+  },
+  "trouting/trouting/__init__.py": {
+   "sha256": "84ae2478982224e989a304babb99f55625e641475e9459f4f9601b77f5137581",
+   "size": 602
+  },
+  "trouting/trouting/board.py": {
+   "sha256": "70f8bb9c35997d4b2a2ec0c47ce203cf2fdeb7bf28bba43c4660b6f9fa707873",
+   "size": 20958
+  },
+  "trouting/trouting/cli.py": {
+   "sha256": "ed7e618aa75afb21aa1dc797750eb824da76959d4994cbfff589ccd49cfe4504",
+   "size": 18719
+  },
+  "trouting/trouting/core.c": {
+   "sha256": "2a287dc788dee4d56fe609993d67454123c09955f7494a311a9bdcabfc67a738",
+   "size": 16880
+  },
+  "trouting/trouting/core.py": {
+   "sha256": "849434e38f8780e0c50457c1be36cb46b046cd58518aadbe261ae8ca5c1436ae",
+   "size": 7698
+  },
+  "trouting/trouting/job.py": {
+   "sha256": "7d5f9b6aac0e39fa34650d1471158d0f5babdd314698706597a37145498a4537",
+   "size": 3263
+  },
+  "trouting/trouting/parallel.py": {
+   "sha256": "077444163c8155a1d112d9ba0aa50bf39f18507ffc638d550369857214a06a23",
+   "size": 7621
+  },
+  "trouting/trouting/prebuilt/core-3df2e30277c6-win32-amd64.dll": {
+   "sha256": "efe4ee6511805436047bbba9118c0a309e4feaa58febabc0f64b2d7eee5e5613",
+   "size": 104331
+  },
+  "trouting/trouting/render.py": {
+   "sha256": "0d698e66e262be27a35310b0e538cf4649fca9038440648de901c396eb3bb5cd",
+   "size": 1436
+  },
+  "trouting/trouting/router.py": {
+   "sha256": "a72f1aed3c6f23cd8e78ff86d10fd2f7f324ee7d3770667359d0ecfbb6590e1d",
+   "size": 73360
+  },
+  "trouting/trouting/suggest.py": {
+   "sha256": "cafcaac71048cbfe490080c2a71c875bdc7b6e78e9de8aabe7d31d30f88a6599",
+   "size": 15287
+  },
+  "trouting/trouting_kicad.py": {
+   "sha256": "f29ef6f6a08d554a07ee87b6022dd0cd1b0a87f08f5e91eecb9f0feac260f339",
+   "size": 17741
+  }
+ },
+ "folders": {
+  "fastroute": {
+   "bytes": 4439006,
+   "files": 3
+  },
+  "freerouting": {
+   "bytes": 54077745,
+   "files": 2
+  },
+  "kicadroutingtools": {
+   "bytes": 12607960,
+   "files": 185
+  },
+  "trouting": {
+   "bytes": 288970,
+   "files": 14
+  }
+ },
+ "schema": 1
+}

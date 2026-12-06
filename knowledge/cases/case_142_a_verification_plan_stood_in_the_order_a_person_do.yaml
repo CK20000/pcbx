@@ -1,0 +1,30 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-142
+title: A verification plan stood in the order a person does it, and the half that needed no input waited two hours behind
+  a press that could not be sent
+when: '2026-12-04'
+board: ''
+failure: K-601's steps stood as 'the button, its windows, THEN the push and its Undo'. The first press could not be sent
+  - fifty-eight presses of the menu were refused, because input that needs the window in front is sent only while the chat
+  that asks is the one showing - and the push into the open board, its nanometres and its Undo, which need no window at
+  all and only KiCad's own API, waited behind it. The order had stood in every plan of the coordinator since the day before
+  (D-370).
+fix: The pass was sorted by what each step NEEDS - no input / the application's own API / a real press / another role's
+  answer - and the API half was measured at once; the report's table got a column for how each point was reached. The presses
+  were done later by background presses on the plugin's own dialog (CASE-143).
+lesson: 'Sort a verification by its dependencies, not by the story of a user''s session: what needs least is done first
+  and never waits for what needs more.'
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (cases of the evening of 2026-12-04)
+- DECISIONS.md D-370
+- results/verify/phase6_verification.md
+test:
+  owner: CHECKER-V
+  kind: process
+  target: the plan of a verification that needs an application's window
+  given: a pass with steps that need a press and steps that need only the API
+  expect: the plan names for each step what it needs, and no step waits for one that needs more
+  implemented_in: results/verify/phase6_verification.md (the table's columns)
+  status: partial
+  note: a rule of work; held by the checker's report

@@ -1,0 +1,32 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-114
+title: Four sides of a clock-bound row started in one second still ended two ways - one side against one side cannot tell
+  a switch from the clock's last second
+when: '2026-12-03'
+board: ''
+failure: 'foc_g431.route, four sides in the same second on one kept state (D-288): nothing on 94 of 241 open; the set, L-726
+  alone and L-722 alone 100 open each. By sha256 ''L-726 alone'' was the board of the judged OFF run and the set''s board
+  was that board plus 7 spokes; the round''s off side had laid 14 items MORE - its last stage (''other nets'') ran 25.6
+  s where the other sides ran 20.0 to 24.0 s (13.8 s in the OFF run). Read as off against on, every switch ''lost six connections'';
+  none of them had touched that stage. foc_g431.place under one load gave ONE board on four sides, and three ends over the
+  night (80, 88, 113 open).'
+fix: 'The method, fixed before the next rounds existed: a round of a clock row is read by ALL its sides - a loss is a switch''s
+  only when BOTH sides that carry it are worse than BOTH that do not; a side whose switch cannot act, or whose board is
+  the nothing-on board to the byte, is a second sample of the off state; every clock row carries a second off sample (CHECKER-B''s
+  `--set off2=-`). Since D-378 / D-380 a difference on such a row counts only beyond the span of its two BEFORE sides.'
+lesson: 'Starting the sides in one second evens out the load, not the clock: a row that ends by its time limit has a spread
+  of its own, and it has to be measured in the round before a difference is called a switch''s.'
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (the morning of 2026-12-03)
+- DECISIONS.md D-288, D-378, D-380
+- results/runs/pair1_foc_g431.route_*
+test:
+  owner: CHECKER-B
+  kind: process
+  target: the loop's round on a clock row (tmp/checker-b/pair_runs.py, `--set off2=-`)
+  given: a row whose sides end by their time limit
+  expect: the round holds two samples of the BEFORE state and the reader counts only what lies beyond their span
+  implemented_in: tmp/checker-b/step3_plan.txt section 3 (3); tmp/checker-b/step3_read.py
+  status: partial
+  note: a method held by the plan's reader; no unit test under tests/

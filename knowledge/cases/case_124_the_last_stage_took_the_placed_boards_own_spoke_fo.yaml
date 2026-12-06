@@ -1,0 +1,31 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-124
+title: The last stage took the placed board's own spoke for 'copper of this run' and ended without any board
+when: '2026-12-03'
+board: ''
+failure: 'esc_rev1.place, side c of the second step: the placed board was accepted at its fifth judgement with ONE track
+  - the manual spoke of C23.2 (GND, B.Cu). The last stage counted that track as ''copper of this run'', took it off at its
+  first refusal with everything it had laid (228 items of 23 nets), could not lay it again (''no track from the pad to its
+  pour passes the exact check at the width its current asks for''), was refused without it (starved thermals 1 -> 2) and
+  ended ''no accepted board to fall back to'': exit 3, no board at 3305 of 3600 s, where both samples of the off state have
+  one. The hole was in the tree without any switch.'
+fix: 'D-300: B-510''s accept amended - the last stage falls back to the placed board AS IT WAS ACCEPTED, its spokes included;
+  what a stage was handed is not ''its own copper''. B-510 is in the tree since the baseline K-504. The placement''s side
+  of it (a place that is legal only while block copper stands in all of a pad''s spokes) is CASE-125.'
+lesson: 'What a stage receives as accepted is its floor: it may add to it and take its own additions back, never what it
+  was given. ''Copper of this run'' has to mean ''laid by this stage''.'
+rules:
+- HR-OUT-03
+source:
+- tmp/coordinator/pending_knowledge.md (added 2026-12-03 12:56)
+- DECISIONS.md D-300
+- results/runs/step2_esc_rev1.place_c (the run's log)
+test:
+  owner: BUILDER-A
+  kind: unit
+  target: 'pcbx/route/run.py: the last stage after a placement (`_take_off`, the fall-back)'
+  given: a placed board accepted with a manual spoke, and a last stage whose first board is refused
+  expect: the spoke stands after the take-off, and the run falls back to the placed board as it was accepted
+  implemented_in: pcbx/tests/test_place_prejudge.py, pcbx/tests/test_route_checkpoint_spokes.py
+  status: partial
+  note: B-510's tests; which of them pins the spoke of the placed board is written here at publication

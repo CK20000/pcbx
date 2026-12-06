@@ -1,0 +1,43 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-059
+title: A congestion estimate before routing does not show where the H743 got stuck
+failure: 'The hope behind a routability-driven placer is that a global-routing estimate of the placed, unrouted board
+  names the places where routing will fail. Measured on the owner''s own checkpoints: on pre_routing 60 of 1328 cells
+  are overfull (15 by tracks, 46 by vias); of the 122 ends of the 61 connections that later stayed open, 3 lie in
+  an overfull cell and 40 within one cell - no better than chance (all 442 connection ends: 31 and 207). On the stuck
+  board itself (routed_61_open) the picture is clear: the via sites fell from 1041 to 147, 76 cells are overfull,
+  66 of them by vias, 54 of the 122 open ends lie in them and 54 pads have no via site within 1.6 mm.'
+fix: 'The estimate is asked DURING the work, after every routed block, when the copper that eats the via sites is
+  there (pcbx.congestion.estimate takes the board as it stands: laid copper is capacity gone). Before routing it ranks
+  placements by demand and capacity only; it is never taken as proof that a placement can be routed - that proof is
+  the routed block (HR-METHOD-07). Its capacity model was checked against copper really laid: no inner-layer border
+  carries more than the estimate allows (0 of 467), 18 of 272 on the outer layers (tracks into a pad on the border).'
+lesson: 'The H743 is via-starved, not track-starved, and via starvation is made by the routing itself: it cannot be
+  seen in the placement. This is the measured reason for the owner''s rule - place AND route block by block, check
+  every pad for a via site before the block is locked.'
+rules:
+- HR-METHOD-01
+- HR-METHOD-06
+- HR-METHOD-07
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-01T08:46 (BUILDER-C, B-402; measured on the H743 6-layer checkpoints, nothing
+  tuned to them)
+- sources/FC/H743_FC/ROUTING_LESSONS.md:12 (the board is via-starved, not track-starved)
+- boards/h743_fc_checkpoints (pre_routing, routed_61_open)
+board: boards/h743_fc_checkpoints
+test:
+  owner: BUILDER-C
+  kind: board
+  target: pcbx.congestion.Congestion / estimate
+  given: the checkpoints pre_routing and routed_61_open of the H743 and the 122 ends of its 61 open connections
+  expect: 'pre_routing: more cells overfull by vias than by tracks; at most 30 of the 122 open ends in an overfull
+    cell (measured 3: chance). routed_61_open: exactly the owner''s 61 connections of 48 nets are left; overfull by
+    vias more than 3 x by tracks; at least 35 open ends in overfull cells (measured 54); under 400 via sites left
+    (measured 147); at least 25 pads without a via site'
+  implemented_in: pcbx/tests/test_congestion.py::TestH743Checkpoints::test_pre_routing_against_the_61_opens (physics
+    alone, then 'literal' and the refined default beside it), ::TestH743Checkpoints::test_the_stuck_board (the default)
+  status: pass
+  note: 'B-402 / B-403 (BUILDER-C): pre_routing under the owner''s rule 465 via sites (431 inside regions), 133 pads
+    without a site; under the literal rule 34 and 393; routed_61_open 101 sites, 86 cells overfull, 74 of the 122
+    open ends in an overfull cell. test_congestion in full re-run by the coordinator 2026-12-01 21:24: 13 tests OK
+    (111 s). The verification of B-402 / B-403 is CHECKER-V''s.'

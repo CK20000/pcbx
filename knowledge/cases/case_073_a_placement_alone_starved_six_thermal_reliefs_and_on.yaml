@@ -1,0 +1,35 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-073
+title: A placement alone starved six thermal reliefs, and only a track onto the named zone's fill cured them
+when: '2026-12-02'
+board: bench/boards/public_rp2040_minimal/place/RP2040_minimal.kicad_pcb
+failure: 'The designer''s own placement of public_rp2040_minimal without its tracks has 6 `starved_thermal` after
+  KiCad''s fill: a QFN supply pin inside a pour of its net has one way out. The place row''s input has 0, so HR-OUT-03
+  refuses every placement that does not answer them - before a single track of the last stage is laid. A track from
+  the pad to ''somewhere on the net'' did not help: KiCad 9.0.6 counts a track that leaves the pad as a spoke only
+  when the far end of that same segment lies on the fill of THE ZONE THE FINDING NAMES (the board has two +3V3 zones
+  on F.Cu; a track onto the other one is not counted), and the centre of a pad with thermal reliefs is not on the
+  fill.'
+fix: '`pcbx.place.mend.Spokes(filled_board, rules, classes).mend(pad, layer, zone)` lays a manual spoke, checked with
+  pcbx.route.exact and kept out of crystals: to a pad of the net beside it (onto one of its spokes), else a spoke
+  of its own into the pour, along the pour''s own spoke last; a deviations row each. The 6 pads get their spoke, KiCad
+  counts 0 afterwards and no type has more errors. The judge counts such a track with its pad''s connection at the
+  pad''s current after K-301 (N-011c, K-221).'
+lesson: 'A finding of the fill can come from where the parts stand, not from copper: a place stage has to ask KiCad''s
+  fill about its own result. And before a remedy is built, measure what the tool counts as cured - here one segment
+  end, on one named zone.'
+rules:
+- HR-OUT-03
+- HR-PWR-01
+source:
+- 'swarm/inbox/COORDINATOR.md 2026-12-02T00:43 (BUILDER-C: the B-502 report, written 00:17) - finding 1'
+- DECISIONS.md D-181; ACCEPTANCE_NOTES.md N-011c, N-026
+test:
+  owner: BUILDER-C
+  kind: board
+  target: pcbx.place.mend.Spokes
+  given: the designer's placement of public_rp2040_minimal without tracks, filled by KiCad
+  expect: six starved pads; each gets a spoke the exact check passes; KiCad counts none afterwards and no type rises
+  implemented_in: pcbx/tests/test_placer.py::TestManualSpokes::test_kicad_counts_none_of_them_afterwards_and_no_finding_is_added
+  status: pass
+  note: reported green by BUILDER-C 2026-12-02 00:17 (test_placer quick 29 OK); not re-run by the coordinator yet

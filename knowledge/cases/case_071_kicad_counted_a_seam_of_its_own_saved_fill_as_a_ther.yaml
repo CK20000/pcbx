@@ -1,0 +1,44 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-071
+title: KiCad counted a seam of its own saved fill as a thermal spoke
+when: '2026-12-01'
+board: bench/boards/automation/route/automation.kicad_pcb
+failure: 'A whole router result was rejected for ONE `starved_thermal` more than its input (automation / kicadroutingtools:
+  pad R4.2, GND, F.Cu, ''zone min spoke count 2; actual 1''), and no copper near the pad could be blamed: KiCad''s
+  fill of the pad''s net within 3.0 mm of the pad was the same on input and result (0.0000 mm2 different), with ONE
+  spoke in both. KiCad 9.0.6 saves every piece of a fill as one closed point list; a hole hangs on it by a slit of
+  no width, walked out and back. On the input such a seam ran 23.6 mm from a hole to the pad, through the middle of
+  its one spoke - and KiCad''s test, which counts where that list crosses a ring round the pad, counted the seam as
+  a second spoke: 1 spoke + 1 seam = 2, no finding. A new track 17.6 mm away crossed the seam''s line; the slit of
+  the hole ends at that track''s moat now, the seam no longer reaches the pad, and KiCad counts 1. The adoption gate
+  took 1709 items of 60 nets off in three rounds looking for copper to blame near the pad and then threw the result
+  away.'
+fix: 'The gate asks the seams first (`_adopt._seam_cutters`): every seam of the INPUT''s fill that crossed the pad''s
+  ring and no longer does names the new copper of other nets whose moat lies on that seam''s line between the pad
+  and the hole it comes from - before the blame for a cut pour, without a KiCad run. automation / kicadroutingtools:
+  adopted, 248 -> 136 open, 558 items of 14 nets off instead of 1709 of 60, one round. The judge keeps counting KiCad''s
+  errors as HR-OUT-03 is written (ACCEPTANCE_NOTES N-026); a real second spoke (BUILDER-C''s `pcbx.place.mend.Spokes`,
+  N-011c) would cure such a pad for good.'
+lesson: 'A count that a tool reports can rest on how the tool STORES a shape, not on the shape: equal copper near
+  the pad said where the cause was not, and the cause lay 17.6 mm away. When a finding appears and nothing local explains
+  it, compare what the tool counts (the saved outline, point by point) before taking copper off - and ask the tool
+  net by net only as the last resort (21 checks here).'
+rules:
+- HR-OUT-03
+source:
+- 'swarm/inbox/COORDINATOR.md 2026-12-01T22:55 and T23:40 (BUILDER-B: the measurement, the two files, the cure)'
+- tmp/builder-b/cases/automation_R4_2/ (input_filled.kicad_pcb, result_filled.kicad_pcb, their drc.json), tmp/builder-b/exp_slit_points.py
+- ACCEPTANCE_NOTES.md N-026; DECISIONS.md D-175
+test:
+  owner: BUILDER-B
+  kind: fixture
+  target: pcbx.route.backends._adopt (_seam_cutters, the blame for a starved pad)
+  given: 'the two filled boards of the measured case (fixture automation_r4_2.json.gz): the seam through the spoke
+    on the input, cut by a new track 17.6 mm away'
+  expect: the gate names the copper on the seam's line (20 items of 5 nets), not the copper near the pad, and adopts
+    the rest
+  implemented_in: pcbx/tests/test_backend_adopt.py::Helpers::test_a_seam_of_the_saved_fill_through_a_pads_ring_and_the_new_copper_that_cuts_it,
+    ::Helpers::test_automation_r4_2_the_seam_kicad_counted_as_a_spoke
+  status: pass
+  note: reported green by BUILDER-B 2026-12-02 00:16 (test_backend_adopt 47 tests, bf6dc70c7c81); waits for the verification
+    of B-312 / B-314 - not re-run by the coordinator

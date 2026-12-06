@@ -1,0 +1,26 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-140
+title: A busy editor answers an API request with a refusal, not with silence - and the push ended in a traceback
+when: '2026-12-04'
+board: ''
+failure: While a tool is active or a modal box is open KiCad 9.0.6 answers 'KiCad is busy and cannot respond to API requests
+  right now'. The plugin's push took that for an error it had no word for and ended in a traceback in front of the user.
+fix: 'B-602: one plain sentence and exit code 5 (reached and answering, but refusing now; 3 = cannot be reached; 4 = a fault
+  of pcbx), nothing created, the button live again. Measured against the real KiCad at 22:56 with the plugin''s own first
+  window as the modal box.'
+lesson: 'An application has three states for a client: away, refusing now, and serving. Name each. And a consequence for
+  tests: an editor made busy through its API cannot be made free again through its API - a test never switches a tool on
+  by `run_action`.'
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (cases of the evening of 2026-12-04)
+- results/verify/B-602.md
+test:
+  owner: BUILDER-C
+  kind: unit
+  target: 'pcbx/plugin: the push while KiCad refuses'
+  given: KiCad's answer 'busy and cannot respond to API requests right now'
+  expect: one sentence, exit code 5, nothing created in the board, the button usable again
+  implemented_in: pcbx/plugin's tests of B-602; measured once against KiCad 9.0.6
+  status: partial
+  note: PASS in B-602's stamp

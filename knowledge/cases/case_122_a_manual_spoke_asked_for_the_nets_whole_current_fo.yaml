@@ -1,0 +1,33 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-122
+title: 'A manual spoke asked for the net''s whole current: four pads of a 35 A net stayed starved until the spoke took the
+  pad''s own width'
+when: '2026-12-03'
+board: ''
+failure: 'L-722 lays a manual spoke for every starved thermal relief on the accepted board. On foc_g431.route it gave the
+  spokes the NET''s width - 154.74 mm for 35 A - and C14.2, C10.2, U5.5 and U9.2 stayed starved: starved thermals 11 ->
+  4. The same routing with the spoke at the pad''s own neck of rules.json (0.95, 1.325, 0.6, 0.6 mm) ends 11 -> 0: off 40.413
+  with 4 DRC errors, on 52.413 with none, the same 122 open - +12.000 on the row. esc_rev1.route: C31.2 and C7.2 healed
+  (+0.012); U6.4 stays - rules.json asks 83.73 mm for the net''s 24.7 A and names no neck.'
+fix: 'L-734 (B-321R), KEPT 2026-12-03 13:34: a manual spoke takes the pad''s own current, else the pad''s neck of rules.json,
+  else the net''s. +12.012 summed over its rows = +0.308 on the mean of the 39 rows; no side worse.'
+lesson: 'The current through a pad is the pad''s, not the net''s: a width asked at a pad comes from what flows through that
+  pad. A rule that asks the net''s whole current at every neck forbids exactly the copper that would help.'
+rules:
+- HR-OUT-03
+source:
+- tmp/coordinator/pending_knowledge.md (added 2026-12-03 12:56)
+- IMPROVEMENTS.md L-722, L-734
+- results/loop_step_2.md
+- results/verify/B-321R.md
+test:
+  owner: BUILDER-A
+  kind: unit
+  target: pcbx/route/run.py `_spokes` / `_spoke_the_rest`
+  given: a starved pad of a high-current net whose own current and neck stand in rules.json
+  expect: the spoke is laid at the pad's own width and the pad is no longer starved; where rules.json names no neck the
+    net's width is asked as before
+  implemented_in: pcbx/tests/test_route_spokes_rest.py
+  status: partial
+  note: ran green in CHECKER-V's look on the moved tree of 2026-12-05 (the quick route suites, 157 tests OK); set to `pass`
+    at publication

@@ -1,0 +1,25 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-027
+title: Fast nets on a layer without a reference
+when: '2026-11-29'
+failure: 'Rev A: In4 has no ground plane next to it and carried SPI3_SCK (15.11 mm) and SPI2_MISO (30.10 mm).'
+fix: 'Rev B: SPI3_SCK off In4 completely (18.50 -> 35.22 mm, 2 -> 4 vias); SPI2_MISO off In4 except 6.43 mm.'
+lesson: Fast nets only on layers with a reference next to them; the cost of moving them is length and vias.
+rules:
+- HR-SI-01
+source:
+- sources/FC/H743_FC/analysis/FINDINGS.md:193
+- sources/FC/H743_FC/analysis/REV_B_LOG.md:165
+- sources/FC/H743_FC/analysis/REV_B_LOG.md:166
+test:
+  owner: CHECKER-V
+  kind: board
+  target: pcbx.checker E2 ref.fast_net_layer
+  given: boards/h743_fc_checkpoints/before_revB_2026-11-28/H743_FC.kicad_pcb (Rev A) and boards/h743_fc/H743_FC.kicad_pcb
+    (Rev B)
+  expect: 'Rev A: /SPI3_SCK 15.11 mm and /SPI2_MISO 30.10 mm on In4.Cu; Rev B: /SPI3_SCK 0.00 mm and /SPI2_MISO 6.43
+    mm on In4.Cu, each within 0.05 mm'
+  implemented_in: pcbx/checker/tests/test_checks_si.py::H743.test_case_027_fast_nets_on_in4
+  status: pass
+  note: 'K-204, re-run by the coordinator 2026-12-01: on In4.Cu Rev A SPI3_SCK 15.11 / SPI2_MISO 30.10 mm, Rev B 0.00
+    / 6.43 mm; plane set {In1, In6} (ACCEPTANCE_NOTES N-001)'

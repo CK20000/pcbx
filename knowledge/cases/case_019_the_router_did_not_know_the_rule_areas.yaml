@@ -1,0 +1,20 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-019
+title: The router did not know the rule areas
+failure: 'A 3V3_MCU track ended 0.04 mm inside the keep-out GROMMET_4: 2 items_not_allowed errors.'
+fix: Load every rule area as an obstacle on its layers.
+lesson: Keep-outs come from the board file, all of them.
+rules:
+- HR-SI-07
+source:
+- sources/FC/H743_FC/FAILURE_LOG.md:73
+- sources/FC/H743_FC/FAILURE_LOG.md:34
+test:
+  owner: COORDINATOR
+  kind: board
+  target: pcbx.board.Board.keepouts
+  given: boards/h743_fc/H743_FC.kicad_pcb
+  expect: the four GROMMET rule areas are present with their layers and their 'tracks / vias / pours not allowed'
+    flags
+  implemented_in: tests/test_board_model.py::NumbersOfTheNotes.test_case_019_rule_areas_are_in_the_model
+  status: pass

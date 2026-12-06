@@ -1,0 +1,26 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-026
+title: The escape checker must see the boxed-in pads before routing does
+board: boards/h743_fc_checkpoints/routed_61_open/H743_FC.kicad_pcb
+failure: 24 of the 61 open connections had an end boxed in with no via site (free copper 0.0 to 1.6 mm2), 7 more had
+  no reachable via site.
+fix: Reserve escape vias for every pad first; move the part while it can still move.
+lesson: Before locking a block, every pad has a via site and an escape lane.
+rules:
+- HR-METHOD-06
+source:
+- sources/FC/H743_FC/validation/ROUTING_BLOCKERS.csv
+- sources/FC/H743_FC/ROUTING_LESSONS.md:67
+test:
+  owner: BUILDER-C
+  kind: board
+  target: pcbx.escape.check(board) (phase 4), verified by the CHECKER
+  given: boards/h743_fc_checkpoints/routed_61_open/H743_FC.kicad_pcb and the 31 rows of ROUTING_BLOCKERS.csv with
+    class 'end boxed in, no via site' or 'no via site reachable'
+  expect: at least 25 of the 31 named ends are reported as having no legal via site or escape lane, each within 0.3
+    mm of the listed position
+  implemented_in: pcbx/tests/test_escape.py::TestH743Checkpoints::test_case_026_the_boxed_in_ends_of_the_stuck_board
+  status: pass
+  note: 'measured 26 of the 31 named ends (asked: 25): not reported are 4 ends that are no pads (pour pieces of /5V_BEC
+    x3, /VBAT_PAD) and C508.1 /VIDEO_IN (a legal via site 0.4 mm away). E21 kept to the letter (a via site within
+    1.6 mm); re-run by the coordinator 09:20'

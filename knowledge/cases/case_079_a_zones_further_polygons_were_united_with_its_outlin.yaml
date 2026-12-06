@@ -1,0 +1,29 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-079
+title: A zone's further polygons were united with its outline instead of cut out of it
+when: '2026-12-02'
+board: bench/boards/public_rp2040_minimal/route/RP2040_minimal.kicad_pcb
+failure: '`pcbx.board.Zone.outline` united all polygons of a zone. In KiCad a zone''s further polygons are CUT-OUTS.
+  Found by BUILDER-C (02:59): the `+3V3` zone of public_rp2040_minimal on F.Cu measured 2550.0 mm2 in the model where
+  pcbnew has 1564.307 mm2 and the fill lays no copper in either cut-out; the layer plan therefore called F.Cu a +3V3
+  plane, and the placer''s block copies saw copper where there is none. The board model had been compared with KiCad
+  for pads (6 863 pads of 22 boards) and for the board outline - never for zone outlines.'
+fix: '`pcbx/board.py` a07f88bef40e (C-704, in the tree 2026-12-02 07:40): the first polygon is the outline, every
+  further one is subtracted. Every zone of the 22 boards is compared with KiCad''s own `ZONE::Outline` area in the
+  test.'
+lesson: 'What was not compared with the tool is not verified, however plain it looks. The owner''s own FAILURE_LOG
+  has the same class of error for a keep-out with a hole (CASE-008): a shape with holes is where a geometry model
+  goes wrong first.'
+rules: []
+source:
+- 'swarm/inbox/COORDINATOR.md 2026-12-02T02:59 (BUILDER-C: the zone area on public_rp2040_minimal)'
+- DECISIONS.md D-189; tmp/coordinator/board_fix/zone_area_differences.json
+test:
+  owner: COORDINATOR
+  kind: board
+  target: pcbx.board.Zone.outline
+  given: every zone of the 22 boards (benchmark boards and esc_revB); a zone with two cut-outs in a model
+  expect: the area of the model's outline equals KiCad's ZONE::Outline area; no point of a cut-out lies in it
+  implemented_in: tests/test_board_model.py::ZoneCutOuts
+  status: pass
+  note: 2 tests; they fail on board.py 55cb6b74cdaa (the file before C-704)

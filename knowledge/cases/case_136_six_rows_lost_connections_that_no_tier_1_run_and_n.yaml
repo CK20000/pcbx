@@ -1,0 +1,32 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-136
+title: Six rows lost connections that no tier 1 run and no pair of the loop had watched
+when: '2026-12-04'
+board: ''
+failure: 'Between the full run of 2026-12-02 (K-501) and the baseline K-504 six rows lost connections; each had ONE earlier
+  sample, on an earlier tree, and every move into the tree in between had been checked ''tier 1 rows byte for byte''. A
+  pair of the two STATES under one load - the kept copy of the old state beside the kept copy of the new - showed for multichannel_mixer.route
+  (1 -> 6 open) and pw_foc_drive.place (13 -> 14) that each state repeats its own result: the loss is the tree''s, not the
+  clock''s (D-354, K-509).'
+fix: 'The nine rows the baseline named got their pairs [the state of the row''s last judged sample | the baseline state].
+  For the protocol: a move into the tree WITHOUT a switch is followed by the pair [state before | state after] on every
+  row that has a single sample, or by a full run. The first candidates of the loop when it went on were the stretches those
+  pairs named - automation.place''s circle of take-off and mend became L-742 (CASE-137).'
+lesson: '''The small rows are byte for byte'' says nothing about the rows that are not small. A row with one sample is a
+  row nobody is watching: when the tree moves under it, pair the two states.'
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (2026-12-04, the baseline K-504)
+- DECISIONS.md D-354
+- results/loop_baseline.md
+- results/loop_baseline_pairs.md
+test:
+  owner: CHECKER-B
+  kind: process
+  target: a move into the tree without a switch
+  given: the kept copy of the state before and of the state after
+  expect: every row with a single earlier sample is run on both states under one load, and a row that differs is named with
+    both boards
+  implemented_in: results/loop_baseline_pairs.md (K-509's pairs); tmp/checker-b/kept_state.py
+  status: partial
+  note: done once, for the baseline; not yet a standing step of INTERFACES 10.1

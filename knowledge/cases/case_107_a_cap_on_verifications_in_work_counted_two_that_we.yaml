@@ -1,0 +1,30 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-107
+title: A cap on verifications in work counted two that were measured to the end - releasing them would have had them measured
+  twice
+when: '2026-12-02'
+board: ''
+failure: 'The owner proposed that a checker hold at most two verifications in work and release the others. Of CHECKER-V''s
+  five, B-303 and B-315 were measured to the end and waited only for their stamp, which the rule ''no stamp on a job that
+  has not ended'' held back until K-501''s job was over. Released as the two oldest free ones they would have been measured
+  again from zero by another checker - B-303''s second look alone was two heavy jobs of 12.5 and 16 minutes - for verdicts
+  that were already written: the cost of two full verifications, gain 0.'
+fix: 'D-228: a verification that is measured to the end and waits only for the END of the job its stamp rests on is marked
+  `measured` (`verify-measured TASK ROLE "what the stamp waits for"`), stays with its checker and does not count against
+  the two; `verify-claim` refuses a third verification in work and names the two. In the tool since 14:08 that day, the
+  new protocol test shown to fail on the old file.'
+lesson: A cap on work in hand counts the work still to be done. Before a rule gives work away, ask what is left of it.
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (added 2026-12-02 14:17)
+- DECISIONS.md D-228
+test:
+  owner: COORDINATOR
+  kind: unit
+  target: '`tools/swarm.py verify-claim` / `verify-measured`'
+  given: a checker with one verification in work and two marked `measured`
+  expect: a second claim is taken, a third verification in work is refused with the two named; the measured ones stay with
+    their checker
+  implemented_in: tests/test_rules_and_knowledge.py (SwarmProtocol)
+  status: partial
+  note: the test added with D-228 stands in class SwarmProtocol; its name is written here when the case is published

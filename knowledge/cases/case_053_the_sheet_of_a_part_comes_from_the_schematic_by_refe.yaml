@@ -1,0 +1,29 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-053
+title: The sheet of a part comes from the schematic by reference, not from the footprint
+failure: 'Blocks were to be built from the sheet hierarchy with the sheet path that KiCad stores in every footprint.
+  On the owner''s H743 only 112 of the 216 footprints carry a schematic path, and none of the 20 ICs does: those footprints
+  were placed by a script, not by ''Update PCB from Schematic''. Grouped by the footprint''s path the flight controller
+  falls apart - the controller, the IMUs and the bucks have no sheet and their capacitors no anchor.'
+fix: The sheet and the drawing position of a part are read from the .kicad_sch files and matched to the footprint
+  by its reference (212 of the 216 footprints of the H743 are in the schematic; the other four are board-only). A
+  board without a schematic still gets blocks, from the netlist alone.
+lesson: 'A field that a tool fills in is absent when the board was made another way: take a fact from the document
+  that defines it (the schematic defines the hierarchy), and treat the copy on the board as a hint.'
+rules:
+- HR-METHOD-05
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-01T06:25 (BUILDER-C, B-501)
+- 'measured by the coordinator 2026-12-01 on bench/boards h743_fc (reference and unplaced input): path on 112 of 216
+  footprints, on 0 of 20 ICs'
+test:
+  owner: BUILDER-C
+  kind: board
+  target: pcbx.place.blocks (read_schematic)
+  given: the unplaced H743 input of the benchmark and its schematic (7 sheets)
+  expect: 212 footprints found in the schematic by reference; C106 on sheet /MCU/ at (266.7, 38.1); the block U101_mcu
+    has sheet /MCU/ and holds its crystal, load and supply capacitors; all 68 capacitors of the owner's CAPS table
+    are in the block of their IC; without a schematic blocks are still produced
+  implemented_in: pcbx/tests/test_blocks.py::TestH743::test_schematic_is_read, ::TestH743::test_blocks_of_the_owner,
+    ::TestH743::test_every_capacitor_of_fc_check_is_in_the_block_of_its_ic, ::TestFixture::test_without_a_schematic
+  status: pass

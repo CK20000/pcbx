@@ -1,0 +1,30 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-041
+title: Tracks through a ground pour starved the thermal reliefs
+failure: 'An external router laid tracks through the ground pour of a signal layer (public_devobordo, 2 layers, pour
+  on both sides): KiCad''s starved_thermal errors rose from 3 to 14 after 120 s of Freerouting 2.6.0, with no clearance
+  or short error. The router counts one thermal spoke as a connection to a zone; KiCad wants min_resolved_spokes (2
+  by default) and also reports spokes that end on an isolated island of the fill.'
+fix: 'The spokes of every pad are read from KiCad''s fill BEFORE the run; after the run only the nets whose new copper
+  took a spoke are stripped again (12 nets instead of 34 with a radius rule): adopted result 56.6 % routed with 0
+  new errors, against 85 % routed raw with 11 new errors.'
+lesson: 'A pad of the pour''s net needs min_resolved_spokes spokes left after the refill, and the pour piece they
+  end on must stay joined to the rest. Any router that lays tracks through a pour meets this - the own router as well:
+  spoke regions of pads are keep-outs for foreign copper.'
+rules:
+- HR-OUT-03
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-01T05:44 (BUILDER-B, B-302; measured with KiCad 9.0.6 and Freerouting 2.6.0)
+- pcbx/route/backends/_thermals.py (spoke_regions)
+- pcbx/route/backends/_adopt.py
+test:
+  owner: BUILDER-B
+  kind: board
+  target: pcbx.route.backends._adopt (adoption gate), pcbx.route.backends._thermals.spoke_regions
+  given: bench/boards public_devobordo.route, routed by an external backend through the pours
+  expect: the adopted board has no more starved_thermal errors than the filled input; the nets stripped are exactly
+    those whose new copper lies in a spoke region
+  implemented_in: pcbx/tests/test_backend_specctra.py::WithKiCad.test_spokes_read_from_the_fill_agree_with_kicads_drc
+  status: pass
+  note: 'B-302 (BUILDER-B), re-run by the coordinator 2026-12-01: the pads KiCad''s DRC calls starved are exactly
+    the pads with fewer spokes than min_resolved_spokes in spoke_regions()'

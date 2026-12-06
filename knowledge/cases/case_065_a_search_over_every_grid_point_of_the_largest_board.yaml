@@ -1,0 +1,36 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-065
+title: A search over every grid point of the largest board took eight gigabytes and the PC with it
+when: '2026-12-01'
+board: bench/boards/video_4layer/place/video.kicad_pcb
+failure: 'The block loop of the placer searched the places of an anchor on the 1 mm grid of the WHOLE board in one
+  go: on video_4layer (312 x 107 mm) 33 384 points x 4 rotations for ICs of up to 160 pads, and legality and scoring
+  make a moved copy of the part per place - 12 to 20 us and about 2 kB per pad and place. One anchor is, extrapolated,
+  about 250 s and 11 GB; the floor plan asks for 35 anchors. The row grew to 4 - 8 GB before its first block; at 15:00:01
+  the PC had 355 MB of 16.2 GB free while five chats were measuring times. The other 17 place rows are 3 to 50 times
+  smaller and had never shown it.'
+fix: 'The work of one search is bounded in pcbx/place itself: places are tested and scored in pieces of 40 000 places
+  x pads (same lists, orders and scores bit for bit); the anchor search doubles its grid step while grid points x
+  pads exceed 300 000 and then searches the asked 1 mm grid round the best places of that pass; the last resort and
+  the finer fallback grids have a bound too. video_4layer: U11 8.0 s and 224 MB, the row 1267 s and 853 MB. Rule of
+  work D-148: memory counts as load - 3 GB per process, and what grows with the board area is tried on the largest
+  board under a guard before it goes into a run of several rows; the benchmark runner records the memory of every
+  row and ends a row above 3 GB when the PC runs out (K-216).'
+lesson: Whatever grows with board area x part size needs a bound in the engine and one run on the largest board BEFORE
+  the table over all rows - the time limit does not protect the memory. The family of CASE-014 (grid searches over
+  placement candidates that timed out), one size up.
+rules: []
+source:
+- 'swarm/inbox/COORDINATOR.md 2026-12-01T15:03 and T17:00 (BUILDER-C, B-504: the failure, cause, numbers and fix)'
+- DECISIONS.md D-148, D-150, D-160
+test:
+  owner: BUILDER-C
+  kind: board
+  target: pcbx.place.candidates.anchor_places / at, pcbx.place.loop (the floor plan)
+  given: 'video_4layer.place: the anchor search for its largest IC, in a process of its own'
+  expect: the search ends within its bound of time and memory (measured 8.0 s, 224 MB) and returns places; the last
+    resort is bounded
+  implemented_in: pcbx/tests/test_place_loop.py::TestBounds::test_video_4layer_the_search_that_took_eight_gigabytes,
+    ::TestBounds::test_the_last_resort_is_bounded
+  status: pass
+  note: 'TestBounds re-run by the coordinator 2026-12-01 17:05: 3 tests OK (46 s)'

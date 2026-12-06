@@ -1,0 +1,29 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-133
+title: A scan for folders to delete tested the last folder of a path for a link and not the way to it
+when: '2026-12-04'
+board: ''
+failure: 'The coordinator scanned the chats'' engine copies for sub-folders that are the tree''s own bytes (pcbx/ext, bench/boards).
+  Eight of its ''duplicates'' in one builder''s copies were the TREE''s own bench/boards, seen through a junction (`<copy>/bench`
+  -> the live tree): the scan had asked whether the last folder of the path is a link, not whether a link lies on the way
+  to it. tools/cleanup.py refused all eight (''a link lies on the way to it'') - the guard of the tool held where the list
+  was wrong (D-348).'
+fix: Whoever lists paths for deletion asks the tool's own guard (`refuse_reason`) for every path before it is written anywhere;
+  a list is checked by `check_cleanup_list` against the guard, the plan's protected folders and the index of paths that
+  reports name. A duplicate is taken only by a manifest that hashed both sides.
+lesson: A path is a chain; every link of it can lead elsewhere. A deletion guard belongs in the tool that deletes, and whoever
+  prepares a deletion uses that guard and no reading of its own.
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (2026-12-04 03:04)
+- DECISIONS.md D-348
+- docs/CLEANUP_PLAN.md
+test:
+  owner: COORDINATOR
+  kind: unit
+  target: tools/cleanup.py `refuse_reason`
+  given: a path inside a folder that is reached through a junction
+  expect: 'the path is refused: a link lies on the way to it'
+  implemented_in: tools/cleanup.py's own tests
+  status: partial
+  note: the guard held on the real case; the name of its test is written here at publication

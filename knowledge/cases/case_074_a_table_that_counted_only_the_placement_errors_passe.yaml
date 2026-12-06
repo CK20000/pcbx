@@ -1,0 +1,36 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-074
+title: A table that counted only the placement errors passed six placements the gate refuses for silkscreen
+when: '2026-12-01'
+board: bench/boards/esc_rev1/place/foc_g431_rev1.kicad_pcb
+failure: 'The table of B-504 counted KiCad''s placement errors (courtyards, clearances) after the loop''s placement
+  and showed none above the input. Six rows had SILKSCREEN errors above their input at the same time (complex_hierarchy,
+  ecc83, esc_rev1, pic_programmer, public_rp2040_minimal, video_4layer) - where the project counts them as errors
+  the gate counts every type (HR-OUT-03, N-027) and would have refused every one. On the first placement of esc_rev1
+  that the judge refused, KiCad had 7 such findings: the outline of Q10 0.08 mm from the edge, a polygon of U8 on
+  a pad of R15, the outlines of C15 and L2 0.075 mm apart. Nine findings of the first rp2040 run named a text of the
+  BOARD (''GP23'', ''Outer Row GND'', ''USB_BOOT'') - nothing of a part can be hidden for those.'
+fix: 'Silkscreen is part of the placement model where the project counts it as an error (legal kind ''silk''): the
+  drawn silkscreen of a part against that of another part (the project''s min_silk_clearance), against pad openings
+  of other parts, against the board edge, and the pad openings and drawings of a part against the letters of the board''s
+  own texts. Measured both ways: on the designers'' layouts of the six rows (421 movable parts) the model refuses
+  0 and KiCad names 0; on the refused esc_rev1 placement the model refuses exactly the 5 parts of KiCad''s 7 findings,
+  with the same 0.075 mm. A project that counts these as warnings (12 of the 18 rows) keeps the model it had. Texts
+  of parts that KiCad still finds are hidden, one deviations row each.'
+lesson: A table that proves 'nothing got worse' must count exactly what the gate counts - every violation type, per
+  type. A check written from the list of types one expects is blind to the types one did not think of.
+rules:
+- HR-OUT-03
+source:
+- 'swarm/inbox/COORDINATOR.md 2026-12-02T00:43 (BUILDER-C: the B-502 report, written 00:17) - findings 2, 3 and 7'
+- DECISIONS.md D-180; ACCEPTANCE_NOTES.md N-027
+test:
+  owner: BUILDER-C
+  kind: board
+  target: pcbx.place.legal (kind 'silk'), pcbx.place.silk
+  given: the designers' layouts of the six rows whose projects count silkscreen findings as errors
+  expect: the model refuses no human position and KiCad names no movable part in a silk finding without a text
+  implemented_in: pcbx/tests/test_placer.py::TestSilkscreenAgainstKiCad::test_no_human_position_is_refused_and_kicad_names_none
+  status: pass
+  note: full mode only (about 19 min with the other three); reported green by BUILDER-C 2026-12-02 00:17; TestSilkscreenBetweenParts
+    holds the unit cases; not re-run by the coordinator yet

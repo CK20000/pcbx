@@ -1,0 +1,22 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-020
+title: The long lines were laid last and found no room
+failure: 'Block 9 could not reach 0 open: after two passes the F / L3 / B layers were saturated; the long video lines
+  and the EXT_5V link had taken the room the others needed, and later the reverse.'
+fix: Test the long lines for the room they take before the block; check per-pad escapes of later blocks at the end
+  of every earlier block.
+lesson: Reserve bus corridors before the blocks along them are placed.
+rules:
+- HR-METHOD-04
+- HR-METHOD-06
+source:
+- sources/FC/H743_FC/FAILURE_LOG.md:75
+- sources/FC/H743_FC/report/H743_FC_Design_Report.html section 7.5
+test:
+  owner: BUILDER-C
+  kind: process
+  target: pcbx.place run log
+  given: pcbx all on a board with at least one bus group
+  expect: the log shows corridors reserved (with layer and width) before the first non-MCU block is placed
+  implemented_in: ''
+  status: todo

@@ -1,0 +1,18 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-006
+title: A dense fan-out failed on pin order, not on space
+failure: 'The first SPI4 plans failed although there was room: the pin order at the two ends was reversed.'
+fix: Write the pin order at both ends down before drawing; where reversed, one net changes layer.
+lesson: Topological check per fan-out before any geometric search.
+rules: []
+source:
+- sources/FC/H743_FC/ROUTING_LESSONS.md:25
+- sources/FC/H743_FC/ROUTING_LESSONS.md:69
+test:
+  owner: BUILDER-A
+  kind: unit
+  target: pcbx.route.topology.order_conflicts(ends_a, ends_b)
+  given: four nets with reversed order at the two ends, and the same four in equal order
+  expect: 'reversed: the crossing pairs are returned (6 pairs); equal order: none'
+  implemented_in: pcbx/tests/test_route_critical.py::FanOutOrder::test_case_006_reversed_order_gives_the_crossing_pairs
+  status: pass

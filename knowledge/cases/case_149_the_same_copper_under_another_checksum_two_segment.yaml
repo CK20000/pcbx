@@ -1,0 +1,33 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-149
+title: 'The same copper under another checksum: two segments carried each other''s uuid, and a strict reading would have
+  called it another board'
+when: '2026-12-05'
+board: ''
+failure: 'The loop''s method called a row ''repeated'' when its OFF side publishes the kept state''s board again - by sha256,
+  then by ''each item''s text equal character for character''. CHECKER-B measured esc_rev1.route OFF against the baseline''s
+  board: 560 items a file, 558 byte for byte, TWO SEGMENTS THAT CARRY EACH OTHER''S UUID, the order of the items another.
+  The cause, found by the builder: the manual spokes are laid in the order of KiCad''s report, which is not fixed from run
+  to run; four rows of the baseline lay such spokes.'
+fix: 'D-384, before any pair was read: a row has repeated its board when the instrument (tmp/checker-b/board_items.py) says
+  ''the same bytes'', ''the same items in another order'' or ''the same items but for their uuids'' (every item equal once
+  its uuid is blanked, the two files holding the same uuids over all); anything else is another board and a second sample
+  decides. The order itself is repaired as plain code AFTER the step (B-342, and B-345 for the placement), not with the
+  judged batch.'
+lesson: '''The same result'' needs a definition that follows what the result IS - here copper, not a file. Decide before
+  the numbers which differences are the same board, and remove the cause of the harmless ones when no measurement rests
+  on the file.'
+rules: []
+source:
+- DECISIONS.md D-378, D-383, D-384
+- tmp/checker-b/board_items.py
+- swarm/TASKS.json B-342, B-345
+test:
+  owner: CHECKER-B
+  kind: unit
+  target: tmp/checker-b/board_items.py
+  given: two board files with the same items in another order; with two items under each other's uuid; with one item moved
+  expect: the first two answers, and 'another board' for the third - each with an exit code of its own
+  implemented_in: tmp/checker-b/board_items_try/checked.txt (six made cases and three real pairs; nine of nine)
+  status: partial
+  note: the checker's instrument with its own cases; not a module of the tree

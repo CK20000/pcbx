@@ -1,0 +1,21 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-003
+title: A per-point via check re-rasterised six layers inside the search loop
+when: '2026-11-25'
+failure: 'Python timeout (120 s): the all-layer via clearance was recomputed for every candidate point.'
+fix: Compute the all-layer clearance field once and index it.
+lesson: Fields are computed once per board state and indexed; a search never rebuilds a raster per point.
+rules: []
+source:
+- sources/FC/H743_FC/ROUTING_LESSONS.md:22
+- sources/FC/H743_FC/FAILURE_LOG.md:47
+test:
+  owner: BUILDER-A
+  kind: perf
+  target: pcbx.route.grid.ViaField
+  given: boards/h743_fc_checkpoints/pre_routing/H743_FC.kicad_pcb, 0.05 mm grid, all copper layers
+  expect: field built in under 30 s; 100 000 point queries in under 1 s
+  implemented_in: pcbx/tests/test_route_core.py::test_case_003_fields_are_built_once_and_indexed
+  status: pass
+  note: 'B-301 (BUILDER-A), re-run by the coordinator 2026-12-01 without --quick (11 tests): H743 8 layers at 0.05
+    mm built in 3.8 s; 100 000 via questions in 5 ms'

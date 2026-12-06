@@ -1,0 +1,34 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-131
+title: 'A long command waited for inside one call: an unpolled session ended with its job, and a call past its limit took
+  a whole Python session with it'
+when: '2026-12-03'
+board: ''
+failure: '(1) 2026-12-03 23:26: the host ends an exec session that is not polled for 30 minutes WITH the processes started
+  in it - a job of 3000 MB stood silent after 31 minutes, its END line never came. No memory rule was involved. (2) 2026-12-05
+  04:27 - 05:07: the same chat''s chain of jobs was not polled for forty minutes and its session expired again - the same
+  fact of its own STATE forgotten a second time, which was the sign for its refresh. (3) 2026-12-05 05:06: the coordinator
+  ran a test inside a Python call without setting the call''s time limit; the test took longer than the default 120 s, the
+  call could not be interrupted, the interpreter was restarted and every helper, list and mark of the session was gone (rebuilt
+  in two minutes from the helper files; the lists the STATE block was made of were lost).'
+fix: 'A command that may run longer than a minute is started DETACHED and hidden (`subprocess.Popen` with `CREATE_NO_WINDOW`,
+  its output to a log file) and polled; every call that waits sets its own time limit above the wait; a chain of jobs is
+  polled every few minutes. Session state that matters lives in a file: the coordinator''s STATE block is edited as text
+  since (`put_newest_section`), its helpers are files (tools/coordinator_*.py) executed again after a loss.'
+lesson: Whatever waits inside one call dies with that call - and takes what the call's host holds with it. Start long work
+  detached, poll it, and keep nothing in memory that cannot be rebuilt from a file.
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (2026-12-03 23:26)
+- STATE.md (the NOW block of 2026-12-05)
+- tmp/coordinator/refresh_ledger.json (CHECKER-V2, asked 05:13)
+- swarm/START_COORDINATOR.md section 2
+test:
+  owner: COORDINATOR
+  kind: process
+  target: the START files' rule on long commands
+  given: a test module that runs three minutes
+  expect: it is started in the background with a log and polled; the call that starts it returns in seconds
+  implemented_in: swarm/START_COORDINATOR.md (the rule); run_tests.py (a module a hidden process, C-710)
+  status: partial
+  note: run_tests.py runs every module as a hidden process of its own with a limit; its own six tests are green in the tree

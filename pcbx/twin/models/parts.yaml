@@ -1,0 +1,1264 @@
+# =============================================================================
+#  Part library for the board-agnostic digital twin
+# =============================================================================
+#  This file is DATA. Nothing in the Python code knows a reference designator
+#  or a part number; everything the twin knows about components is here.
+#
+#  How a component gets its class (see twinlib/classify.py):
+#    1. board_profile.yaml  `overrides:`            (your word is final)
+#    2. `parts:`   - a specific part number matched on Value / MPN field /
+#                    symbol name                    (score 20)
+#    3. `classes:` - generic recognition from the KiCad data: symbol library
+#                    id, Sim.Device field, footprint, keywords/description,
+#                    pin names, pin electrical types, pin count, value syntax.
+#                    Every rule has a score; the best scoring class wins.
+#    4. nothing matched -> class `unknown`: safe fallback (open circuit unless
+#       stated otherwise) and a line in the unmodelled-parts report.
+#
+#  Glob patterns (`*`, `?`) are case-insensitive. `re:` prefixes a regex.
+#
+#  Every number below is a typical datasheet value or the value the original
+#  twin used; the `note`/`source` text says which. The report prints the
+#  source next to every library number it uses, so nothing is anonymous.
+# =============================================================================
+schema: 1
+
+# -----------------------------------------------------------------------------
+# SPICE model cards and sub-circuits that parts can reference by name
+# -----------------------------------------------------------------------------
+spice_models:
+  LEDMOD:
+    card: ".model LEDMOD D(Is=1e-14 N=2.0 Rs=5 Cj=0 Tt=0)"
+    note: "generic indicator LED, Vf ~1.4 V @ 5 mA (model of the original twin)"
+  # LED models by colour: forward voltage at 5 mA is the typical value for the material
+  # (red AlInGaP 1.8 V, yellow 2.0 V, green GaP 2.1 V, blue / white InGaN 3.0 V), N and Rs as LEDMOD.
+  # Replace by the datasheet curve of the real LED for accurate currents.
+  LED_GENERIC:
+    card: ".model LED_GENERIC D(Is=6.1e-18 N=2.0 Rs=5 Cj=0 Tt=0)"
+    note: "indicator LED of unknown colour: modelled like a red LED, Vf ~1.8 V @ 5 mA"
+  LED_RED:
+    card: ".model LED_RED D(Is=6.1e-18 N=2.0 Rs=5 Cj=0 Tt=0)"
+    note: "red / orange / amber LED, Vf ~1.8 V @ 5 mA"
+  LED_YELLOW:
+    card: ".model LED_YELLOW D(Is=1.3e-19 N=2.0 Rs=5 Cj=0 Tt=0)"
+    note: "yellow LED, Vf ~2.0 V @ 5 mA"
+  LED_GREEN:
+    card: ".model LED_GREEN D(Is=1.85e-20 N=2.0 Rs=5 Cj=0 Tt=0)"
+    note: "green LED (GaP), Vf ~2.1 V @ 5 mA; InGaN 'pure green' parts sit near 3 V"
+  LED_BLUE:
+    card: ".model LED_BLUE D(Is=1.1e-19 N=3.0 Rs=5 Cj=0 Tt=0)"
+    note: "blue / white / UV LED (InGaN), Vf ~3.0 V @ 5 mA"
+  LED_IR:
+    card: ".model LED_IR D(Is=1e-14 N=2.0 Rs=2 Cj=0 Tt=0)"
+    note: "infrared LED, Vf ~1.4 V @ 5 mA"
+  DIODEMOD:
+    card: ".model DIODEMOD D(Is=1e-14 N=1.05 Rs=0.5 Cj=0 Tt=0)"
+    note: "generic silicon junction diode (model of the original twin)"
+  D_SCHOTTKY:
+    card: ".model D_SCHOTTKY D(Is=1e-5 N=1.03 Rs=0.04 Cjo=1e-10 Tt=0)"
+    note: "1 A Schottky, Vf ~0.24 V @ 50 mA, ~0.42 V @ 500 mA (SS14 fit used by the original USB power sweep)"
+  D_SCHOTTKY_SMALL:
+    card: ".model D_SCHOTTKY_SMALL D(Is=1e-7 N=1.0 Rs=0.8 Cjo=1e-11 Tt=0)"
+    note: "small-signal Schottky (BAT54 class), Vf ~0.3 V @ 1 mA"
+  D_1N4148:
+    card: ".model D_1N4148 D(Is=2.52n Rs=0.568 N=1.752 Cjo=4p M=0.4 Tt=20n Bv=75 Ibv=5u)"
+    note: "1N4148 small-signal diode, widely published standard card"
+  D_1N400X:
+    card: ".model D_1N400X D(Is=7.03n Rs=0.034 N=1.81 Cjo=10p M=0.5 Tt=100n Bv=1000 Ibv=50n)"
+    note: "1N4001..1N4007 rectifier family, widely published standard card"
+  D_ZENER:
+    card: ".model D_ZENER D(Is=1e-14 N=1.05 Rs=5 Bv={BV} Ibv=5m)"
+    note: "generic zener; BV is taken from the part value (e.g. BZX84C5V1 -> 5.1 V)"
+    params: [BV]
+  QNPN_GEN:
+    card: ".model QNPN_GEN NPN(Is=1e-14 Bf=200 Vaf=100 Rb=10 Rc=0.5)"
+    note: "generic small-signal NPN, hFE 200"
+  QPNP_GEN:
+    card: ".model QPNP_GEN PNP(Is=1e-14 Bf=200 Vaf=100 Rb=10 Rc=0.5)"
+    note: "generic small-signal PNP, hFE 200"
+  MN_GEN:
+    card: ".model MN_GEN NMOS(Level=1 Vto=1.5 Kp=1.0 Lambda=0.01)"
+    note: "generic logic-level N-MOSFET, Vth 1.5 V, Rds(on) ~0.3 ohm @ Vgs 4.5 V"
+  MP_GEN:
+    card: ".model MP_GEN PMOS(Level=1 Vto=-1.5 Kp=1.0 Lambda=0.01)"
+    note: "generic logic-level P-MOSFET, Vth -1.5 V"
+  PC817:
+    file: optocoupler.lib
+    subckt: PC817
+    nodes: [anode, cathode, collector, emitter]
+    note: "behavioural phototransistor coupler of the original twin (LED diode + switched 100 ohm output)"
+  6N137:
+    file: optocoupler.lib
+    subckt: 6N137
+    nodes: [anode, cathode, vo, gnd]
+    note: "behavioural logic-output coupler of the original twin"
+  OPAMP_MACRO:
+    file: opamp_macro.lib
+    subckt: OPAMP_MACRO
+    nodes: [in+, in-, v+, v-, out]
+    params: [AOL, GBW, VOS, ROUT, VOH, VOL, IQ]
+    note: "single-pole macro-model with supply-rail limited output swing and supply current"
+  TL072_TI:
+    file: TL072.301
+    subckt: TL072
+    nodes: [in+, in-, v+, v-, out]
+    note: "Texas Instruments TL072 Boyle macro-model as shipped with ngspice (examples/probe/TL072.301)"
+
+# -----------------------------------------------------------------------------
+# Thermal resistance by package, used when a part has no theta of its own.
+# theta_ja: junction to ambient, still air.  theta_jb: junction to board.
+# -----------------------------------------------------------------------------
+packages:
+  - {footprint: "*LQFP-144*", theta_ja: 40, theta_jb: 30}
+  - {footprint: "*LQFP-100*", theta_ja: 40, theta_jb: 30}
+  - {footprint: "*LQFP-64*",  theta_ja: 45, theta_jb: 32}
+  - {footprint: "*LQFP-48*",  theta_ja: 55, theta_jb: 35}
+  - {footprint: "*LQFP-32*",  theta_ja: 60, theta_jb: 38}
+  - {footprint: "*TQFP-*",    theta_ja: 55, theta_jb: 35}
+  - {footprint: "*QFN-56*",   theta_ja: 30, theta_jb: 15}
+  - {footprint: "*QFN-48*",   theta_ja: 32, theta_jb: 16}
+  - {footprint: "*QFN-32*",   theta_ja: 38, theta_jb: 18}
+  - {footprint: "*QFN-*",     theta_ja: 45, theta_jb: 20}
+  - {footprint: "*DFN-*",     theta_ja: 60, theta_jb: 25}
+  - {footprint: "*SOT-223*",  theta_ja: 65, theta_jb: 40}
+  - {footprint: "*TO-252*",   theta_ja: 50, theta_jb: 25}
+  - {footprint: "*TO-263*",   theta_ja: 40, theta_jb: 20}
+  - {footprint: "*TO-220*",   theta_ja: 60, theta_jb: 30}
+  - {footprint: "*SOT-89*",   theta_ja: 110, theta_jb: 60}
+  - {footprint: "*SOT-23-5*", theta_ja: 200, theta_jb: 120}
+  - {footprint: "*SOT-23-6*", theta_ja: 190, theta_jb: 110}
+  - {footprint: "*SOT-23*",   theta_ja: 250, theta_jb: 180}
+  - {footprint: "*SOT-363*",  theta_ja: 300, theta_jb: 200}
+  - {footprint: "*SC-70*",    theta_ja: 330, theta_jb: 220}
+  - {footprint: "*SOIC-8*",   theta_ja: 130, theta_jb: 80}
+  - {footprint: "*SOP-8*",    theta_ja: 130, theta_jb: 80}
+  - {footprint: "*SOIC-14*",  theta_ja: 100, theta_jb: 65}
+  - {footprint: "*SOIC-16*",  theta_ja: 90,  theta_jb: 60}
+  - {footprint: "*TSSOP-*",   theta_ja: 120, theta_jb: 70}
+  - {footprint: "*MSOP-*",    theta_ja: 180, theta_jb: 100}
+  - {footprint: "*DIP-*",     theta_ja: 100, theta_jb: 60}
+  - {footprint: "*D_SMA*",    theta_ja: 200, theta_jb: 150}
+  - {footprint: "*D_SMB*",    theta_ja: 150, theta_jb: 100}
+  - {footprint: "*D_SMC*",    theta_ja: 100, theta_jb: 60}
+  - {footprint: "*D_SOD-123*", theta_ja: 300, theta_jb: 200}
+  - {footprint: "*D_SOD-323*", theta_ja: 400, theta_jb: 250}
+
+# power rating of chip resistors by size code (W), for the over-stress check
+resistor_ratings_w:
+  "0201": 0.05
+  "0402": 0.0625
+  "0603": 0.1
+  "0805": 0.125
+  "1206": 0.25
+  "1210": 0.5
+  "2010": 0.75
+  "2512": 1.0
+
+# -----------------------------------------------------------------------------
+# CLASSES - generic recognition rules, pin roles, SPICE behaviour, defaults
+# -----------------------------------------------------------------------------
+#  detect:   list of {when: {...tests...}, score: N}
+#    tests:  lib_id / footprint / value / description   glob or re:
+#            sim_device       Sim.Device field (R, C, L, D, LED, NPN, PNP, NMOS, PMOS ...)
+#            keywords         all listed words appear in ki_keywords + description + tags
+#            keywords_any     at least one of the words appears
+#            pin_names        all listed names exist     (names are upper-cased, ~{X} -> X)
+#            pin_names_any    at least one exists
+#            pin_name_count   {regex: ..., min: n}       at least n pins match
+#            pin_types_any    at least one pin has one of these electrical types
+#            pins / pins_min / pins_max                  number of distinct pads
+#            value_is         resistance | capacitance | inductance   (value parses)
+#            ref              reference prefix glob - weak hint only, never above score 3
+#  roles:    how pins get an electrical role: by pin name first, then by pad number
+#  spice:    behaviour in the generated netlist (see twinlib/spice_compile.py)
+#  simulated: full | simplified | none | n/a      -> drives the unmodelled-parts report
+# -----------------------------------------------------------------------------
+classes:
+
+  resistor:
+    detect:
+      - {when: {lib_id: "Device:R"}, score: 10}
+      - {when: {lib_id: "Device:R_Small*"}, score: 10}
+      - {when: {lib_id: "Device:R_US*"}, score: 10}
+      - {when: {sim_device: "R"}, score: 10}
+      - {when: {symbol: "re:^R(_Small|_US|_Small_US|ES|ESISTOR)?$", pins: 2}, score: 9}
+      - {when: {footprint: "Resistor_*:*", pins: 2, value_is: resistance}, score: 8}
+      - {when: {value: "re:^\\d+([.,]\\d+)?\\s*([kKM]?(Ω|ohm|Ohm)|[kKMR]\\d*)$", pins: 2}, score: 4}
+      - {when: {keywords: [resistor], pins: 2, value_is: resistance}, score: 7}
+      - {when: {footprint: "*:R_*", pins: 2, value_is: resistance}, score: 6}
+      - {when: {keywords: [resistor], pins: 2}, score: 5}          # value unreadable: reported, left open
+      - {when: {ref: "R*", pins: 2, value_is: resistance}, score: 3}
+    spice: {element: R}
+    simulated: full
+    theta_ja: 300
+    theta_jb: 150
+
+  capacitor:
+    detect:
+      - {when: {lib_id: "Device:C"}, score: 10}
+      - {when: {lib_id: "Device:C_*"}, score: 10}
+      - {when: {lib_id: "Device:CP*"}, score: 10}
+      - {when: {sim_device: "C"}, score: 10}
+      - {when: {symbol: "re:^(C|CP|C_Small|CP_Small|C_Polarized\\w*|CP1|CAP\\w*|CTRIM|C_Trim\\w*|C_Variable\\w*)$", pins: 2}, score: 9}
+      - {when: {footprint: "Capacitor_*:*", pins: 2}, score: 8}
+      - {when: {value: "re:^\\d+([.,]\\d+)?\\s*[pnuµμ]F(\\b|$)", pins: 2}, score: 6}
+      - {when: {keywords: [capacitor], pins: 2}, score: 7}
+      - {when: {footprint: "*:C_*", pins: 2, value_is: capacitance}, score: 6}
+      - {when: {footprint: "*:CP_*", pins: 2, value_is: capacitance}, score: 6}
+      - {when: {ref: "C*", pins: 2, value_is: capacitance}, score: 3}
+    spice: {element: C}
+    simulated: full
+    theta_ja: 300
+    theta_jb: 150
+
+  inductor:
+    detect:
+      - {when: {lib_id: "Device:L"}, score: 10}
+      - {when: {lib_id: "Device:L_*"}, score: 10}
+      - {when: {sim_device: "L"}, score: 10}
+      - {when: {symbol: "re:^(L|L_Small|L_Core\\w*|L_Iron\\w*|INDUCTOR\\w*)$", pins: 2}, score: 9}
+      - {when: {footprint: "Inductor_*:*", pins: 2}, score: 8}
+      - {when: {value: "re:^\\d+([.,]\\d+)?\\s*[pnuµμm]H(\\b|$)", pins: 2}, score: 6}
+      - {when: {keywords: [inductor], pins: 2, value_is: inductance}, score: 7}
+      - {when: {ref: "L*", pins: 2, value_is: inductance}, score: 3}
+    spice: {element: L}
+    simulated: full
+    theta_ja: 100
+    theta_jb: 150
+
+  ferrite_bead:
+    detect:
+      - {when: {lib_id: "Device:FerriteBead*"}, score: 12}
+      - {when: {lib_id: "Device:L_Ferrite*"}, score: 12}
+      - {when: {keywords: [ferrite, bead], pins: 2}, score: 9}
+      - {when: {value: "*ferrite*", pins: 2}, score: 8}
+      - {when: {value: "re:^(BLM|MMZ|BK|MPZ)\\d", pins: 2}, score: 8}
+      - {when: {ref: "FB*", pins: 2}, score: 3}
+    spice: {element: R, ohms_param: r_dc}
+    params: {r_dc: 0.05}
+    note: "DC resistance 50 mohm typical for a 0805 bead (value of the original twin)"
+    simulated: simplified
+    theta_ja: 200
+    theta_jb: 150
+
+  fuse:
+    detect:
+      - {when: {lib_id: "Device:Fuse*"}, score: 12}
+      - {when: {lib_id: "Device:Polyfuse*"}, score: 12}
+      - {when: {keywords_any: [fuse, polyfuse, PTC], pins: 2, footprint: "Fuse*:*"}, score: 10}
+      - {when: {footprint: "Fuse*:*", pins: 2}, score: 7}
+    spice: {element: R, ohms_param: r_dc}
+    params: {r_dc: 0.1}
+    note: "pass-through, 0.1 ohm typical cold resistance; trip behaviour is not simulated"
+    simulated: simplified
+    theta_ja: 200
+
+  thermistor:
+    detect:
+      - {when: {lib_id: "Device:Thermistor*"}, score: 12}
+      - {when: {keywords_any: [thermistor, NTC], pins: 2}, score: 8}
+    spice: {element: R}
+    note: "simulated as a fixed resistor at its nominal (25 C) value"
+    simulated: simplified
+    theta_ja: 300
+
+  varistor:
+    detect:
+      - {when: {lib_id: "Device:Varistor*"}, score: 12}
+      - {when: {keywords_any: [varistor, MOV], pins: 2}, score: 8}
+    spice: {element: none}
+    note: "open circuit below its clamping voltage"
+    simulated: none
+    fallback: open
+
+  potentiometer:
+    detect:
+      - {when: {lib_id: "Device:R_Potentiometer*"}, score: 13}
+      - {when: {lib_id: "Device:R_POT*"}, score: 13}
+      - {when: {keywords_any: [potentiometer, trimmer, potentiometre, trimpot, potmeter], pins_min: 3, pins_max: 5}, score: 9}
+      - {when: {lib_id: "re::(R_)?POT(\\b|_|$)", pins_min: 3, pins_max: 5}, score: 9}
+    roles:
+      end_a: {names: ["1"]}
+      wiper: {names: ["2"]}
+      end_b: {names: ["3"]}
+    spice: {element: potentiometer}
+    params: {wiper: 0.5}
+    note: "two resistors, wiper at 50 % unless the profile says otherwise"
+    simulated: simplified
+    theta_ja: 150
+
+  crystal:
+    detect:
+      - {when: {lib_id: "Device:Crystal*"}, score: 12}
+      - {when: {lib_id: "Device:Resonator*"}, score: 12}
+      - {when: {footprint: "Crystal:*"}, score: 9}
+      - {when: {symbol: "re:(?i)(crystal|xtal|quartz|resonator)", pins_min: 2, pins_max: 4}, score: 10}
+      - {when: {keywords_any: [crystal, quartz, resonator], pins_min: 2, pins_max: 4}, score: 8}
+      - {when: {value: "re:^\\d+([.,]\\d+)?\\s*[kM]Hz", pins_min: 2, pins_max: 4}, score: 7}
+    spice: {element: none}
+    params: {i_typ_class_a: 0, i_typ_class_source: "a quartz crystal or resonator draws no supply current; its case pads carry none"}
+    note: "open circuit at DC; oscillation is not simulated (hse analysis covers the oscillator margin)"
+    simulated: none
+    fallback: open
+    theta_ja: 100
+    theta_jb: 80
+
+  oscillator:
+    detect:
+      - {when: {lib_id: "Oscillator:*"}, score: 12}
+      # an oscillator module has a supply pin; a bare crystal has none
+      - {when: {keywords_any: [oscillator, XO, TCXO, VCXO, OCXO], pin_types_any: [power_in], pins_min: 3, pins_max: 8}, score: 11}
+      - {when: {value: "re:^\\d+([.,]\\d+)?\\s*[kM]Hz", pin_types_any: [power_in], pins_min: 3, pins_max: 8}, score: 11}
+    spice: {element: load}
+    params: {i_typ_class_a: 0.03, i_typ_class_source: "ASSUMED 0.03 A: a clock oscillator module at 3.3 V"}
+    simulated: simplified
+    theta_ja: 150
+
+  led:
+    detect:
+      - {when: {lib_id: "Device:LED"}, score: 12}
+      - {when: {lib_id: "Device:LED_*"}, score: 12}
+      - {when: {lib_id: "LED:*"}, score: 11}
+      - {when: {symbol: "re:^LED(_Small|_\\w+)?$", pins: 2}, score: 10}
+      - {when: {sim_device: "LED"}, score: 12}
+      - {when: {footprint: "LED_*:*", pins: 2}, score: 9}
+      - {when: {keywords: [LED], pins: 2}, score: 8}
+      - {when: {description: "re:(?i)light.emitting", pins: 2}, score: 8}
+      - {when: {ref: "D*", value: "*LED*", pins: 2}, score: 3}
+    subclass:                     # colour from the value / symbol name / keywords; decides the model
+      - {name: red,    when: {value: "re:(?i)(^|[^a-z])(red|rot|rouge|orange|amber)([^a-z]|$)"}, model: LED_RED}
+      - {name: yellow, when: {value: "re:(?i)(^|[^a-z])(yellow|gelb|jaune)([^a-z]|$)"}, model: LED_YELLOW}
+      - {name: green,  when: {value: "re:(?i)(^|[^a-z])(green|gruen|grün|vert)([^a-z]|$)"}, model: LED_GREEN}
+      - {name: blue,   when: {value: "re:(?i)(^|[^a-z])(blue|blau|bleu|white|weiss|blanc|uv)([^a-z]|$)"}, model: LED_BLUE}
+      - {name: ir,     when: {value: "re:(?i)(^|[^a-z])(ir|infrared)([^a-z]|$)"}, model: LED_IR}
+      - {name: red,    when: {keywords_any: [red, orange, amber]}, model: LED_RED}
+      - {name: yellow, when: {keywords_any: [yellow]}, model: LED_YELLOW}
+      - {name: green,  when: {keywords_any: [green]}, model: LED_GREEN}
+      - {name: blue,   when: {keywords_any: [blue, white]}, model: LED_BLUE}
+      - {name: ir,     when: {keywords_any: [infrared, IR]}, model: LED_IR}
+    roles:
+      anode:   {names: [A, ANODE, "+"], pad: "2"}
+      cathode: {names: [K, C, CATHODE, "-"], pad: "1"}
+    spice: {element: D, model: LED_GENERIC}
+    params: {if_max_a: 0.02, vf_typ: 2.0, i_typ_class_a: 0.06,
+             i_typ_class_source: "ASSUMED 0.06 A: an LED draws its own forward current, never its net's - three dies at the if_max_a of the class (an RGB or addressable LED at full white; a single indicator LED a third of it)"}
+    simulated: full
+    theta_ja: 300
+    theta_jb: 150
+
+  diode:
+    detect:
+      - {when: {lib_id: "Device:D"}, score: 10}
+      - {when: {lib_id: "Device:D_*"}, score: 10}
+      - {when: {lib_id: "Diode:*", pins: 2}, score: 10}
+      - {when: {sim_device: "D"}, score: 10}
+      - {when: {symbol: "re:^(D|D_Small|DIODE\\w*|D_Schottky\\w*|D_Zener\\w*|D_TVS\\w*|ZENER\\w*|SCHOTTKY\\w*)$", pins: 2}, score: 9}
+      - {when: {footprint: "Diode_*:*", pins: 2}, score: 8}
+      - {when: {keywords: [diode], pins: 2}, score: 7}
+      - {when: {pin_names: [A, K], pins: 2}, score: 6}
+      - {when: {ref: "D*", pins: 2}, score: 3}
+    subclass:                     # first match wins; decides the default model
+      - {name: tvs,      when: {keywords_any: [TVS, transil, suppressor]}, model: none}
+      - {name: tvs,      when: {lib_id: "*D_TVS*"}, model: none}
+      - {name: zener,    when: {keywords_any: [zener]}, model: D_ZENER}
+      - {name: zener,    when: {lib_id: "*D_Zener*"}, model: D_ZENER}
+      - {name: schottky, when: {keywords_any: [schottky]}, model: D_SCHOTTKY}
+      - {name: schottky, when: {lib_id: "*D_Schottky*"}, model: D_SCHOTTKY}
+      - {name: rectifier, when: {}, model: DIODEMOD}
+    roles:
+      anode:   {names: [A, ANODE, "+"], pad: "2"}
+      cathode: {names: [K, C, CATHODE, "-"], pad: "1"}
+    spice: {element: D, model: DIODEMOD}
+    simulated: full
+    theta_ja: 300
+    theta_jb: 150
+
+  diode_dual:
+    detect:
+      - {when: {lib_id: "Diode:*", pins: 3}, score: 10}
+      - {when: {lib_id: "Device:D_*x2_*"}, score: 11}
+      - {when: {pin_names: [A, K, COM], pins: 3}, score: 9}
+      - {when: {keywords: [dual, diode], pins: 3}, score: 8}
+    roles:
+      anode:   {names: [A, A1, ANODE]}
+      cathode: {names: [K, K1, CATHODE]}
+      common:  {names: [COM, COMMON]}
+    spice: {element: diode_dual, model: D_SCHOTTKY_SMALL}
+    note: "two diodes in series: anode -> common -> cathode (BAT54S arrangement); other arrangements need a part entry"
+    simulated: full
+    theta_ja: 250
+    theta_jb: 180
+
+  bjt:
+    detect:
+      - {when: {lib_id: "Device:Q_NPN*"}, score: 11}
+      - {when: {lib_id: "Device:Q_PNP*"}, score: 11}
+      - {when: {lib_id: "Transistor_BJT:*"}, score: 11}
+      - {when: {sim_device: "NPN"}, score: 12}
+      - {when: {sim_device: "PNP"}, score: 12}
+      - {when: {pin_names: [B, C, E], pins: 3}, score: 8}
+    subclass:
+      - {name: pnp, when: {lib_id: "*PNP*"}, model: QPNP_GEN}
+      - {name: pnp, when: {sim_device: "PNP"}, model: QPNP_GEN}
+      - {name: pnp, when: {keywords_any: [PNP]}, model: QPNP_GEN}
+      - {name: npn, when: {}, model: QNPN_GEN}
+    roles:
+      base:      {names: [B, BASE]}
+      collector: {names: [C, COLLECTOR]}
+      emitter:   {names: [E, EMITTER]}
+    spice: {element: Q, model: QNPN_GEN}
+    simulated: full
+    theta_ja: 250
+
+  mosfet:
+    detect:
+      - {when: {lib_id: "Device:Q_NMOS*"}, score: 11}
+      - {when: {lib_id: "Device:Q_PMOS*"}, score: 11}
+      - {when: {lib_id: "Transistor_FET:*"}, score: 11}
+      - {when: {sim_device: "NMOS"}, score: 12}
+      - {when: {sim_device: "PMOS"}, score: 12}
+      - {when: {pin_names: [G, D, S], pins_min: 3, pins_max: 8}, score: 8}
+    subclass:
+      - {name: pmos, when: {lib_id: "*PMOS*"}, model: MP_GEN}
+      - {name: pmos, when: {sim_device: "PMOS"}, model: MP_GEN}
+      - {name: pmos, when: {keywords_any: [P-Channel, P-MOSFET, PMOS]}, model: MP_GEN}
+      - {name: nmos, when: {}, model: MN_GEN}
+    roles:
+      gate:   {names: [G, GATE]}
+      drain:  {names: [D, DRAIN]}
+      source: {names: [S, SOURCE]}
+    spice: {element: M, model: MN_GEN}
+    simulated: full
+    theta_ja: 250
+
+  ldo:
+    detect:
+      - {when: {lib_id: "Regulator_Linear:*"}, score: 11}
+      - {when: {keywords: [linear, regulator]}, score: 9}
+      - {when: {keywords_any: [LDO, "low-dropout"], pin_types_any: [power_out]}, score: 9}
+      - {when: {pin_names_any: [VI, VIN, IN], pin_names: [GND], pin_types_any: [power_out], pins_min: 3, pins_max: 6}, score: 7}
+    roles:
+      in:  {names: [VI, VIN, IN, INPUT, VCC, VDD]}
+      out: {names: [VO, VOUT, OUT, OUTPUT]}
+      gnd: {names: [GND, VSS, GROUND]}
+      adj: {names: [ADJ, FB, SENSE, ADJUST]}
+      en:  {names: [EN, CE, SHDN, ON, ENABLE]}
+    spice: {element: regulator, topology: ldo}
+    params: {dropout_v: 0.5, iq_a: 0.001, r_out: 0.1, vref: 1.25}
+    note: "generic LDO: 0.5 V dropout, 1 mA quiescent, 0.1 ohm output resistance - give the part its own entry for real numbers"
+    simulated: simplified
+    theta_ja: 150
+    theta_jb: 60
+
+  buck:
+    detect:
+      - {when: {lib_id: "Regulator_Switching:*", keywords_any: [buck, "step-down"]}, score: 12}
+      - {when: {lib_id: "Regulator_Switching:*"}, score: 10}
+      - {when: {keywords_any: [buck, "step-down"], pin_names_any: [SW, LX, OUT, PH, "BST", BOOT]}, score: 9}
+      - {when: {pin_names_any: [SW, LX, PH], pin_names: [FB], pins_min: 5}, score: 7}
+    subclass:
+      - {name: boost, when: {keywords_any: [boost, "step-up"]}}
+      - {name: buck,  when: {}}
+    roles:
+      in:  {names: [VIN, IN, VI, VCC, PVIN, VDD]}
+      sw:  {names: [SW, LX, PH, OUT, OUTPUT, VOUT]}
+      fb:  {names: [FB, VSENSE, ADJ, VFB]}
+      gnd: {names: [GND, PGND, AGND, VSS]}
+      en:  {names: [EN, ON/OFF, SHDN, RUN, "ON"]}
+      bst: {names: [BST, BOOT, CB, BS]}
+    spice: {element: regulator, topology: buck}
+    params: {efficiency: 0.85, iq_a: 0.005, r_out: 0.15, vref: 0.8}
+    note: "averaged switching regulator: Iin = Pout / (eta * Vin); inductor and catch diode are absorbed in the model"
+    simulated: simplified
+    theta_ja: 100
+    theta_jb: 40
+
+  vref:
+    detect:
+      - {when: {lib_id: "Reference_Voltage:*"}, score: 11}
+      - {when: {keywords: [voltage, reference]}, score: 8}
+    spice: {element: none}
+    params: {i_typ_class_a: 0.01, i_typ_class_source: "ASSUMED 0.01 A: a voltage reference with its load"}
+    simulated: none
+    fallback: open
+    theta_ja: 250
+
+  opamp:
+    detect:
+      - {when: {lib_id: "Amplifier_Operational:*"}, score: 11}
+      - {when: {keywords_any: [opamp, "op-amp", "operational"], pin_names_any: ["+", "IN+", "INP"]}, score: 9}
+      - {when: {pin_names: ["+", "-", "V+", "V-"]}, score: 7}
+    roles:
+      v+: {names: ["V+", VCC, VDD, "VCC+", "V+ "]}
+      v-: {names: ["V-", VEE, VSS, GND, "VCC-"]}
+    unit_pins: {in+: ["+", "IN+", INP, "NON-INVERTING"], in-: ["-", "IN-", INN, INVERTING], out: ["~", OUT, OUTPUT, ""]}
+    pinouts:                       # used only when pin names / schematic unit data are missing
+      - {pins: 8,  units: [{out: "1", in-: "2", in+: "3"}, {in+: "5", in-: "6", out: "7"}],
+         map: {v-: "4", v+: "8"}}
+      - {pins: 14, units: [{out: "1", in-: "2", in+: "3"}, {in+: "5", in-: "6", out: "7"},
+                           {out: "8", in-: "9", in+: "10"}, {in+: "12", in-: "13", out: "14"}],
+         map: {v+: "4", v-: "11"}}
+      - {pins: 5,  units: [{in+: "1", in-: "3", out: "4"}], map: {v-: "2", v+: "5"}}
+    spice: {element: opamp, model: OPAMP_MACRO}
+    params: {AOL: 100000, GBW: 1.0e6, VOS: 0, ROUT: 50, VOH: 1.5, VOL: 0.05, IQ: 0.0005, i_typ_class_a: 0.02, i_typ_class_source: "ASSUMED 0.02 A: supply and output drive of a small-signal operational amplifier package"}
+    note: "macro-model defaults: 100 dB gain, 1 MHz GBW, output swings to V+ - 1.5 V"
+    simulated: simplified
+    theta_ja: 130
+    theta_jb: 80
+
+  comparator:
+    detect:
+      - {when: {lib_id: "Comparator:*"}, score: 11}
+      - {when: {keywords_any: [comparator], pin_names_any: ["+", "IN+"]}, score: 9}
+    roles:
+      v+: {names: ["V+", VCC, VDD]}
+      v-: {names: ["V-", VEE, VSS, GND]}
+    unit_pins: {in+: ["+", "IN+", INP], in-: ["-", "IN-", INN], out: ["~", OUT, OUTPUT, ""]}
+    pinouts:
+      - {pins: 8,  units: [{out: "1", in-: "2", in+: "3"}, {in+: "5", in-: "6", out: "7"}],
+         map: {v-: "4", v+: "8"}}
+    spice: {element: comparator}
+    params: {open_collector: true, r_on: 100, i_typ_class_a: 0.01, i_typ_class_source: "ASSUMED 0.01 A: a comparator with its output stage"}
+    note: "open-collector output switch: pulls low when IN- > IN+"
+    simulated: simplified
+    theta_ja: 130
+
+  optocoupler:
+    detect:
+      - {when: {lib_id: "Isolator:*"}, score: 11}
+      - {when: {keywords_any: [optocoupler, "opto-coupler", photocoupler, optoisolator]}, score: 9}
+    subclass:
+      - {name: logic,      when: {pin_names_any: [VO, VCC, EN]}, model: 6N137}
+      - {name: transistor, when: {}, model: PC817}
+    roles:
+      anode:     {names: [A, ANODE, "A1"]}
+      cathode:   {names: [K, CATHODE, "K1"]}
+      emitter:   {names: [E, EMITTER]}
+      collector: {names: [COLLECTOR]}
+      vo:        {names: [VO, OUT, OUTPUT]}
+      vcc:       {names: [VCC, VDD, "V+"]}
+      gnd:       {names: [GND, VSS, "V-"]}
+      en:        {names: [EN, VE, ENABLE]}
+    pinouts:                       # industry standard pinouts when the symbol pins have no names
+      - {pins: 4, map: {anode: "1", cathode: "2", emitter: "3", collector: "4"}}
+      - {pins: 6, map: {anode: "1", cathode: "2", emitter: "4", collector: "5"}}
+    spice: {element: optocoupler, model: PC817}
+    params: {if_nominal_a: 0.010, if_max_a: 0.050, vf_typ: 1.2, i_typ_class_a: 0.02, i_typ_class_source: "ASSUMED 0.02 A: the LED side of an optocoupler at its usual drive"}
+    simulated: simplified
+    theta_ja: 200
+    theta_jb: 120
+
+  relay:
+    detect:
+      - {when: {lib_id: "Relay:*"}, score: 11}
+      - {when: {keywords_any: [relay], pins_min: 4}, score: 8}
+    spice: {element: none}
+    note: "coil and contacts are not simulated (contacts open)"
+    simulated: none
+    fallback: open
+    theta_ja: 100
+
+  net_tie:
+    detect:
+      - {when: {lib_id: "Device:NetTie*"}, score: 13}
+      - {when: {symbol: "re:(?i)^net[_-]?tie"}, score: 12}
+      - {when: {value: "re:(?i)^net[_-]?tie"}, score: 11}
+      - {when: {footprint: "NetTie:*"}, score: 11}
+    spice: {element: net_tie}
+    params: {r_on: 0.001}
+    note: "all pads joined with 1 mohm (a net tie is a piece of copper)"
+    simulated: full
+
+  resistor_network:
+    detect:
+      - {when: {lib_id: "Device:R_Network*"}, score: 12}
+      - {when: {lib_id: "Device:R_Pack*"}, score: 12}
+      - {when: {footprint: "re:(?i)R_Array|Resistor_Array|R_Network", pins_min: 4}, score: 9}
+      - {when: {keywords_any: ["resistor array", "resistor network", "resistor pack", "resistor sip"], pins_min: 4}, score: 9}
+      - {when: {value: "re:^\\d+\\s*[xX*]\\s*\\d+([.,]\\d+)?[RkKM]?\\d*$", pins_min: 4}, score: 8}
+    spice: {element: resistor_network}
+    note: "bussed (one common pin) or isolated (pin n to pin N+1-n) resistors of equal value"
+    simulated: full
+    theta_ja: 120
+
+  transformer:
+    detect:
+      - {when: {lib_id: "Device:Transformer*"}, score: 12}
+      - {when: {lib_id: "Transformer:*"}, score: 12}
+      - {when: {keywords_any: [transformer], pins_min: 4}, score: 8}
+    spice: {element: none}
+    note: "windings are open at DC in this model (no AC / magnetic simulation)"
+    simulated: none
+    fallback: open
+    theta_ja: 60
+
+  mcu:
+    detect:
+      - {when: {lib_id: "MCU_*:*"}, score: 12}
+      - {when: {keywords_any: [microcontroller, MCU, "Cortex-M0", "Cortex-M0+", "Cortex-M3", "Cortex-M4", "Cortex-M7", "Cortex-M33", AVR, RISC-V], pins_min: 8, pin_types_any: [power_in]}, score: 10}
+      # pin-name evidence only counts for a part with real I/O pins (a pin header whose pins
+      # are called IO1..IO8 has passive pins) and at least 14 pins
+      - {when: {pin_name_count: {regex: "^P[A-K]\\d{1,2}", min: 8}, pin_types_any: [power_in], pin_io_min: 8, pins_min: 14}, score: 8}
+      - {when: {pin_name_count: {regex: "^(GPIO|IO|P\\d\\.)\\d+", min: 8}, pin_names_any: [VDD, VCC, DVDD, IOVDD, "3V3"], pin_io_min: 8, pins_min: 14}, score: 7}
+    roles:
+      vdd:   {names_re: "^(VDD\\w*|VCC\\w*|DVDD|IOVDD|AVDD|VBAT|VDDA|VREF\\+?|VDD_\\w+|USB_VDD|ADC_AVDD|VDDIO\\w*|3V3)$", types: [power_in]}
+      gnd:   {names_re: "^(VSS\\w*|GND\\w*|AGND|DGND|EP|PAD|EPAD|VSSA)$"}
+      vcap:  {names_re: "^(VCAP\\w*|VCORE|VREG_VOUT|DVDD_CORE|VDDCORE)$"}
+      reset: {names_re: "^(NRST|RESET|RST|RUN|MCLR|RESETN|CHIP_PU|EN)$"}
+      boot:  {names_re: "^(BOOT0|BOOT|BOOT1)$"}
+      osc:   {names_re: "(OSC_?IN|OSC_?OUT|XTAL\\w*|XIN|XOUT|PH0|PH1|PF0|PF1|XI|XO)"}
+      usb_dp: {names_re: "(USB_?DP|USB_?D\\+|OTG_FS_DP|^D\\+$)"}
+      usb_dm: {names_re: "(USB_?DM|USB_?D-|OTG_FS_DM|^D-$)"}
+    spice: {element: mcu}
+    params: {i_typ_a: 0.02, gpio_r_out: 25, internal_pull_ohm: 40000, adc_bits: 12, i_typ_class_a: 0.1, i_typ_class_source: "ASSUMED 0.1 A: a 32-bit microcontroller in run mode (STM32F405 at 168 MHz: 87 mA typ, datasheet DS8626 table 20; RP2040 and nRF52 less)"}
+    note: "generic MCU: 20 mA run current, 25 ohm GPIO output resistance, 40 k internal pulls - give the family its own entry"
+    simulated: simplified
+    theta_ja: 50
+    theta_jb: 30
+
+  rf_module:
+    detect:
+      - {when: {lib_id: "RF_Module:*"}, score: 11}
+      - {when: {lib_id: "RF_*:*", pins_min: 8}, score: 9}
+      - {when: {keywords_any: [WiFi, "Wi-Fi", Bluetooth, BLE, LoRa, "802.11"], pins_min: 6}, score: 8}
+    roles:
+      vdd: {names_re: "^(VCC|VDD|3V3|VIN|VBAT)$"}
+      gnd: {names_re: "^(GND|VSS|EP|PAD)\\w*$"}
+    spice: {element: load}
+    params: {i_typ_a: 0.08, i_typ_class_a: 0.4, i_typ_class_source: "ASSUMED 0.4 A: a Wi-Fi / Bluetooth module while it transmits (ESP32-WROOM-32: 240 mA typical, 380 mA peak)"}
+    note: "radio module as a static supply load: 80 mA typical receive current"
+    simulated: simplified
+    theta_ja: 50
+    theta_jb: 35
+
+  transceiver:
+    detect:
+      - {when: {lib_id: "Interface_UART:*"}, score: 11}
+      - {when: {lib_id: "Interface_CAN_LIN:*"}, score: 11}
+      - {when: {lib_id: "Interface_USB:*"}, score: 11}
+      - {when: {lib_id: "Interface:*"}, score: 10}
+      - {when: {lib_id: "Interface_*:*"}, score: 9}
+      - {when: {keywords_any: [transceiver, "RS-485", "RS-232", CAN, "line-driver", UART, "USB-to-UART"], pin_types_any: [power_in]}, score: 8}
+    roles:
+      vdd: {names_re: "^(VCC|VDD|V3|VIO|VBUS|VDDIO|3V3)\\w*$", types: [power_in]}
+      gnd: {names_re: "^(GND|VSS|EP|PAD)\\w*$"}
+    spice: {element: load}
+    params: {i_typ_a: 0.0, i_typ_class_a: 0.07, i_typ_class_source: "ASSUMED 0.07 A: a bus transceiver while it drives the bus (TCAN1042: 70 mA maximum in the dominant state, SLLSES7)"}
+    note: "digital behaviour is not simulated; supply current only when the part entry gives one"
+    simulated: none
+    theta_ja: 150
+    theta_jb: 100
+
+  memory:
+    detect:
+      - {when: {lib_id: "Memory_*:*"}, score: 11}
+      - {when: {keywords_any: [flash, EEPROM, SRAM, FRAM], pin_types_any: [power_in]}, score: 8}
+    roles:
+      vdd: {names_re: "^(VCC|VDD)\\w*$", types: [power_in]}
+      gnd: {names_re: "^(GND|VSS|EP|PAD)\\w*$"}
+    spice: {element: load}
+    params: {i_typ_a: 0.0, i_typ_class_a: 0.03, i_typ_class_source: "ASSUMED 0.03 A: serial NOR flash or EEPROM while it reads or programs (W25Q64JV: 15 mA read, 25 mA program / erase, maximum)"}
+    note: "digital behaviour is not simulated; supply current only when the part entry gives one"
+    simulated: none
+    theta_ja: 100
+    theta_jb: 80
+
+  logic:
+    detect:
+      - {when: {lib_id: "74xx:*"}, score: 11}
+      - {when: {lib_id: "74xGxx:*"}, score: 11}
+      - {when: {lib_id: "4xxx:*"}, score: 11}
+      - {when: {lib_id: "Logic_*:*"}, score: 10}
+      # 74HC125, SN74LVC1G04, 74LS00 ...: at least five pins and a supply pin
+      - {when: {value: "re:^(SN|MC|CD|DM|M)?(74|54)[A-Z]{0,6}(\\d{2,5}|\\dG\\d{2,4})", pins_min: 5, pin_types_any: [power_in]}, score: 9}
+      - {when: {lib_id: "re::(SN)?(74|54)(HC|HCT|LS|LVC|AHC|ACT|ALS|LV|ABT|F|S)?\\d{2,4}", pins_min: 5, pin_types_any: [power_in]}, score: 9}
+      - {when: {value: "re:^(CD|HEF|HCF|MC1)4\\d{3}", pins_min: 8, pin_types_any: [power_in]}, score: 9}
+    roles:
+      vdd: {names_re: "^(VCC|VDD)\\w*$", types: [power_in]}
+      gnd: {names_re: "^(GND|VSS)\\w*$"}
+    spice: {element: load}
+    params: {i_typ_a: 0.0, i_typ_class_a: 0.05, i_typ_class_source: "ASSUMED 0.05 A: a gate or buffer of the 74LVC / 74HC families (continuous supply current limit 50 .. 100 mA, outputs 24 .. 32 mA each)"}
+    note: "logic function is not simulated"
+    simulated: none
+    theta_ja: 120
+
+  sensor:
+    detect:
+      - {when: {lib_id: "Sensor*:*"}, score: 10}
+    roles:
+      vdd: {names_re: "^(VCC|VDD|VDDIO|VS)\\w*$", types: [power_in]}
+      gnd: {names_re: "^(GND|VSS|EP|PAD)\\w*$"}
+    spice: {element: load}
+    params: {i_typ_a: 0.0, i_typ_class_a: 0.005, i_typ_class_source: "ASSUMED 0.005 A: a MEMS inertial, pressure or magnetic sensor (ICM-42688-P 0.9 mA, BMP388 0.7 mA peak)"}
+    note: "sensor behaviour is not simulated"
+    simulated: none
+    theta_ja: 150
+
+  driver:
+    detect:
+      - {when: {lib_id: "Driver_*:*"}, score: 10}
+      - {when: {lib_id: "Power_Management:*"}, score: 9}
+      - {when: {lib_id: "Battery_Management:*"}, score: 9}
+    roles:
+      vdd: {names_re: "^(VCC|VDD|VIN|VM|VBAT|VS)\\w*$", types: [power_in]}
+      gnd: {names_re: "^(GND|VSS|PGND|EP|PAD)\\w*$"}
+    spice: {element: load}
+    params: {i_typ_a: 0.0}
+    note: "function is not simulated"
+    simulated: none
+    theta_ja: 100
+
+  gate_driver:
+    detect:
+      - {when: {lib_id: "Driver_FET:*"}, score: 11}
+      # a half-bridge / three-phase gate driver shows itself by its pins, whatever its symbol
+      # is called or filed under: logic inputs HINx / LINx and gate outputs HOx / LOx
+      - {when: {pin_name_count: {regex: "^(HIN|LIN)\\d*$", min: 2}, pin_names_any: [HO, HO1, LO, LO1]}, score: 12}
+      - {when: {keywords_any: ["gate driver", "half-bridge driver", "MOSFET driver"], pin_types_any: [power_in]}, score: 9}
+    roles:
+      vdd: {names_re: "^(VCC|VDD|VIN)\\w*$", types: [power_in]}
+      gnd: {names_re: "^(GND|VSS|COM|PGND|EP|PAD)\\w*$"}
+      hin: {names_re: "^(HIN|INH|IN_H)\\d*$"}
+      lin: {names_re: "^(LIN|INL|IN_L)\\d*$"}
+      ho:  {names_re: "^(HO|HG|GH)\\d*$"}
+      lo:  {names_re: "^(LO|LG|GL)\\d*$"}
+      vs:  {names_re: "^(VS|SW|HS)\\d*$"}
+      vb:  {names_re: "^(VB|BST|BOOT|HB)\\d*$"}
+    spice: {element: load}
+    params: {i_typ_a: 0.0, hin_active: high, lin_active: high, interlock: true, i_typ_class_a: 0.05, i_typ_class_source: "ASSUMED 0.05 A: average supply current of a bridge gate driver at 20 .. 40 kHz (gate charge times frequency plus quiescent; the peaks are pulses)"}
+    note: "gate driver: static supply current in the DC netlist (outputs held off); its logic and delays act in the phase-current plant of the firmware co-simulation"
+    simulated: simplified
+    theta_ja: 100
+
+  current_sense_amp:
+    detect:
+      - {when: {lib_id: "Amplifier_Current:*"}, score: 11}
+      - {when: {keywords: [current, sense, amplifier]}, score: 9}
+    roles:
+      in+: {names: ["IN+", "+IN", "VIN+", INP, IP, "RS+"]}
+      in-: {names: ["IN-", "-IN", "VIN-", INN, IM, "RS-"]}
+      out: {names: [OUT, VOUT, OUTPUT]}
+      ref: {names_re: "^V?REF\\d*$"}
+      v+:  {names: [VS, "V+", VCC, VDD, "VS+"]}
+      gnd: {names: [GND, VSS, "V-"]}
+    spice: {element: current_sense_amp}
+    params: {gain: 20.0, out_min: 0.02, out_headroom: 0.02, r_out: 2.0, i_typ_a: 0.001, i_typ_class_a: 0.005, i_typ_class_source: "ASSUMED 0.005 A: a current-sense amplifier (INA240: 2.6 mA maximum supply current)"}
+    note: "current-sense amplifier: Vout = Vref + gain x (IN+ - IN-), limited to the output swing of the part; bandwidth acts in the firmware co-simulation only"
+    simulated: simplified
+    theta_ja: 150
+
+  battery:
+    detect:
+      - {when: {lib_id: "Device:Battery*"}, score: 12}
+      - {when: {keywords_any: [battery], pins: 2, footprint: "Battery*:*"}, score: 9}
+    roles:
+      plus:  {names: ["+", POS, "1"]}
+      minus: {names: ["-", NEG, "2"]}
+    spice: {element: supply}
+    note: "an external supply; its voltage comes from the value (e.g. 3V, 3.7V) or the profile"
+    simulated: simplified
+    theta_ja: 100
+
+  connector:
+    detect:
+      - {when: {lib_id: "Connector*:*"}, score: 11}
+      - {when: {footprint: "Connector*:*"}, score: 9}
+      - {when: {footprint: "TerminalBlock*:*"}, score: 9}
+      - {when: {symbol: "re:^(CONN|Conn)[_-]?\\w*"}, score: 9}
+      - {when: {symbol: "re:^(BNC|SMA|SMB|MCX|RCA|DB\\d+\\w*|DE\\d+\\w*|DSUB\\w*|RJ\\d+\\w*|USB[_-]\\w+|HDMI\\w*|Barrel_Jack\\w*|Screw_Terminal\\w*|PINHD\\w*|HEADER\\w*|AudioJack\\w*|Audio-Jack\\w*|SD_Card\\w*|Micro_SD\\w*)"}, score: 9}
+      - {when: {keywords_any: [connector, header, terminal, receptacle, socket, jack, connecteur]}, score: 7}
+      - {when: {ref: "J*"}, score: 2}
+      - {when: {ref: "P*", footprint: "*Pin*"}, score: 2}
+    subclass:
+      - {name: usb_c,  when: {pin_names: [CC1, CC2]}}
+      - {name: usb,    when: {pin_names_any: [VBUS], pin_names: ["D+", "D-"]}}
+      - {name: usb,    when: {keywords_any: [USB]}}
+      - {name: barrel, when: {keywords_any: [barrel, "DC jack", "power jack"]}}
+      - {name: barrel, when: {lib_id: "*Barrel_Jack*"}}
+      - {name: terminal, when: {keywords_any: [terminal, screw]}}
+      - {name: header, when: {}}
+    spice: {element: none}
+    simulated: n/a
+    theta_ja: 200
+    theta_jb: 150
+
+  switch:
+    detect:
+      - {when: {lib_id: "Switch:*"}, score: 11}
+      - {when: {footprint: "Button_Switch*:*"}, score: 9}
+      - {when: {keywords_any: [switch, pushbutton, "push-button", button]}, score: 7}
+      - {when: {ref: "SW*"}, score: 2}
+    spice: {element: switch}
+    params: {closed: false, r_on: 0.05}
+    note: "push buttons and switches are open unless the profile closes them"
+    simulated: simplified
+    theta_ja: 300
+    theta_jb: 200
+
+  jumper:
+    detect:
+      - {when: {lib_id: "Jumper:*"}, score: 11}
+      - {when: {lib_id: "Device:Jumper*"}, score: 11}
+      - {when: {keywords_any: [jumper, "solder bridge"]}, score: 7}
+    subclass:
+      - {name: bridged, when: {lib_id: "*Bridged*"}}
+      - {name: bridged, when: {keywords_any: [bridged, "normally closed"]}}
+      - {name: open, when: {}}
+    spice: {element: jumper}
+    params: {r_on: 0.001}
+    note: "bridged jumpers conduct, open ones do not (pads 1-2)"
+    simulated: simplified
+    theta_ja: 300
+
+  test_point:
+    detect:
+      - {when: {lib_id: "Connector:TestPoint*"}, score: 13}
+      - {when: {footprint: "TestPoint:*"}, score: 11}
+      - {when: {ref: "TP*", pins: 1}, score: 3}
+    spice: {element: none}
+    simulated: n/a
+
+  mechanical:
+    detect:
+      - {when: {lib_id: "Mechanical:*"}, score: 13}
+      - {when: {footprint: "MountingHole*:*"}, score: 12}
+      - {when: {lib_id: "re::(Mounting_?Hole|MOUNTING_HOLE|Fiducial|Logo|Heatsink)"}, score: 12}
+      - {when: {value: "re:^(MOUNTING[_ ]?HOLE|MountingHole|Fiducial|LOGO|HOLE)", pins_max: 1}, score: 11}
+      - {when: {keywords: [mounting, hole], pins_max: 1}, score: 10}
+      - {when: {value: "re:(?i)(stitch|^via|thermal.?via|shield.?clip)", pins_max: 2}, score: 11}
+      - {when: {pcb_only: true, pins_max: 1}, score: 6}           # single pad placed on the PCB only
+      - {when: {footprint: "Fiducial*:*"}, score: 12}
+      - {when: {footprint: "Symbol:*"}, score: 10}
+      - {when: {pins: 0}, score: 9}
+      - {when: {ref: "H*", pins_max: 1}, score: 3}
+      - {when: {ref: "MH*", pins_max: 1}, score: 3}
+      - {when: {ref: "FID*"}, score: 3}
+    spice: {element: none}
+    simulated: n/a
+
+  antenna:
+    detect:
+      - {when: {lib_id: "Device:Antenna*"}, score: 12}
+      - {when: {footprint: "RF_Antenna:*"}, score: 10}
+    spice: {element: none}
+    simulated: n/a
+
+  buzzer:
+    detect:
+      - {when: {lib_id: "Device:Buzzer*"}, score: 12}
+      - {when: {lib_id: "Device:Speaker*"}, score: 12}
+      - {when: {footprint: "Buzzer_Beeper:*"}, score: 10}
+    spice: {element: none}
+    note: "open circuit (acoustic load not simulated)"
+    simulated: none
+    fallback: open
+
+  protection:
+    detect:
+      - {when: {lib_id: "Power_Protection:*"}, score: 11}
+      - {when: {keywords_any: [ESD, TVS, "transient"], pins_min: 3}, score: 8}
+    spice: {element: none}
+    note: "ESD / surge protection array: open circuit in normal operation"
+    simulated: none
+    fallback: open
+    theta_ja: 250
+
+  unknown:
+    spice: {element: none}
+    simulated: none
+    fallback: open
+    theta_ja: 200
+    theta_jb: 150
+
+# -----------------------------------------------------------------------------
+# PARTS - specific part numbers.  `match` is tested against the Value, the
+# symbol name (text after ':' in the library id) and the fields MPN / Part /
+# PartNumber / Manufacturer_Part_Number / Mfr. No.
+# -----------------------------------------------------------------------------
+parts:
+
+  # ---- linear regulators ----------------------------------------------------
+  - match: "re:^(AMS|LM|LD|NCP|TLV|AZ|SPX|BL|LMS)1117"
+    class: ldo
+    params: {dropout_v: 1.1, iq_a: 0.005, r_out: 0.2, vref: 1.25, i_max_a: 1.0, adj_style: adj}
+    vout_from_value: "re:[-_ ](\\d\\.\\d|\\d{2})(?:\\D|$)"
+    vout_max: 12
+    pinout: {gnd: "1", out: "2", in: "3"}
+    out_cap_min_f: 22.0e-6
+    in_cap_min_f: 10.0e-6
+    theta_ja: 65
+    theta_jb: 40
+    source: "x1117 family datasheet: dropout 1.1 V typ @ 0.8 A, Iq 5 mA; 22 uF tantalum on the output; output model 0.2 ohm (original twin)"
+  - match: "re:^(AP2112|AP2127|RT9013|RT9193|ME6211|XC6206|XC6204|MIC5504|TLV702|LP5907|MIC5219|SPX3819|MCP1700|MCP1703|HT73|LP2985|TPS7\\d\\d|NCP114|AP7333|LDK130)"
+    class: ldo
+    params: {dropout_v: 0.25, iq_a: 0.0001, r_out: 0.05, vref: 1.2, i_max_a: 0.5}
+    vout_from_value: "re:[-_ ]?(\\d\\.\\d|\\d{2})(?:\\D|$)"
+    vout_max: 5.5
+    out_cap_min_f: 1.0e-6
+    in_cap_min_f: 1.0e-6
+    theta_ja: 200
+    theta_jb: 120
+    source: "CMOS LDO class (AP2112 / RT9013 / ME6211 ...): dropout 0.25 V typ @ rated current, Iq < 0.1 mA"
+  - match: "re:^(LM|L|MC|UA)?78[LM]?\\d\\d"
+    class: ldo
+    params: {dropout_v: 2.0, iq_a: 0.005, r_out: 0.05, vref: 1.25, i_max_a: 1.0}
+    vout_from_value: "re:78[LM]?(\\d\\d)"
+    out_cap_min_f: 0.1e-6
+    in_cap_min_f: 0.33e-6
+    theta_ja: 60
+    theta_jb: 30
+    source: "78xx family: dropout 2 V, Iq 5 mA"
+  - match: "re:^LM317"
+    class: ldo
+    params: {dropout_v: 1.7, iq_a: 0.005, r_out: 0.05, vref: 1.25, i_max_a: 1.5, adj_style: adj}
+    theta_ja: 60
+    theta_jb: 30
+    source: "LM317: adjustable, Vref 1.25 V between OUT and ADJ, dropout 1.7 V"
+
+  # ---- switching regulators ---------------------------------------------------
+  - match: "re:^XL1509"
+    class: buck
+    params: {efficiency: 0.85, iq_a: 0.005, r_out: 0.15, vref: 1.23, i_max_a: 2.0, vin_max: 40}
+    vout_from_value: "re:[-_ ](\\d+\\.\\d|\\d{1,2})(?:\\D|$)"
+    in_cap_min_f: 100.0e-6
+    out_cap_min_f: 100.0e-6
+    theta_ja: 55
+    theta_jb: 35
+    source: "XL1509 datasheet: 150 kHz 2 A buck, ~85 % efficiency at 12 V -> 5 V, Iq 5 mA; output model 0.15 ohm (original twin)"
+  - match: "re:^(LM2596|LM2576|LM2575|XL1507|XL4005|XL4015)"
+    class: buck
+    params: {efficiency: 0.82, iq_a: 0.005, r_out: 0.15, vref: 1.23, i_max_a: 3.0, vin_max: 40}
+    vout_from_value: "re:[-_ ](\\d+\\.\\d|\\d{1,2})(?:\\D|$)"
+    in_cap_min_f: 100.0e-6
+    out_cap_min_f: 100.0e-6
+    theta_ja: 50
+    theta_jb: 30
+    source: "simple-switcher class: ~80-85 % efficiency, Vref 1.23 V"
+  - match: "re:^(MP1584|MP2307|MP2359|TPS5430|TPS54331|TPS54202|TPS562\\d\\d|TPS563\\d\\d|AP63203|AP63205|SY8089|RT8059|JW5026|MT2492)"
+    class: buck
+    params: {efficiency: 0.90, iq_a: 0.0005, r_out: 0.08, vref: 0.8, i_max_a: 2.0, vin_max: 28}
+    in_cap_min_f: 10.0e-6
+    out_cap_min_f: 22.0e-6
+    theta_ja: 100
+    theta_jb: 40
+    source: "synchronous buck class: ~90 % efficiency, Vref 0.8 V"
+
+  # ---- microcontrollers -------------------------------------------------------
+  - match: "re:^STM32F4"
+    class: mcu
+    params: {i_typ_a: 0.05, gpio_r_out: 25, internal_pull_ohm: 40000, adc_bits: 12, core: cortex-m4, family: stm32f4}
+    theta_ja: 40
+    theta_jb: 30
+    source: "STM32F407 datasheet DS8626: ~50 mA run mode with peripherals at 3.3 V (value of the original twin); pull-up/down 40 k typ"
+  - match: "re:^STM32G4"
+    class: mcu
+    params: {i_typ_a: 0.03, gpio_r_out: 25, internal_pull_ohm: 40000, adc_bits: 12, core: cortex-m4, family: stm32g4,
+             vdd_min: 1.71, vdd_max: 3.6}
+    theta_ja: 50
+    theta_jb: 30
+    source: "STM32G4 datasheet: ~160 uA/MHz -> ~30 mA at 170 MHz; VDD 1.71 ... 3.6 V (DS12589 Rev 6, Table 17, p. 71)"
+  - match: "re:^STM32F1"
+    class: mcu
+    params: {i_typ_a: 0.035, gpio_r_out: 30, internal_pull_ohm: 40000, adc_bits: 12, core: cortex-m3, family: stm32f1}
+    theta_ja: 55
+    theta_jb: 35
+    source: "STM32F103 datasheet: ~36 mA at 72 MHz with peripherals"
+  - match: "re:^STM32F0"
+    class: mcu
+    params: {i_typ_a: 0.02, gpio_r_out: 30, internal_pull_ohm: 40000, adc_bits: 12, core: cortex-m0, family: stm32f0}
+    theta_ja: 55
+    source: "STM32F0 datasheet: ~20 mA at 48 MHz"
+  - match: "re:^STM32G0"
+    class: mcu
+    params: {i_typ_a: 0.008, gpio_r_out: 30, internal_pull_ohm: 40000, adc_bits: 12, core: cortex-m0+, family: stm32g0}
+    theta_ja: 55
+    source: "STM32G0 datasheet: ~100 uA/MHz -> ~8 mA at 64 MHz"
+  - match: "re:^STM32L[0-5]"
+    class: mcu
+    params: {i_typ_a: 0.008, gpio_r_out: 30, internal_pull_ohm: 40000, adc_bits: 12, family: stm32l}
+    theta_ja: 55
+    source: "STM32L family: ~100 uA/MHz"
+  - match: "re:^STM32(F7|H7)"
+    class: mcu
+    params: {i_typ_a: 0.15, gpio_r_out: 25, internal_pull_ohm: 40000, adc_bits: 12, core: cortex-m7, family: stm32f7}
+    theta_ja: 40
+    source: "STM32F7/H7 datasheets: 100-250 mA run mode"
+  - match: "re:^RP2040"
+    class: mcu
+    params: {i_typ_a: 0.025, gpio_r_out: 30, internal_pull_ohm: 50000, adc_bits: 12, core: cortex-m0+, family: rp2040}
+    theta_ja: 45
+    theta_jb: 20
+    source: "RP2040 datasheet: ~25 mA typical with both cores busy at 3.3 V; pulls 50-80 k"
+  - match: "re:^RP235"
+    class: mcu
+    params: {i_typ_a: 0.025, gpio_r_out: 30, internal_pull_ohm: 50000, adc_bits: 12, core: cortex-m33, family: rp2350}
+    theta_ja: 45
+    source: "RP2350 datasheet typical"
+  - match: "re:^ATmega(328|168|88|48|32U4|16U2|2560|1284|644)"
+    class: mcu
+    params: {i_typ_a: 0.012, gpio_r_out: 25, internal_pull_ohm: 35000, adc_bits: 10, core: avr, family: atmega}
+    theta_ja: 60
+    source: "ATmega328P datasheet: ~12 mA at 16 MHz / 5 V; pull-up 20-50 k"
+  - match: "re:^ATtiny"
+    class: mcu
+    params: {i_typ_a: 0.005, gpio_r_out: 25, internal_pull_ohm: 35000, adc_bits: 10, core: avr, family: attiny}
+    theta_ja: 100
+    source: "ATtiny datasheets: ~5 mA at 8 MHz"
+  - match: "re:^(ATSAMD|SAMD)(21|51)"
+    class: mcu
+    params: {i_typ_a: 0.01, gpio_r_out: 30, internal_pull_ohm: 40000, adc_bits: 12, core: cortex-m0+, family: samd}
+    theta_ja: 60
+    source: "SAM D21 datasheet typical"
+  - match: "re:^nRF5[12]"
+    class: mcu
+    params: {i_typ_a: 0.008, gpio_r_out: 50, internal_pull_ohm: 13000, adc_bits: 12, core: cortex-m4, family: nrf52}
+    theta_ja: 50
+    source: "nRF52832 datasheet: ~8 mA radio active; pulls 13 k"
+  - match: "re:^ESP32-(S2|S3|C3|C6|H2)?(?!.*(WROOM|WROVER|MINI|PICO))"
+    class: mcu
+    params: {i_typ_a: 0.08, gpio_r_out: 30, internal_pull_ohm: 45000, adc_bits: 12, family: esp32}
+    theta_ja: 40
+    source: "ESP32 datasheet: ~80 mA modem active average"
+
+  # ---- radio modules ----------------------------------------------------------
+  - match: "re:^ESP-?(12|07|01|13)"
+    class: rf_module
+    params: {i_typ_a: 0.08}
+    pinout: {vdd: "8", gnd: "15"}
+    theta_ja: 50
+    theta_jb: 35
+    source: "ESP-12F datasheet: ~80 mA average while receiving (value of the original twin); transmit peaks are higher"
+  - match: "re:^ESP32-.*(WROOM|WROVER|MINI|PICO)"
+    class: rf_module
+    params: {i_typ_a: 0.1}
+    theta_ja: 40
+    source: "ESP32-WROOM datasheet: ~100 mA average active"
+
+  # ---- operational amplifiers -------------------------------------------------
+  - match: "re:^(LM358|LM2904|LM158|LM258)"
+    class: opamp
+    params: {AOL: 100000, GBW: 1.0e6, VOS: 0.002, ROUT: 50, VOH: 1.5, VOL: 0.02, IQ: 0.00035}
+    theta_ja: 130
+    theta_jb: 80
+    source: "LM358 datasheet: 100 dB gain, 1 MHz GBW, Vos 2 mV typ, output 0 V .. V+ - 1.5 V, 0.7 mA per package"
+  - match: "re:^(LM324|LM2902|LM124|LM224)"
+    class: opamp
+    params: {AOL: 100000, GBW: 1.0e6, VOS: 0.002, ROUT: 50, VOH: 1.5, VOL: 0.02, IQ: 0.00035}
+    theta_ja: 100
+    source: "LM324 datasheet (quad LM358)"
+  - match: "re:^TL07[124]"
+    class: opamp
+    params: {AOL: 200000, GBW: 3.0e6, VOS: 0.003, ROUT: 100, VOH: 1.5, VOL: 1.5, IQ: 0.0014}
+    spice_model: TL072_TI
+    theta_ja: 130
+    source: "TL07x datasheet; vendor macro-model TL072.301 is used when the op-amp model option is 'vendor'"
+  - match: "re:^(OPA333|OPA2333)"
+    class: opamp
+    params: {AOL: 3160000, GBW: 350000.0, VOS: 2.0e-6, ROUT: 100, VOH: 0.005, VOL: 0.005, IQ: 17.0e-6, vdd_min: 1.8, vdd_max: 5.5}
+    theta_ja: 200
+    source: "TI OPA333 / OPA2333 datasheet SBOS351E p. 7: Vos 2 uV typ (10 max), AOL 130 dB typ, GBW 350 kHz, Iq 17 uA per amplifier, output 30 mV from the rail at RL = 10 kOhm (modelled as 5 mV + 100 ohm); supply 1.8 ... 5.5 V (p. 5)"
+  - match: "re:^(MCP600[1-4]|MCP602[1-4]|MCP6L0|LMV3(21|58|24)|TLV9001|TLV9002|AD8605|TSV91)"
+    class: opamp
+    params: {AOL: 300000, GBW: 1.0e6, VOS: 0.0045, ROUT: 100, VOH: 0.025, VOL: 0.025, IQ: 0.0001}
+    theta_ja: 200
+    source: "rail-to-rail CMOS op-amp class (MCP6001: 1 MHz, output within 25 mV of the rails, 100 uA)"
+  - match: "re:^(NE5532|NE5534|OPA2134|OPA1612|RC4558|NJM4558|TL08[124])"
+    class: opamp
+    params: {AOL: 100000, GBW: 10.0e6, VOS: 0.0005, ROUT: 50, VOH: 1.5, VOL: 1.5, IQ: 0.004}
+    theta_ja: 130
+    source: "audio op-amp class (NE5532: 10 MHz, 4 mA per amplifier)"
+
+  # ---- current-sense amplifiers ----------------------------------------------------
+  - match: "re:^AD8418"
+    class: current_sense_amp
+    params: {gain: 20.0, vos: 0.0, out_min: 0.015, out_headroom: 0.020, r_out: 2.0, bw_hz: 250000.0,
+             i_typ_a: 0.0026, vdd_min: 2.7, vdd_max: 5.5, vos_max: 200.0e-6}
+    theta_ja: 150
+    source: "Analog Devices AD8418 datasheet Rev. 0 p. 4 (Table 2): gain 20 V/V, output 0.015 V ... VS - 0.020 V (RL 25 kOhm), output resistance 2 ohm, -3 dB bandwidth 250 kHz, offset +/-200 uV RTI, supply 2.7 ... 5.5 V, quiescent current 2.6 mA (the table gives this maximum only; used as the supply current)"
+
+  # ---- gate drivers ------------------------------------------------------------------
+  - match: "re:^EG2134"
+    class: gate_driver
+    subclass: three_phase
+    params: {i_typ_a: 0.0001, vdd_min: 4.5, vdd_max: 20.0, channels: 3,
+             hin_active: high, lin_active: high, interlock: true,
+             input_pulldown_ohm: 240000.0, vih_min: 2.5, vil_max: 1.0,
+             t_on_hs: 220.0e-9, t_on_hs_max: 400.0e-9, t_off_hs: 200.0e-9, t_off_hs_max: 400.0e-9,
+             t_on_ls: 300.0e-9, t_on_ls_max: 400.0e-9, t_off_ls: 100.0e-9, t_off_ls_max: 200.0e-9,
+             dead_time: 100.0e-9, dead_time_min: 50.0e-9, dead_time_max: 300.0e-9,
+             r_source_ohm: 7.0, r_sink_ohm: 3.0}
+    theta_ja: 100
+    source: "EG2134 datasheet V1.0 (EGmicro, 2017): VCC 4.5 ... 20 V and HIN / LIN active high with interlock (p. 4 features, truth table p. 12: HIN = LIN gives both outputs off; the pin table on p. 6 calls LIN 'active low' against its own 0 / 1 lines); delays, dead time, input pull-down 240 kOhm, VOH 0.7 V / VOL 0.3 V at 100 mA (p. 9-10); supply current = dynamic VCC current 100 uA typ at 16 kHz"
+
+  # ---- comparators -------------------------------------------------------------
+  - match: "re:^(LM393|LM2903|LM339|LM2901|LM293|LM193)"
+    class: comparator
+    params: {open_collector: true, r_on: 100}
+    theta_ja: 130
+    source: "LM393 datasheet: open-collector output"
+
+  # ---- optocouplers ------------------------------------------------------------
+  - match: "re:^(PC817|EL817|LTV-?817|TLP(181|185|281|291|785)|PC357|K1010|FOD817|SFH61[05]|4N2[5-8]|4N3[5-7]|TCMT11)"
+    class: optocoupler
+    subclass: transistor
+    params: {if_nominal_a: 0.010, if_max_a: 0.050, vf_typ: 1.2, ctr: 1.0}
+    spice_model: PC817
+    pinout_by_pins:
+      "4": {anode: "1", cathode: "2", emitter: "3", collector: "4"}
+      "6": {anode: "1", cathode: "2", emitter: "4", collector: "5"}
+    theta_ja: 200
+    theta_jb: 120
+    source: "PC817 datasheet: Vf 1.2 V typ, If 50 mA max, CTR 50-600 %; behavioural model of the original twin"
+  - match: "re:^(6N137|6N136|6N135|HCPL-?(26|06)\\d\\d|EL06\\d\\d|TLP2\\d{3})"
+    class: optocoupler
+    subclass: logic
+    params: {if_nominal_a: 0.0075, if_max_a: 0.020, vf_typ: 1.4}
+    spice_model: 6N137
+    pinout: {anode: "2", cathode: "3", gnd: "5", vo: "6", en: "7", vcc: "8"}
+    theta_ja: 150
+    theta_jb: 100
+    source: "6N137 datasheet: If 5-15 mA recommended, open-collector logic output; behavioural model of the original twin"
+
+  # ---- diodes --------------------------------------------------------------------
+  - match: "re:^(SS1[2-9]|SS2[2-9]|SS3[2-9]|SS5[2-9]|B5819|1N581[789]|SK[1-3]\\d|MBR\\d|SB\\d{3}|PMEG|B[1-3]\\d0)"
+    require: {pins: 2}
+    class: diode
+    subclass: schottky
+    spice_model: D_SCHOTTKY
+    theta_ja: 200
+    theta_jb: 150
+    source: "1 A power Schottky class (the original twin used the generic junction model: physics.diode_models: generic)"
+  - match: "re:^1N582[0-2]"
+    require: {pins: 2}
+    class: diode
+    subclass: schottky
+    spice_model: D_SCHOTTKY
+    theta_ja: 80
+    theta_jb: 60
+    source: "1N5820 3 A Schottky, DO-201AD"
+  - match: "re:^BAT54S"
+    require: {pins: 3}
+    class: diode_dual
+    subclass: series
+    spice_model: D_SCHOTTKY_SMALL
+    pinout: {anode: "1", cathode: "2", common: "3"}
+    theta_ja: 250
+    theta_jb: 180
+    source: "BAT54S: two Schottky diodes in series, pin 1 anode, pin 2 cathode, pin 3 common"
+  - match: "re:^BAT54$"
+    require: {pins_max: 3}
+    class: diode
+    subclass: schottky
+    spice_model: D_SCHOTTKY_SMALL
+    theta_ja: 250
+    source: "BAT54 small-signal Schottky"
+  - match: "re:^(1N4148|1N914|LL4148|BAS16|BAV99|BAS21|MMBD4148)"
+    require: {pins: 2}
+    class: diode
+    subclass: signal
+    spice_model: D_1N4148
+    theta_ja: 350
+    source: "1N4148 class"
+  - match: "re:^(1N400[1-7]|S1[A-M]$|GS1[A-M]|US1[A-M]|RS1[A-M])"
+    require: {pins: 2}
+    class: diode
+    subclass: rectifier
+    spice_model: D_1N400X
+    theta_ja: 100
+    source: "1 A rectifier class"
+  - match: "re:^(BZX84|BZT52|MMSZ|1N47\\d\\d|1N52\\d\\d|MM3Z|PDZ)"
+    require: {pins: 2}
+    class: diode
+    subclass: zener
+    spice_model: D_ZENER
+    zener_v_from_value: "re:[CBZ](\\d{1,2})V(\\d)"
+    theta_ja: 300
+    source: "zener; breakdown voltage read from the value (C5V1 -> 5.1 V)"
+  - match: "re:^(SMAJ|SMBJ|SMCJ|P6KE|P4SMA|SMF|PESD|ESD9|PRTR5V|USBLC6|TPD\\dE|SP05|SRV05|CDSOT|NUP\\d|IP42)"
+    class: diode
+    subclass: tvs
+    spice_model: none
+    theta_ja: 200
+    source: "TVS / ESD protection: open circuit below clamping voltage (not conducting in normal operation)"
+
+  # ---- transistors ----------------------------------------------------------------
+  - match: "re:^(2N3904|MMBT3904|2N2222|MMBT2222|BC54[6-9]|BC8[14][6-9]|BC33[78]|S8050|SS8050|S9013|S9014|2SC1815|MMBT4401|2N4401|PN2222|BC337)"
+    class: bjt
+    subclass: npn
+    spice_model: QNPN_GEN
+    theta_ja: 250
+    source: "small-signal NPN class, generic model hFE 200"
+  - match: "re:^(2N3906|MMBT3906|2N2907|MMBT2907|BC55[6-9]|BC8[05][6-9]|BC32[78]|S8550|SS8550|S9012|2SA1015|MMBT4403|2N4403)"
+    class: bjt
+    subclass: pnp
+    spice_model: QPNP_GEN
+    theta_ja: 250
+    source: "small-signal PNP class, generic model hFE 200"
+  - match: "re:^(2N7002|2N7000|BSS138|BSS123|AO3400|AO3402|SI2302|IRLML2502|IRLML6344|IRLZ44|IRL540|IRF540|IRFZ44|FDN337|DMG2302|NTR4003|SSM3K)"
+    class: mosfet
+    subclass: nmos
+    spice_model: MN_GEN
+    theta_ja: 250
+    source: "logic-level N-MOSFET class, generic level-1 model"
+  - match: "re:^(AO3401|AO3407|SI2301|SI2305|IRLML6401|IRLML6402|BSS84|DMG2305|FDN340|NTR4101|IRF9540|DMP\\d)"
+    class: mosfet
+    subclass: pmos
+    spice_model: MP_GEN
+    theta_ja: 250
+    source: "logic-level P-MOSFET class, generic level-1 model"
+
+  # ---- interface / memory -----------------------------------------------------------
+  - match: "re:^(MAX3485|MAX485|MAX3483|SP3485|SN65HVD7\\d|SN75176|ST3485|THVD14\\d\\d|ISL8348\\d)"
+    class: transceiver
+    subclass: rs485
+    params: {i_typ_a: 0.0}
+    theta_ja: 150
+    theta_jb: 100
+    source: "RS-485 transceiver; the original twin simulated no supply current for it (datasheet Icc ~1 mA unloaded - set i_typ_a to include it)"
+  - match: "re:^(SN65HVD23\\d|TJA10\\d\\d|MCP2551|MCP2562|TCAN33\\d)"
+    class: transceiver
+    subclass: can
+    params: {i_typ_a: 0.0}
+    theta_ja: 150
+    source: "CAN transceiver, not simulated"
+  - match: "re:^(CH340|CH9102|CP210\\d|FT232|FT231|FT230|PL2303|MCP2221)"
+    class: transceiver
+    subclass: usb_uart
+    params: {i_typ_a: 0.0}
+    theta_ja: 120
+    source: "USB-UART bridge, not simulated"
+  - match: "re:^(W25Q|W25X|GD25|MX25|AT25|IS25|SST25|S25FL|EN25|AT24C|24LC|24AA|M24C|CAT24|FM24|AT45)"
+    class: memory
+    params: {i_typ_a: 0.0}
+    theta_ja: 100
+    theta_jb: 80
+    source: "serial memory; standby current is microamps and is not simulated (value of the original twin: none)"
+
+  # ---------------------------------------------------------------------------
+  # Added for pcbx by the BUILDER (2026-12-01): sensors the net classifier must know as sensitive parts
+  # (HR-SI-05: IMUs and other inertial or pressure sensors), and a CAN transceiver family that was missing.
+  # The supply currents of these entries are ASSUMED typical values: no datasheet of them is in docs/.
+  - match: "re:^(ICM-?[24]\\d{4}|MPU-?[69]\\d{3}|BMI\\d{3}|BMX\\d{3}|LSM6|LSM9|LIS[23]D|ADXL\\d|IIM-?4|L3GD)"
+    class: sensor
+    subclass: imu
+    params: {i_typ_a: 0.001}
+    theta_ja: 150
+    source: "inertial sensor (accelerometer / gyroscope): a sensitive part for placement; 1 mA supply current ASSUMED"
+  - match: "re:^(BMP\\d{3}|BME\\d{3}|DPS3\\d\\d|MS56\\d\\d|LPS2\\d|SPL06|ICP-?\\d)"
+    class: sensor
+    subclass: baro
+    params: {i_typ_a: 0.001}
+    theta_ja: 150
+    source: "barometric pressure sensor: a sensitive part for placement; 1 mA supply current ASSUMED"
+  - match: "re:^(QMC5883|HMC5883|IST8310|LIS3MDL|RM3100|MMC5\\d|AK09\\d|BMM150)"
+    class: sensor
+    subclass: mag
+    params: {i_typ_a: 0.001}
+    theta_ja: 150
+    source: "magnetometer: a sensitive part for placement; 1 mA supply current ASSUMED"
+  - match: "re:^(TCAN10\\d\\d|TCAN3\\d\\d|TJA1[1-9]\\d\\d|MCP254\\d|MAX305\\d)"
+    class: transceiver
+    subclass: can
+    params: {i_typ_a: 0.0}
+    theta_ja: 150
+    source: "CAN transceiver, not simulated"

@@ -1,0 +1,23 @@
+{
+ "frozen_at": "2026-12-01T03:33:41+05:30",
+ "files": {
+  "ACCEPTANCE.md": "f03b3d6bf89874be1ad52c034db1d992848be634f7111c77eea26fe8ac98dd1f",
+  "HOLDOUT.md": "2d81bc02773df1dbcc172d6755060fe3af16e52693ca7f5cce8bda95cce951cf",
+  "boards/holdout.json": "ecf06290aa28de945d7840d1ab896d650c5040dd0a7a4c46c7bdc904319eacf8",
+  "boards/holdout_hashes.json": "6715669a8add840b25b5933d30dbf5a3636d35c5ca48f68e9e115ffc2cb337ff",
+  "bench/score.py": "580589a12e1b5ba6dd0c4fa58a9f85e97b52a083d0e296e1936fac62c61e31e2",
+  "bench/reference_calc.py": "d9fc97c73f44e206e4ba110ebdd453aac821891570a5d00dcfe14477494f6c20",
+  "bench/manifest.json": "b6944bdabd05058fa2cf2aa73ca5f405c90b24b0dfa0919b60259be54ca5a50d",
+  "bench/frozen/knowledge_snapshot/hard_rules.yaml": "9e0624d11071912eb1966f73e05fa683cf46afc5b9c1f9606e091d3ca177fd12",
+  "bench/frozen/knowledge_snapshot/preferences.yaml": "450be2a7d6303f79d91e30907f7415ae8f07538c9f026655d60f62c3f703b6a2",
+  "bench/frozen/knowledge_snapshot/recovery.yaml": "e47503da7b6dd4a8ded0de939aee9016527d532640eb29b32c590ec5b0f9b6ed",
+  "bench/frozen/pcbx_snapshot/__init__.py": "f2482063f4861ec156002e091f19a332371701b067c9ae0e82ced1ab632dca9e",
+  "bench/frozen/pcbx_snapshot/board.py": "a32be45ce326f5cd389817da8d3f01da90f92192c86565c528c4a2fedd92b8ce",
+  "bench/frozen/pcbx_snapshot/geom.py": "fb3b6e4c5a75ba0af6784742ef2d4528d84ef6378e38ab37365c4a4f9c60c30e",
+  "bench/frozen/pcbx_snapshot/holdout.py": "d4f9e1361049c5f67de1e84cf9fd87f6cc73a4d875f739308a56aafc08eb9a3c",
+  "bench/frozen/pcbx_snapshot/kfile.py": "99f2f0d9a76b353619629d1aa8b20efe075a749e1758c0e3cb62f91c1e12a52b",
+  "bench/frozen/pcbx_snapshot/kicad.py": "5f8b9000b089e898786c412107ac3bf34b0edb58996cb3c1cb26db44ecfa40b8",
+  "bench/frozen/pcbx_snapshot/sexpr.py": "be0d47c045a5e8643c7c2a9eb552d6c6d412ca3bdef9bb65f841021cc6fb1f9b",
+  "bench/frozen/README.md": "be5d700f6bdbb650081f3f4aa943dbc6016d2669575d843aa27764d23af87ceb"
+ }
+}

@@ -1,0 +1,19 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-021
+title: Unlocking footprints through the live editor API damaged the board
+failure: 'KiCad 9.0.6: update_items on 205 footprints moved them into one group (25 groups became 2) and dropped properties.'
+fix: Use the file script with the editor closed and reload; tracks and vias through the live API are fine.
+lesson: Never change footprints through the live API on KiCad 9.
+rules:
+- HR-TOOL-03
+source:
+- sources/FC/H743_FC/FAILURE_LOG.md:77
+- sources/FC/H743_FC/FAILURE_LOG.md:85
+test:
+  owner: BUILDER-C
+  kind: static
+  target: pcbx/plugin sources
+  given: the plugin's IPC code path
+  expect: no call that updates footprint items; footprint changes go through the file path with the editor closed
+  implemented_in: ''
+  status: todo

@@ -1,0 +1,27 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-128
+title: A clause whose job was never run is no FAIL
+when: '2026-12-03'
+board: ''
+failure: Before a gap a checker asked how three clauses of its stamps are read; for one of them the job that would measure
+  it had never been run. A FAIL would have sent the task back to its builder for a repair of something nobody had measured;
+  a PASS would have rested on nothing.
+fix: 'D-297: the stamp WAITS - the verification is marked `measured` with the owed job named, also over a pause. A FAIL
+  is for a clause that was run and does not hold: B-324''s clause (2) got its FAIL from a measurement the same hour. Since
+  2026-12-05 the queue has a third end for a failed stamp that is neither repaired under its id nor verified again: `closed`,
+  with the field that says how (D-382; CASE-147).'
+lesson: Not measured, measured and fails, measured and holds are three states. A queue that has only two of them forces
+  a lie in one direction.
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (added 2026-12-03 12:56)
+- DECISIONS.md D-297, D-382
+test:
+  owner: COORDINATOR
+  kind: unit
+  target: '`tools/swarm.py verify-measured`'
+  given: a verification with one clause whose job is owed
+  expect: it is marked measured with the owed job named; no verdict is written
+  implemented_in: tests/test_rules_and_knowledge.py (SwarmProtocol)
+  status: partial
+  note: see CASE-107 for the same command

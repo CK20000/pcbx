@@ -1,0 +1,31 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-081
+title: A fill made through the board model ran under KiCad's default rules, and dropped the pours that only moved
+  parts join
+when: '2026-12-02'
+board: bench/boards/esc_rev1/place/foc_g431_rev1.kicad_pcb
+failure: 'Two defects of the foundation, found by BUILDER-C (05:50) when the block router laid tracks through pours
+  it could not see (4 of 5 new starved thermals on esc_rev1.place). (1) `Board.save(fill=True)` wrote the stage file
+  under another NAME than the board; KiCad pairs a board with its project by name, found none and filled under its
+  default rules (esc_rev1 place input, F.Cu: 2018.67 mm2 against 2077.62 mm2 under the project''s rules). (2) A fill
+  in the job that had just moved footprints dropped every pour that only moved parts join (B.Cu 0.00 mm2 against 2122.49
+  mm2): the connectivity was not rebuilt before the fill.'
+fix: 'C-704 (in the tree 2026-12-02 07:40): `pcbx/board.py` a07f88bef40e - the stage is a folder of its own with the
+  board under its own name and the project''s .kicad_pro / .kicad_dru beside it; `pcbx/kicad.py` c3ed02820b2e - `board.BuildConnectivity()`
+  before a fill that follows moves.'
+lesson: A tool's answer depends on the NAME and the STATE it is given. Before building on a helper that wraps a tool,
+  compare the helper's output with the tool's own on the same board - once per kind of call.
+rules:
+- HR-OUT-03
+source:
+- 'swarm/inbox/COORDINATOR.md 2026-12-02T05:50 (BUILDER-C: the two fills on esc_rev1.place)'
+- DECISIONS.md D-192; tmp/coordinator/board_fix/probe_fill_live.json, probe_fill_fixed.json
+test:
+  owner: COORDINATOR
+  kind: board
+  target: pcbx.board.Board.save(fill=True), pcbx.kicad (moves followed by a fill)
+  given: a board whose project sets a zone clearance of its own; parts moved into a pour and filled in the same job
+  expect: the filled area is the one KiCad gives under the project's rules; the pour the moved parts join is filled
+  implemented_in: tests/test_board_model.py::FillThroughSave
+  status: pass
+  note: 2 tests; they fail on board.py 55cb6b74cdaa / kicad.py bf941e804a9a (the files before C-704)

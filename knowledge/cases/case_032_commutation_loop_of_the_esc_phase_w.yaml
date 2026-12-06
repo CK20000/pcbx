@@ -1,0 +1,26 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-032
+title: Commutation loop of the ESC, phase W
+failure: 'rev1: phase W has no ceramic of its own and its loop closes through one 1.2 mm strip: 11.41 nH against 6.57
+  (U) and 6.16 (V). revB (power-ground spine on the inner planes): 6.70 / 6.09 / 6.95 nH.'
+fix: 'Change 032: power-ground spine; the loop of W is now like the others.'
+lesson: FETs, DC-link and bulk capacitors together; measure the loop.
+rules: []
+source:
+- sources/simulation/PCB_REPORT.md:106
+- sources/simulation/PCB_REPORT.md:133
+- sources/simulation/PCB_REPORT.md:453
+test:
+  owner: CHECKER-V
+  kind: board
+  target: pcbx.checker E8 loop.commutation
+  given: boards/esc_rev1 and boards/esc_revB
+  expect: 'rev1: the loop of phase W is the largest of the three; revB: the loop of W is smaller than in rev1 and
+    within 25 % of U and V; U and V change by less than 15 % between the two boards'
+  implemented_in: pcbx/checker/tests/test_checks_power.py::test_case_032_the_loop_of_phase_w
+  status: partial
+  note: 'K-206, re-run by the coordinator 2026-12-01. Reproduced with E8 (b), the copper path round the loop: rev1
+    U 18.0 / V 10.5 / W 41.3 mm (W the largest), revB W 25.2 mm (smaller than in rev1), U and V unchanged (below 15
+    %). NOT reproduced: ''revB W within 25 % of U and V'' - by copper length W / U = 1.40 and W / V = 2.4; the notes''
+    6.70 / 6.09 / 6.95 nH are inductances of planes lying over each other, which a length of copper cannot see. Reported,
+    not adjusted.'

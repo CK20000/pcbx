@@ -1,0 +1,30 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-025
+title: 'Place everything, then route: 61 connections stayed open'
+when: '2026-11-26'
+board: boards/h743_fc_checkpoints/routed_61_open/H743_FC.kicad_pcb
+failure: 'With the placement frozen first, routing went 326 -> 183 -> 159 -> 124 -> 89 open, then by hand to 61 (48
+  nets), and stalled: 24 ends boxed in with no via site, 7 with no reachable via site, 30 with no common path.'
+fix: Restart from the unrouted board, block by block (layer plan, MCU fan-out, feasibility gate, bucks, power parts,
+  crystal + USB, IMUs, OSD, remaining signals).
+lesson: Place AND route block by block. Via sites are the scarce resource.
+rules:
+- HR-METHOD-01
+- HR-METHOD-03
+- HR-METHOD-06
+source:
+- sources/FC/H743_FC/ROUTING_LESSONS.md:3
+- sources/FC/H743_FC/LAYOUT_NOTES.md:75
+- sources/FC/H743_FC/LAYOUT_NOTES.md:101
+- sources/FC/H743_FC/validation/ROUTING_BLOCKERS.csv
+test:
+  owner: CHECKER-V
+  kind: board
+  target: KiCad DRC through pcbx.checker.drc
+  given: boards/h743_fc_checkpoints/routed_61_open/H743_FC.kicad_pcb with its own .kicad_pro and .kicad_dru; boards/h743_fc_checkpoints/pre_routing/H743_FC.kicad_pcb
+    with the same rule files
+  expect: 'routed_61_open: 61 unconnected, 0 errors; pre_routing: 326 unconnected'
+  implemented_in: pcbx/checker/tests/test_drc.py (NumbersOfTheNotes)
+  status: pass
+  note: 'CHECKER 2026-12-01: routed_61_open 61 unconnected in 48 nets, 0 errors; pre_routing 326; the same with and
+    without a refill'

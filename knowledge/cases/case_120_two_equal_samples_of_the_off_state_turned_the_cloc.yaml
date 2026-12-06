@@ -1,0 +1,29 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-120
+title: 'Two equal samples of the off state turned ''the clock'' into a finding: a sweep had taken three plane vias'
+when: '2026-12-03'
+board: ''
+failure: 'foc_g431.route in the second judged step, three sides in one second: off 122 open, side b 122 open on the off
+  side''s own copper, side a (L-701 + L-732) 127. Because the off state had routed the same way twice, the five connections
+  were side a''s own and not the clock''s. Asked with the judged files alone, its builder found within the hour that L-732''s
+  sweep took GND plane vias: `ripup.hanging` called a via hanging when it joins nothing but fills of its net. The first
+  batch''s one-against-one round could not have told that.'
+fix: The verdict went against the side (L-701 and L-732 reverted together, D-301); the defect got its own repair task ahead
+  of the stamp (B-324R, D-298; CASE-121). The method keeps the second off sample on every clock row.
+lesson: 'A second sample of the state without the change is what makes a small loss readable: with it a difference has an
+  owner, without it there is only ''it ended by its clock''.'
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (added 2026-12-03 12:56)
+- DECISIONS.md D-294, D-298, D-301
+- results/loop_step_2.md
+- tmp/builder/finding_step2_foc_a.md
+test:
+  owner: CHECKER-B
+  kind: process
+  target: the loop's round on a clock row
+  given: a round with two off samples that publish the same board and an ON side that differs
+  expect: the difference is counted as the candidate's and its builder is asked for the cause from the judged files
+  implemented_in: results/loop_step_2.md (the second step's table); tmp/checker-b/step3_read.py
+  status: partial
+  note: a method; see CASE-114

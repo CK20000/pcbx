@@ -1,0 +1,31 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-099
+title: 'A row''s result depended on which files lay in the folder: the router walked a set of objects in the order of their
+  memory addresses'
+when: '2026-12-02'
+board: bench/boards/public_rp2040_minimal/route/RP2040_minimal.kicad_pcb
+failure: 'public_rp2040_minimal.route ended with 18 connections open on the tree''s files and with 21 on any copy that held
+  other files - each repeating itself; lines that nothing calls moved a stub. Traced by BUILDER-B to `Router._components`
+  (pcbx/route/core.py): `left.pop()` on a set whose keys are `id(item)` - the order of a net''s pieces follows memory addresses,
+  and equal groups (two mirrored pin headers) keep that order in the power stage. The same defect had been mended at the
+  adoption gate on 2026-12-01.'
+fix: 'Not mended in the judged state: a repair of five lines is measured on the nine small route rows - two end with other
+  copper, none with another score - and waits as task B-323, because ACCEPTANCE 9 keeps a change only when the total is
+  higher. Until then (D-242, D-246, D-249): both sides of every comparison of the loop lie on ONE snapshot of the files,
+  under the same rule for what may run beside them.'
+lesson: Never iterate a set of objects whose hash is their address where the order can decide anything. And in a loop of
+  improvements both sides of a comparison lie on the same files - or the comparison measures the folder.
+rules: []
+source:
+- DECISIONS.md D-242, D-246, D-249; REPORT.md section 8
+- tmp/coordinator/pending_knowledge.md (added 2026-12-02 18:36); swarm/TASKS.json B-323
+test:
+  owner: BUILDER-A
+  kind: board
+  target: pcbx/route/core.py Router._components
+  given: public_rp2040_minimal.route run on the tree's files and on a copy that holds one unrelated file more
+  expect: the same open connections and the same copper
+  implemented_in: ''
+  status: todo
+  note: waits for B-323 (the walk in the graph's own order); CASE-092 is its second face (the bytes follow how the engine
+    is entered)

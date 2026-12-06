@@ -1,0 +1,33 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-126
+title: 'An answer given before the last stage did not hold against the last stage: the net taken off for a pad was laid
+  again where it closed the pad in'
+when: '2026-12-03'
+board: ''
+failure: 'public_devobordo.place with L-703 + L-735 on the kept state: L-735 took the block copper of GPIO17 off for J5.18,
+  and the placed board was accepted with 0 newly starved pads. The last stage routed GPIO17 again and closed the island
+  again - one starved thermal on a row inside its limit: 67.232 with 27 of 136 open and one scored DRC error against 72.836
+  with 35 open and none (-5.604, although eight connections more are routed). The run''s own record even counted ''closed_again_by_the_last_stage''
+  as good. Its builder''s pair of the next gap showed that L-735 heals one pad for good and the other only until the last
+  stage lays the net again.'
+fix: 'The side was reverted with L-703 (D-301). The repair is task B-511R (D-303): L-735''s answer must hold against the
+  last stage - a net taken off for a pad is not laid again where it closes the pad in. The same shape came back in L-742
+  (2026-12-05): a net that went for a finding of KiCad is laid again only clear of the places KiCad named.'
+lesson: A cure applied before the last stage is a promise the last stage has to know about. Hand the reason on with the
+  board, or the next stage undoes the cure in good faith.
+rules:
+- HR-OUT-03
+source:
+- tmp/coordinator/pending_knowledge.md (added 2026-12-03 12:56)
+- DECISIONS.md D-301, D-303
+- IMPROVEMENTS.md L-735
+- results/loop_step_2.md
+test:
+  owner: BUILDER-C
+  kind: board
+  target: pcbx all on public_devobordo.place with the switch of the cure on
+  given: a placed board accepted after block copper was taken off for a pad
+  expect: the published board names no starved pad that the placed board did not name
+  implemented_in: B-511R (not built)
+  status: todo
+  note: the repair task is written and waits; L-742's guard `_ClearOf` is the same idea for the route stage's mend

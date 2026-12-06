@@ -1,0 +1,30 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-129
+title: Four loop tasks made from another task's entry carried its hypothesis for two and a half hours
+when: '2026-12-03'
+board: ''
+failure: 'L-732, L-733, L-734 and L-735 were added at 09:36 from L-722''s entry so that the second step''s verdicts had
+  tasks to stand in. Their accepts kept the tail of the entry they were copied from: ''HYPOTHESIS ... a starved thermal
+  the stripped input brings'' - L-722''s, also in a task of another builder. Found by the coordinator at 12:08 while it
+  prepared the verdict''s entries (D-299): the hypothesis a verdict would have been read against was not the candidate''s
+  own.'
+fix: Each task got its own hypothesis from the accept of the B task that carries its change, with a note of the correction
+  in the task. Since the third step the titles and hypotheses of the loop tasks are prepared in a file of their own before
+  the batch (tmp/coordinator/step3_l_tasks.json), each taken from its builder's `done` or candidate line, and added by a
+  function that takes nothing from another task.
+lesson: A copy carries everything, also what was true only of the original. What makes a record this record - its hypothesis,
+  its rows, its files - is written anew, never inherited.
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (added 2026-12-03 12:56)
+- DECISIONS.md D-299
+- swarm/TASKS.json L-732 ... L-735 (the notes of the correction)
+test:
+  owner: COORDINATOR
+  kind: static
+  target: the loop tasks of swarm/TASKS.json
+  given: the accepts of all loop tasks
+  expect: no two loop tasks carry the same HYPOTHESIS text
+  implemented_in: none yet
+  status: todo
+  note: a three-line check over swarm/TASKS.json; to be added to tests/test_rules_and_knowledge.py after the loop

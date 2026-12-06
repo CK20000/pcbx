@@ -1,0 +1,32 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-048
+title: KiCad's DRC report is capped at 499 and 199 entries
+failure: KiCad's DRC lists at most 499 unconnected items and 499 clearance violations, and at most 199 violations
+  of any other type. The filled, unrouted input of video_4layer lists exactly 499 unconnected items where KiCad's
+  own connectivity counts 1345; a Freerouting result on h743_fc listed exactly 199 track_width errors. A tool that
+  takes the length of the list as the count reads a board with 300 open connections as 39.9 % routed instead of 77.7
+  %, and a per-net comparison of two cut-off lists invents nets that opened or closed.
+fix: Counts of exactly 499 (unconnected, clearance) or 199 (other types) are 'at least'. Open connections per net
+  come from the copper (pcbx.route.connectivity for the engine, the checker's own copper graph for the judge) or from
+  KiCad's connectivity (GetUnconnectedCount), never from a list that is at its cap.
+lesson: 'A report is not a measurement when it can be cut off: know the limits of the tool that judges, and mark a
+  number that sits exactly at a limit.'
+rules:
+- HR-OUT-02
+- HR-OUT-04
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-01T07:14 (BUILDER-B, B-307; measured with KiCad 9.0.6)
+- 'KiCad source drc_engine.cpp: EXTENDED_ERROR_LIMIT 499, ERROR_LIMIT 199 (as cited by BUILDER-B)'
+test:
+  owner: BUILDER-B
+  kind: board
+  target: pcbx.route.connectivity.Connectivity.open_count / by_net
+  given: 'bench/boards video_4layer.route (filled input): KiCad''s DRC list has 499 unconnected items'
+  expect: open_count() equals KiCad's connectivity (1345), not the length of the DRC list; on the other route inputs
+    it equals the DRC list
+  implemented_in: 'pcbx/tests/test_route_connectivity.py::AgainstKiCad::test_case_048_kicads_report_ends_at_499_entries_and_the_count_of_the_copper_does_not
+    (not in --quick: calls KiCad); the adoption gate: pcbx/tests/test_backend_adopt.py::PlanesAndRegions::test_case_048_open_connections_are_counted_from_the_copper_when_the_report_is_at_its_cap'
+  status: pass
+  note: 'the cap reached the adoption gate: on video_4layer nets beyond entry 499 read 0 open before and came back
+    as 52 nets ''worse'' after a router had closed others - every result was rejected until the gate counted both
+    boards from the copper (BUILDER-B, B-308)'

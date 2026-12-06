@@ -1,0 +1,33 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-077
+title: Copper laid to a part whose place was only kept joined nothing after the part moved, and stopped the router
+when: '2026-12-01'
+board: bench/boards/public_rp2040_minimal/place/RP2040_minimal.kicad_pcb
+failure: The block placer routed the controller's block of public_rp2040_minimal to the regulator while the regulator
+  stood on a place the floor plan had only KEPT for it. The regulator then took another place; a +3V3 track of the
+  block joined nothing any more, and `route_power_net` of the last stage stopped on a group of copper without a pad
+  (exit 4, no result).
+fix: 'On the placer''s side: the pads of anchors whose place is only kept are held like the pads of parts without
+  a place (`router.held`), orphan copper is taken off after every block, and an exception of the router inside one
+  block is logged and the run goes on with the next block. BUILDER-A was told of the group without a pad.'
+lesson: Copper may be laid only to what is final. A stage that hands a board on checks its own leftovers first (copper
+  that joins no pad), and the stage that receives it does not assume there are none - a crash on a foreign leftover
+  is a missing recovery step (HR-OUT-04).
+rules:
+- HR-METHOD-05
+- HR-OUT-04
+source:
+- 'swarm/inbox/COORDINATOR.md 2026-12-02T00:43 (BUILDER-C: the B-502 report, written 00:17) - finding 6'
+test:
+  owner: BUILDER-C
+  kind: unit
+  target: pcbx.place.placer.Placer (held anchors, orphan copper), pcbx.route.power.route_power_net
+  given: a block routed while two anchors stand on places the floor plan only keeps; and a board with a piece of supply
+    copper that joins no pad
+  expect: no piece of block copper ends on a pad of an anchor whose place is only kept; copper that joins no pad is
+    found after the block; the last stage routes the net and does not stop on such a piece
+  implemented_in: pcbx/tests/test_placer.py::TestKeptAnchors::test_no_copper_is_laid_to_an_anchor_whose_place_is_only_kept
+  status: pass
+  note: 'reported green by BUILDER-C 2026-12-02 01:05 (2 tests of TestKeptAnchors, 36 s; with the hold taken out it
+    fails with three pieces) - not re-run by the coordinator yet. The receiving side: pcbx/tests/test_route_critical.py::CopperWithoutAPad::test_copper_of_a_supply_net_that_joins_no_pad_does_not_stop_the_net,
+    re-run by the coordinator 00:59 (1 OK)'

@@ -1,0 +1,32 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-100
+title: The judge read the designer's layer plan into a board whose planes the engine had planned anew
+when: '2026-12-02'
+board: ''
+failure: 'Two place rows broke HR-PWR-01 / HR-SI-01 by the judge''s fixed set of plane layers - the designer''s - while
+  the result had a ground plane of its own (In1.Cu, 88 - 96 % ground, one piece). And the engine''s own gate had taken a
+  plane on the run''s word: 0 % ground on esc_rev1.place passed as a plane.'
+fix: 'The reading N-001b (D-241): a ground plane counts when it is in the board''s own set OR when the definition is met
+  on the result, measured by the judge on the largest piece; it clears the two rows and fails nothing that passed; the engine
+  is held to the same measurement. Built and proven in a copy as K-224 - two published rows lose their hard-rule break,
+  no score moves - and NOT in the tree before the loop''s last judged run (D-257): every number of a batch stands on one
+  judge.'
+lesson: A judge that knows the designer's answer measures agreement with the designer. Where the engine may decide a thing
+  anew, the judge measures the thing - and the engine's own gate measures it the same way.
+rules:
+- HR-PWR-01
+- HR-SI-01
+source:
+- ACCEPTANCE_NOTES.md N-001b; DECISIONS.md D-241, D-257
+- tmp/coordinator/pending_knowledge.md (added 2026-12-02 18:36); swarm/TASKS.json K-224
+test:
+  owner: CHECKER-V
+  kind: board
+  target: pcbx/checker (the plane set of HR-PWR-01 / HR-SI-01)
+  given: a place result whose ground plane lies on another inner layer than the designer's
+  expect: the plane the result really has counts when the judge measures the definition on its largest piece; a layer with
+    0 % ground never counts on the run's word
+  implemented_in: ''
+  status: todo
+  note: K-224 is built in CHECKER-V's copy (tmp/checker/trees/k224) with its tests; they are named here when it moves -
+    after the loop's last judged run, then everything is judged once more

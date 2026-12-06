@@ -1,0 +1,33 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-091
+title: The gate passed two newly starved pads because the input, filled, counts two others
+when: '2026-12-03'
+board: bench/boards/public_devobordo/place/devboard.kicad_pcb
+failure: 'public_devobordo.place with L-703 (the controller''s fan-out before its own capacitors, B-508): the first block''s
+  own copper to the header pins closes the island of the ground pads J5.13 and J3.8, and KiCad names both as starved thermal
+  reliefs (''spokes connected to isolated island''). The gate counts errors per type against the input (HR-OUT-03) and the
+  row''s input, filled, counts two as well - J1.A1 and J1.B12, other pads - so the board passed. The score took 10 points
+  for them: 72.836 with the switch off, 65.007 with it on, although 8 more connections were laid (BUILDER numbers). K-501
+  has the same loss with no switch on (automation.place, one scored starved thermal, 7.5 points).'
+fix: 'None in the gate while the batch''s judge is frozen - a finding of REPORT.md section 8 (D-274). In the placer: task
+  B-511, switch L-735 - after the blocks, a pad that is starved NEWLY by its name against the input gets one stitching via
+  of its net into the island (KiCad''s own fill and DRC on that board: starved 2 -> 0, no DRC error, 27 open as before;
+  job B-511_b511_via_probe_20261203-022215), the take-off of the blocks'' copper only where no via fits. L-703 is tried
+  by the loop only together with it.'
+lesson: A count hides an exchange. Where a rule says 'no more than the input has', compare what is named, not how many -
+  or a result can trade two harmless findings for two that cost a third of a row.
+rules:
+- HR-OUT-03
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-03T02:02:18, 02:23:57 and 02:42:40 (BUILDER-C)
+- tmp/builder-c/report_B-508.txt; DECISIONS.md D-274
+test:
+  owner: CHECKER-V
+  kind: board
+  target: 'pcbx/checker/gate.py (HR-OUT-03: errors per type against the input)'
+  given: the published board of public_devobordo.place with L-703 on and its input, both filled
+  expect: the two starved pads of the result that the input does not name are reported as new
+  implemented_in: ''
+  status: todo
+  note: 'a finding, no task (D-274): no judge or gate task while the batch''s judge is frozen and the four core tasks wait;
+    the owner decides whether the gate compares by name'

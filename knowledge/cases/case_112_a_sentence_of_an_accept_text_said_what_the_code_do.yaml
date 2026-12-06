@@ -1,0 +1,33 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-112
+title: 'A sentence of an accept text said what the code does and nobody measured it: one ask of the judge started four KiCad
+  jobs'
+when: '2026-12-02'
+board: ''
+failure: 'B-318''s accept said ''the gate hands it its own two KiCad runs so that only the geometry is paid''. Measured
+  by CHECKER-V2: one ask started 4 KiCad jobs. The interface line agreed at 07:06 / 07:09 had no place for a KiCad result;
+  the accept text and the interface were written an hour apart and nobody held one against the other - the coordinator''s
+  own gap.'
+fix: 'D-231: a sentence of an accept that says what the code does is an accept point and is measured (here: an ask adds
+  no KiCad run to the two the gate''s own round makes). The point FAILED; the repair B-318R hands the gate''s results over
+  and was stamped PASS on 2026-12-05 05:59 (no KiCad job for an ask; an ask takes 3 - 6 s where it took 9 - 14). B-318 was
+  closed on that stamp (D-382, D-388).'
+lesson: 'An accept text is a list of things to measure: every sentence in it that describes behaviour gets its number, or
+  it is taken out. An interface and an accept written apart are read against each other before the task is given.'
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (added 2026-12-02 15:48)
+- DECISIONS.md D-231, D-382, D-388
+- results/verify/B-318.md
+- results/verify/B-318R.md
+test:
+  owner: CHECKER-V
+  kind: unit
+  target: the judge's ask inside the adoption gate (pcbx/gate.py, pcbx/route/backends/_adopt.py)
+  given: one ask of the judge for a candidate the gate has already filled and checked
+  expect: the count of KiCad jobs started inside the ask is 0
+  implemented_in: B-318R's test with KiCad that counts the KiCad jobs inside an ask (in its copy tmp/builder-b/engine_tree16_b318r
+    until its move after the loop's third step)
+  status: partial
+  note: PASS on the copy (CHECKER-V2, 2026-12-05 05:59); `pass` when B-318R's files stand in the tree and the test has run
+    there

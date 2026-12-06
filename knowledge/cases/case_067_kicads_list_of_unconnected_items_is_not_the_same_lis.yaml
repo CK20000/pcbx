@@ -1,0 +1,29 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-067
+title: KiCad's list of unconnected items is not the same list twice
+when: '2026-12-01'
+board: boards/foc_g431/foc_g431.kicad_pcb
+failure: 'KiCad 9.0.6''s DRC list of unconnected items names other pairs of ends on two runs over one byte-identical
+  board: six runs gave 72 entries each and the same count for each of the 34 nets, but only 48 of the 72 entries named
+  the same pair of ends in all six (8 nets change their pairs). Code that reads POSITIONS or ENDS out of that list
+  - to blame a piece of copper, to choose what to mend - decides differently from run to run.'
+fix: Counts per net are compared between runs, never positions or ends. The adoption gate reads the ends only where
+  the pieces of the net on the two fills name no culprit (pcbx/ext/ROUTER_SURVEY.md finding 11); the own router's
+  recovery was told (BUILDER-A, 22:04). Where an end is needed it is computed from the board (pcbx.route.connectivity,
+  in the order of the board file - CASE-066).
+lesson: A tool's REPORT can be exact in what it counts and arbitrary in what it names. Before a decision reads a field
+  of a report, run the tool twice on the same file and compare that field.
+rules: []
+source:
+- 'swarm/inbox/COORDINATOR.md 2026-12-01T22:04 (BUILDER-B, point 5: six runs, 72 entries, 48 the same)'
+- pcbx/ext/ROUTER_SURVEY.md finding 11
+test:
+  owner: BUILDER-B
+  kind: board
+  target: pcbx.checker.drc.run (unconnected items) as read by pcbx.route.backends._adopt
+  given: one filled board judged by KiCad twice
+  expect: the count of unconnected items per net is the same on both runs; no decision of the gate depends on which
+    ends an entry names
+  implemented_in: ''
+  status: todo
+  note: measured by BUILDER-B (BUILDER numbers); the test is to be written with B-314

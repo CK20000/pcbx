@@ -1,0 +1,24 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-037
+title: Single vias carried the full load
+failure: The battery input reached the board through one 0.4/0.2 via (2.09 A worst case; rating 1.12 to 1.46 A for
+  10 K); the 10 V path had single vias at 2.00 A.
+fix: 'Rev B: four more vias in the BAT+ pad; more vias at J605.'
+lesson: Via count from the current, at every layer change of a supply net.
+rules:
+- HR-PWR-01
+source:
+- sources/FC/H743_FC/analysis/FINDINGS.md:85
+- sources/FC/H743_FC/analysis/FINDINGS.md:92
+test:
+  owner: CHECKER-V
+  kind: board
+  target: pcbx.checker E11 current.vias
+  given: boards/h743_fc_checkpoints/before_revB_2026-11-28/H743_FC.kicad_pcb with currents VBAT_PAD 3 A, 10V_RAW 2
+    A, 10V_VTX 2 A
+  expect: the single via at (154.6, 119.8) on VBAT_PAD and the single vias at (153.0, 100.5) and (134.5, 112.2) are
+    reported as under-rated
+  implemented_in: pcbx/checker/tests/test_checks_current.py::test_case_037_single_vias_of_rev_a_are_under_rated
+  status: pass
+  note: 'K-207 (CHECKER-V), re-run by the coordinator 2026-12-01 (29 tests, 92 s): Rev A''s single vias on /VBAT_PAD,
+    /Power/10V_RAW and /10V_VTX fail E11 (1 of 3, 1 of 2, 1 of 2); Rev B has 5 and 2 there'

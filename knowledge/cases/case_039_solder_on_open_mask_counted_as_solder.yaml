@@ -1,0 +1,21 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-039
+title: Solder on open mask counted as solder
+failure: 'Extra solder on open-mask copper was to be modelled: 0.1 mm of SAC305 adds 37 % to the conductance of 35
+  um copper, 0.3 mm 112 %.'
+fix: 'Second sheet in parallel: t_cu / rho_cu + t_solder / rho_solder, rho_solder = 1.32e-7 ohm m.'
+lesson: Never add solder thickness to copper thickness.
+rules:
+- HR-PWR-05
+source:
+- sources/simulation/PCB_REPORT.md:71
+test:
+  owner: BUILDER-B
+  kind: unit
+  target: pcbx.rules.currents.sheet_conductance(t_cu_um, t_solder_mm)
+  given: 35 um copper with 0.1 mm and with 0.3 mm of solder
+  expect: conductance gain 37 % and 112 % (within 1 percentage point)
+  implemented_in: pcbx/tests/test_rules_math.py::SolderSheet.test_case_039_solder_is_a_second_sheet_in_parallel
+  status: pass
+  note: 'B-104, re-run by the coordinator 2026-12-01: +37.2 % (0.1 mm) and +111.7 % (0.3 mm) sheet conductance on
+    35 um copper'

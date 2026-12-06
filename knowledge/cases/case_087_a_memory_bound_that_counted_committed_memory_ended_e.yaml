@@ -1,0 +1,35 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-087
+title: A memory bound that counted committed memory ended every engine row while it held a third of the bound
+when: '2026-12-02'
+board: bench/boards/synth_led_2layer/place/synth_led_2layer.kicad_pcb
+failure: 'tools/job.py as written at 09:25 bounded a job by the job object''s peak COMMITTED memory. The engine commits
+  about 0.8 GB it never touches - 0.7 GB of it thread buffers that numpy''s OpenBLAS sets aside at import (BUILDER-A:
+  the imports alone 775.6 MB committed, 68.4 MB with one thread). All four complete tier 1 place rows were ended with
+  exit 126 at --max-mb 1000 after 15 - 33 s while they held 204 - 437 MB of RAM (BUILDER-C, 09:39), and a builder
+  counted its own jobs of 0.54 GB as jobs of the 2 GB kind. D-203 and D-206 had been measured and written in RAM held
+  (the PC''s free-memory counter, run.json''s peak_working_set_mb); the tool used another measure with the same unit
+  and said nothing.'
+fix: 'tools/job.py 6f65c467685a (in the tree 09:52:55): --max-mb bounds the sum of the working sets of the job''s
+  own processes, asked twice a second from the job object''s own list of its processes; the status file gives peak_mb
+  (RAM held, the limit) and peak_committed_mb. `pcbx all` on synth_led_2layer through it with --max-mb 1000: exit
+  0 in 22 s, 384 MB held by the whole job (the engine 205 MB), 1018 MB committed.'
+lesson: A bound is a number AND a measure. Two memory numbers with the unit MB can differ by a factor of three for
+  the same process. A tool that enforces a rule counts what the rule was measured in, and is tried on the real thing
+  it bounds before it is handed out - not only on a test program that touches everything it allocates.
+rules: []
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-02T09:36, 09:39 (BUILDER-C), 09:41, 09:46 (BUILDER-A)
+- DECISIONS.md D-203, D-206, D-211; swarm/INTERFACES.md 0, 10
+test:
+  owner: COORDINATOR
+  kind: unit
+  target: tools/job.py run --max-mb
+  given: a command that commits 600 MB and never touches them, run with --max-mb 150; a command that writes 400 MB,
+    run with --max-mb 150
+  expect: the first ends by itself with exit 0, peak_mb below 150 and peak_committed_mb above 600; the second is ended
+    with exit 126
+  implemented_in: tests/test_job_tool.py::AJobOfOnesOwn::test_memory_that_is_only_committed_and_never_touched_does_not_count
+  status: pass
+  note: fails on tools/job.py 0c6e6418ebf6 (exit 126), green on 6f65c467685a; 6 tests green on the tree 2026-12-02
+    09:53; the real row measured 09:52 (tmp/coordinator/jobtool_real)

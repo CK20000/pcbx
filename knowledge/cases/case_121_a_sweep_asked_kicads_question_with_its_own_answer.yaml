@@ -1,0 +1,36 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-121
+title: A sweep asked KiCad's question with its own answer - and its repair then ran before KiCad had filled
+when: '2026-12-03'
+board: ''
+failure: '`ripup.hanging` (L-732: copper of the run that hangs on nothing is swept off before a board goes to KiCad) called
+  a via hanging when it joins nothing but fills of its net - KiCad joins the fills through it - and held a track''s end
+  only when the end POINT lies in the pad, where KiCad holds it when the track''s copper reaches the pad (0.095 mm outside
+  with a 0.2 mm track). On the off side''s published board of foc_g431.route it named six GND vias where KiCad names nothing;
+  on side a''s a whole routed connection. The repair (B-324R: `_as_kicad_reads`, nine unit tests, KiCad asked on five boards
+  - public_devobordo.route: the same 22 dangling tracks KiCad names in two rounds) was right on a FILLED board. On 2026-12-05
+  its builder found against its own build, before any `done`: the sweep runs BEFORE KiCad fills, on the fills of the round
+  before - a stitching via the run has just laid into copper that only the next fill makes looks hanging and goes (foc_g431.route:
+  one GND via that the next fill joins on all four layers; by its scan of 20 boards the only such item, and it cost nothing
+  on that row).'
+fix: 'B-324R stays one task, not `done`: an item no fill has seen yet (laid since the board''s last fill) is not asked about
+  its fills - it stays until a fill has shown what it joins; a test on that via''s numbers, red on the build before. Its
+  rows are run with their scratch kept so that every swept item is named with its kind.'
+lesson: A reading that stands in for a tool's answer has to be asked on the state the tool will see - the same geometry
+  AND the same moment. Right on a filled board is not right before the fill.
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (added 2026-12-03 12:56)
+- DECISIONS.md D-298
+- results/verify/B-324.md
+- swarm/INBOX/COORDINATOR.md 2026-12-05T06:34:39 and 06:41:27 (BUILDER-A)
+test:
+  owner: BUILDER-A
+  kind: unit
+  target: pcbx.route.ripup.hanging
+  given: a via that joins only fills of its net; a track whose copper reaches a pad while its end point lies outside; a
+    via laid since the board's last fill
+  expect: none of the three is named; what KiCad names as dangling on the filled board is named, and no item more
+  implemented_in: pcbx/tests/test_route_hanging.py (in the copy tmp/builder/engine_m4_b324r until L-739 is judged)
+  status: partial
+  note: the first two hold on the copy (B-324R's nine tests); the third is the repair being built - `todo` for that clause

@@ -1,0 +1,34 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-127
+title: A task written from one line was taken back 48 minutes later - and three candidates that were read before they were
+  built
+when: '2026-12-03'
+board: ''
+failure: 'B-331 was written within a minute from one line of its builder: the placer''s trial routing builds its exact check
+  on the model, where a flipped part is not yet saved, so the mask reading would misread it. Forty-eight minutes later the
+  builder took the sentence back: it had read every place that builds an exact check, and none is built on a model with
+  an unsaved move (D-296). A task, an accept and a claim for a defect on a path that does not run.'
+fix: 'A defect gets its task when it is shown on a path that RUNS - a row, a test, or a reading of every caller. Since then
+  a candidate starts with a READING whose end is said in one line before any code, and three ended there on 2026-12-05 at
+  the cost of no build: `guards` (B-344: no starved pad of K-504''s refusals has a thin guard), the single-via key as first
+  built (L-728, taken back by its builder on its own row), and the held seam line (B-347: read out of its shape eleven minutes
+  after its claim - a merge at the hole moves KiCad''s slit and no line can hold that).'
+lesson: The cheapest test of a hypothesis is its builder's own reading of the files that would have to show it. Ask for
+  the reading first, and name before it what would refute the idea.
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (added 2026-12-03 12:56)
+- DECISIONS.md D-296, D-386
+- tmp/builder-b/guards/READING.md
+- tmp/builder-b/b347/READING.md
+- swarm/TASKS.json B-331, B-344, B-347
+test:
+  owner: COORDINATOR
+  kind: process
+  target: a new candidate task of the loop
+  given: a builder's line that names a defect or a gain
+  expect: the task's first accept clause is a reading with its end in one line, and the clause that refutes it is written
+    before any code
+  implemented_in: swarm/TASKS.json (the accepts of B-344, B-347, B-348)
+  status: partial
+  note: a rule of work for the coordinator; held by reading

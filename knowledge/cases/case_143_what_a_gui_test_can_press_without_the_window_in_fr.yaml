@@ -1,0 +1,30 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-143
+title: What a GUI test can press without the window in front - and what it cannot
+when: '2026-12-04'
+board: ''
+failure: 'In KiCad 9.0.6 under the host''s UI tools: standard buttons of a dialog take a background press; menu bars, AUI
+  toolbars and list entries take a real click, which is sent only while the chat that asks is the one open and the window
+  is on the screen; a window that is minimized or on another desktop is not listed at all - not even its background buttons.
+  Forty-two and sixteen presses of the menu ''Tools'' were refused on two windows before this was read from the answers
+  themselves.'
+fix: A plugin's dialog whose DEFAULT choice starts the harmless action ('Check') can be driven by background presses alone
+  - K-601's part in the real window was done that way on the owner's order (one KiCad window, the checker's chat showing,
+  nothing else on the screen). A test that needs a real click says so in its plan and is not started from a chat that is
+  not the showing one.
+lesson: Before a GUI step is planned, find out which of its presses are 'background' - the tool's own listing says it element
+  by element. Design a dialog so that its safe path needs none of the others.
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (cases of the evening of 2026-12-04)
+- DECISIONS.md D-370, D-371
+- results/verify/k601_gui/
+test:
+  owner: CHECKER-V
+  kind: process
+  target: K-601's pass in the KiCad window
+  given: the plugin's first dialog with its default choice
+  expect: the check runs and its windows are read by background presses alone
+  implemented_in: results/verify/phase6_verification.md (the pass of 2026-12-04 / 05)
+  status: partial
+  note: done once by hand of the checker; no automated test presses a KiCad window

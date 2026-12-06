@@ -1,0 +1,31 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-134
+title: A rule read from a summary of KiCad's source lacked the one line that decided the case
+when: '2026-12-04'
+board: ''
+failure: 'KiCad 9.0.6 passes a thermal pad over BEFORE its tracks are looked at when no outline of the zone''s fill crosses
+  the pad''s outline grown by half the gap (''not connected at all''): such a pad is named at no minimum spoke count. The
+  coordinator''s lead of 02:55, taken from a summary of the source''s listing, lacked that line; a checker''s rule carried
+  the clause for six hours without a cell of its scene that reached it. The builder found it on KiCad''s printed lines (a
+  spoke cut to 0.24 mm by two rule areas with one track into the open pour: nothing named at 2, 3, 4, no line at 9) and
+  on a board (public_rp2040_minimal U3.42 / F.Cu as published).'
+fix: 'D-355, D-356: the rule was taken as KiCad''s on the measurement, the task''s accept amended for a pad the fill gives
+  no spoke, and the checker''s scene got the cell that exercises the clause before the stamp. What the count of distances
+  still misses on that scene went into a task of its own (B-339; CASE-135).'
+lesson: 'A rule read from a summary of a source is a lead. The line that decides a case can be the line the summary dropped:
+  every clause of a rule taken from a source gets a scene that EXERCISES it, and is measured against the tool itself.'
+rules:
+- HR-OUT-03
+source:
+- tmp/coordinator/pending_knowledge.md (2026-12-04 08:14 - 08:51)
+- DECISIONS.md D-355, D-356
+- results/verify/B-336.md
+test:
+  owner: CHECKER-V
+  kind: fixture
+  target: the thermal kind against KiCad (results/verify/scripts/v2_b336_scene.py)
+  given: a pad whose only would-be spoke KiCad does not lay, with one track into the open pour
+  expect: KiCad names nothing at any minimum, and the kind accepts the place
+  implemented_in: results/verify/scripts/v2_b336_scene.py (the cell s1_cut_m1 of 51)
+  status: partial
+  note: measured with KiCad 9.0.6 on 2026-12-04; a scene of the checker, not a unit test of the tree

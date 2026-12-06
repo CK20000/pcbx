@@ -1,0 +1,518 @@
+# knowledge/hard_rules.yaml - rules pcbx never violates.
+#
+# pcbx REFUSES to write an output board that breaks one of the `gate` rules, and its engine is built so that
+# the `process` rules cannot be bypassed (each has a test in tests/ or a case in knowledge/cases/).
+#
+# How a rule is judged (field `judged_on`):
+#   new_copper   only tracks, vias and zones that pcbx laid or changed in this run are judged. Findings that were
+#                already in the input board are listed in report.md as "inherited" and do not block the output.
+#   moved_parts  only footprints pcbx placed or moved in this run are judged; fixed / locked parts are inherited.
+#   no_regress   the whole board is measured before and after; the output may not be worse than the input.
+#   process      a rule about the order of work; enforced by the engine (asserted in code, covered by a test).
+#   model        a rule about how a number is calculated.
+#
+# Fields: id, title, rule (what must hold), judged_on, check (id in the check catalogue of ACCEPTANCE.md section 6,
+# when the rule is measured on a board), params (numeric limits with units), origin (`notes` = taken from the owner's
+# notes or brief - frozen, may never be weakened; `cited` = added later with a source), source (file:line of the
+# COPY in ES, or a document section).  Numbers without a source are marked ASSUMED.
+#
+# Only the coordinator edits this file.  A new hard rule needs a cited source (docs/TASK_BRIEF.md, section
+# "Self-improvement loop").  Rules with origin `notes` may not be changed or removed.
+schema: 1
+blame_policy: >
+  A gate rule is broken by pcbx only through items pcbx created, changed or moved in the run (new_copper,
+  moved_parts) or through a regression against the input (no_regress). Violations already present in the input
+  are reported as inherited findings; they never make a result "pass" and never block the output.
+
+rules:
+  # ------------------------------------------------------------------ output and safety
+  - id: HR-OUT-01
+    title: The input board is never overwritten
+    rule: >
+      Every result is written as a COPY in the run folder. pcbx never writes to the path of the input board,
+      schematic, project or rules file, and never to any path outside the ES folder or the folder the user named
+      for the output.
+    judged_on: process
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#the-tool item 7 (new board as a COPY, never overwrite the input)"
+      - "docs/TASK_BRIEF.md#rigour-rules (Never edit my original boards)"
+
+  - id: HR-OUT-02
+    title: No net that was connected may become unconnected; opens are compared per net
+    rule: >
+      After every write the unconnected items are compared PER NET with the state before the write (KiCad DRC
+      after a zone refill). A step that closes one connection and opens another is rejected and rolled back.
+      The final output may not have an open connection on a net that was fully connected in the input.
+    judged_on: no_regress
+    check: K2
+    params: {new_open_nets_max: 0}
+    origin: notes
+    source:
+      - "sources/FC/H743_FC/ROUTING_LESSONS.md:20 (failure 1: IMU2_CS cut the 3V3_MCU link, count stayed at 76)"
+      - "sources/FC/H743_FC/ROUTING_LESSONS.md:34 (small transactions: per-net opens, backup, restore)"
+      - "sources/FC/H743_FC/FAILURE_LOG.md:69 (clean-up filter deleted LDO links: caught by the per-net open count)"
+
+  - id: HR-OUT-03
+    title: pcbx adds no KiCad DRC error
+    rule: >
+      The number of KiCad DRC errors (severity error, not excluded; kicad-cli pcb drc with the project's
+      .kicad_pro and .kicad_dru beside the board, zones refilled first) of the output may not be higher than
+      that of the input, per violation type. No DRC exclusion is ever added and no rule is relaxed to get there.
+    judged_on: no_regress
+    check: K1
+    params: {new_errors_max: 0}
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#the-tool item 6 (KiCad DRC is always part of the score)"
+      - "sources/FC/H743_FC/FAILURE_LOG.md:31 (never exclude the clearance finding)"
+      - "sources/FC/H743_FC/analysis/FINDINGS.md:360 (0 errors with H743_FC.kicad_dru beside the board, 907 without it)"
+      - "sources/FC/H743_FC/ROUTING_LESSONS.md:35 (exact check before writing; KiCad DRC is the final judge)"
+
+  - id: HR-OUT-04
+    title: An open net is always logged with its blocker and the two cheapest fixes
+    rule: >
+      When a connection cannot be closed pcbx logs the net, the blocker and the two cheapest fixes in
+      open_nets.csv, continues with the rest and retries the list at the end. A run that ends with open
+      connections and an open_nets.csv row missing for one of them is not a valid output.
+    judged_on: process
+    params: {fixes_per_open_net_min: 2}
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#method (If a net cannot close: log net, blocker and the two cheapest fixes)"
+      - "sources/FC/H743_FC/validation/ROUTING_BLOCKERS.csv (columns Blocker, Cheapest fix 1, Cheapest fix 2)"
+
+  # ------------------------------------------------------------------ method (order of work)
+  - id: HR-METHOD-01
+    title: Place AND route block by block - never place everything first
+    rule: >
+      A block (an IC with its decoupling and support parts) is placed, routed to completion and locked before the
+      next block is placed. The placer has no mode that places all parts and leaves routing for afterwards.
+    judged_on: process
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#method (Placing everything first and routing afterwards left 61 connections open on the H743. Never do that.)"
+      - "sources/FC/H743_FC/ROUTING_LESSONS.md:3 (61 open connections, 48 nets, after place-all-then-route)"
+      - "sources/FC/H743_FC/LAYOUT_NOTES.md:101 (block status, placement + routing v2, restart from pre_routing)"
+
+  - id: HR-METHOD-02
+    title: The layer plan is decided before placement
+    rule: >
+      Before the first part is placed pcbx fixes the role of every copper layer: GND reference layers, at most
+      one power-regions layer per reference pair, and signal layers that each lie next to an unbroken reference.
+      Placement and routing may not start without a layer plan; the plan is written to the run report.
+    judged_on: process
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#method (Decide the layer plan before placement)"
+      - "sources/FC/H743_FC/LAYOUT_NOTES.md:110 (block 1 layer plan: GND planes In1/In4, regions on L4)"
+      - "sources/FC/H743_FC/analysis/FINDINGS.md:193 (SI-1: In4 is a signal layer without an adjacent ground plane)"
+
+  - id: HR-METHOD-03
+    title: MCU breakout first; escape lanes are reserved
+    rule: >
+      Every pin of the main controller (and of every other fine-pitch IC with more than 32 pins) is fanned out to
+      a via or a stub on its planned layer before any other part is placed within its breakout zone. The via
+      sites and lanes of that fan-out are reserved: later blocks may not use them.
+    judged_on: process
+    params: {fine_pitch_pin_count_min: 32}     # ASSUMED threshold for "other fine-pitch IC"
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#method (MCU breakout first ... Reserve those escape lanes)"
+      - "sources/FC/H743_FC/LAYOUT_NOTES.md:111 (block 2: MCU + edge pad + JST fan-out, 170 pads)"
+      - "sources/FC/H743_FC/ROUTING_LESSONS.md:67 (via sites first; via sites are the scarce resource)"
+
+  - id: HR-METHOD-04
+    title: Bus corridors are reserved before the blocks along them are placed
+    rule: >
+      For every bus (SPI, USB, video, motor / DShot outputs and any group the classifier marks as a bus) a
+      corridor from the controller to its target is reserved on a layer with a reference before parts are placed
+      in between. The long lines are tested for the room they take before the many short ones are laid.
+    judged_on: process
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#method (Reserve corridors for buses)"
+      - "sources/FC/H743_FC/FAILURE_LOG.md:75 (block 9: test the long video lines and EXT_5V for room BEFORE)"
+      - "sources/FC/H743_FC/report/H743_FC_Design_Report.html section 7.5 (long video lines and EXT_5V had taken the room the others needed)"
+
+  - id: HR-METHOD-05
+    title: Per IC - support parts, power, decoupling and signals to completion, then lock
+    rule: >
+      For each IC: place its decoupling and support parts, route its power, its decoupling and its signals to
+      completion, lock the block, then start the next one. A block with an open connection inside the block is
+      not locked.
+    judged_on: process
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#method (Per IC: place its decoupling and support parts, route ..., lock, then the next block)"
+      - "sources/FC/H743_FC/LAYOUT_NOTES.md:113 (blocks 4 to 8: done, locked)"
+
+  - id: HR-METHOD-06
+    title: Before a block is locked every pad has a via site and an escape lane
+    rule: >
+      Before locking a block pcbx checks that every pad of the block that still has to leave the block (and
+      every pad of a later block already known to sit beside it) has a legal via site or a free escape lane to
+      the layer it is planned on. If one has not, the part is moved now; the block is not locked as it is.
+    judged_on: process
+    check: E21
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#method (Before locking a block, check every pad has a via site and an escape lane)"
+      - "sources/FC/H743_FC/FAILURE_LOG.md:75 (check per-pad escapes of block-9 nets at the end of every earlier block)"
+      - "sources/FC/H743_FC/validation/ROUTING_BLOCKERS.csv (24 of 61 opens: 'end boxed in, no via site'; 7: 'no via site reachable')"
+
+  - id: HR-METHOD-07
+    title: A position whose block cannot be routed is never accepted
+    rule: >
+      The placer accepts a block position only after the block has been routed there (all its internal
+      connections and its connections to blocks already locked). An unroutable position is rejected, however
+      good its score.
+    judged_on: process
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#the-tool item 4 (never accept a position whose block cannot be routed)"
+
+  - id: HR-METHOD-08
+    title: Protected copper is locked before any automatic router runs
+    rule: >
+      Before an external router or a rip-up pass runs, the copper of every protected net (crystals, USB, the
+      other critical nets already routed, all power) is locked in the board file, and the lock list is compared
+      afterwards. A result that changed locked copper is discarded.
+    judged_on: process
+    origin: notes
+    source:
+      - "sources/FC/H743_FC/ROUTING_LESSONS.md:30 (failure 11: autorouter ripped HSE_OUT, OSD_XIN, SPI4, IMU, 10V_VTX)"
+      - "sources/FC/H743_FC/FAILURE_LOG.md:57 (lock protected copper in KiCad first)"
+      - "sources/FC/H743_FC/report/H743_FC_Design_Report.html section 7.6 (lock list saved before the runs and compared afterwards)"
+
+  # ------------------------------------------------------------------ signal integrity
+  - id: HR-SI-01
+    title: Fast nets are routed only on layers that have a reference plane next to them
+    rule: >
+      A fast net (classes clock_crystal, high_speed, diff_pair; SPI clock and data, USB, video) is laid only on
+      a copper layer whose direct neighbour (above or below) is a reference layer of the layer plan. pcbx lays
+      no fast-net copper on a layer without one (H743: In4).
+    judged_on: new_copper
+    check: E2
+    params: {fast_net_mm_on_unreferenced_layer_max: 0.0}
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#signal-integrity (Fast nets ... need continuous reference copper directly above or below along their full length; move them off layers without one)"
+      - "sources/FC/H743_FC/analysis/FINDINGS.md:193 (SI-1)"
+      - "sources/FC/H743_FC/LAYOUT_NOTES.md:359 (FLAG: In4 has no GND plane next to it; keep fast or sensitive nets off In4)"
+      - "sources/FC/H743_FC/analysis/REV_B_LOG.md:165 (SPI3_SCK off In4 completely)"
+
+  - id: HR-SI-02
+    title: Fast nets keep continuous reference copper along their length
+    rule: >
+      Along a fast net, filled reference copper (plane or pour) lies under the full track width on at least one
+      of the two neighbouring layers. Measured every 0.05 mm. The length without reference may not exceed
+      0.4 mm per via end plus the larger of 1.0 mm and 10 % of the routed length of the net.
+    judged_on: new_copper
+    check: E1
+    params:
+      sample_step_mm: 0.05
+      allowance_per_via_end_mm: 0.4
+      allowance_base_mm: 1.0
+      allowance_fraction_of_length: 0.10     # ASSUMED; chosen so that the Rev B fast-net table passes except the nets the notes themselves flag
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#signal-integrity (continuous reference copper ... along their full length)"
+      - "sources/FC/H743_FC/analysis/REV_B_LOG.md:175 (definition 'with ground', 0.05 mm sampling, about 0.4 mm per via end unavoidable)"
+      - "sources/FC/H743_FC/analysis/REV_B_LOG.md:180 (fast-net table Rev A -> Rev B)"
+
+  - id: HR-SI-03
+    title: No parallel overlap longer than 3 mm between signals on adjacent signal layers
+    rule: >
+      Two tracks of different nets on two neighbouring copper layers with no plane between them, at least one
+      of them an inner layer, may not run parallel (within 8 degrees, centre lines not more than 0.6 mm apart)
+      for more than 3.0 mm.
+    judged_on: new_copper
+    check: E3
+    params: {max_parallel_mm: 3.0, parallel_angle_deg: 8.0, centre_offset_max_mm: 0.6}
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#signal-integrity (No parallel overlap > 3 mm between signals on adjacent inner layers)"
+      - "sources/FC/H743_FC/analysis/REV_B_LOG.md:177 (definition: parallel within 8 degrees, centre lines not more than 0.6 mm apart)"
+      - "sources/FC/H743_FC/LAYOUT_NOTES.md:284 (In4 and In5 are adjacent signal layers: parallel runs on top of each other count as coupling)"
+
+  - id: HR-SI-04
+    title: Ground pours on signal layers - clearance at least 0.2 mm, islands under 1.0 mm2 removed
+    rule: >
+      A GND pour that pcbx creates or changes on a signal layer has a zone clearance of at least 0.20 mm and
+      removes islands smaller than 1.0 mm2. Larger islands are stitched to the GND planes where a legal via
+      site exists, and removed where none exists.
+    judged_on: new_copper
+    check: E13
+    params: {pour_clearance_min_mm: 0.20, island_area_min_mm2: 1.0}
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#signal-integrity (GND pours on signal layers: clearance >= 0.2 mm, remove islands < 1.0 mm2, stitch ...)"
+      - "sources/FC/H743_FC/analysis/REV_B_LOG.md:168 (clearance 0.12 -> 0.20 mm, islands always removed)"
+      - "sources/FC/H743_FC/analysis/REV_B_LOG.md:169 (all 169 islands below 1.0 mm2 removed; larger ones tied in by vias or removed)"
+
+  - id: HR-SI-05
+    title: Sensitive parts stay at least 3 mm from switching nodes, USB and video
+    rule: >
+      A sensitive part (IMU and other inertial or pressure sensors, crystal, a part on an ADC input or reference)
+      placed by pcbx keeps at least 3.0 mm, copper to copper, from every switching node (converter switch pin,
+      inductor, half-bridge phase node), and from USB and video copper.
+    judged_on: moved_parts
+    check: E6
+    params: {sensitive_to_noisy_min_mm: 3.0}
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#signal-integrity (Sensitive parts ... >= 3 mm from switching nodes (bucks, inductors), USB and video)"
+      - "sources/FC/H743_FC/fc_check.py:197 (project rule of the H743: 8 mm to inductors and buck ICs)"
+      - "sources/FC/H743_FC/analysis/FINDINGS.md:280 (BK-3: ADC inputs under the converters, crystal over the 5 V converter)"
+
+  - id: HR-SI-06
+    title: No routing under a crystal
+    rule: >
+      pcbx lays no track or via of another net inside the courtyard of a crystal or oscillator (grown by 0.2 mm)
+      on the layer of the part and on every layer below it down to the first solid ground plane; on a board
+      without such a plane, on no layer. The crystal's own two nets and ground are allowed.
+    judged_on: new_copper
+    check: E5
+    params: {courtyard_growth_mm: 0.2}        # growth ASSUMED
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#signal-integrity (No routing under a crystal)"
+      - "sources/FC/H743_FC/LAYOUT_NOTES.md:33 (keep unrelated signals out below it; grounded guard)"
+
+  - id: HR-SI-07
+    title: Keep-outs and forbidden layers are respected
+    rule: >
+      pcbx lays no copper inside a rule area that forbids it (tracks, vias or pours, per layer), including the
+      layers forbidden under the MCU corner and the mounting-hole areas of a board. Every rule area of the
+      board file is loaded as an obstacle before the first search; circular and polygon areas with holes are
+      rasterised with their holes.
+    judged_on: new_copper
+    check: K1
+    params: {drc_type: items_not_allowed}
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#signal-integrity (no routing on layers that were forbidden under the MCU corner)"
+      - "sources/FC/H743_FC/FAILURE_LOG.md:73 (block 9: track 0.04 mm inside keepout GROMMET_4; the router did not know the rule areas)"
+      - "sources/FC/H743_FC/FAILURE_LOG.md:51 (a keep-out polygon with a hole was rasterised solid and blocked the whole board)"
+
+  - id: HR-SI-08
+    title: Each power rail on a power layer stays one connected piece
+    rule: >
+      Every zone of a supply net on a power layer is one piece after the fill, holds the same pads and vias as
+      before, and has the same filled area to 0.01 mm2 unless the step was meant to change that region. A new
+      via or track may not touch a supply region of another net: its land plus the zone clearance stays outside.
+      Checked by KiCad's own fill before the step is kept, not after the save.
+    judged_on: no_regress
+    check: E12
+    params: {area_tolerance_mm2: 0.01, pieces_per_rail_layer: 1}
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#signal-integrity (Each power rail on a power layer stays one connected piece)"
+      - "sources/FC/H743_FC/FAILURE_LOG.md:113 (SPI3_SCK via split the In3 region L4_3V3_MCU; DRC could not see it)"
+      - "sources/FC/H743_FC/FAILURE_LOG.md:115 (rule now used: a new via may not touch an In3 supply region at all; areas equal to 0.01 mm2)"
+      - "sources/FC/H743_FC/ROUTING_LESSONS.md:14 (L4 pours refill around new tracks and can silently split)"
+
+  # ------------------------------------------------------------------ power and analog
+  - id: HR-PWR-01
+    title: Conductors carry their current - width and via count from IPC-2152
+    rule: >
+      A track pcbx lays on a net with a current in currents.yaml is at least as wide as the IPC-2152 width for
+      that current (temperature rise and copper thickness of its layer from the stackup), and every layer change
+      of such a net has at least the via count the current needs. Where no corridor of that width exists the
+      link is made as a pour of at least that width, or it stays open and is logged - it is never laid narrower.
+    judged_on: new_copper
+    check: E10
+    params: {width_tolerance: 0.0}
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#the-tool item 3 (Track width and via count from IPC-2152)"
+      - "sources/FC/H743_FC/analysis/FINDINGS.md:85 (DC-1: the battery input reaches the board through one via)"
+      - "sources/FC/H743_FC/analysis/FINDINGS.md:92 (DC-2: single vias carrying the full load)"
+      - "sources/FC/H743_FC/ROUTING_LESSONS.md:36 (pours instead of tracks for short power links where no 0.8 mm corridor exists)"
+
+  - id: HR-PWR-02
+    title: Kelvin connection at the shunt; the sense pair runs together
+    rule: >
+      A current-sense net leaves the shunt from the shunt's own pad (the sense track ends inside the shunt pad,
+      not on the power copper beside it), the two sense tracks of a shunt run as a pair, and no sense track runs
+      in or along a high-current return path.
+    judged_on: new_copper
+    check: E9
+    params:
+      pair_gap_max_mm: 0.5                   # ASSUMED: three track widths at 0.15 mm
+      pair_together_fraction_min: 0.8        # ASSUMED
+      distance_to_high_current_min_mm: 1.0   # ASSUMED, equal to the H743 'signals at least 1 mm from the switch nodes'
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#power-and-analog-esc (Kelvin connections to shunts; sense traces as a pair, away from high-current returns)"
+      - "sources/simulation/PCB_REPORT.md:512 (Kelvin taps of both shunts sit inside the shunt pads: shunt voltage within 0.007 %)"
+
+  - id: HR-PWR-03
+    title: Gate pull-downs and snubbers sit at the FET
+    rule: >
+      A gate-source pull-down resistor is placed in the block of its FET, next to the gate pad. The pull-down of
+      a high-side gate returns to the phase node, not to ground (a schematic that returns it to ground is
+      reported as a finding - pcbx does not change a netlist). A snubber is placed at its FET, on the FET side
+      of the shunt.
+    judged_on: moved_parts
+    check: E17
+    params: {pulldown_to_gate_pad_max_mm: 3.0, snubber_to_fet_max_mm: 5.0}   # both distances ASSUMED
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#power-and-analog-esc (Gate-source pull-downs at the FETs; HO pull-down returns to the phase node, not GND. Snubbers on the FET side of the shunts.)"
+
+  - id: HR-PWR-04
+    title: Analog and power ground stay separate and meet at one tie point
+    rule: >
+      Where a board separates analog / MCU ground from power ground (separate nets with a net tie, or moats cut
+      by rule areas) pcbx never bridges the two with copper, keeps the tie where the design has it (near battery
+      negative), and lets a signal cross from one island to the other only near the tie point.
+    judged_on: new_copper
+    check: E18
+    params: {crossing_to_tie_max_mm: 10.0}    # ASSUMED distance for "near the tie point"
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#power-and-analog-esc (Analog/MCU ground separate from power ground, tied near battery negative; signals cross islands only near the tie point)"
+      - "sources/simulation/PCB_REPORT.md:104 (the ground is a star; moats; joined only at the battery - pad)"
+
+  - id: HR-PWR-05
+    title: Solder on open mask is modelled as solder, never as copper
+    rule: >
+      Where a high-current path has an open solder mask, the extra solder is a second sheet in parallel with the
+      copper: sheet conductance = t_cu / rho_cu + t_solder / rho_solder with rho_solder = 1.32e-7 ohm m
+      (SAC305) and rho_cu = 1.72e-8 ohm m. No calculation adds solder thickness to the copper thickness.
+    judged_on: model
+    params: {rho_solder_ohm_m: 1.32e-7, rho_cu_ohm_m: 1.72e-8}
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#power-and-analog-esc (Open solder mask on high-current paths: extra solder modelled with solder resistivity, not copper)"
+      - "sources/simulation/PCB_REPORT.md:71 (sheet conductance = t_cu / rho_cu + t_solder / rho_solder, rho_solder = 1.32e-07 ohm m)"
+
+  # ------------------------------------------------------------------ manufacturing (profile jlcpcb by default)
+  - id: HR-MFG-01
+    title: No via smaller than the profile allows (0.40 / 0.20 mm by default)
+    rule: >
+      pcbx lays no via with a diameter below 0.40 mm or a drill below 0.20 mm unless the manufacturing profile
+      in use says otherwise. Where the project's own rules ask for a larger via, the larger one is used.
+    judged_on: new_copper
+    check: E15
+    params: {via_diameter_min_mm: 0.40, via_drill_min_mm: 0.20}
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#manufacturing-jlcpcb-profile-by-default (Vias 0.4/0.2 mm are at the limit)"
+      - "sources/FC/H743_FC/report/H743_FC_Design_Report.html section 7.6 run G (the design lead ruled out the smaller vias 0.30 / 0.15)"
+
+  - id: HR-MFG-02
+    title: 0.10 mm track only as an escape shorter than 2 mm
+    rule: >
+      Track at the profile's minimum width (0.10 mm by default, anything narrower than the net-class width down
+      to that minimum) is laid only as an escape or neck whose continuous length is below 2.0 mm. Nothing is
+      laid narrower than the minimum.
+    judged_on: new_copper
+    check: E15
+    params: {min_track_mm: 0.10, neck_run_max_mm: 2.0}
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#manufacturing-jlcpcb-profile-by-default (0.10 mm tracks only for escapes < 2 mm)"
+      - "sources/FC/H743_FC/LAYOUT_NOTES.md:211 (SWDIO: a path exists only at 0.10 mm for 10.5 mm in one stretch - limit is 2 mm - not laid)"
+
+  - id: HR-MFG-03
+    title: No via in a pad unless the profile allows it
+    rule: >
+      pcbx puts no via with its hole overlapping an SMD pad unless the manufacturing profile sets
+      via_in_pad: true (filled and capped vias ordered). The default profile does not.
+    judged_on: new_copper
+    check: E15
+    params: {via_in_pad_allowed: false}
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#manufacturing-jlcpcb-profile-by-default (no via-in-pad unless the profile allows it)"
+      - "sources/FC/H743_FC/analysis/FINDINGS.md:214 (MF-2: 72 vias touch pads: the order must use filled and capped vias)"
+
+  - id: HR-MFG-04
+    title: Teardrops on new track pieces
+    rule: >
+      Pads and vias at the ends of the signal tracks pcbx lays have their teardrop flags set (KiCad defaults:
+      length ratio 0.5, max 1.0 mm, width ratio 1.0, max 2.0 mm), so that KiCad's fill builds the teardrops.
+      Supply nets, ground and switch nodes get none.
+    judged_on: new_copper
+    check: E15
+    params: {best_length_ratio: 0.5, max_length_mm: 1.0, best_width_ratio: 1.0, max_width_mm: 2.0}
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#manufacturing-jlcpcb-profile-by-default (teardrops on new track pieces)"
+      - "sources/FC/H743_FC/LAYOUT_NOTES.md:370 (teardrop defaults; signal nets only; supply, GND and switch nodes have none)"
+
+  - id: HR-MFG-05
+    title: Drilled holes of every kind are obstacles on all layers
+    rule: >
+      Non-plated holes, mounting holes and connector pegs are obstacles on every copper layer with the
+      hole-to-copper clearance of the rules in force; a new via keeps the hole-to-hole distance to every drill.
+      The board dump a search works on must contain them.
+    judged_on: new_copper
+    check: K1
+    params: {drc_types: [hole_clearance, hole_to_hole]}
+    origin: notes
+    source:
+      - "sources/FC/H743_FC/ROUTING_LESSONS.md:28 (failure 9: board dump had no NPTH holes, VBUS ran inside the J401 peg holes)"
+      - "sources/FC/H743_FC/FAILURE_LOG.md:35 (an escape via passed the numerical check but native DRC reported hole_clearance)"
+
+  # ------------------------------------------------------------------ tool discipline
+  - id: HR-TOOL-01
+    title: Exact geometric check before writing; the raster search adds no hidden margin
+    rule: >
+      A raster or grid search only proposes a path. Before anything is written the real geometry is checked
+      exactly (copper to copper, copper to hole, drill to drill, copper to edge) against the rules in force.
+      The search itself runs with margin 0: a lane exactly one track wide must be found; a margin is added only
+      locally after an exact-check failure.
+    judged_on: process
+    origin: notes
+    source:
+      - "sources/FC/H743_FC/ROUTING_LESSONS.md:29 (failure 10: a 0.004-0.008 mm raster margin closes every lane that is exactly one track wide)"
+      - "sources/FC/H743_FC/ROUTING_LESSONS.md:35 (exact check before writing)"
+      - "sources/FC/H743_FC/FAILURE_LOG.md:67 (never save while the exact check reports less than the clearance)"
+
+  - id: HR-TOOL-02
+    title: The rules DRC enforces are the rules pcbx routes with
+    rule: >
+      pcbx reads the rules that KiCad's DRC will enforce: board setup minima, net classes AND the custom rules
+      of the .kicad_dru file. Net-class values alone are never taken as the rule set.
+    judged_on: process
+    origin: notes
+    source:
+      - "sources/FC/H743_FC/ROUTING_LESSONS.md:11 (the netclass still says 0.2 / 0.6; the .kicad_dru rules are what DRC enforces)"
+      - "sources/FC/H743_FC/analysis/FINDINGS.md:360 (907 errors without the .kicad_dru)"
+
+  - id: HR-TOOL-03
+    title: Footprints are never changed through the live editor API on KiCad 9
+    rule: >
+      Footprint moves, locks and property changes are written to the saved file (editor closed) and reloaded.
+      Through the live IPC API only tracks and vias are added or removed.
+    judged_on: process
+    origin: notes
+    source:
+      - "sources/FC/H743_FC/FAILURE_LOG.md:77 (KiCad 9.0.6: update_items on footprints collapsed 25 groups into 2 and dropped properties)"
+      - "sources/FC/H743_FC/FAILURE_LOG.md:85 (rule: use the file script and reload; tracks and vias through the live API are fine)"
+
+  - id: HR-TOOL-04
+    title: Items are deleted by tracing from a pad or via, never by a coordinate band
+    rule: >
+      When pcbx removes copper (rip-up, clean-up) it selects the items by connectivity from a specific pad, via
+      or track end and by net, never by "everything of net N inside this rectangle".
+    judged_on: process
+    origin: notes
+    source:
+      - "sources/FC/H743_FC/FAILURE_LOG.md:69 (a coordinate-band filter also deleted the LDO output links: 2 extra opens)"
+
+  - id: HR-TOOL-05
+    title: Every number has a source
+    rule: >
+      Every number in a report, a rule or a currents file traces to a file, a datasheet, a formula or a
+      measurement of the board file. A value without a source is written with the word ASSUMED. Numbers in
+      notes come from the board file, never from memory.
+    judged_on: process
+    origin: notes
+    source:
+      - "docs/TASK_BRIEF.md#rigour-rules (Every number traces to a file, datasheet, formula or measurement; anything without a source is marked ASSUMED)"
+      - "sources/FC/H743_FC/FAILURE_LOG.md:110 (numbers in the notes come from the board file, not from memory)"

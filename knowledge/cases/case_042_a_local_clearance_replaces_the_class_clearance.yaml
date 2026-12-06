@@ -1,0 +1,25 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-042
+title: A local clearance of a pad or footprint replaces the class clearance
+failure: 'pcbx.designrules gave 0.28 mm (class POWER) between pad JP1.1 of pic_programmer and a track 0.200 mm away,
+  where KiCad 9.0.6 reports nothing: the footprint JP1 carries its own (clearance 0.2). The other way round, a pad
+  whose local clearance is LARGER than its class gives DRC errors that the class value does not predict.'
+fix: 'Pad.clearance_override (the pad''s own value, else its footprint''s) and Rules.clearance(..., override_a, override_b):
+  with one override that value, with two the larger, never below the board minimum - before the custom rules. Rules.hole_clearance
+  takes the larger of the board value and the overrides.'
+lesson: 'KiCad resolves a clearance in this order: local value of the item (pad, then footprint), custom rules, net
+  class, board minimum. Solder jumpers and fine-pitch parts carry local values.'
+rules:
+- HR-TOOL-02
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-01T05:44 (BUILDER-C, B-500; measured with KiCad 9.0.6)
+- boards/pic_programmer/pic_programmer.kicad_pcb (footprint JP1)
+test:
+  owner: COORDINATOR
+  kind: unit
+  target: pcbx.board.Pad.clearance_override, pcbx.designrules.Rules.clearance
+  given: 'boards/pic_programmer: pad JP1.1 (net VCC, class POWER 0.28) and net /pic_sockets/VCC_PIC on B.Cu'
+  expect: 0.28 without the override, 0.2 with it; two overrides give the larger; never below the board minimum
+  implemented_in: tests/test_board_model.py::LocalClearance
+  status: pass
+  note: 'also measured by BUILDER-C against KiCad: pcbx/tests/test_place_model.py::TestLegal.test_net_class_clearance_and_local_clearance'

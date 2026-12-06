@@ -1,0 +1,35 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-070
+title: A distance field that ends at its reach called everything beyond it free
+when: '2026-12-01'
+board: bench/boards/complex_hierarchy/route/complex_hierarchy.kicad_pcb
+failure: 'The own router''s fields (pcbx/route/core.py, B-301) knew the distance to foreign copper only inside a reach
+  of 1.0 mm (more only for wide tracks) and answered ''far enough'' for everything beyond it. A via whose land plus
+  clearance is MORE than the reach - 1.08 to 1.125 mm on three boards with large vias - was proposed at every site
+  between the reach and its need; the exact check refused each one, and closing the cells round a refusal only moved
+  the next proposal one step along the same line: eight searches per connection, the same reason in every row of open_nets.csv,
+  one or four vias on a whole two-layer board. complex_hierarchy.route ended with 28 of 112 connections open, pic_programmer.route
+  with 32 of 125, multichannel_mixer.route with 173 of 200. The other 17 route rows need 0.40 to 0.65 mm and never
+  showed it. It was found by a number that repeated itself: the same refusal (''0.2 mm, needs 0.28 mm'') at different
+  places of a board, which is the reach minus the via''s radius.'
+fix: '`Router._via_need()` (the largest via land + clearance of any net) and reach = max(old reach, that + 2 cells).
+  Measured with the judge ok on every result: complex_hierarchy.route 28 -> 0 open (58 vias instead of 1, 170 s instead
+  of 547 s), pic_programmer.route 32 -> 9 (with the letters of its text instead of the box, C-702), multichannel_mixer.route
+  173 -> 6. pcbx/route/core.py 114c844737fc, in the tree 2026-12-01 23:17.'
+lesson: 'A field that is filled only up to a bound must say ''unknown'' beyond it, never ''free'' - or the bound must
+  come from the largest thing that will ever ask. And: the same refusal value at different places is the signature
+  of a constant of the code, not of the board.'
+rules: []
+source:
+- 'swarm/inbox/COORDINATOR.md 2026-12-01T23:05 and T23:27 (BUILDER-A: the bug, the probe over the 21 rows, the three
+  rows before / after)'
+- tmp/builder/open_probe.py, tmp/builder/via_reach_probe.py
+test:
+  owner: BUILDER-A
+  kind: unit
+  target: pcbx.route.core.Router (fields, via sites)
+  given: a board whose via land + clearance is larger than the old reach of the fields
+  expect: no site the fields call free for a via is refused by the exact check
+  implemented_in: pcbx/tests/test_route_core.py::FieldsOnce::test_a_via_finds_its_whole_need_inside_the_reach_of_the_fields
+  status: pass
+  note: reported green by BUILDER-A 2026-12-01 23:27 (core 58 OK on the tree); not re-run by the coordinator yet

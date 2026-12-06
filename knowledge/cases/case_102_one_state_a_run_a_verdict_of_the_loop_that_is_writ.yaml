@@ -1,0 +1,28 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-102
+title: 'One state a run: a verdict of the loop that is written moves the fingerprint the next run is compared on'
+when: '2026-12-02'
+board: ''
+failure: A `kept:` line in knowledge/improvements.yaml changes the knowledge fingerprint. Had the verdicts of a batch been
+  written one by one while its runs were going, the later runs would have stood on another state than the earlier ones,
+  and rows that two kept changes move would never have been run with both.
+fix: 'D-243, D-245, D-253: the tree is frozen for a batch - nothing moves into pcbx/, knowledge/ or bench/ until it is judged,
+  every moved file with its sha256 in a ledger; inside a batch verdicts are SAID one by one and WRITTEN at the end; the
+  state that would be kept is judged as a set (every switch off against the set on, on one snapshot), and rows that two
+  kept changes move get a confirmation run of the kept set.'
+lesson: What a verdict writes is part of the state the next run measures. Freeze first, judge, then write - all at once.
+rules: []
+source:
+- DECISIONS.md D-243, D-245, D-253; swarm/INTERFACES.md 10.1
+- tmp/coordinator/pending_knowledge.md (added 2026-12-02 18:36); tmp/coordinator/freeze_ledger.json
+test:
+  owner: CHECKER-B
+  kind: process
+  target: the runner's four fingerprints (engine, judge, knowledge, judge inputs) in run.json
+  given: the OFF run and the ON run of a batch
+  expect: both END lines carry the same four fingerprints - one state for the whole batch
+  implemented_in: 'results/runs/batch1_off and results/runs/batch1_on_three (the frozen four: engine 117bca2133fa, judge
+    3419885f7c60, knowledge 78212c8e8e37, judge inputs 27a65717c54e)'
+  status: partial
+  note: held by CHECKER-B's checks before each start and by the coordinator's ledger; a test in bench/ that refuses a pair
+    on two states is for after the pause

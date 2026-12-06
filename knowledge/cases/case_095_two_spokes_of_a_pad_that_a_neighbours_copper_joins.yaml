@@ -1,0 +1,36 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-095
+title: Two spokes of a pad that a neighbour's copper joins are one piece for KiCad, and the placement model was sure of
+  two
+when: '2026-12-03'
+board: bench/boards/public_devobordo/place/devboard.kicad_pcb
+failure: 'B-506 (the placement model of thermal reliefs) rests on ''KiCad never counts fewer spokes than the ones the model
+  is sure of''. On K-501''s public_devobordo.place, the placement alone refilled by KiCad, KiCad names C4.2 on F.Cu starved
+  (''zone min spoke count 2; actual 1'', new against the input) while the model is sure of 2 spokes, 0 unsure, refuses no
+  position and run.json lists nothing. Read from KiCad''s fill by CHECKER-V: C4.2''s north and west spokes are both laid,
+  and the south spoke of the neighbour C12.2, 0.38 mm away, covers the 0.262 mm of C4.2''s grown outline between them -
+  KiCad counts ONE piece. The same shape without a starved pad: complex_hierarchy.place R205.2 / R305.2 (sure 4, fill 3).
+  Everything else measured holds (18 human layouts without tracks: 34 of 34 starved pads seen, 32 of 32 named; 821 positions,
+  23 false alarms).'
+fix: 'B-506 is stamped FAIL on that one point (2026-12-03 03:18); the repair is task B-506R (BUILDER-C, todo; D-280): the
+  model counts as KiCad''s fill does where a neighbour''s copper joins two spokes inside the pad''s grown outline. Whatever
+  the model counted, B-511 / L-735 answers a pad that KiCad names as newly starved on the placed board.'
+lesson: A spoke is not a line from the pad, it is a separate piece of copper at the pad's grown outline - what a neighbour
+  lays there counts. A model of KiCad's count is tested against KiCad's fill on pads that stand close together, not only
+  on pads that stand alone.
+rules: []
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-03T03:18:43 and 03:18:58 (CHECKER-V); results/verify/B-506.md sections 5, 6, 8
+- DECISIONS.md D-280; swarm/TASKS.json B-506R
+test:
+  owner: BUILDER-C
+  kind: board
+  target: pcbx/place/thermal.py (model.thermal.survey)
+  given: 'K-501''s placement of public_devobordo.place: C4.2 with its north and west spokes, C12.2''s south spoke 0.38 mm
+    away'
+  expect: the model is not sure of 2 spokes for C4.2 (it may starve); no pad of the 18 human layouts and of K-501's place
+    rows has fewer spokes on KiCad's fill than the model is sure of
+  implemented_in: ''
+  status: todo
+  note: the test comes with B-506R; the checker's own measure is results/verify/scripts/verify_b506.py (eight jobs of 2026-12-03
+    03:12 - 03:16 on the tree's files)

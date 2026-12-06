@@ -1,0 +1,22 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-023
+title: A via split a supply region and DRC could not see it
+when: '2026-11-29'
+failure: 'The new SPI3_SCK via split the In3 region of 3V3_MCU; MCU pin 11 stayed ''connected'' only through other
+  layers: 0 DRC errors, 0 unconnected.'
+fix: Count the pieces of every supply region after KiCad's fill, in the search, not after the save.
+lesson: One piece per rail per power layer, checked on KiCad's fill.
+rules:
+- HR-SI-08
+source:
+- sources/FC/H743_FC/FAILURE_LOG.md:113
+test:
+  owner: CHECKER-V
+  kind: board
+  target: pcbx.checker E12 power.rail_one_piece
+  given: boards/h743_fc/H743_FC.kicad_pcb (Rev B master)
+  expect: each of the six supply rails on In3.Cu is one piece (3V3_MCU, 5V_SYS, 5V_BEC, 10V_RAW, 10V_VTX, VBAT)
+  implemented_in: pcbx/checker/tests/test_checks_current.py::test_case_023_the_six_rails_on_in3_are_one_piece_each
+  status: pass
+  note: 'K-207 (CHECKER-V), re-run by the coordinator 2026-12-01 (29 tests, 92 s): the six In3 supply regions of the
+    H743 are one piece each'

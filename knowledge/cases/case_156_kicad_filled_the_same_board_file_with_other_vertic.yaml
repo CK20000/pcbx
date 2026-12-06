@@ -1,0 +1,48 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-156
+title: 'KiCad filled the same board file with other vertices about one time in four: a published board can differ from its
+  reference in a zone''s fill alone, and even the check''s own refill carries the coin'
+when: '2026-12-05'
+board: bench/boards/h743_fc/route/H743_FC.kicad_pcb
+failure: 'A builder''s OFF side of h743_fc.route, run beside two judged sides and two other jobs, published a board of another
+  sha256 (77 bytes fewer) than three sides of the same state and the baseline had published. Read from the two runs'' own
+  folders by its builder: every file the engine wrote was the same pairwise (the laid boards of all seven rounds, the results
+  before it, the project and rule files); the first file that differed was one KiCad wrote - the filled copy of one input
+  of the same sha256, 3629783 bytes in one run and 3629860 in the other. In the published boards all 1222 segments, 360
+  vias and 216 footprints were the same text uuid for uuid and 66 of 68 zones too; in two zones on B.Cu the outline and
+  settings were the same text and only the fill''s vertices differed (64 against 62 points, 12542 against 12541; vertices
+  1 nm to 10 um apart). The builder then filled that ONE file thirty times through KiCad''s own fill: 23 times one file,
+  7 times the other, one at a time as well as five at once - a coin inside KiCad, about one fill in four on that file, and
+  no third face. The check''s own refill of the published board carries the same coin (five refills: three of one file,
+  two of the other) - that both runs'' refills had been one file was two throws of the same face, and for forty minutes
+  it had been taken for a proof that the two boards are one.'
+fix: 'D-399, D-401, D-402, D-403: a side whose board differs from the board it is held against in a zone''s filled polygons
+  alone - every other item the same text, the zones pairing off once their filled polygons are left out - has repeated that
+  board when the judge''s numbers are the same and no side carries a sign of a clock; where the numbers differ the two faces
+  have reached the judge and the row is not exact. The same holds for a board under other uuids (the uuids of new copper
+  hang on the sha256 of the file the stage loads, which is KiCad''s fill of the input). What carries no coin and can be
+  held byte for byte: the files the engine writes before KiCad fills them, the items of the published board with the fills
+  left out, the log but for its seconds.'
+lesson: 'A sha256 of a published board proves sameness, not difference: before a row is called ''moved'' or ''not repeated'',
+  ask WHICH items differ and WHO wrote them. A tool outside the engine (here KiCad''s threaded fill) can give two answers
+  to one input; then every file it writes - also the refill a check makes for itself - carries the coin, and only what the
+  engine wrote before it, or the board with that tool''s output left out, can be compared exactly. And two equal throws
+  are not a proof: the second builder''s check of its own ''proof'' (five more fills) is what found that out.'
+rules: []
+source:
+- swarm/INBOX/COORDINATOR.md 2026-12-05T16:53:59, 16:56:01, 17:11:56, 17:31:24 and 17:41:45 (BUILDER-B)
+- tmp/builder-b/jobs/B-326_row_h7r_off_20261205-024517/row/out and tmp/builder-b/jobs/B-326_row_h7r_off_20261205-160522/row/out
+- tmp/builder-b/b326/fill_repeat.py (jobs b326_fill_one_b, b326_fill_at_once_b, b326_fill_one_b20, b326_fill_one_a)
+- DECISIONS.md D-384, D-396, D-397, D-399, D-401, D-402, D-403
+test:
+  owner: CHECKER-B
+  kind: process
+  target: the reading of a pair in a judged step (tmp/checker-b/board_items.py, tmp/checker-b/step3_read.py)
+  given: a BEFORE side whose board differs from its reference only in the vertices of a zone's fill
+  expect: the instrument says 'A ZONE'S FILL ALONE DIFFERS' where every item in one file only is a zone and the zones pair
+    off without their filled polygons; the reader counts the row as repeated only with the judge's numbers the same and
+    no sign (D-401)
+  implemented_in: tmp/checker-b/board_items.py and tmp/checker-b/step3_read.py (cases tmp/checker-b/test_step3_read_d396.py)
+  status: partial
+  note: the reader and its cases are CHECKER-B's working files of the step; a test in the tree's own suite follows when
+    the reader moves into the tree

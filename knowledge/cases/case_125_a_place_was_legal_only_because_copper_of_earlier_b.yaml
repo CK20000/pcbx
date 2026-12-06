@@ -1,0 +1,29 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-125
+title: A place was legal only because copper of earlier blocks stood in all of a pad's spokes
+when: '2026-12-03'
+board: ''
+failure: 'esc_rev1.place: C23.2 has one spoke of four on the placement alone, and its place was legal when it was taken
+  only because copper of earlier blocks stood in all four. No spoke at all is no finding - neither for KiCad nor for the
+  placement model - so nothing was refused; when the judge later had block copper taken off, the pad was starved (the row
+  of CASE-124). The survey of the placed board WITH the blocks'' copper named 8 pads, the placement alone 10.'
+fix: 'B-332 (L-741, a candidate of the loop''s fourth step): the placer refuses a place where a pad of a pour would be starved
+  on the placement ALONE - the question is asked of the board without the blocks'' own copper, which the last stage may
+  take off.'
+lesson: 'A legality that rests on copper somebody else may remove is no legality. Ask every question about a placement on
+  the state that is guaranteed to stand: the parts and the pours, not the trial copper.'
+rules:
+- HR-OUT-03
+source:
+- tmp/coordinator/pending_knowledge.md (added 2026-12-03 12:56)
+- DECISIONS.md D-300
+- swarm/TASKS.json B-332
+test:
+  owner: BUILDER-C
+  kind: unit
+  target: pcbx/place/thermal.py, pcbx/place/legal.py (the thermal kind on the placement alone)
+  given: a part placed where block copper stands in every spoke of a neighbour's pad
+  expect: the place is refused with the pad named, as it is on the board without the blocks' copper
+  implemented_in: pcbx/tests/test_place_thermal.py (in the copy tmp/builder-c/engine_b332 until L-741 is judged)
+  status: partial
+  note: built and green in its copy; `pass` when its files stand in the tree

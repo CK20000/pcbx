@@ -1,0 +1,33 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-092
+title: The bytes of a routed board followed how the engine was entered, and a row did not repeat to the byte
+when: '2026-12-03'
+board: bench/boards/stickhub/route/StickHub.kicad_pcb
+failure: 'BUILDER-B ran stickhub.route with L-726 on three ways on one copy: through `python -m pcbx` the board is 417e4f1588bd;
+  through a script that imports pcbx.route.exact before pcbx.cli - with a counter, with a wrapper that only hands the call
+  on, and with nothing - it is b9bd7f91c2ac: the same score in every part, 603 other lines (jobs B-322R_sh_r_on_20261203-014033,
+  B-322R_sh_r_on_entry_20261203-015802, B-322R_sh_r_on_forward_20261203-015500). On public_devobordo.route it does not show.
+  The same night CHECKER-V2 found on public_rp2040_minimal.route two results with the same copper item for item (508 = 508
+  tracks and vias, 18 = 18 open) whose files differ in 1583 lines and 576 of 1351 uuids. One more face of CASE ''a result
+  that depends on which files lie in the folder'' (D-242): the router hands out the pieces of a net in the order of their
+  memory addresses (pcbx/route/core.py, `Router._components`).'
+fix: 'Not mended in the judged state: task B-323 (the walk in the graph''s own order) is todo - it moves bytes and no score,
+  so ACCEPTANCE 9 cannot keep it by a total (told to the owner). Until then: the judged runs enter the engine one way only;
+  both sides of a pair lie on one snapshot; and ''the same bytes'' is asked of a row only where two runs of ONE state are
+  the same bytes - else the copper is compared item for item (D-277).'
+lesson: Before 'the same bytes' is made a test of a change, show that the unchanged state repeats to the byte. Never let
+  an order that can decide anything follow memory addresses.
+rules: []
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-03T02:02:37 (BUILDER-B), 02:25:59 (CHECKER-V2)
+- DECISIONS.md D-242, D-246, D-249, D-277; swarm/TASKS.json B-323
+test:
+  owner: BUILDER-A
+  kind: board
+  target: pcbx/route/core.py Router._components
+  given: stickhub.route entered through `python -m pcbx` and through a script that imports pcbx.route.exact first; public_rp2040_minimal.route
+    run twice on one state
+  expect: the same board bytes each time
+  implemented_in: ''
+  status: todo
+  note: waits for B-323; CHECKER-V2's two runs of one state side by side (D-277) are the measurement of the second half

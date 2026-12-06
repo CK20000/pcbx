@@ -1,0 +1,38 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-146
+title: 'Two writers stood inside the swarm''s lock at once: an empty lock file was taken over the moment it was seen'
+when: '2026-12-05'
+board: ''
+failure: '`acquire` of tools/swarm.py: (1) a lock file that is THERE but cannot be read yet - its writer stands between
+  creating it and writing into it - gave no time, and a lock without a time was taken over AT ONCE, whatever its age; (2)
+  the takeover unlinked whatever stood under the name at that instant, also a valid lock written a moment before; (3) a
+  look at a lock released in between raised FileNotFoundError out of `acquire`. Found by a checker at another task''s verification
+  (2026-12-04 10:13). The coordinator''s new tests on the tree''s tool: all seven red; four processes that add one to a
+  number under the lock, twenty times each - one ended with a PermissionError on the temporary file of the write: TWO WRITERS
+  WERE INSIDE THE LOCK TOGETHER. The lock of TASKS.json, HEARTBEAT.json and JOBS.json did not hold under contention.'
+fix: 'C-709, built in a copy (tmp/coordinator/tool_c709/copy; not yet verified, not swapped): a lock that holds no time
+  is as old as its FILE; a takeover MOVES the file (one waiter wins the rename, the others look again) and holds what it
+  moved against the mark it judged - a fresh lock caught in between is moved back; `acquire` returns a token and `release`
+  removes only its own; the two files whose lock is taken over after a minute are written only while the lock is still the
+  writer''s own. Its checker''s own harder case - SIX waiters at one stale lock - then showed two to four log lines where
+  one is asked (CASE-153), and the copy was repaired again the same hour (C-709R). What remains is said in the note for
+  its verifier: between the last question and the rename there is no lock by the operating system.'
+lesson: Create-then-write is two steps, and a reader that meets the gap must wait, not conclude. A takeover has to act on
+  the thing it judged - move it, then check - never on whatever carries the name a moment later. And a lock is tested with
+  contention, by processes, not by one caller in a loop.
+rules: []
+source:
+- tmp/coordinator/tool_c709/NOTE_FOR_THE_VERIFIER.md
+- DECISIONS.md D-289, D-381
+- swarm/TASKS.json C-709
+test:
+  owner: COORDINATOR
+  kind: unit
+  target: tools/swarm.py `acquire` / `_take_over` / `release` / `_write_held`
+  given: four processes that change one file under the lock twenty times each; an empty lock file of a live writer; an empty
+    lock file 300 s old with two waiters
+  expect: the count is exact and no writer meets another; the live writer keeps its lock; the old file is taken over once
+    with one line in takeover.log
+  implemented_in: tests/test_job_tool.py class TheLockByTheFilesOwnAge (seven tests; in the copy)
+  status: partial
+  note: green on the copy, all seven red on the tree's tool; `pass` when CHECKER-V2 has verified C-709 and the tool is swapped

@@ -1,0 +1,31 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-093
+title: A checker's model asked without the loop's plan called 8 of 26 legal places illegal
+when: '2026-12-03'
+board: ''
+failure: 'At the second look at B-504 (the block loop without the router) CHECKER-V asked a model built from the written
+  file of public_rp2040_minimal whether every place is legal: 8 of 26 parts were refused, 11 reasons, all of the kind ''thermal''.
+  The loop itself had asked with its plan: a capacitor''s supply pad and the pin it stands at are joined by a track of their
+  own and are not judged for their spokes (B-506''s rule; `pcbx.place.candidates.Plan.tied_pads` -> `Thermal.tie`). All
+  11 reasons lie on the 22 pads that plan ties; asked as the loop asks, 0 of 26 are refused; the loop''s own plan and a
+  plan made anew tie the same 22 pads; on three other boards (0 pads tied) both questions give 0. The checker did not stamp
+  on the first number - it measured both ways first (jobs B-504_b504ry_01 ... 03).'
+fix: results/verify/scripts/verify_b504.py has both steps (`legal` without and with the plan, `run`); B-504 was stamped
+  PASS at 02:20 with the plain sentence that a model without a plan refuses 8 of 26 and why, and that KiCad names 10 starved
+  thermals on the placed-only board - B-506's matter, whose stamp failed on another pad the same night.
+lesson: A checker's own question to the engine carries the same promise the engine's question carried, or it measures another
+  thing. And a number that surprises is measured a second way before it is called a failure.
+rules: []
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-03T01:42 and 02:05:40 (CHECKER-V); results/verify/B-504.md 'Second look'
+test:
+  owner: CHECKER-V
+  kind: board
+  target: results/verify/scripts/verify_b504.py legal
+  given: the placed-only board of public_rp2040_minimal from the loop on the tree's files
+  expect: 0 of 26 places refused when the 22 tied pads are tied as the loop ties them; the 8 refusals without a plan all
+    of the kind 'thermal' and all on tied pads
+  implemented_in: results/verify/scripts/verify_b504.py (steps `legal`, `run`)
+  status: pass
+  note: jobs B-504_b504ry_01 ... 03 (11 - 24 s, 183 - 278 MB) and B-504_b504rx_01 / _02, all with their END lines; the same
+    26 poses in two runs under different load

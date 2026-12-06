@@ -1,0 +1,31 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-144
+title: A reason read from code by the one who built the change carried a ruling - and the clause was wrong
+when: '2026-12-05'
+board: ''
+failure: 'D-371 (4) refused a task with the reason ''the repair would touch the place stage and every place row''. The reason
+  rested on a clause of the builder''s own `done` note (''placer.py seeds the uuids of the blocks'' copper with the sha256
+  of a file KiCad wrote'') that was wrong: placer.py lays what stands of a block again on the model''s board, seeded from
+  the INPUT. Found by a checker AFTER the stamp and the move, withdrawn by the builder, corrected in D-374. The ruling stood
+  on its other reason; the size of the task it had kept was wrong by a stage.'
+fix: 'A ruling that rests on what the code does names WHO read the lines; a reading of code outside the reader''s own change
+  is checked by a second role, or by the coordinator against the tree, before it carries a ruling. Kept example of the same
+  morning: B-348 was written from one builder''s reading of ANOTHER builder''s file, and its first accept clause was the
+  file owner''s own reading of the same lines - which came three minutes after the first reading, with the line numbers
+  and the pads'' own currents.'
+lesson: A builder's sentence about code it did not change is a reading, not a fact. Before a decision rests on it, a second
+  pair of eyes reads the same lines - best those of the file's owner.
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (added 2026-12-05 00:34)
+- DECISIONS.md D-371, D-374
+- swarm/TASKS.json B-348 (its note)
+test:
+  owner: COORDINATOR
+  kind: process
+  target: a ruling of DECISIONS.md whose reason is 'the code does X'
+  given: such a reason taken from one role's line
+  expect: the row names who read the lines, and a second reader where the first is not the file's owner
+  implemented_in: DECISIONS.md D-374 (the correction); swarm/TASKS.json B-348 accept (1)
+  status: partial
+  note: a rule of work for the coordinator; held by reading

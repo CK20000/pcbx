@@ -1,0 +1,27 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-051
+title: 'Two parts on one pad: KiCad has no finding for copper of the same net'
+failure: 'A part can be placed with its pad on the pad of another part of the same net and KiCad''s DRC stays silent:
+  copper of one net may touch, and the courtyard test only fires when the courtyards overlap. The HC-49 crystal of
+  public_rp2040_minimal has a courtyard that does not cover its pads, so a load capacitor found its ''best'' place
+  (gap 0.0 mm to the crystal) lying on the crystal''s pad. Such a board passes DRC and cannot be soldered.'
+fix: 'The placement score refuses a place where a pad overlaps a pad of another part, whatever the nets (tier ''reject'').
+  Net ties are exempt: their pads are meant to lie on foreign copper (public_motormonster''s Kelvin taps, CASE-045).
+  The refusal is ASSUMED as a rule of manufacture - no line of the owner''s notes states it.'
+lesson: DRC answers the question 'is this copper legal', not 'can this board be built'. What the judge cannot see
+  has to be refused by the engine itself, and the refusal is named so that it can be counted.
+rules:
+- HR-OUT-03
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-01T08:13 (BUILDER-C, B-503; measured on the 18 human place rows)
+- knowledge/cases CASE-043 (courtyards), CASE-045 (net ties), CASE-047 (what DRC cannot see)
+test:
+  owner: BUILDER-C
+  kind: fixture
+  target: pcbx.place.score.places (reject)
+  given: 'fixture place_blocks: C2 on C1 (same nets, pad on pad), C2 with its +3V3 pad on pin 8 of U1 (same net),
+    and a free place'
+  expect: reject = [True, True, False]; no candidate of the search is refused, the courtyards keep legal places off
+    other pads
+  implemented_in: pcbx/tests/test_place_candidates.py::TestFixture::test_no_pad_on_the_pad_of_another_part
+  status: pass

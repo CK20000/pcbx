@@ -1,0 +1,41 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-154
+title: '''All jobs may run beside an exact row'' stood for eight minutes: four jobs ran beside a judged row that needs 79
+  % of a thread''s speed to end inside its limit'
+when: '2026-12-05'
+board: ''
+failure: 'The owner ordered: use everything the PC and the six roles have, speed up the loop, and decide yourself whether
+  jobs may run during judged runs - all, light ones only, or none. The coordinator decided by the KIND of the judged round
+  (D-394): beside rows planned exact ALL jobs - such a row''s board does not follow the PC''s load; beside a side-by-side
+  round of a clock row light jobs only; beside a bracket nothing. Within eight minutes four jobs of the chats ran beside
+  two judged sides of automation.route - a row planned exact that takes 2844 of its 3600 s on a quiet PC. The checker''s
+  load lines showed 61 % a look, up to 99.6 %. The swarm''s own probe of three days before (CASE-098) had the number: a
+  thread runs at 89.5 % of its speed beside two busy low-priority threads and at 77 % beside four. At 77 % that row ends
+  at its limit: a sign of a clock, a second side of 48 minutes on the step''s own path - ''all jobs'' would have slowed
+  the loop it was meant to speed up.'
+fix: 'D-395, the same quarter hour: beside a judged round, exact or not, at most TWO jobs of the chats at a time (three
+  only beside sides that took under 70 % of their limit in the baseline, on the coordinator''s line); what was running ended
+  by itself; the coordinator names the turns - what makes a candidate of the next step `done` first. The checker said for
+  every side that follows how much of its limit it took in the baseline. The memory stayed the job tool''s gate''s throughout
+  (2.0 GB left free under a judged run, 3.0 GB for all chats together).'
+lesson: '''Does not depend on load'' is true of a row''s board only while the row ends inside its limit. An exact row has
+  a margin too - its seconds against its limit - and the bound for what may run beside it comes from that margin and a measured
+  slowdown, not from the word ''exact''. A number the swarm measured itself was in its own knowledge base; the ruling was
+  written without looking it up, and the checker''s load line found it out.'
+rules: []
+source:
+- docs/SWARM_BRIEF.md (the owner's lines of 2026-12-05 14:56 - 15:00)
+- DECISIONS.md D-239, D-394, D-395
+- swarm/INBOX/COORDINATOR.md 2026-12-05T15:10:31 and 15:13:45 (CHECKER-B)
+- knowledge/cases (CASE-098)
+test:
+  owner: CHECKER-B
+  kind: process
+  target: a judged round with jobs of other chats beside it
+  given: a side planned exact that took more than 70 % of its limit in the baseline
+  expect: at most two jobs of the chats run beside it; a side that takes a sign of a clock is said in that minute
+  implemented_in: tmp/checker-b/load_pair.py (the load beside every side) and the run-start label that names the kind of
+    the round
+  status: partial
+  note: a rule of work held by the coordinator's turns and the checker's load lines; the job tool has no bound on the NUMBER
+    of jobs beside a judged run - a line for the tool list

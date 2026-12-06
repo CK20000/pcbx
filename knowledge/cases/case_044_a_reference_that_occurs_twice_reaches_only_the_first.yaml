@@ -1,0 +1,22 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-044
+title: A reference that occurs twice reaches only the first footprint
+failure: pw_foc_drive has four footprints called 'REF**' (mounting holes). KiCad's FindFootprintByReference and Board.fp(ref)
+  reach only the first, so the unplaced benchmark input of that board still has three of them on the board, and a
+  mover that works by reference would move the wrong part or none.
+fix: Board.fps(ref) returns every footprint with a reference; the placement model keeps the second and later ones
+  as fixed obstacles ('REF**#2' ...); parts are identified by uuid where a reference is not unique.
+lesson: A reference is not a key. Net-less footprints with a placeholder reference are fixed parts.
+rules: []
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-01T05:44 (BUILDER-C, B-500)
+- boards/pw_foc_drive (4 x 'REF**')
+test:
+  owner: COORDINATOR
+  kind: unit
+  target: pcbx.board.Board.fps
+  given: boards/pw_foc_drive
+  expect: fps('REF**') has 4 footprints with 4 different uuids; fp('REF**') is the first
+  implemented_in: tests/test_board_model.py::LocalClearance.test_a_reference_that_occurs_twice
+  status: pass
+  note: 'placement side: pcbx/tests/test_place_model.py::TestLegal.test_second_footprint_with_a_reference_is_a_fixed_obstacle'

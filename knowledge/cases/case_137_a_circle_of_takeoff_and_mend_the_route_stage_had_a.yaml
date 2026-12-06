@@ -1,0 +1,41 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-137
+title: 'A circle of take-off and mend: the route stage had a board with 48 - 51 open connections and published its checkpoint
+  with 111'
+when: '2026-12-04'
+board: ''
+failure: 'automation.place on the baseline state: the route stage of `pcbx all` got a board with 48 - 51 open connections
+  up and returned its checkpoint with 111, because the judge refused it five times in a row - from the fourth judgement
+  on for starved thermal reliefs alone (4 - 5 where the input has 2). The copper taken off instead (''the copper within
+  3 mm'') was copper the checkpoint stands with; the mend laid /f4/MOTORS/M1 back twice, so two judgements judged copper
+  that had just been refused; GND''s mend was shut by a rule made for another case (''not laid again: its last mend joined
+  nothing''). The old state took one item off, held, and returned its last board with 35 open. Read by a builder of ANOTHER
+  area from the run''s own files; 0.42 of the 0.55 points the baseline lost on the mean.'
+fix: 'Three ideas, each one loop task: (a) before the fall-back for starved reliefs alone the manual spokes are tried on
+  the refused board; (b) the take-off never takes copper the checkpoint stands with, and a mend does not lay back what was
+  just refused; (c) ''its last mend joined nothing'' is asked per judgement. (b) was built as B-341 (L-742): where block
+  copper was brought along the adoption gate is asked against the board without the run''s copper, and a net that went for
+  a finding of KiCad that names no copper is laid again only clear of the places KiCad named - stamped, frozen in the loop''s
+  third step and KEPT on 2026-12-05 12:54 (D-393): automation.place 107 / 112 open (two samples without it, both their checkpoint)
+  -> 44 open on an accepted board, counted +10.962 on the row = +0.281 on the mean of the 39 rows, no board worse. The islands
+  that used to be refused never formed.'
+lesson: A loop that takes off and lays back the same copper is not searching, it is waiting for its time limit. When a refusal
+  names no culprit, change something the next attempt can see - or stop and keep the best board that was reached.
+rules:
+- HR-OUT-03
+source:
+- tmp/coordinator/pending_knowledge.md (2026-12-04 11:46)
+- tmp/builder-c/findings/automation_place_returned_checkpoint_20261204.txt
+- DECISIONS.md D-354, D-389, D-390
+- IMPROVEMENTS.md L-742
+test:
+  owner: BUILDER-A
+  kind: unit
+  target: pcbx/route/run.py `_take_off`, `_mend`, `_ClearOf` (switch L-742)
+  given: a refusal for a finding of KiCad that names no copper, on a board that came with block copper
+  expect: the gate names culprits where it ended deaf before; the mend keeps 3 mm clear of the places KiCad named or lays
+    nothing, and does not try again
+  implemented_in: pcbx/tests/test_route_unexplained.py (19 tests; 16 of 19 fail on the file before B-341)
+  status: partial
+  note: in the tree behind L-742 since 2026-12-05 06:28, KEPT 12:54; green in CHECKER-V's look on the moved tree with the
+    switch on; watched on seven more rows by D-389

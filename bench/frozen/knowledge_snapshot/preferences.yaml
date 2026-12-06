@@ -1,0 +1,301 @@
+# knowledge/preferences.yaml - weighted scores to compare layouts, design defaults and calculation models.
+#
+# Hard rules are in hard_rules.yaml; what is here may be traded against other things. The engine (BUILDER) reads
+# the weights for its own objective; the frozen benchmark score has its own weights in ACCEPTANCE.md and does
+# NOT read this file. Only the coordinator edits this file; a worker asks through swarm/inbox/COORDINATOR.md.
+# Every value has a source; a value without one is marked ASSUMED.
+schema: 1
+
+# ---------------------------------------------------------------------------------------------- net classes
+# The vocabulary of the classifier (docs/TASK_BRIEF.md "The tool" item 2). One class per net; `fast: true` classes
+# are the "fast nets" of HR-SI-01/02; `sensitive: true` are victims; `noisy: true` are aggressors.
+net_classes:
+  gnd:           {title: "GND",                      fast: false, sensitive: false, noisy: false, via_budget: null}
+  power_rail:    {title: "power rail",               fast: false, sensitive: false, noisy: false, via_budget: null}
+  high_current:  {title: "high-current",             fast: false, sensitive: false, noisy: true,  via_budget: null}
+  switch_node:   {title: "switch node",              fast: false, sensitive: false, noisy: true,  via_budget: 0}
+  gate_drive:    {title: "gate drive",               fast: false, sensitive: false, noisy: true,  via_budget: 2}
+  current_sense: {title: "current sense / Kelvin",   fast: false, sensitive: true,  noisy: false, via_budget: 2}
+  analog:        {title: "analog",                   fast: false, sensitive: true,  noisy: false, via_budget: 2}
+  clock_crystal: {title: "clock / crystal",          fast: true,  sensitive: true,  noisy: false, via_budget: 0}
+  high_speed:    {title: "high-speed",               fast: true,  sensitive: false, noisy: true,  via_budget: 2}
+  diff_pair:     {title: "differential pair",        fast: true,  sensitive: false, noisy: true,  via_budget: 2}
+  slow_digital:  {title: "slow digital",             fast: false, sensitive: false, noisy: false, via_budget: 2}
+net_class_sources:
+  - "docs/TASK_BRIEF.md#the-tool item 2 (the eleven classes)"
+  - "sources/FC/H743_FC/LAYOUT_NOTES.md:87 (seven signal nets exceed two through vias: budget 2)"
+  - "sources/FC/H743_FC/LAYOUT_NOTES.md:115 (crystal legs on F.Cu, no vias: budget 0)"
+  - "sources/FC/H743_FC/LAYOUT_NOTES.md:85 (solid SW pours, no SW vias: budget 0)"
+  - "sources/FC/H743_FC/analysis/FINDINGS.md:329 (video: routing rule three vias)"
+bus_groups:               # nets that travel together and get a reserved corridor (HR-METHOD-04)
+  patterns: ["SPI\\d*_(SCK|MOSI|MISO|CLK|SDO|SDI)", "USB_?D[PM+-]", "VIDEO_\\w+", "^/?M\\d+$", "DSHOT\\w*",
+             "UART\\d+_(TX|RX)", "I2C\\d+_(SCL|SDA)", "(HO|LO)[123UVW]", "QSPI_\\w+", "SDIO_\\w+"]
+  source: "docs/TASK_BRIEF.md#method (corridors for buses: SPI, USB, video, motor/DShot)"
+
+# ---------------------------------------------------------------------------------------------- placement
+placement:
+  objective_tiers:        # compared in this order; a lower tier only decides between layouts equal in the higher one
+    - {tier: 1, name: routability, what: "global-routing congestion with real layer capacity; unroutable = rejected"}
+    - {tier: 2, name: rules, what: "decoupling distance, loop area, noisy / sensitive separation"}
+    - {tier: 3, name: wire_length, what: "half-perimeter wire length weighted by net class"}
+    - {tier: 4, name: thermal, what: "spread of the dissipating parts, copper under them"}
+  objective_source: "docs/TASK_BRIEF.md#the-tool item 4"
+  tier_tolerance: 0.02        # ASSUMED: two layouts within 2 % in a tier count as equal in it
+  congestion:
+    overflow_weight: 1000.0   # ASSUMED: any routing-resource overflow dominates everything below
+    usage_target: 0.70        # ASSUMED: aim at 70 % use of the capacity of a global-routing cell
+    via_site_weight: 50.0     # ASSUMED: a pad without a legal via site costs this much (see HR-METHOD-06)
+    note: "H743: the board is via-starved, not track-starved - via sites count as a resource of their own"
+    source: "sources/FC/H743_FC/ROUTING_LESSONS.md:12"
+  distances_mm:
+    decoupling_to_pin_max: 1.0          # 100 nF, VCAP, LDO capacitors: pad gap, same side; opposite side allowed under the pin with two vias
+    bulk_cap_to_pin_max: 3.0
+    buck_switch_node_max: 3.0           # converter SW pin to inductor
+    crystal_leg_max: 5.0                # by copper, per leg; equal within 1 mm for a two-leg oscillator
+    crystal_leg_match: 1.0
+    crystal_load_cap_to_crystal_max: 1.0
+    sensitive_to_noisy_preferred: 8.0   # H743 project rule; the hard minimum is 3.0 (HR-SI-05)
+    signal_to_switch_node_min: 1.0
+    signal_to_mounting_hole_centre_min: 3.0
+    part_to_board_edge_min: 0.5
+    source:
+      - "sources/FC/H743_FC/report/H743_FC_Design_Report.html section 6.2 table 16 (placement rules)"
+      - "sources/FC/H743_FC/report/H743_FC_Design_Report.html section 2.1 (constraints used during layout)"
+      - "sources/FC/H743_FC/fc_check.py:87 (CAPS table: 1 mm / 2 mm / 3 mm limits, 'same' or 'under_ok')"
+      - "sources/FC/H743_FC/fc_check.py:180 (buck switch node 3 mm), :197 (keep-out 8 mm)"
+  weights:                              # tier 2 and 3, per unit over the limit unless noted
+    decoupling_over_limit_per_mm: 20.0  # ASSUMED scale; ordering follows the notes: caps first
+    bulk_over_limit_per_mm: 8.0         # ASSUMED
+    switch_node_over_limit_per_mm: 15.0 # ASSUMED
+    crystal_leg_over_limit_per_mm: 15.0 # ASSUMED
+    sensitive_under_preferred_per_mm: 4.0   # ASSUMED
+    commutation_loop_area_per_mm2: 2.0  # ASSUMED; FETs, DC-link and bulk capacitors together
+    hot_loop_area_per_mm2: 4.0          # ASSUMED; converter VIN capacitor - VIN pin - PGND pin
+    wire_length_per_mm: {clock_crystal: 3.0, diff_pair: 2.0, high_speed: 2.0, current_sense: 2.0, analog: 1.5,
+                         gate_drive: 1.5, switch_node: 5.0, high_current: 3.0, power_rail: 1.0, gnd: 0.2,
+                         slow_digital: 1.0}     # ASSUMED relative scale
+    free_space_around_mcu_mm: 1.0       # ASSUMED courtyard margin kept free round the MCU and the connectors
+    free_space_source: "docs/TASK_BRIEF.md#method (Keep free space around the MCU and the connectors)"
+  fixed_parts:                          # never moved by the placer
+    rule: "locked in the board file; connectors, mounting holes, switches / buttons, edge pads and test pads on the outline; anything named in a board profile"
+    source:
+      - "docs/TASK_BRIEF.md#the-tool item 4 (fixed parts: connectors, holes, edge, anything locked)"
+      - "sources/FC/H743_FC/report/H743_FC_Design_Report.html section 2.1 (fixed items of the H743)"
+  nudges:                               # what recovery may move without asking (recovery.yaml refers to these)
+    passive_move_max_mm: 1.0
+    passive_rotate_180: true
+    via_shift_max_mm: 0.5
+    track_nudge_max_mm: 0.5
+    source:
+      - "sources/FC/H743_FC/LAYOUT_NOTES.md:222 (moving passives approved up to 1 mm)"
+      - "sources/FC/H743_FC/LAYOUT_NOTES.md:187 (vias may shift up to 0.5 mm; neighbours nudged sideways)"
+      - "sources/FC/H743_FC/LAYOUT_NOTES.md:237 (C602 turned 180 degrees in place)"
+
+# ---------------------------------------------------------------------------------------------- routing
+routing:
+  cost_per_net:           # the owner's route-optimisation cost (per mm, or per item for vias, bends, missing stitch vias)
+    void_mm: 8.0              # track over a gap of the adjacent plane
+    stitch_sensitive: 6.0     # layer change of an SPI, clock or video net with no GND via within 1 mm
+    stitch_other: 1.0
+    coupling_mm: 4.0          # parallel run on the adjacent signal layer
+    sw_mm: 4.0                # within 1 mm of a switch node
+    narrow_mm: 3.0            # track narrower than the class width
+    via: 2.0
+    acute: 2.0
+    off_angle_mm: 0.5         # not on a 45 degree direction
+    excess_mm: 0.3            # over the pad-to-pad minimum
+    bend: 0.1
+    source: "sources/FC/H743_FC/LAYOUT_NOTES.md:287"
+  stitch_via_radius_mm: 1.0
+  stitch_source: "sources/FC/H743_FC/LAYOUT_NOTES.md:288"
+  order:
+    - "via sites first: reserve an escape via for every pad that will need one"
+    - "critical nets (crystals, differential pairs, clocks, Kelvin pairs) - laid first, locked, never ripped"
+    - "power as planned pours and edge-hugging trunks, never as wide tracks straight through the signal field"
+    - "topological check per fan-out (pin order at both ends) before any geometric search"
+    - "negotiated rip-up and re-route for the general signals, protected nets locked"
+    - "exact verification and per-net regression check after every write, with a backup to roll back to"
+    - "stitch vias last, only into sites nothing else needs"
+  order_source: "sources/FC/H743_FC/ROUTING_LESSONS.md:67"
+  grid_mm: {coarse: 0.05, fine: 0.025}
+  grid_source: "sources/FC/H743_FC/LAYOUT_NOTES.md:185 (0.025 mm grid for short gaps, 0.05 mm for long ones); :296 (0.05 mm grid)"
+  angles: "45 degree directions; no acute bends; pull-tight shortcuts never cross to the other side of a pad, via or track"
+  angles_source: "sources/FC/H743_FC/LAYOUT_NOTES.md:292"
+  layer_cost_hint:        # the settings of the autorouter run that was adopted on the H743 (8 layers)
+    note: "outer layers 3, first inner signal layer 2, deeper signal layers 1; planes and the power layer closed; via cost 25; rip-up depth 6"
+    source: "sources/FC/H743_FC/LAYOUT_NOTES.md:129"
+  external_router:
+    one_net_group_per_call: true      # chain output to input so each gain is kept or rejected on its own
+    lock_protected_first: true
+    keepouts_over_local_pours: true
+    source: "sources/FC/H743_FC/ROUTING_LESSONS.md:58"
+  usb:
+    full_speed: {length_max_mm: 50.0, skew_max_mm: 3.0, impedance_controlled: false}
+    high_speed: {skew_max_mm: 4.0, impedance_controlled: true, z_diff_ohm: 90.0}
+    source:
+      - "sources/FC/H743_FC/analysis/FINDINGS.md:332 (USB full speed: limit 50 mm, skew limit 3 mm; electrically short)"
+      - "Intel High Speed USB Platform Design Guidelines rev 1.0, section 5.1 (pair mismatch 150 mil) - cited from the KiCad layout skill text; ASSUMED until the document is in docs/"
+  video: {z0_ohm: 75.0, via_max: 3, neighbour_spacing_widths: 3}
+  video_source: "sources/FC/H743_FC/LAYOUT_NOTES.md:32; sources/FC/H743_FC/analysis/FINDINGS.md:332"
+
+# ---------------------------------------------------------------------------------------------- pours and planes
+pours:
+  gnd_pour_clearance_mm: 0.20
+  island_area_min_mm2: 1.0
+  stitch_when_no_gnd_via_within_mm: 2.5
+  zone_min_width_mm: {signal_layer_gnd: 0.10, power_rail_high: 0.8, power_rail_low: 0.4}
+  same_net_zones_need_distinct_priority: true
+  source:
+    - "sources/FC/H743_FC/analysis/REV_B_LOG.md:168 (zones: clearance 0.20, minimum width 0.10, islands always removed)"
+    - "sources/FC/H743_FC/analysis/REV_B_LOG.md:170 (stitching: 7 ground vias where no ground via was within 2.5 mm)"
+    - "sources/FC/H743_FC/LAYOUT_NOTES.md:113 (zone min width 0.8 mm for the high rails, 0.4 mm for 5V_SYS and 3V3_MCU)"
+    - "sources/FC/H743_FC/FAILURE_LOG.md:31 (intersecting same-net zones at equal priority = DRC error)"
+power_regions:
+  method: "grid region-growing with rip-up local search: minimum-width tree joining the vias of a rail, widened to twice the required width, contested space split by a weighted Voronoi rule with a 0.2 mm gap"
+  fitness: "current-weighted voltage drop (resistor grid) + 0.02 x area mm2 + 2 x area under the switch nodes + 0.5 x other-net vias punched through + 1000 x uncovered vias (each weighted 1 + 20 x its amps)"
+  neck_min_mm: 0.8
+  drop_limit_fraction: 0.02      # ASSUMED in the notes too: 100 mV = 2 % on 5 V
+  source:
+    - "sources/FC/H743_FC/LAYOUT_NOTES.md:137 (method) ; :153 (fitness)"
+    - "sources/FC/H743_FC/analysis/FINDINGS.md:133 (limit taken: 100 mV = 2 %, ASSUMED)"
+layer_plan:
+  rules:
+    - "outer layers carry parts, short signals, local pours; the layer next to each outer layer is a GND plane"
+    - "every signal layer has a reference plane as a direct neighbour; a layer without one is closed for fast nets (HR-SI-01)"
+    - "at most one power-regions layer between two reference planes; regions are planned, one piece each"
+    - "two signal layers without a plane between them route at right angles and are checked for parallel runs (HR-SI-03)"
+    - "2-layer board: one side is the reference pour wherever possible; fast nets stay on the other side"
+  source:
+    - "sources/FC/H743_FC/LAYOUT_NOTES.md:347 (8-layer stack and roles) ; :359 (FLAG In4)"
+    - "sources/FC/H743_FC/analysis/FINDINGS.md:198 (give every signal layer a ground plane next to it)"
+
+# ---------------------------------------------------------------------------------------------- models
+ipc2152:
+  what: "Conductor cross-section for a current and a temperature rise: curve fit of the IPC-2152 universal chart (Fig. 5-2), with the correction factors of the same source."
+  area_mil2: "A = (117.555 * dT**-0.913 + 1.15) * I**(0.84 * dT**-0.108 + 1.159)"   # I in A (rms), dT in K
+  effective_dT: "dT_eff = dT / (m_cu * m_board * m_plane_area * m_plane_dist)"       # look the chart up at dT_eff
+  modifiers:
+    m_cu: "3 oz and heavier: 1.0 ; 2 oz: -0.0185*ln(I) + 0.9861 ; 1 oz and lighter: -0.0318*ln(I) + 0.9128"
+    m_board: "25.959 * h_mil**-0.7666   (h = board thickness in mil; 1.0 at 70 mil)"
+    m_plane_area: "no plane: 1.0 ; plane >= 40 in2: 0.89 ; >= 20 in2: 0.94 ; smaller: 1.0"
+    m_plane_dist: "no plane or distance > 125 mil: 1.0 ; else 0.0031 * d_mil + 0.4054"
+  width: "w = A / t_cu  with t_cu the copper thickness of the layer from the stackup (1 oz = 35 um)"
+  oz_class: "t_cu < 52.5 um: '1 oz and lighter' ; 52.5 um <= t_cu < 87.5 um: '2 oz' ; t_cu >= 87.5 um: '3 oz and heavier'"
+  validity: {current_a_max: 30.0, dT_eff_k: [2.0, 100.0], outside: "extrapolated - reported as ASSUMED"}
+  default_dT_k: 10.0                 # ASSUMED default; the notes use 10 K for vias and 20 K for the In3 regions
+  mode_default: revised              # 'revised' applies the modifiers; 'universal' uses dT directly (conservative unless the board is thin and has no plane)
+  inner_vs_outer: "the same chart serves inner and outer conductors (IPC-2152 found inner conductors no hotter than outer ones); the difference comes from the copper thickness of the layer and its distance to a plane"
+  via:
+    barrel_area_mm2: "pi * (d_drill + t_plating) * t_plating"
+    plating_um: 18.0                 # JLCPCB capability (average hole copper); IPC class 2 asks 20 um
+    current: "the current whose chart area equals the barrel area at default_dT_k, no modifiers; count = ceil(I / I_via)"
+    check_value: "0.20 mm drill, 20 um plating, 10 K -> 1.19 A (the notes give 1.12 to 1.46 A for 10 K)"
+  example: "I = 10 A, dT = 20 K -> A = 513.1 mil2 (the IPC chart gives 500)"
+  source:
+    - "L. Rozenblat, 'PCB Trace Width Calculator and Equations', https://www.smps.us/pcb-calculator.html (formula, coefficients after J. Olson, example 513.1 mil2), read 2026-12-01"
+    - "https://www.smps.us/pcbtrace.js (correction factors m1..m4 as coded), read 2026-12-01"
+    - "IPC-2152, Standard for Determining Current Carrying Capacity in Printed Board Design, 2009, Fig. 5-2 and appendix A"
+    - "sources/FC/H743_FC/analysis/FINDINGS.md:95 (via rating 1.12 to 1.46 A for 10 K)"
+    - "sources/FC/H743_FC/LAYOUT_NOTES.md:148 (regions sized for 20 K rise)"
+impedance:
+  microstrip_z0: "Z0 = 87 / sqrt(er + 1.41) * ln(5.98*h / (0.8*w + t))"
+  microstrip_zdiff: "Zdiff = 2 * Z0 * (1 - 0.48 * exp(-0.96 * s / h))"
+  stripline_z0: "Z0 = 60 / sqrt(er) * ln(1.9 * b / (0.8*w + t))   (b = distance between the two planes)"
+  stripline_zdiff: "Zdiff = 2 * Z0 * (1 - 0.347 * exp(-2.9 * s / b))"
+  validity: "microstrip: 0.1 < w/h < 2.0, 1 < er < 15 ; an estimate - a field solver or the manufacturer's calculator decides"
+  check_value: "h = 0.2234 mm, er = 4.25, t = 0.035 mm, w = 0.30 mm, s = 0.18 mm -> Zdiff = 90.0 ohm"
+  targets_ohm: {usb_diff: 90.0, can_diff: 120.0, ethernet_diff: 100.0, single_ended: 50.0, video: 75.0}
+  tolerance: 0.10
+  source:
+    - "IPC-2141A, Design Guide for High-Speed Controlled Impedance Circuit Boards (surface microstrip, stripline, edge-coupled pair formulas)"
+    - "sources/FC/H743_FC/LAYOUT_NOTES.md:79 (the USB calculation of the notes with these formulas: 90.00 ohm)"
+spacing:
+  what: "Minimum conductor spacing by voltage between the two nets (DC or AC peak)."
+  table_mm:               # volts_max: [B1 internal, B2 external uncoated, B4 external with solder mask]
+    15:  [0.05, 0.10, 0.05]
+    30:  [0.05, 0.10, 0.05]
+    50:  [0.10, 0.60, 0.13]
+    100: [0.10, 0.60, 0.13]
+    150: [0.20, 0.60, 0.40]
+    170: [0.20, 1.25, 0.40]
+    250: [0.20, 1.25, 0.40]
+    300: [0.20, 1.25, 0.40]
+    500: [0.25, 2.50, 0.80]
+  above_500_per_volt_mm: [0.0025, 0.005, 0.00305]
+  column_default: {inner: 0, outer_masked: 2, outer_bare: 1}
+  never_below: "the manufacturing profile's minimum clearance"
+  switch_node_to_signal_min_mm: 1.0
+  sensitive_net_spacing_widths: 3      # a sensitive or video net keeps three track widths to its neighbours
+  safety_note: "mains or anything above about 50 V falls under the product's safety standard (creepage); pcbx reports that and claims no compliance"
+  source:
+    - "IPC-2221B, Generic Standard on Printed Board Design, 2012, Table 6-1 (electrical conductor spacing), columns B1, B2, B4"
+    - "sources/FC/H743_FC/report/H743_FC_Design_Report.html section 2.1 (signals at least 1 mm from the switch nodes)"
+    - "sources/FC/H743_FC/LAYOUT_NOTES.md:83 (three-width neighbour spacing of the video nets)"
+currents:
+  what: "How the current of a net is estimated when the user gives none (the user's overrides always win)."
+  basis_order:
+    - "user override in currents.yaml (basis: user)"
+    - "a datasheet field on the part (fields 'Current', 'Imax', 'Rating', MPN in knowledge/parts) (basis: datasheet)"
+    - "regulator: output current rating of the part class entry; inductor saturation or rated current on the switch node and output (basis: part)"
+    - "FET drain / source nets: the lower of FET continuous current and the shunt power rating sqrt(P/R) (basis: part)"
+    - "connector contact rating times the contacts of the net on that connector (basis: connector)"
+    - "fuse or polyfuse hold current (basis: part)"
+    - "supply pins of ICs: sum of the typical supply currents downstream (basis: sum of loads)"
+    - "fallback 0.5 A for a supply net, 0.02 A for a signal (basis: ASSUMED)"
+  examples_from_notes: {VBAT: 3.0, 5V_BEC: 3.0, 10V_RAW: 1.2, 10V_VTX: 1.2, 5V_SYS: 0.8, 3V3_MCU: 0.5}
+  source:
+    - "docs/TASK_BRIEF.md#the-tool item 3 (currents from regulator/inductor, FET, connector ratings, shunts, datasheet fields)"
+    - "sources/FC/H743_FC/LAYOUT_NOTES.md:156 (assumed loads of the H743 rails)"
+    - "sources/FC/H743_FC/LAYOUT_NOTES.md:13 (nominal 1 A per JST-SH contact)"
+
+# ---------------------------------------------------------------------------------------------- manufacturing
+manufacturing:
+  default_profile: jlcpcb
+  profiles:
+    jlcpcb:
+      design_min:           # what pcbx designs to by default (the owner's limits, tighter than the factory's)
+        track_mm: 0.10
+        track_nominal_mm: 0.15
+        clearance_mm: 0.10
+        via_diameter_mm: 0.40
+        via_drill_mm: 0.20
+        hole_to_hole_mm: 0.25
+        hole_to_copper_mm: 0.20
+        copper_to_edge_mm: 0.50
+        via_in_pad: false
+      factory_limits:       # never set a rule below these
+        track_space_1oz_mm: {two_layer: 0.10, multilayer: 0.09}
+        track_space_2oz_mm: {two_layer: 0.16, multilayer: 0.15}
+        via_diameter_mm: 0.25
+        via_drill_mm: 0.15
+        via_ring_mm: 0.05
+        hole_to_hole_mm: 0.20
+        via_to_track_mm: 0.20
+        pth_to_track_mm: 0.28
+        npth_to_track_mm: 0.20
+        copper_to_edge_routed_mm: 0.20
+        copper_to_edge_vcut_mm: 0.40
+        npth_min_mm: 0.50
+        hole_plating_um: 18
+        filled_capped_vias_standard_from_layers: 6
+      stackups_note: "dielectric thicknesses and er of the JLC builds are read from the board file's stackup; the order form's build must be confirmed on jlcpcb.com/impedance"
+      source:
+        - "sources/FC/H743_FC/ROUTING_LESSONS.md:9 (effective rules of the H743: 0.15 / 0.10 track, 0.10 clearance, via 0.40/0.20, hole-to-hole 0.25, edge 0.5, hole-to-copper 0.20)"
+        - "sources/FC/H743_FC/LAYOUT_NOTES.md:399 (board minima against JLCPCB's published limits)"
+        - "sources/FC/H743_FC/analysis/FINDINGS.md:360 (JLCPCB multilayer: 0.09 / 0.09 mm, via 0.25 / 0.15 mm, 0.2 mm hole to hole, 0.2 mm to the edge)"
+        - "https://jlcpcb.com/capabilities/pcb-capabilities (via web search 2026-12-01: 1 oz 0.10/0.10 two-layer, 0.09/0.09 multilayer; 2 oz 0.16 / 0.15; via 0.25/0.15; hole-to-hole 0.2; via-to-track 0.2; PTH-to-track 0.28; edge 0.2 routed, 0.4 V-cut; plating 18 um; filled and capped vias standard from 6 layers) - to be confirmed on the quote"
+  teardrops: {best_length_ratio: 0.5, max_length_mm: 1.0, best_width_ratio: 1.0, max_width_mm: 2.0, on: "signal nets", off: "supply, GND, switch nodes"}
+  teardrops_source: "sources/FC/H743_FC/LAYOUT_NOTES.md:370"
+
+# ---------------------------------------------------------------------------------------------- work discipline
+discipline:
+  transaction: "one net or a small group -> exact clearance check -> write through the board writer -> zone refill -> KiCad DRC -> per-net opens compared -> backup; restore on a new error or a new open"
+  transaction_source: "sources/FC/H743_FC/ROUTING_LESSONS.md:34"
+  search_prefilter: "cut the obstacle list to the search window before any grid search; a per-point check never re-rasterises layers inside the loop"
+  search_source: "sources/FC/H743_FC/ROUTING_LESSONS.md:22; sources/FC/H743_FC/FAILURE_LOG.md:99 (grid-search timeouts, three times)"
+  long_jobs: "every long kicad-cli job runs alone, in the background, with its own log"
+  long_jobs_source: "sources/FC/H743_FC/FAILURE_LOG.md:88"
+  printing: "counts and first lines only - never a whole board file, DRC report or CSV"
+  printing_source: "sources/FC/H743_FC/FAILURE_LOG.md:102; docs/TASK_BRIEF.md#working-mode"
+  outputs_kept: "per board the best and the latest run only; older run folders inside ES are deleted"
+  outputs_source: "docs/TASK_BRIEF.md#folders (disk)"

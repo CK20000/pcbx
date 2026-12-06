@@ -1,0 +1,31 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-148
+title: A number carried from one decision into the next without its condition grew into a reason
+when: '2026-12-05'
+board: ''
+failure: 'Two rulings said ''with L-738 on public_devobordo.place scored 62.836 against 72.836'', and the coordinator asked
+  its builder ''why its ON side lost''. The record, read again with the builder and the checker: that pair had run with
+  NOTHING KEPT - the two scored errors were the input''s own two starved pads, which another state''s copper happened to
+  heal; on the kept state the row with L-738 scored AS WITHOUT IT (72.836, 35 of 136 open, no scored error). The switch
+  had not lost on the state that is kept. A second sentence of the same ruling (''failed on one point'') turned out to be
+  the stamps'' count of what they had MEASURED, not of the whole accept.'
+fix: 'D-385: both sentences were corrected in the fields that carried them, by the people who hold the records. L-738 is
+  not named a loop candidate (a repair that moves no score would spend one of the loop''s counts); after the third step
+  its rows are measured OFF and ON on the kept state - if every board repeats, it goes into `kept` as a repair, and if a
+  board moves it becomes a loop task with a hypothesis.'
+lesson: A number travels with the state it was measured on. Before it is quoted a second time, the one who holds the record
+  is asked - a number that has lost its condition is a rumour with decimals.
+rules: []
+source:
+- DECISIONS.md D-342, D-382, D-385
+- results/verify/B-506R.md
+test:
+  owner: COORDINATOR
+  kind: process
+  target: a number quoted in a ruling
+  given: a score taken from an earlier ruling
+  expect: the ruling names the state (what was kept, which tree) the number was measured on, or the record is read again
+    first
+  implemented_in: DECISIONS.md D-385 (the correction)
+  status: partial
+  note: a rule of work for the coordinator; held by reading

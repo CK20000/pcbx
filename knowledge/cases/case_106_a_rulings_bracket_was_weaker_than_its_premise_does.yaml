@@ -1,0 +1,32 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-106
+title: 'A ruling''s bracket was weaker than its premise: ''does not end with 0 items'' would have passed a stage that gave
+  back 79 % of its copper'
+when: '2026-12-02'
+board: ''
+failure: D-217 gave B-303 its PASS 'once K-501's row shows that the stage's copper STANDS at the checkpoint (the run does
+  not end with 0 items of the stage, as in K-301)'. On K-501's row esc_rev1.route the stage locked 214 items; the first
+  judgement took 170 items of 11 nets off again - whole pieces, not the 49 the judge named - the second 16 more; the checkpoint
+  held 43, and the row ended with 144 of 244 open where the run without any copper of the stage had 132. By the bracket's
+  letter (43 is not 0) the point passed; by its premise ('stands') it failed. The checker read both and asked before stamping.
+fix: 'D-224: the bracket was the coordinator''s shorthand and is too weak to carry a PASS; the ruling''s own sentence for
+  this case applies (''if it does not stand, the point fails again and a repair task is added at once''). The point failed
+  and B-303R was written with numbers in its accept: no more of the stage''s copper comes off than the judge names, and
+  the row ends no worse than without the stage (132 open).'
+lesson: A ruling says its condition in the quantity it means (how much stands, and whether the row ends better), never in
+  a shorthand of the last bad example. Where the letter and the premise of a ruling part, the premise holds - and the one
+  who sees it asks before he stamps.
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (added 2026-12-02 14:17)
+- DECISIONS.md D-217, D-224
+- results/verify/B-303.md
+test:
+  owner: COORDINATOR
+  kind: process
+  target: a ruling that names when a point is met
+  given: a ruling whose pass condition is written as 'not the worst case seen so far'
+  expect: the condition is written again as a number of the quantity meant before a stamp rests on it
+  implemented_in: DECISIONS.md D-224 (the ruling written again); no code test
+  status: partial
+  note: 'a rule of work for the coordinator: held by reading, not by a test'

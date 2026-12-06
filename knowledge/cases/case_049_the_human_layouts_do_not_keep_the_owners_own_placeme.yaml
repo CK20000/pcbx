@@ -1,0 +1,38 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-049
+title: The human layouts do not keep the owner's own placement limits
+failure: 'A placer that is measured by ''does the human position lie among my best places'' looks bad wherever the
+  designer did not follow the rules. Measured on the 18 human layouts of the benchmark (1039 movable parts): 161 of
+  233 decoupling capacitors stand more than 1.0 mm from their pin, 12 of 18 crystal load capacitors more than 1.0
+  mm from the crystal, 8 of 13 crystals have a leg longer than 5.0 mm, 32 of 40 gate parts stand beyond their limit
+  (esc_rev1 and foc_g431: gate resistors 10 to 30 mm from the gates), and 40 placed parts break HR-SI-05 (H743: both
+  crystals and the ADC dividers, the known findings BK-3). The human position is among the best 20 places for 110
+  of 139 parts of the H743 and 41 of its 46 decoupling capacitors, but for 441 of 1039 parts over all boards.'
+fix: A place is judged by the rules and by the judge's own measures (E4, E5, E7, E17, E19, loop areas), never by its
+  distance to the human position. 'Human place among the best N' stays a diagnostic number in the survey; the acceptance
+  compares the engineering score of the whole board with the human layout, and there a rule the human broke counts
+  for pcbx.
+lesson: 'The designer''s layout is a reference, not the truth: where it breaks the owner''s limits it is a finding,
+  and a placer tuned to imitate it would learn the faults too.'
+rules:
+- HR-SI-05
+- HR-METHOD-05
+- HR-PWR-03
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-01T08:13 (BUILDER-C, B-503; measured on the 18 human place rows)
+- 'pcbx/_runs/c/survey/table.txt (per kind: parts, in the best 1 / 5 / 20, within the limit, over the limit, refused)'
+- knowledge/preferences.yaml placement.limits (1.0 mm, 5.0 mm, 3.0 mm)
+test:
+  owner: BUILDER-C
+  kind: board
+  target: pcbx.place.candidates.around / pcbx.place.score.places
+  given: 'the human layout of public_rp2040_minimal (twelve 100 nF capacitors, none within 1.0 mm of its pin: 1.85
+    to 3.4 mm) and the 18 human place rows of the benchmark, every part searched with the others where the designer
+    put them'
+  expect: 'each of the twelve capacitors gets a legal place within 1.0 mm (rules cost 0.0 against more than 15.0 for
+    the designer''s place, decided by the tier ''rules''); on the 18 boards every one of the 1039 parts has a legal
+    candidate, and the share ''human place among the best N'' is asserted only for the parts that keep their limit
+    (decoupling within the limit: at least 80 % among the best 20)'
+  implemented_in: pcbx/tests/test_place_candidates.py::TestHumanLayouts::test_rp2040_minimal, ::TestHumanLayouts::test_all_place_rows
+    (not in --quick)
+  status: pass

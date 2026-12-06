@@ -1,0 +1,29 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-076
+title: A via-in-pad rule that counted the designers' own thermal vias refused 179 human positions
+when: '2026-12-01'
+board: bench/boards/h743_fc/place/H743_FC.kicad_pcb
+failure: The placement model got the rule 'a place that puts an SMD pad on the hole of a via of its own net is refused'
+  (HR-MFG-03). The first version (22:02) counted EVERY via of the board and refused 179 of the 1 198 human positions
+  of the 18 layouts - the thermal vias the designers had put into their own pads on purpose.
+fix: 'The rule holds only for vias laid since the model was made (the copper of the blocks of this run); what the
+  input carries is the designer''s. Found by test_place_model in full mode (the 18 human layouts) before anything
+  ran on it; 44 OK afterwards, the counts as in B-500: 1 198 movable / 52 alarms / 19 confirmed by KiCad / 33 silent.'
+lesson: 'A new rule of a model is tried on the human layouts first: what it refuses there is either a find or a fault
+  of the rule, and 179 at once is the rule. Copper the input carries is not judged by rules for the run''s own copper
+  (the same line the gate draws with `inherited`).'
+rules:
+- HR-MFG-03
+- HR-METHOD-08
+source:
+- 'swarm/inbox/COORDINATOR.md 2026-12-02T00:43 (BUILDER-C: the B-502 report, written 00:17) - finding 5'
+test:
+  owner: BUILDER-C
+  kind: board
+  target: pcbx.place.legal (via in pad)
+  given: a pad on the hole of a via of its own net - once a via of the input, once a via laid by the run
+  expect: only the via laid by the run refuses the place; the 18 human layouts keep 52 alarms
+  implemented_in: pcbx/tests/test_placer.py::TestViaInPad::test_a_pad_on_the_hole_of_a_via_of_its_own_net
+  status: pass
+  note: reported green by BUILDER-C 2026-12-02 00:17 (and test_place_model full 44 OK); not re-run by the coordinator
+    yet

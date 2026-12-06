@@ -1,0 +1,27 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-150
+title: An item number counted from 1 was counted from 0 - twice, by the same hand, two days apart
+when: '2026-12-05'
+board: ''
+failure: '`set_item(phase, number, state, note)` of the progress writer counts a phase''s items from 1. In the minute the
+  loop started the coordinator counted from 0 and wrote the loop''s start into phase 7''s FIRST item (the set-up, long done):
+  for 45 seconds the dashboard showed 86.8 % instead of 88.7 %. Setting it right, the coordinator found the same slip in
+  that item''s note from 2026-12-03.'
+fix: 'A mistake made twice is the tool''s, not the memory''s: the coordinator''s helper `set_progress_item(phase, text_begins,
+  state, note)` finds the item by the beginning of its text and raises when no item or more than one begins with it.'
+lesson: Address a thing by what it says, not by where it stands. An index is the easiest thing to get wrong and the hardest
+  to see wrong afterwards.
+rules: []
+source:
+- DECISIONS.md D-379
+- tools/coordinator_watch.py (`set_progress_item`)
+test:
+  owner: COORDINATOR
+  kind: unit
+  target: tools/coordinator_watch.py `set_progress_item`
+  given: a phase with two items and a text that begins none, one, or both of them
+  expect: one match is written; none or two raise and nothing is written
+  implemented_in: none yet
+  status: todo
+  note: the helper is the coordinator's own session tool; a test of it is to be added to tests/test_coordinator_pause.py's
+    neighbourhood after the loop

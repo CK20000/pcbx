@@ -1,0 +1,26 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-098
+title: Does a job at below-normal priority slow a judged row? A probe of 40 seconds answered before the rule was written
+when: '2026-12-02'
+board: ''
+failure: The owner proposed to let the checkers start heavy jobs beside the last rows of K-501 'if your numbers show K-501's
+  last rows will not be slowed'. No number existed for what a job at below-normal priority - the priority every job of a
+  chat runs at - costs a row beside it.
+fix: 'A probe of 40 s on the PC itself (6 cores, 12 threads; D-239): a thread at normal priority runs at 89.5 % of its speed
+  beside two busy low-priority threads and at 77 % beside four. The answer went into the ruling: below-normal priority does
+  not protect against a shared core.'
+lesson: A condition in an order ('if your numbers show') is a measurement to make, not a sentence to reason about. Forty
+  seconds of probe are cheaper than one wrong rule.
+rules: []
+source:
+- docs/SWARM_BRIEF.md (the owner's proposal of 2026-12-02 on heavy jobs beside K-501's last rows)
+- DECISIONS.md D-239; tmp/coordinator/pending_knowledge.md (added 2026-12-02 18:36)
+test:
+  owner: COORDINATOR
+  kind: perf
+  target: 'the PC: one thread at normal priority beside busy threads at below-normal priority'
+  given: a counting loop of 40 s alone, beside two and beside four busy low-priority threads
+  expect: the share of its speed is written down with the ruling that rests on it (89.5 % and 77 % on 2026-12-02)
+  implemented_in: DECISIONS.md D-239 (the probe's numbers)
+  status: partial
+  note: 'a measurement of the day, not a test that runs with the suites: the numbers belong to this PC under that load'

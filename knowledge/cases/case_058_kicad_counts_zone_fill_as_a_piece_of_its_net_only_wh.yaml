@@ -1,0 +1,35 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-058
+title: KiCad counts zone fill as a piece of its net only when it holds a pad, track or via
+failure: 'To count the open connections of a net one has to know what KiCad calls a piece of it. Fill is the unclear
+  case: an island of a zone that touches no pad, no track and no via. A count that takes every island as a piece reports
+  more open connections than KiCad (each island would have to be joined), one that ignores fill misses the joints
+  a pour really makes.'
+fix: 'Measured on purpose-built boards (a net with three pads and two open connections, zones drawn where the net
+  has nothing; the unrouted board has 9 open connections): one island of fill 9, two islands lying on each other 9,
+  three in a chain 9 - fill that holds nothing is NO piece, however many islands touch; one island with a via 10 -
+  the via makes it a piece; two abutting zones of one net (different priorities) with a via each 10 - they ARE joined;
+  two zones apart with a via each 11. pcbx.route.connectivity counts the same way and equals KiCad''s list per net
+  on 41 of the 42 comparison boards.'
+lesson: Where the judge's rule is not written down, build the smallest boards that tell the readings apart and let
+  the judge count them; then keep those boards as the test.
+rules:
+- HR-OUT-02
+- HR-OUT-04
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-01T08:27 (BUILDER-B, B-307; boards built and counted with KiCad 9.0.6)
+- 'pcbx/tests/test_route_connectivity.py (class Fills: the six boards and KiCad''s counts)'
+test:
+  owner: BUILDER-B
+  kind: fixture
+  target: pcbx.route.connectivity.Connectivity.open_count / by_net / components
+  given: 'six boards built and filled by KiCad from synth_led_2layer: one island, two on each other, three in a chain,
+    an island with a via, two abutting zones with a via each, two zones apart with a via each'
+  expect: KiCad's unconnected count 9, 9, 9, 10, 10, 11; Connectivity gives the same counts; fill that is no piece
+    is still in the graph
+  implemented_in: 'pcbx/tests/test_route_connectivity.py::Fills::test_kicad_counts_fill_that_holds_nothing_as_no_piece,
+    ::Fills::test_connectivity_counts_them_as_kicad_does, ::Fills::test_fill_is_in_the_graph_even_when_it_is_no_piece
+    (not in --quick: calls KiCad)'
+  status: pass
+  note: 'class Fills re-run by the coordinator 2026-12-01 08:55: 3 tests pass (KiCad 9.0.6 builds and counts the six
+    boards)'

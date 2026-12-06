@@ -1,0 +1,27 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-040
+title: A via that changes the reference plane without a ground via beside it
+failure: 153 of 212 signal vias change the reference plane; 89 have no ground via within 1 mm.
+fix: 'Rev B: ground vias beside the layer changes of the SPI clocks, video and USB where a legal site exists; 7 stitch
+  vias where none was within 2.5 mm.'
+lesson: A return via within 1 mm of each layer change of a fast net; stitch vias last, only into sites nothing else
+  needs.
+rules: []
+source:
+- sources/FC/H743_FC/analysis/FINDINGS.md:318
+- sources/FC/H743_FC/analysis/REV_B_LOG.md:170
+- sources/FC/H743_FC/analysis/REV_B_LOG.md:171
+- sources/FC/H743_FC/ROUTING_LESSONS.md:72
+test:
+  owner: CHECKER-V
+  kind: board
+  target: pcbx.checker E14 via.layer_change_return
+  given: boards/h743_fc/H743_FC.kicad_pcb (Rev B)
+  expect: the count of layer changes without a ground via within 1 mm is reported per net class; for the two moved
+    nets (/SPI3_SCK, /SPI2_MISO) 4 of their 10 vias have one within 1 mm
+  implemented_in: pcbx/checker/tests/test_checks_misc.py::test_case_040_layer_changes_without_a_ground_via
+  status: partial
+  note: 'K-208 (CHECKER-V), re-run by the coordinator 2026-12-01 (22 tests). Reproduced in kind: the count of layer
+    changes without a ground via within 1 mm is reported per net class (Rev B 225 signal vias, 164 change the reference,
+    88 without; FINDINGS SI-5: 212 / 153 / 89). NOT in the count: the two moved nets have 9 vias, 3 with a ground
+    via within 1.0 mm (0.53, 0.55, 0.64) and one at 1.014 mm; the log says 4 of 10. Reported, not adjusted.'

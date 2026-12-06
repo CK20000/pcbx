@@ -1,0 +1,24 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-036
+title: Power as 1 mm tracks through the signal field cut the board into pockets
+failure: Three wide inner trunks (10V_VTX, 10V_RAW, the VBAT feed) cut the board; most of the last opens traced back
+  to them.
+fix: Power as planned regions on the power layer and edge-hugging trunks; regions sized by current, one piece each.
+lesson: Plan power copper before signals; never route supply trunks straight through the signal field.
+rules:
+- HR-METHOD-02
+- HR-PWR-01
+source:
+- sources/FC/H743_FC/ROUTING_LESSONS.md:13
+- sources/FC/H743_FC/ROUTING_LESSONS.md:68
+- sources/FC/H743_FC/LAYOUT_NOTES.md:137
+test:
+  owner: BUILDER-A
+  kind: process
+  target: pcbx layer plan + route order
+  given: pcbx route on a board with at least one supply net above 1 A and four or more copper layers
+  expect: the supply net is realised as a region or pour on the power layer (or along the board edge), not as a track
+    crossing a reserved bus corridor
+  implemented_in: 'pcbx/tests/test_route_critical.py::WholeStage::test_case_036_a_supply_above_1_a_is_copper_of_the_power_layer
+    (not in --quick; h743 /5V_BEC: vias into the In3 region, nothing on In2 / In4 / In5)'
+  status: pass

@@ -1,0 +1,27 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-104
+title: Braces in a PowerShell -Command string were read as a script block, and a job made a folder '-encodedCommand' in
+  the project folder
+when: '2026-12-02'
+board: ''
+failure: 'BUILDER-B put `{JOB_DIR}` into the command of a job started through a PowerShell -Command string. PowerShell reads
+  anything in braces there as a script block: the program got `-encodedCommand <base64> ...` as its arguments and its script
+  made a folder `ES\-encodedCommand` in the project folder (21:08 - 21:13, 15 files; moved into the job''s own folder, nothing
+  else touched). Found and reported by the builder itself.'
+fix: 'The job tool sets the variable PCBX_JOB_DIR for every job: a job takes its folder from there, or is started from Python
+  with a list of arguments - never through a quoted command string that holds braces.'
+lesson: A command that passes through a shell is parsed by that shell. Hand paths over in the environment or as a list.
+rules: []
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-02T21:15 (BUILDER-B)
+- tmp/coordinator/pending_knowledge.md (follow-up noted 2026-12-02 21:16)
+test:
+  owner: COORDINATOR
+  kind: unit
+  target: tools/job.py run (PCBX_JOB_DIR in the job's environment)
+  given: a job whose command prints the variable PCBX_JOB_DIR
+  expect: the job's own folder under <chat folder>/jobs/<job id>/
+  implemented_in: tests/test_job_tool.py
+  status: partial
+  note: the variable is set by the tool; whether a test of tests/test_job_tool.py asks for it by name is to be looked up
+    and written here

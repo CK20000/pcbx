@@ -1,0 +1,25 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-030
+title: The placement checker of the H743, generalised
+failure: fc_check.py has its capacitor-to-pin table, net targets and keep-outs written out by hand for one board.
+fix: Derive the same checks from the netlist and the part classes for any board.
+lesson: The generalised check must reproduce the hand-written one on its own board.
+rules:
+- HR-SI-05
+source:
+- sources/FC/H743_FC/fc_check.py:87
+- sources/FC/H743_FC/LAYOUT_NOTES.md:329
+- sources/FC/H743_FC/LAYOUT_NOTES.md:342
+test:
+  owner: CHECKER-V
+  kind: board
+  target: pcbx.checker E4 decap.distance, E6 sep.sensitive_noisy, E7 buck.switch_node
+  given: 'boards/h743_fc/H743_FC.kicad_pcb; reference: sources/FC/H743_FC/fc_check.py on the same file gives cap 64/68,
+    buck 2/2, keepout 20/20, TOTAL 99/126 (run 2026-12-01)'
+  expect: E4 finds C102 to U101 pin 27 at 1.05 mm and C106 to U101 pin 100 at 3.04 mm (within 0.02 mm) and pairs at
+    least 60 of the 68 capacitors of the CAPS table with the same IC pin; E7 passes both converters; E6 gives at least
+    8 mm for every pair of the keep-out group
+  implemented_in: pcbx/checker/tests/test_checks_place.py::test_case_030_* (4 tests)
+  status: pass
+  note: 'K-205, re-run by the coordinator 2026-12-01: fc_check re-implemented gives cap 64/68, buck 2/2, keepout 20/20,
+    total 99/126, C102 1.05 mm, C106 3.04 mm; readings in ACCEPTANCE_NOTES N-005 ... N-009'

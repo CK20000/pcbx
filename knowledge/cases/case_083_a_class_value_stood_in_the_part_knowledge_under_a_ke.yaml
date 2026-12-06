@@ -1,0 +1,37 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-083
+title: A class value stood in the part knowledge under a key that neither engine nor judge reads
+when: '2026-12-02'
+board: bench/boards/h743_fc/route/H743_FC.kicad_pcb
+failure: 'The class `led` of `pcbx/twin/models/parts.yaml` had its forward current as `if_max_a: 0.02`; `pcbx.rules.currents`
+  and `pcbx.checker.judge` read `i_typ_class_a`. An indicator LED therefore fell through to ''every other pad'' and
+  counted with its NET''s current: D103.1 of the H743 on /GND with 3 A. Since every pour on a net with a current is
+  judged neck by neck (N-025), each track that parted the outer ground pour near that LED narrowed a neck ''below
+  its width'' and was refused. 12 pads on 8 boards were judged so. The engine had a second lock on it: `PAD_PASSES_NET_CURRENT`
+  listed ''led'', so the part knowledge alone would have changed the judge and not the engine. And the ruling (N-016b)
+  named 0.02 A for seven hours while the data that were measured, told and tested said 0.06 A.'
+fix: 'C-703 + B-316 (in the tree 2026-12-02 07:43): `parts.yaml` 7a1455da91e0 - `i_typ_class_a: 0.06` for the class
+  `led` with its source line (ASSUMED: three dies at the class''s `if_max_a`); `pcbx/rules/currents.py` e7447a68760b
+  - ''led'' out of `PAD_PASSES_NET_CURRENT`. Measured before in a scratch tree with both edits: 12 LED pads move,
+  no net current moves, engine = judge on every pad. The note was put straight (D-201); the frozen `currents.json`
+  follow with K-221.'
+lesson: 'A value that nothing reads is not knowledge: when data are added, name the reader and test that the value
+  arrives. When one fact is held in two places (a list in the code, a key in the data), a change of one is measured
+  with both. And a ruling and the data it rules must be compared before the data move.'
+rules:
+- HR-PWR-01
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-02T00:23 (BUILDER-A, point 5), 00:29 (CHECKER-V); tmp/coordinator/c703/measure.json
+- ACCEPTANCE_NOTES.md N-016b; DECISIONS.md D-182, D-201; GOAL_CHECK.md (check 1, 'Found while checking')
+test:
+  owner: BUILDER-A
+  kind: board
+  target: pcbx.rules.currents.pad_amps; pcbx.checker.judge pad_currents
+  given: h743_fc D103.1 on /GND, public_devobordo D3.1 / D4.1, synth_g4_6layer D1.1 / D2.1; the diode D602.1 beside
+    them
+  expect: each LED pad counts with 0.06 A, the diode still with its net's current; engine and judge give the same
+    value
+  implemented_in: pcbx/tests/test_currents.py::PadCurrents::test_n016b_an_led_carries_what_it_draws_not_the_current_of_its_net
+  status: pass
+  note: BUILDER-A's test, in the tree with B-316; `pass` on BUILDER-A's report of 07:43 (one OTHER test of the module,
+    test_n022, names h743_fc D103.1 until CHECKER-V has frozen the currents again with K-221)

@@ -1,0 +1,25 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-013
+title: A via passed the numeric check and KiCad still reported hole clearance
+failure: An escape via cleared copper by the rule but its drilled hole did not clear; a refill did not change that.
+fix: Check the drilled geometry exactly (hole to copper, hole to hole) and remove or replace the access, not the rule.
+lesson: The exact check covers holes, not only copper.
+rules:
+- HR-MFG-05
+- HR-TOOL-01
+source:
+- sources/FC/H743_FC/FAILURE_LOG.md:35
+- sources/FC/H743_FC/FAILURE_LOG.md:36
+- sources/FC/H743_FC/FAILURE_LOG.md:37
+test:
+  owner: BUILDER-B
+  kind: fixture
+  target: pcbx.route.exact.check(items)
+  given: a via whose copper clears a foreign track by 0.10 mm while its hole wall is 0.18 mm from it, hole-to-copper
+    rule 0.20 mm
+  expect: the check reports a hole_clearance problem naming the track
+  implemented_in: pcbx/tests/test_route_exact.py::Geometry.test_case_013_the_hole_of_a_via_is_checked_not_only_its_copper
+  status: pass
+  note: 'B-306 (module pcbx/route/exact.py lent by BUILDER-A to BUILDER-B), re-run by the coordinator 2026-12-01:
+    one hole_clearance problem naming the track, value 0.18, limit 0.20; exact.py agrees with KiCad''s DRC on 800
+    of 800 candidate groups (pw_test1, synth_led_2layer, public_devobordo, h743_fc)'

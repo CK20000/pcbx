@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+_runs/
+tmp/
+vendor/
+*.exe

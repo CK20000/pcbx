@@ -1,0 +1,25 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-034
+title: Classifier pitfalls met on real boards
+failure: Capacitors on a resistor footprint were classed by the footprint text; PMOD headers with pins IO1..IO8 were
+  'MCUs'; a net named unconnected-(BUS1-+12V-PadA2) was a 12 V supply; 'AP2112K-1.8' was read as 1.2 V.
+fix: 'Evidence weights: the footprint describes the land pattern, not the part; MCU needs at least 14 pins and 8 real
+  I/O pins; a net with one pad feeds nothing.'
+lesson: Classification by data, the reference designator only as the weakest hint.
+rules: []
+source:
+- sources/kicad_plugin/DECISIONS.md:64
+- sources/kicad_plugin/DECISIONS.md:65
+- sources/kicad_plugin/DECISIONS.md:66
+- sources/kicad_plugin/DECISIONS.md:74
+- sources/kicad_plugin/DECISIONS.md:72
+test:
+  owner: BUILDER-A
+  kind: board
+  target: pcbx.classify.classify_nets(project)
+  given: boards/video_4layer
+  expect: no net named unconnected-(...) is a power_rail; no net with a single pad is a power_rail or high_current;
+    every net has a class and a reason
+  implemented_in: pcbx/tests/test_classify.py::EveryBoard.test_case_034_video_board
+  status: pass
+  note: 'B-102, re-run by the coordinator 2026-12-01: 588 nets, no unconnected-(...) or single-pad net is a supply'

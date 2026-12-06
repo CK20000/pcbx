@@ -1,0 +1,25 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-046
+title: A wxWidgets assert window held a headless KiCad job
+failure: A KiCad Python job (DSN export of stickhub for an external router, 2026-12-01 06:01) opened a window 'wxWidgets
+  Debug Alert' on the owner's screen and waited for a click. The preamble of every job redirected KiCad's log messages
+  to stderr, but an assert of wxWidgets ('Adding duplicate image handler ...') is not a log message. In a benchmark
+  such a row hangs until its time limit + 60 s and counts 0; a tier-3 row loses up to 2 h.
+fix: The preamble of pcbx.kicad.run_python calls wx.DisableAsserts() besides redirecting the log; run_python and run_cli
+  end the child WITH ITS PROCESS TREE at the timeout before subprocess.TimeoutExpired is raised.
+lesson: A batch job must be unable to show any dialog, and must be unable to outlive its caller. Test it with the
+  input that triggered the dialog, not with a friendly one.
+rules: []
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-01T06:02 (BUILDER-C and CHECKER-B, the same observation independently)
+- sources/FC/H743_FC/FAILURE_LOG.md:88 (one long KiCad job per process, in the background)
+test:
+  owner: COORDINATOR
+  kind: unit
+  target: pcbx.kicad.run_python, pcbx.kicad.export_dsn
+  given: boards/stickhub (its DSN export raised the assert); a job that sleeps past its limit with a child of its
+    own
+  expect: the export finishes and writes the file; the overrunning job raises TimeoutExpired within the limit and
+    neither it nor its child is alive afterwards
+  implemented_in: tests/test_shared_modules.py::KiCadJobs
+  status: pass

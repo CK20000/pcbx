@@ -1,0 +1,42 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-155
+title: 'The baseline''s bytes cannot repeat on a board that gets properties on load: its rows ran before the uuids were
+  derived, and an expectation and a ruling had both said ''the same bytes'''
+when: '2026-12-05'
+board: bench/boards/public_rp2040_minimal/route/RP2040_minimal.kicad_pcb
+failure: 'A builder''s measure for a plain-code change (the manual spokes in a fixed order, B-342) was to end on ''the same
+  bytes as the baseline''s board'' on public_rp2040_minimal.route. Two runs of today''s state gave the same bytes; against
+  the baseline''s file the checker''s instrument said ANOTHER BOARD: 660 items each, 118 in both, and 34 footprints, 425
+  segments and 83 vias standing in one file only on each side - all pairing off once their uuids are blanked. The cause
+  was not the change: the baseline''s row had run before B-333 (the properties KiCad adds on load get derived uuids). Its
+  file holds KiCad''s random uuids of that load - none of the baseline''s 39 run.json holds `added_on_load` - while today''s
+  state derives 68 there, and the uuid of every new track and via hangs on the sha256 of the loaded file. So the baseline''s
+  bytes of that row repeat in no run of any later state. The same morning the coordinator had ruled for the judged step
+  that a BEFORE side ''that publishes the baseline''s board'' has repeated (D-396) - by three forms of the instrument (D-384),
+  none of which covers this.'
+fix: 'D-397, before any judged side of such a row was read: a BEFORE side has repeated the baseline''s board when the instrument
+  pairs off EVERY item that stands in one file only once its uuid is blanked, the side''s own run.json holds `added_on_load`
+  with derived above 0 and left 0, and no side carries a sign of a clock; the reader names the form. The builder''s accept
+  point was ruled met in the same form (the same copper item for item, two runs of one state the same bytes, the cause shown),
+  and its wrong expectation is written as wrong, with its reason.'
+lesson: '''The same bytes as the baseline'' is a claim about every change that went into the tree since the baseline ran,
+  not only about the change under test: a repair that makes the bytes repeatable from its day on makes the older files unrepeatable
+  by construction. Before a ruling or an accept point names a reference file, ask on which state that file was made and
+  whether anything since has touched what the comparison counts - and keep an instrument that can say ''the same to the
+  last digit under other names'' apart from ''another board''.'
+rules: []
+source:
+- 'swarm/INBOX/COORDINATOR.md 2026-12-05T16:18:18 (BUILDER-A: R4, jobs B-342_b342m_rp2040_20261205-155530, job_b342m_items_rp2040_k504_20261205-160937)'
+- tmp/checker-b/board_items.py (the instrument's fourth answer)
+- DECISIONS.md D-384, D-396, D-397
+- results/runs/k504_baseline (no `added_on_load` in any run.json)
+test:
+  owner: CHECKER-B
+  kind: process
+  target: the reader of a judged step (tmp/checker-b/step3_read.py) where a BEFORE side is held against the baseline's board
+  given: a row whose board adds properties on load, the baseline's row run before B-333
+  expect: the reader says 'the baseline's board but for the uuids derived on load' when every item pairs off without its
+    uuid and run.json holds `added_on_load` derived > 0, left 0 - and 'another board' otherwise
+  implemented_in: tmp/checker-b/step3_read.py (after D-397)
+  status: partial
+  note: the reader's form is being written by its owner; the instrument's fourth answer exists

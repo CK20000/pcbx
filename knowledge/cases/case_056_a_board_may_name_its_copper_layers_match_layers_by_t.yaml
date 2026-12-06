@@ -1,0 +1,26 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-056
+title: A board may name its copper layers - match layers by their place in the stack
+failure: 'ecc83_tube_amp calls its copper layers top_cu and bottom_cu. KiCad writes these names into the DSN and the
+  router''s session answers with them. Code that looked for ''F.Cu'' and ''B.Cu'' found no layer: the session of a
+  finished route was read as empty and nothing was laid (found by CHECKER-B''s trial run of the external routers).'
+fix: Layers of a DSN and of a session are mapped to the board's layers by their place in the stack (first signal layer
+  = first copper layer), never by a fixed name; a session written in the board's own layer names is laid on the right
+  layers.
+lesson: A name the user can change is not an identifier. Use the position or the id the file format defines, and keep
+  one board with unusual names among the test boards.
+rules:
+- HR-OUT-02
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-01T08:17 (BUILDER-B, B-302; measured with Freerouting 2.6.0 and KiCad 9.0.6)
+- boards/ecc83_tube_amp (layers named top_cu / bottom_cu)
+test:
+  owner: BUILDER-B
+  kind: unit
+  target: pcbx.route.backends._specctra (layer mapping, apply)
+  given: a design and a session whose layers are called top_cu and bottom_cu
+  expect: the layers are mapped by their place in the stack and the session's wires and vias are laid on F.Cu / B.Cu
+    of the board
+  implemented_in: pcbx/tests/test_backend_specctra.py::Classes::test_a_boards_own_layer_names_are_mapped_by_their_place_in_the_stack,
+    ::Apply::test_a_session_in_the_boards_own_layer_names_is_laid_on_the_right_layers
+  status: pass

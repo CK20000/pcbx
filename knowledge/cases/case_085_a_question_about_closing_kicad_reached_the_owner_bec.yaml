@@ -1,0 +1,48 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-085
+title: A question about closing KiCad reached the owner because chats ended their own job trees by commands in tool
+  calls
+when: '2026-12-02'
+board: ''
+failure: 'Between 08:44 and 08:58 all five worker chats ended job trees of their own: the coordinator had ordered
+  ''one heavy process per chat within five minutes'' at 08:48 (D-203) and had not said how. Each used a tool call
+  that contained a command for ending processes - by process id with the tree option, by a pattern over command lines,
+  by a parent id. Those trees hold KiCad''s command-line children (KiCad''s own Python for a fill, kicad-cli for a
+  DRC). Vector reads the code of every tool call before it runs; where the code could end KiCad it holds the call
+  and asks the OWNER, because it cannot tell a chat''s KiCad children from the owner''s KiCad window (his own project
+  was open in it). So ''a builder and a checker asked the owner for permission to close KiCad''. Nobody had typed
+  a question; no call was aimed at his window and none touched it. The same guard held a call of the coordinator at
+  09:15 (a text that only QUOTED such a command) and a read-only text search of BUILDER-B at 09:24 (the word stood
+  among its search patterns, eight minutes after the warning). Two real risks came out when the chats were asked what
+  they had run: a memory guard that chose processes by words of their command line (one word also fitted another chat''s
+  folders) and a helper that acted on windows by their title.'
+fix: 'The owner''s order of 09:13 (word for word in docs/SWARM_BRIEF.md; D-207): a worker never asks the owner - a
+  question is one message to the coordinator''s inbox; a chat ends only what it started itself. `tools/job.py run`
+  starts every heavy job inside a Windows job object of its own with a time and a memory limit; the job ends ITSELF
+  at a limit, or when `tools/job.py stop` has written a file it watches; nothing is ended from a chat by a command,
+  also not by a process id. Every KiCad, kicad-cli and router process is written into tmp/<folder>/pids.txt when it
+  starts (PCBX_PIDS_FILE, pcbx.kicad.note_pid). The guards, lanes and helpers that listed or ended processes were
+  retired by their owners within the hour. No tool call contains a command or a word for ending processes - not quoted,
+  not in a search pattern; a text that must name one is written with the file tool and read from the file.'
+lesson: 'An order to end something must say HOW, or five chats find five ways. Everything a chat runs is read by a
+  guard that asks the owner before anything that could close his program - so a job must be able to end itself (limits
+  given when it is started, a file it watches), and a chat never ends a process by a command. A guard knows only the
+  job it started: one that chooses processes by a name, a window title or words of a command line will one day fit
+  somebody else''s.'
+rules: []
+source:
+- docs/SWARM_BRIEF.md (the owner's order of 2026-12-02 09:13)
+- 'swarm/inbox/COORDINATOR.md 2026-12-02T09:19 - 09:24 (the five answers), 09:31 (BUILDER-B: the search of 09:24)'
+- DECISIONS.md D-203, D-207; swarm/INTERFACES.md 0, 10
+test:
+  owner: COORDINATOR
+  kind: unit
+  target: tools/job.py run / stop / list; pcbx.kicad.note_pid
+  given: a command that starts a helper and waits, run through tools/job.py with a time limit; the same told to end
+    early with `tools/job.py stop`; a kicad-cli call and a KiCad-Python job with PCBX_PIDS_FILE set
+  expect: exit 124 at the limit and 125 after the stop file, the command and its helper gone and nothing else touched,
+    start and end written into pids.txt; one line per KiCad job with its process id and its starter's id
+  implemented_in: tests/test_job_tool.py::AJobOfOnesOwn::test_stop_only_writes_a_file_and_the_job_ends_itself
+  status: pass
+  note: 6 tests of tests/test_job_tool.py green on the tree 2026-12-02 09:53; with it tests/test_shared_modules.py::KiCadJobs::test_every_job_is_written_down_with_its_process_id_when_a_file_is_named
+    (green on the tree 09:44)

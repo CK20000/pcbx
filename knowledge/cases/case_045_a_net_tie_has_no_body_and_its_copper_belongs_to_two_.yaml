@@ -1,0 +1,26 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-045
+title: A net tie has no body, and its copper belongs to the nets of its own pads
+failure: 'A net-tie footprint (no courtyard, attribute allow_missing_courtyard) was treated like a part with a body
+  and its copper drawing like foreign copper: public_motormonster NT1 / NT2 have a GND pad 0.15 mm from the tie without
+  any KiCad finding. In the same family: a track or via without a net is not tested by KiCad against a pad without
+  a net (a stub on an unconnected pin: public_devobordo U3.9).'
+fix: The placement model gives a net tie no body; its copper counts for the nets of the pads it touches. Net-less
+  copper against a net-less pad is not a clearance pair.
+lesson: What KiCad does not test is not an obstacle; what it joins on purpose (analog ground to power ground at one
+  point - the owner's rule for the ESC) must not be separated by the tool.
+rules: []
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-01T05:44 (BUILDER-C, B-500; measured with KiCad 9.0.6)
+- boards/public_motormonster (NT1, NT2)
+- boards/public_devobordo (U3.9)
+test:
+  owner: BUILDER-C
+  kind: board
+  target: pcbx.place.legal.check
+  given: the fixture place_small with a net-tie footprint
+  expect: a place beside the tie that KiCad accepts is legal; the tie's copper is no obstacle for the nets of its
+    pads
+  implemented_in: pcbx/tests/test_place_model.py::TestLegal.test_net_tie_has_no_body_and_its_copper_joins_two_nets
+  status: pass
+  note: B-500, 36 tests; re-run by the coordinator 2026-12-01

@@ -1,0 +1,31 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-078
+title: Three messages lay in their sender's own inbox because the two names of `send` were the wrong way round
+when: '2026-12-01'
+board: ''
+failure: '`python tools/swarm.py send <TO> <FROM> "text"` takes the recipient first. BUILDER-C wrote the names the
+  other way round three times (22:19 to CHECKER-V, 22:39 and 23:17 to BUILDER-A): the messages went into its OWN inbox,
+  signed with the name of the chat they were meant for, and the tool answered ''sent to BUILDER-C'' - true, and unread.
+  pcbx/place/model.py, legal.py and loop.py were edited from 22:20 on without CHECKER-V''s knowing, while CHECKER-V
+  was judging with them; found at 23:25 only because the answers did not come.'
+fix: '`tools/swarm.py` (swapped in 2026-12-02 01:03 after 13 protocol tests on a copy): `send` refuses a text that
+  begins ''<A> to <B>'' - how every chat begins a message - when the command sends it FROM B TO A, prints the command
+  as it was meant, and exits 1; nothing is written. A sent message is confirmed as ''sent to X''s inbox (from Y)''.
+  A copy to a third chat, a text without that head and a line to oneself go as before.'
+lesson: A command whose two arguments have the same type will be given them in the wrong order sooner or later, and
+  a confirmation that only repeats the first argument does not show it. Where the content itself says who speaks to
+  whom, check the arguments against it; and confirm with both ends named.
+rules: []
+source:
+- 'swarm/inbox/COORDINATOR.md 2026-12-02T00:43 (BUILDER-C: the B-502 report, finding 8)'
+- DECISIONS.md D-184; swarm/INTERFACES.md 10
+test:
+  owner: COORDINATOR
+  kind: unit
+  target: tools/swarm.py send
+  given: send BUILDER-C CHECKER-V "BUILDER-C to CHECKER-V - ..." (and the same with an old role name)
+  expect: exit 1, 'NOT SENT' with the command as it was meant, no inbox file written; the right order, a copy to a
+    third chat, a text without the head and a line to oneself are sent
+  implemented_in: tests/test_rules_and_knowledge.py::SwarmProtocol::test_a_message_sent_with_the_two_names_the_wrong_way_round_is_refused
+  status: pass
+  note: 13 protocol tests OK on the copy 01:02 (tmp/coordinator/swarm_copy_suite.log), then on the live file

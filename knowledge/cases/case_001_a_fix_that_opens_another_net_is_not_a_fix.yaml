@@ -1,0 +1,23 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-001
+title: A fix that opens another net is not a fix
+when: '2026-11-26'
+failure: An IMU2_CS track on the top layer cut the 3V3_MCU link under U503; the total of open connections stayed at
+  76, so nothing looked wrong.
+fix: Compare the open connections per net after every save; roll back when a net that was closed is open.
+lesson: Total counts hide regressions. Compare opens per net, not just the total.
+rules:
+- HR-OUT-02
+source:
+- sources/FC/H743_FC/ROUTING_LESSONS.md:20
+- sources/FC/H743_FC/ROUTING_LESSONS.md:34
+test:
+  owner: CHECKER-V
+  kind: unit
+  target: pcbx.checker.regress.compare_opens(before, after)
+  given: two KiCad DRC unconnected lists with the same total, one net closed and another net newly open
+  expect: the newly open net is returned in `new_open_nets`; `gate` rejects the step
+  implemented_in: pcbx/checker/tests/test_drc.py (CompareOpens, GateOnKiCadNumbers, StepsOnARealBoard.test_case_001_with_kicad)
+  status: pass
+  note: 'CHECKER 2026-12-01: new_open_nets = nets with MORE open connections than before (0 -> n and k -> k+1): the
+    failure can hide in a net that already had opens'

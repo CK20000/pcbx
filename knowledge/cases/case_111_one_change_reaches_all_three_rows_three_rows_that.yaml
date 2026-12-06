@@ -1,0 +1,30 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-111
+title: '''One change reaches all three rows'' - three rows that return their checkpoint had three causes'
+when: '2026-12-02'
+board: ''
+failure: 'After the repairs of the day the own router lost most where a stage ENDS in a refusal and the checkpoint becomes
+  the result: 617 connections on three rows of K-501 (BUILDER-A''s table, 15:01 / 15:27). The first reading - one change
+  reaches all three - was wrong, and its builder corrected it before a line was coded: a general stage of 47 judgements
+  cut by the time limit (video_4layer), ONE starved pad the engine could not give a spoke because it still asked the net''s
+  whole current (foc_g431: an interim rule left in `_spokes`), and whole pieces taken off for two junctions (esc_rev1; B-303R).'
+fix: 'Three tasks instead of one (D-232, D-233): the stage''s length on video_4layer, the spoke''s width (later L-722 /
+  L-734, both kept), the take-off by branch (B-303R). Each was read from its row''s own log - the number of judgements,
+  what each refused, what came off - before its change was chosen.'
+lesson: The same end ('the checkpoint is returned') is not the same cause. Read the length of the stage and its refusals
+  row by row before choosing the change that is to cut it.
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (added 2026-12-02 15:48)
+- DECISIONS.md D-232, D-233
+- IMPROVEMENTS.md L-722, L-734
+test:
+  owner: BUILDER-A
+  kind: board
+  target: pcbx route on the three rows
+  given: the rows video_4layer.route, foc_g431.route and esc_rev1.route of a full run
+  expect: the report of a row that returns its checkpoint names what the last judgement refused and how much came off
+  implemented_in: pcbx/tests/test_route_branches.py, pcbx/tests/test_route_spokes_rest.py (the repairs' own tests)
+  status: partial
+  note: the three repairs have their tests; that a hypothesis names its row's own cause is held by the coordinator's reading
+    (D-294)

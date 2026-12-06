@@ -1,0 +1,21 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-024
+title: '''One piece'' was not enough: a bridge was removed and area was lost'
+failure: A re-route kept every region in one piece but removed a 0.45 mm bridge of the 10 V region; ground-via trials
+  dropped 5 mm2 of the battery region.
+fix: A new via may not touch a supply region; the region areas are equal before and after to 0.01 mm2.
+lesson: Compare filled areas, not only piece counts.
+rules:
+- HR-SI-08
+source:
+- sources/FC/H743_FC/FAILURE_LOG.md:115
+- sources/FC/H743_FC/analysis/REV_B_LOG.md:160
+test:
+  owner: CHECKER-V
+  kind: unit
+  target: pcbx.checker.regress.compare_regions(before, after)
+  given: two E12 results with equal piece counts and one region 0.5 mm2 smaller
+  expect: the smaller region is reported; the gate rejects unless the step declared that region as changed
+  implemented_in: pcbx/checker/tests/test_drc.py (CompareRegions)
+  status: pass
+  note: 'CHECKER 2026-12-01: key ''<net> @ <layer>''; ''declared'' excuses area / pads / vias, never more pieces'

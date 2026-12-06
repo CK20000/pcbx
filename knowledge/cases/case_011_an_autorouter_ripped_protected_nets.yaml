@@ -1,0 +1,22 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-011
+title: An autorouter ripped protected nets
+failure: KiCadRoutingTools 0.22.1 ripped HSE_OUT, OSD_XIN, SPI4, IMU and 10V_VTX although they were not in its rip
+  list.
+fix: Lock protected copper in the board file first; compare the lock list afterwards.
+lesson: Locked copper is never ripped; a result that changed locked copper is discarded.
+rules:
+- HR-METHOD-08
+source:
+- sources/FC/H743_FC/ROUTING_LESSONS.md:30
+- sources/FC/H743_FC/FAILURE_LOG.md:57
+- sources/FC/H743_FC/report/H743_FC_Design_Report.html section 7.6
+test:
+  owner: BUILDER-B
+  kind: board
+  target: pcbx.route.backends.<name>.run(board, nets, protected=...)
+  given: a board with routed protected nets and open general nets
+  expect: every locked item (uuid, geometry) is identical in the result, or the result is rejected
+  implemented_in: pcbx/tests/test_backend_adopt.py::Gate.test_case_011_changed_locked_copper_rejects_the_result
+  status: pass
+  note: 'B-302 (BUILDER-B), re-run by the coordinator 2026-12-01 without --quick: 15 adoption tests pass (59 s)'

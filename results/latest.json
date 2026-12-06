@@ -1,0 +1,10056 @@
+{
+ "schema": 1,
+ "time": "2026-12-04T07:34:01+05:30",
+ "label": "K-504: the new baseline - the 39 rows on the tree after M1 (B-323 + B-334), M2 (B-510 + B-512 + B-506R) and M3 (B-500R) - kept L-722 L-725 L-734, nothing tried",
+ "note": "full benchmark; jobs 3; engine 9e0fc0367398 (snapshot); PC SHORT OF MEMORY 1 time(s) by something outside the run (least 647 MB free): its times are measured under that",
+ "total_score": 77.496,
+ "human_total_score": 81.543,
+ "stage_scores": {
+  "route": 78.455,
+  "place": 76.378
+ },
+ "rows_scored": 39,
+ "rows_total": 39,
+ "rows": [
+  {
+   "row": "public_devobordo.route",
+   "board": "public_devobordo",
+   "stage": "route",
+   "tier": 1,
+   "score": 65.106,
+   "missing": false,
+   "routed_pct": 72.79,
+   "placed_pct": 100.0,
+   "unconnected": 37,
+   "drc_errors": 1,
+   "vias": 59,
+   "eng_score": 65.35,
+   "critical": "11/21",
+   "time_s": 212.7,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 4,
+     "total": 12,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 3,
+     "total": 8,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 5,
+     "total": 5,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 1,
+     "total": 1,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 2,
+     "total": 4,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 11,
+     "total": 13,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 6,
+     "total": 6,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 41,
+     "total": 106,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 33,
+     "total": 33,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 93.007,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 46,
+    "eng_score": 79.32
+   }
+  },
+  {
+   "row": "public_devobordo.place",
+   "board": "public_devobordo",
+   "stage": "place",
+   "tier": 1,
+   "score": 72.836,
+   "missing": false,
+   "routed_pct": 74.26,
+   "placed_pct": 100.0,
+   "unconnected": 35,
+   "drc_errors": 0,
+   "vias": 58,
+   "eng_score": 69.44,
+   "critical": "8/21",
+   "time_s": 382.8,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 2,
+     "total": 12,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 8,
+     "total": 8,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 4,
+     "total": 5,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 1,
+     "total": 1,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 2,
+     "total": 4,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 10,
+     "total": 11,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 3,
+     "total": 6,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 49,
+     "total": 106,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 33,
+     "total": 33,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 93.007,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 46,
+    "eng_score": 79.32
+   }
+  },
+  {
+   "row": "h743_fc.route",
+   "board": "h743_fc",
+   "stage": "route",
+   "tier": 3,
+   "score": 77.111,
+   "missing": false,
+   "routed_pct": 77.02,
+   "placed_pct": 100.0,
+   "unconnected": 114,
+   "drc_errors": 0,
+   "vias": 360,
+   "eng_score": 70.19,
+   "critical": "112/196",
+   "time_s": 2326.5,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 17,
+     "total": 26,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 17,
+     "total": 26,
+     "applicable": true
+    },
+    "E3": {
+     "passed": 53,
+     "total": 108,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 44,
+     "total": 48,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 10,
+     "total": 10,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 36,
+     "total": 53,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 7,
+     "total": 18,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 9,
+     "total": 16,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 8,
+     "total": 8,
+     "applicable": true
+    },
+    "E13": {
+     "passed": 15,
+     "total": 15,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 4,
+     "total": 28,
+     "applicable": true
+    },
+    "E15": {
+     "passed": 3,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 98,
+     "total": 207,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 15,
+     "total": 15,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 16,
+     "total": 38,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 95.583,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 470,
+    "eng_score": 85.06
+   }
+  },
+  {
+   "row": "esc_rev1.route",
+   "board": "esc_rev1",
+   "stage": "route",
+   "tier": 2,
+   "score": 48.272,
+   "missing": false,
+   "routed_pct": 65.16,
+   "placed_pct": 100.0,
+   "unconnected": 85,
+   "drc_errors": 42,
+   "vias": 37,
+   "eng_score": 44.83,
+   "critical": "24/77",
+   "time_s": 1308.9,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 14,
+     "total": 47,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 8,
+     "total": 21,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 33,
+     "total": 43,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 2,
+     "total": 4,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 10,
+     "total": 12,
+     "applicable": true
+    },
+    "E9": {
+     "passed": 0,
+     "total": 6,
+     "applicable": true
+    },
+    "E10": {
+     "passed": 0,
+     "total": 12,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 0,
+     "total": 6,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 60,
+     "total": 75,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 27,
+     "total": 94,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 6,
+     "applicable": true
+    },
+    "E18": {
+     "passed": 1,
+     "total": 1,
+     "applicable": true
+    },
+    "E19": {
+     "passed": 7,
+     "total": 7,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 3,
+     "total": 3,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 82.369,
+    "routed_pct": 100.0,
+    "drc_errors": 1,
+    "vias": 618,
+    "eng_score": 63.63
+   }
+  },
+  {
+   "row": "automation.route",
+   "board": "automation",
+   "stage": "route",
+   "tier": 3,
+   "score": 72.633,
+   "missing": false,
+   "routed_pct": 82.03,
+   "placed_pct": 100.0,
+   "unconnected": 62,
+   "drc_errors": 0,
+   "vias": 310,
+   "eng_score": 50.73,
+   "critical": "7/27",
+   "time_s": 2843.9,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 1,
+     "total": 13,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 8,
+     "total": 26,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 2,
+     "total": 6,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 1,
+     "total": 2,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 4,
+     "total": 8,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 16,
+     "total": 19,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 19,
+     "total": 24,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 167,
+     "total": 264,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 5,
+     "total": 5,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 9,
+     "total": 9,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 84.861,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 293,
+    "eng_score": 59.49
+   }
+  },
+  {
+   "row": "automation.place",
+   "board": "automation",
+   "stage": "place",
+   "tier": 3,
+   "score": 58.161,
+   "missing": false,
+   "routed_pct": 68.99,
+   "placed_pct": 100.0,
+   "unconnected": 107,
+   "drc_errors": 2,
+   "vias": 113,
+   "eng_score": 59.43,
+   "critical": "9/27",
+   "time_s": 6784.4,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 2,
+     "total": 13,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 20,
+     "total": 26,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 2,
+     "total": 6,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 1,
+     "total": 2,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 5,
+     "total": 8,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 16,
+     "total": 18,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 4,
+     "total": 6,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 100,
+     "total": 264,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 5,
+     "total": 5,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 9,
+     "total": 9,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 84.861,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 293,
+    "eng_score": 59.49
+   }
+  },
+  {
+   "row": "complex_hierarchy.route",
+   "board": "complex_hierarchy",
+   "stage": "route",
+   "tier": 2,
+   "score": 89.379,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 58,
+   "eng_score": 69.91,
+   "critical": "5/5",
+   "time_s": 86.2,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 0,
+     "total": 3,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 5,
+     "total": 5,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 6,
+     "total": 6,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 2,
+     "total": 3,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 87,
+     "total": 90,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 93.124,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 0,
+    "eng_score": 65.62
+   }
+  },
+  {
+   "row": "complex_hierarchy.place",
+   "board": "complex_hierarchy",
+   "stage": "place",
+   "tier": 2,
+   "score": 92.858,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 63,
+   "eng_score": 87.45,
+   "critical": "5/5",
+   "time_s": 265.0,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 2,
+     "total": 3,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 5,
+     "total": 5,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 14,
+     "total": 14,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 2,
+     "total": 3,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 83,
+     "total": 90,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 93.124,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 0,
+    "eng_score": 65.62
+   }
+  },
+  {
+   "row": "ecc83_tube_amp.route",
+   "board": "ecc83_tube_amp",
+   "stage": "route",
+   "tier": 1,
+   "score": 96.905,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 2,
+   "eng_score": 91.67,
+   "critical": "-",
+   "time_s": 16.6,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E11": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 2,
+     "total": 3,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 16,
+     "total": 16,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 98.334,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 0,
+    "eng_score": 91.67
+   }
+  },
+  {
+   "row": "ecc83_tube_amp.place",
+   "board": "ecc83_tube_amp",
+   "stage": "place",
+   "tier": 1,
+   "score": 96.459,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 3,
+   "eng_score": 91.67,
+   "critical": "-",
+   "time_s": 47.2,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E11": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 2,
+     "total": 3,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 16,
+     "total": 16,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 98.334,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 0,
+    "eng_score": 91.67
+   }
+  },
+  {
+   "row": "multichannel_mixer.route",
+   "board": "multichannel_mixer",
+   "stage": "route",
+   "tier": 2,
+   "score": 81.121,
+   "missing": false,
+   "routed_pct": 97.0,
+   "placed_pct": 100.0,
+   "unconnected": 6,
+   "drc_errors": 0,
+   "vias": 82,
+   "eng_score": 53.63,
+   "critical": "1/2",
+   "time_s": 220.5,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 0,
+     "total": 5,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 1,
+     "total": 2,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 2,
+     "total": 6,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 148,
+     "total": 154,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 79.1,
+    "routed_pct": 100.0,
+    "drc_errors": 24,
+    "vias": 29,
+    "eng_score": 67.5
+   }
+  },
+  {
+   "row": "multichannel_mixer.place",
+   "board": "multichannel_mixer",
+   "stage": "place",
+   "tier": 2,
+   "score": 93.368,
+   "missing": false,
+   "routed_pct": 97.5,
+   "placed_pct": 100.0,
+   "unconnected": 5,
+   "drc_errors": 0,
+   "vias": 155,
+   "eng_score": 92.91,
+   "critical": "2/2",
+   "time_s": 1096.4,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 5,
+     "total": 5,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 6,
+     "total": 6,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 2,
+     "total": 6,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 130,
+     "total": 154,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 79.1,
+    "routed_pct": 100.0,
+    "drc_errors": 24,
+    "vias": 29,
+    "eng_score": 67.5
+   }
+  },
+  {
+   "row": "pic_programmer.route",
+   "board": "pic_programmer",
+   "stage": "route",
+   "tier": 2,
+   "score": 79.249,
+   "missing": false,
+   "routed_pct": 92.8,
+   "placed_pct": 100.0,
+   "unconnected": 9,
+   "drc_errors": 0,
+   "vias": 51,
+   "eng_score": 53.44,
+   "critical": "5/8",
+   "time_s": 231.1,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 1,
+     "total": 3,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 0,
+     "total": 1,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 4,
+     "total": 5,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 3,
+     "total": 4,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 2,
+     "total": 3,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 44,
+     "total": 58,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 73.59,
+    "routed_pct": 100.0,
+    "drc_errors": 4,
+    "vias": 6,
+    "eng_score": 46.7
+   }
+  },
+  {
+   "row": "pic_programmer.place",
+   "board": "pic_programmer",
+   "stage": "place",
+   "tier": 2,
+   "score": 83.2,
+   "missing": false,
+   "routed_pct": 92.8,
+   "placed_pct": 100.0,
+   "unconnected": 9,
+   "drc_errors": 0,
+   "vias": 71,
+   "eng_score": 74.39,
+   "critical": "5/8",
+   "time_s": 885.0,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 3,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 1,
+     "total": 1,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 5,
+     "total": 5,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 13,
+     "total": 13,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 2,
+     "total": 3,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 43,
+     "total": 58,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 73.59,
+    "routed_pct": 100.0,
+    "drc_errors": 4,
+    "vias": 6,
+    "eng_score": 46.7
+   }
+  },
+  {
+   "row": "royalblue54l_feather.route",
+   "board": "royalblue54l_feather",
+   "stage": "route",
+   "tier": 2,
+   "score": 73.213,
+   "missing": false,
+   "routed_pct": 75.89,
+   "placed_pct": 100.0,
+   "unconnected": 54,
+   "drc_errors": 0,
+   "vias": 136,
+   "eng_score": 62.36,
+   "critical": "36/90",
+   "time_s": 671.2,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 4,
+     "total": 9,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 20,
+     "total": 61,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 9,
+     "total": 14,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 7,
+     "total": 10,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 1,
+     "total": 1,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 3,
+     "total": 8,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 10,
+     "total": 14,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E13": {
+     "passed": 6,
+     "total": 12,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 31,
+     "total": 107,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 6,
+     "total": 8,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 81.516,
+    "routed_pct": 100.0,
+    "drc_errors": 186,
+    "vias": 183,
+    "eng_score": 84.4
+   }
+  },
+  {
+   "row": "royalblue54l_feather.place",
+   "board": "royalblue54l_feather",
+   "stage": "place",
+   "tier": 2,
+   "score": 70.825,
+   "missing": false,
+   "routed_pct": 74.11,
+   "placed_pct": 100.0,
+   "unconnected": 58,
+   "drc_errors": 0,
+   "vias": 158,
+   "eng_score": 56.58,
+   "critical": "33/88",
+   "time_s": 1899.5,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 4,
+     "total": 9,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 20,
+     "total": 61,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 11,
+     "total": 14,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 6,
+     "total": 10,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 1,
+     "total": 1,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 3,
+     "total": 8,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 2,
+     "total": 6,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 4,
+     "total": 12,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 30,
+     "total": 107,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 6,
+     "total": 8,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 81.516,
+    "routed_pct": 100.0,
+    "drc_errors": 186,
+    "vias": 183,
+    "eng_score": 84.4
+   }
+  },
+  {
+   "row": "stickhub.route",
+   "board": "stickhub",
+   "stage": "route",
+   "tier": 2,
+   "score": 74.108,
+   "missing": false,
+   "routed_pct": 81.42,
+   "placed_pct": 100.0,
+   "unconnected": 42,
+   "drc_errors": 0,
+   "vias": 54,
+   "eng_score": 54.98,
+   "critical": "9/27",
+   "time_s": 82.1,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 1,
+     "total": 18,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 13,
+     "total": 30,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 3,
+     "total": 4,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 0,
+     "total": 1,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 5,
+     "total": 5,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 13,
+     "total": 13,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 3,
+     "total": 6,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 28,
+     "total": 80,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 10,
+     "total": 16,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 83.603,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 87,
+    "eng_score": 55.05
+   }
+  },
+  {
+   "row": "synth_g4_6layer.route",
+   "board": "synth_g4_6layer",
+   "stage": "route",
+   "tier": 1,
+   "score": 95.0,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 23,
+   "eng_score": 75.0,
+   "critical": "11/11",
+   "time_s": 26.8,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 8,
+     "total": 8,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 0,
+     "total": 6,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 3,
+     "total": 3,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 14,
+     "total": 14,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 16,
+     "total": 16,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 80.16,
+    "routed_pct": 100.0,
+    "drc_errors": 93,
+    "vias": 32,
+    "eng_score": 75.0
+   }
+  },
+  {
+   "row": "synth_g4_6layer.place",
+   "board": "synth_g4_6layer",
+   "stage": "place",
+   "tier": 1,
+   "score": 99.166,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 21,
+   "eng_score": 95.83,
+   "critical": "11/11",
+   "time_s": 62.5,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 8,
+     "total": 8,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 5,
+     "total": 6,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 3,
+     "total": 3,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 14,
+     "total": 14,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 16,
+     "total": 16,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 80.16,
+    "routed_pct": 100.0,
+    "drc_errors": 93,
+    "vias": 32,
+    "eng_score": 75.0
+   }
+  },
+  {
+   "row": "synth_led_2layer.route",
+   "board": "synth_led_2layer",
+   "stage": "route",
+   "tier": 1,
+   "score": 99.444,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 4,
+   "eng_score": 100.0,
+   "critical": "2/2",
+   "time_s": 14.5,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 87.143,
+    "routed_pct": 100.0,
+    "drc_errors": 6,
+    "vias": 3,
+    "eng_score": 100.0
+   }
+  },
+  {
+   "row": "synth_led_2layer.place",
+   "board": "synth_led_2layer",
+   "stage": "place",
+   "tier": 1,
+   "score": 99.444,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 4,
+   "eng_score": 100.0,
+   "critical": "2/2",
+   "time_s": 19.5,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 87.143,
+    "routed_pct": 100.0,
+    "drc_errors": 6,
+    "vias": 3,
+    "eng_score": 100.0
+   }
+  },
+  {
+   "row": "synth_led_6layer.route",
+   "board": "synth_led_6layer",
+   "stage": "route",
+   "tier": 1,
+   "score": 100.0,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 6,
+   "eng_score": 100.0,
+   "critical": "4/4",
+   "time_s": 17.5,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 88.75,
+    "routed_pct": 100.0,
+    "drc_errors": 3,
+    "vias": 13,
+    "eng_score": 100.0
+   }
+  },
+  {
+   "row": "synth_led_6layer.place",
+   "board": "synth_led_6layer",
+   "stage": "place",
+   "tier": 1,
+   "score": 100.0,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 6,
+   "eng_score": 100.0,
+   "critical": "4/4",
+   "time_s": 22.7,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 88.75,
+    "routed_pct": 100.0,
+    "drc_errors": 3,
+    "vias": 13,
+    "eng_score": 100.0
+   }
+  },
+  {
+   "row": "synth_unknown_parts.route",
+   "board": "synth_unknown_parts",
+   "stage": "route",
+   "tier": 1,
+   "score": 96.385,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 6,
+   "eng_score": 95.56,
+   "critical": "-",
+   "time_s": 8.3,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E11": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 9,
+     "total": 10,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 46.513,
+    "routed_pct": 37.5,
+    "drc_errors": 4,
+    "vias": 0,
+    "eng_score": 64.44
+   }
+  },
+  {
+   "row": "video_4layer.route",
+   "board": "video_4layer",
+   "stage": "route",
+   "tier": 3,
+   "score": 23.51,
+   "missing": false,
+   "routed_pct": 0.0,
+   "placed_pct": 100.0,
+   "unconnected": 499,
+   "drc_errors": 0,
+   "vias": 252,
+   "eng_score": 38.66,
+   "critical": "33/424",
+   "time_s": 3512.4,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 12,
+     "total": 36,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 12,
+     "total": 367,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 5,
+     "total": 69,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 7,
+     "total": 17,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 2,
+     "total": 4,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 6,
+     "total": 8,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 23,
+     "total": 733,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 72,
+     "total": 79,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 89.593,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 808,
+    "eng_score": 60.23
+   }
+  },
+  {
+   "row": "video_4layer.place",
+   "board": "video_4layer",
+   "stage": "place",
+   "tier": 3,
+   "score": 25.926,
+   "missing": false,
+   "routed_pct": 0.0,
+   "placed_pct": 100.0,
+   "unconnected": 499,
+   "drc_errors": 0,
+   "vias": 244,
+   "eng_score": 47.79,
+   "critical": "58/424",
+   "time_s": 7124.6,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 24,
+     "total": 36,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 24,
+     "total": 367,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 16,
+     "total": 69,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 8,
+     "total": 17,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 2,
+     "total": 4,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 8,
+     "total": 10,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 46,
+     "total": 733,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 50,
+     "total": 79,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 89.593,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 808,
+    "eng_score": 60.23
+   }
+  },
+  {
+   "row": "foc_g431.route",
+   "board": "foc_g431",
+   "stage": "route",
+   "tier": 2,
+   "score": 37.186,
+   "missing": false,
+   "routed_pct": 47.3,
+   "placed_pct": 100.0,
+   "unconnected": 127,
+   "drc_errors": 11,
+   "vias": 23,
+   "eng_score": 40.45,
+   "critical": "15/82",
+   "time_s": 1648.8,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 1,
+     "total": 2,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 3,
+     "total": 44,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 9,
+     "total": 23,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 3,
+     "total": 6,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 11,
+     "total": 17,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 2,
+     "total": 4,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 8,
+     "total": 12,
+     "applicable": true
+    },
+    "E9": {
+     "passed": 0,
+     "total": 6,
+     "applicable": true
+    },
+    "E10": {
+     "passed": 0,
+     "total": 12,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 0,
+     "total": 5,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 47,
+     "total": 51,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 6,
+     "total": 88,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 5,
+     "total": 7,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 3,
+     "total": 3,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 72.569,
+    "routed_pct": 95.44,
+    "drc_errors": 4,
+    "vias": 425,
+    "eng_score": 53.08
+   }
+  },
+  {
+   "row": "pw_foc_drive.route",
+   "board": "pw_foc_drive",
+   "stage": "route",
+   "tier": 2,
+   "score": 85.241,
+   "missing": false,
+   "routed_pct": 91.67,
+   "placed_pct": 100.0,
+   "unconnected": 8,
+   "drc_errors": 0,
+   "vias": 42,
+   "eng_score": 67.87,
+   "critical": "5/8",
+   "time_s": 108.0,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 2,
+     "total": 11,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 1,
+     "total": 2,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E9": {
+     "passed": 0,
+     "total": 3,
+     "applicable": true
+    },
+    "E10": {
+     "passed": 3,
+     "total": 3,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 9,
+     "total": 9,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 27,
+     "total": 33,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 29,
+     "total": 34,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 95.114,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 66,
+    "eng_score": 81.82
+   }
+  },
+  {
+   "row": "pw_foc_drive.place",
+   "board": "pw_foc_drive",
+   "stage": "place",
+   "tier": 2,
+   "score": 77.869,
+   "missing": false,
+   "routed_pct": 85.42,
+   "placed_pct": 100.0,
+   "unconnected": 14,
+   "drc_errors": 0,
+   "vias": 35,
+   "eng_score": 60.7,
+   "critical": "3/8",
+   "time_s": 360.2,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 4,
+     "total": 11,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 1,
+     "total": 1,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 1,
+     "total": 2,
+     "applicable": true
+    },
+    "E9": {
+     "passed": 0,
+     "total": 3,
+     "applicable": true
+    },
+    "E10": {
+     "passed": 2,
+     "total": 3,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 4,
+     "total": 5,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 4,
+     "total": 6,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 28,
+     "total": 34,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 95.114,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 66,
+    "eng_score": 81.82
+   }
+  },
+  {
+   "row": "pw_test1.route",
+   "board": "pw_test1",
+   "stage": "route",
+   "tier": 1,
+   "score": 100.0,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 0,
+   "eng_score": 100.0,
+   "critical": "4/4",
+   "time_s": 16.8,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 21.666,
+    "routed_pct": 0.0,
+    "drc_errors": 0,
+    "vias": 0,
+    "eng_score": 33.33
+   }
+  },
+  {
+   "row": "pw_test2.route",
+   "board": "pw_test2",
+   "stage": "route",
+   "tier": 1,
+   "score": 100.0,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 0,
+   "eng_score": 100.0,
+   "critical": "2/2",
+   "time_s": 17.3,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 20.264,
+    "routed_pct": 0.0,
+    "drc_errors": 0,
+    "vias": 0,
+    "eng_score": 26.32
+   }
+  },
+  {
+   "row": "public_motormonster.route",
+   "board": "public_motormonster",
+   "stage": "route",
+   "tier": 2,
+   "score": 73.488,
+   "missing": false,
+   "routed_pct": 83.27,
+   "placed_pct": 100.0,
+   "unconnected": 41,
+   "drc_errors": 0,
+   "vias": 68,
+   "eng_score": 43.38,
+   "critical": "51/127",
+   "time_s": 666.3,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 15,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 15,
+     "applicable": true
+    },
+    "E3": {
+     "passed": 32,
+     "total": 59,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 6,
+     "total": 23,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 2,
+     "total": 6,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 1,
+     "total": 2,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 4,
+     "total": 8,
+     "applicable": true
+    },
+    "E9": {
+     "passed": 0,
+     "total": 4,
+     "applicable": true
+    },
+    "E10": {
+     "passed": 10,
+     "total": 17,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 10,
+     "total": 12,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 3,
+     "total": 3,
+     "applicable": true
+    },
+    "E13": {
+     "passed": 4,
+     "total": 9,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 15,
+     "applicable": true
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 63,
+     "total": 118,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 5,
+     "total": 5,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 8,
+     "total": 8,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 80.17,
+    "routed_pct": 100.0,
+    "drc_errors": 1,
+    "vias": 246,
+    "eng_score": 54.49
+   }
+  },
+  {
+   "row": "public_motormonster.place",
+   "board": "public_motormonster",
+   "stage": "place",
+   "tier": 2,
+   "score": 74.641,
+   "missing": false,
+   "routed_pct": 81.38,
+   "placed_pct": 100.0,
+   "unconnected": 46,
+   "drc_errors": 0,
+   "vias": 89,
+   "eng_score": 53.05,
+   "critical": "53/124",
+   "time_s": 1984.2,
+   "invalid": [],
+   "hard_rule_breaks": 2,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 4,
+     "total": 15,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 15,
+     "applicable": true
+    },
+    "E3": {
+     "passed": 34,
+     "total": 59,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 20,
+     "total": 23,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 5,
+     "total": 6,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 1,
+     "total": 2,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 4,
+     "total": 8,
+     "applicable": true
+    },
+    "E9": {
+     "passed": 0,
+     "total": 4,
+     "applicable": true
+    },
+    "E10": {
+     "passed": 6,
+     "total": 17,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 13,
+     "total": 16,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 4,
+     "total": 9,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 11,
+     "applicable": true
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 68,
+     "total": 118,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 5,
+     "total": 5,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 8,
+     "total": 8,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 80.17,
+    "routed_pct": 100.0,
+    "drc_errors": 1,
+    "vias": 246,
+    "eng_score": 54.49
+   }
+  },
+  {
+   "row": "public_rp2040_minimal.route",
+   "board": "public_rp2040_minimal",
+   "stage": "route",
+   "tier": 1,
+   "score": 80.202,
+   "missing": false,
+   "routed_pct": 87.84,
+   "placed_pct": 100.0,
+   "unconnected": 18,
+   "drc_errors": 0,
+   "vias": 83,
+   "eng_score": 64.33,
+   "critical": "22/34",
+   "time_s": 281.6,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 7,
+     "total": 12,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 7,
+     "total": 12,
+     "applicable": true
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 2,
+     "total": 15,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 4,
+     "total": 6,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 3,
+     "total": 3,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 5,
+     "total": 6,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 5,
+     "applicable": true
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 50,
+     "total": 94,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 34,
+     "total": 34,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 88.526,
+    "routed_pct": 100.0,
+    "drc_errors": 1,
+    "vias": 34,
+    "eng_score": 83.07
+   }
+  },
+  {
+   "row": "public_rp2040_minimal.place",
+   "board": "public_rp2040_minimal",
+   "stage": "place",
+   "tier": 1,
+   "score": 71.671,
+   "missing": false,
+   "routed_pct": 77.03,
+   "placed_pct": 100.0,
+   "unconnected": 34,
+   "drc_errors": 0,
+   "vias": 58,
+   "eng_score": 61.22,
+   "critical": "12/34",
+   "time_s": 574.8,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 2,
+     "total": 12,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 2,
+     "total": 12,
+     "applicable": true
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 15,
+     "total": 15,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 6,
+     "total": 6,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 1,
+     "total": 1,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 2,
+     "total": 4,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 7,
+     "total": 9,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 2,
+     "total": 3,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 10,
+     "applicable": true
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 28,
+     "total": 94,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 34,
+     "total": 34,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 86.026,
+    "routed_pct": 100.0,
+    "drc_errors": 2,
+    "vias": 34,
+    "eng_score": 83.07
+   }
+  },
+  {
+   "row": "h743_fc.place",
+   "board": "h743_fc",
+   "stage": "place",
+   "tier": 3,
+   "score": 66.72,
+   "missing": false,
+   "routed_pct": 72.18,
+   "placed_pct": 96.13,
+   "unconnected": 138,
+   "drc_errors": 0,
+   "vias": 306,
+   "eng_score": 46.07,
+   "critical": "83/191",
+   "time_s": 3079.5,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 26,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 26,
+     "applicable": true
+    },
+    "E3": {
+     "passed": 74,
+     "total": 108,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 35,
+     "total": 48,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 6,
+     "total": 10,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 53,
+     "total": 53,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 2,
+     "total": 4,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 0,
+     "total": 18,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 0,
+     "total": 7,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 3,
+     "total": 3,
+     "applicable": true
+    },
+    "E13": {
+     "passed": 15,
+     "total": 15,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 26,
+     "applicable": true
+    },
+    "E15": {
+     "passed": 3,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 139,
+     "total": 207,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 15,
+     "total": 15,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 18,
+     "total": 38,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 95.583,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 470,
+    "eng_score": 85.06
+   }
+  },
+  {
+   "row": "esc_rev1.place",
+   "board": "esc_rev1",
+   "stage": "place",
+   "tier": 2,
+   "score": 50.561,
+   "missing": false,
+   "routed_pct": 52.87,
+   "placed_pct": 99.0,
+   "unconnected": 115,
+   "drc_errors": 1,
+   "vias": 65,
+   "eng_score": 52.54,
+   "critical": "29/77",
+   "time_s": 3392.1,
+   "invalid": [],
+   "hard_rule_breaks": 1,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 23,
+     "total": 47,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 14,
+     "total": 21,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 36,
+     "total": 36,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 3,
+     "total": 4,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 6,
+     "total": 12,
+     "applicable": true
+    },
+    "E9": {
+     "passed": 0,
+     "total": 6,
+     "applicable": true
+    },
+    "E10": {
+     "passed": 0,
+     "total": 12,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 0,
+     "total": 4,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 8,
+     "total": 12,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 43,
+     "total": 94,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 6,
+     "total": 6,
+     "applicable": true
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 7,
+     "total": 7,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 3,
+     "total": 3,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 82.369,
+    "routed_pct": 100.0,
+    "drc_errors": 1,
+    "vias": 618,
+    "eng_score": 63.63
+   }
+  },
+  {
+   "row": "stickhub.place",
+   "board": "stickhub",
+   "stage": "place",
+   "tier": 2,
+   "score": 72.858,
+   "missing": false,
+   "routed_pct": 77.88,
+   "placed_pct": 100.0,
+   "unconnected": 50,
+   "drc_errors": 0,
+   "vias": 69,
+   "eng_score": 64.02,
+   "critical": "6/27",
+   "time_s": 572.9,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 18,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 26,
+     "total": 30,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 2,
+     "total": 4,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 1,
+     "total": 1,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 4,
+     "total": 5,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 11,
+     "total": 12,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 4,
+     "total": 6,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 21,
+     "total": 80,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 6,
+     "total": 16,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 83.603,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 87,
+    "eng_score": 55.05
+   }
+  },
+  {
+   "row": "foc_g431.place",
+   "board": "foc_g431",
+   "stage": "place",
+   "tier": 2,
+   "score": 68.236,
+   "missing": false,
+   "routed_pct": 70.12,
+   "placed_pct": 100.0,
+   "unconnected": 72,
+   "drc_errors": 0,
+   "vias": 83,
+   "eng_score": 48.34,
+   "critical": "41/82",
+   "time_s": 2663.3,
+   "invalid": [],
+   "hard_rule_breaks": 1,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 2,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 33,
+     "total": 44,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 14,
+     "total": 23,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 4,
+     "total": 6,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 12,
+     "total": 12,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 4,
+     "total": 12,
+     "applicable": true
+    },
+    "E9": {
+     "passed": 0,
+     "total": 6,
+     "applicable": true
+    },
+    "E10": {
+     "passed": 0,
+     "total": 12,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 0,
+     "total": 4,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 6,
+     "total": 9,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 61,
+     "total": 88,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 7,
+     "total": 7,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 3,
+     "total": 3,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 72.569,
+    "routed_pct": 95.44,
+    "drc_errors": 4,
+    "vias": 425,
+    "eng_score": 53.08
+   }
+  }
+ ],
+ "boards": [
+  {
+   "row": "public_devobordo.route",
+   "board": "public_devobordo",
+   "stage": "route",
+   "tier": 1,
+   "score": 65.106,
+   "missing": false,
+   "routed_pct": 72.79,
+   "placed_pct": 100.0,
+   "unconnected": 37,
+   "drc_errors": 1,
+   "vias": 59,
+   "eng_score": 65.35,
+   "critical": "11/21",
+   "time_s": 212.7,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 4,
+     "total": 12,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 3,
+     "total": 8,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 5,
+     "total": 5,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 1,
+     "total": 1,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 2,
+     "total": 4,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 11,
+     "total": 13,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 6,
+     "total": 6,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 41,
+     "total": 106,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 33,
+     "total": 33,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 93.007,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 46,
+    "eng_score": 79.32
+   }
+  },
+  {
+   "row": "public_devobordo.place",
+   "board": "public_devobordo",
+   "stage": "place",
+   "tier": 1,
+   "score": 72.836,
+   "missing": false,
+   "routed_pct": 74.26,
+   "placed_pct": 100.0,
+   "unconnected": 35,
+   "drc_errors": 0,
+   "vias": 58,
+   "eng_score": 69.44,
+   "critical": "8/21",
+   "time_s": 382.8,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 2,
+     "total": 12,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 8,
+     "total": 8,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 4,
+     "total": 5,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 1,
+     "total": 1,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 2,
+     "total": 4,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 10,
+     "total": 11,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 3,
+     "total": 6,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 49,
+     "total": 106,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 33,
+     "total": 33,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 93.007,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 46,
+    "eng_score": 79.32
+   }
+  },
+  {
+   "row": "h743_fc.route",
+   "board": "h743_fc",
+   "stage": "route",
+   "tier": 3,
+   "score": 77.111,
+   "missing": false,
+   "routed_pct": 77.02,
+   "placed_pct": 100.0,
+   "unconnected": 114,
+   "drc_errors": 0,
+   "vias": 360,
+   "eng_score": 70.19,
+   "critical": "112/196",
+   "time_s": 2326.5,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 17,
+     "total": 26,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 17,
+     "total": 26,
+     "applicable": true
+    },
+    "E3": {
+     "passed": 53,
+     "total": 108,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 44,
+     "total": 48,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 10,
+     "total": 10,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 36,
+     "total": 53,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 7,
+     "total": 18,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 9,
+     "total": 16,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 8,
+     "total": 8,
+     "applicable": true
+    },
+    "E13": {
+     "passed": 15,
+     "total": 15,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 4,
+     "total": 28,
+     "applicable": true
+    },
+    "E15": {
+     "passed": 3,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 98,
+     "total": 207,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 15,
+     "total": 15,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 16,
+     "total": 38,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 95.583,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 470,
+    "eng_score": 85.06
+   }
+  },
+  {
+   "row": "esc_rev1.route",
+   "board": "esc_rev1",
+   "stage": "route",
+   "tier": 2,
+   "score": 48.272,
+   "missing": false,
+   "routed_pct": 65.16,
+   "placed_pct": 100.0,
+   "unconnected": 85,
+   "drc_errors": 42,
+   "vias": 37,
+   "eng_score": 44.83,
+   "critical": "24/77",
+   "time_s": 1308.9,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 14,
+     "total": 47,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 8,
+     "total": 21,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 33,
+     "total": 43,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 2,
+     "total": 4,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 10,
+     "total": 12,
+     "applicable": true
+    },
+    "E9": {
+     "passed": 0,
+     "total": 6,
+     "applicable": true
+    },
+    "E10": {
+     "passed": 0,
+     "total": 12,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 0,
+     "total": 6,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 60,
+     "total": 75,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 27,
+     "total": 94,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 6,
+     "applicable": true
+    },
+    "E18": {
+     "passed": 1,
+     "total": 1,
+     "applicable": true
+    },
+    "E19": {
+     "passed": 7,
+     "total": 7,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 3,
+     "total": 3,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 82.369,
+    "routed_pct": 100.0,
+    "drc_errors": 1,
+    "vias": 618,
+    "eng_score": 63.63
+   }
+  },
+  {
+   "row": "automation.route",
+   "board": "automation",
+   "stage": "route",
+   "tier": 3,
+   "score": 72.633,
+   "missing": false,
+   "routed_pct": 82.03,
+   "placed_pct": 100.0,
+   "unconnected": 62,
+   "drc_errors": 0,
+   "vias": 310,
+   "eng_score": 50.73,
+   "critical": "7/27",
+   "time_s": 2843.9,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 1,
+     "total": 13,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 8,
+     "total": 26,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 2,
+     "total": 6,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 1,
+     "total": 2,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 4,
+     "total": 8,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 16,
+     "total": 19,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 19,
+     "total": 24,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 167,
+     "total": 264,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 5,
+     "total": 5,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 9,
+     "total": 9,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 84.861,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 293,
+    "eng_score": 59.49
+   }
+  },
+  {
+   "row": "automation.place",
+   "board": "automation",
+   "stage": "place",
+   "tier": 3,
+   "score": 58.161,
+   "missing": false,
+   "routed_pct": 68.99,
+   "placed_pct": 100.0,
+   "unconnected": 107,
+   "drc_errors": 2,
+   "vias": 113,
+   "eng_score": 59.43,
+   "critical": "9/27",
+   "time_s": 6784.4,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 2,
+     "total": 13,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 20,
+     "total": 26,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 2,
+     "total": 6,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 1,
+     "total": 2,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 5,
+     "total": 8,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 16,
+     "total": 18,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 4,
+     "total": 6,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 100,
+     "total": 264,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 5,
+     "total": 5,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 9,
+     "total": 9,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 84.861,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 293,
+    "eng_score": 59.49
+   }
+  },
+  {
+   "row": "complex_hierarchy.route",
+   "board": "complex_hierarchy",
+   "stage": "route",
+   "tier": 2,
+   "score": 89.379,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 58,
+   "eng_score": 69.91,
+   "critical": "5/5",
+   "time_s": 86.2,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 0,
+     "total": 3,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 5,
+     "total": 5,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 6,
+     "total": 6,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 2,
+     "total": 3,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 87,
+     "total": 90,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 93.124,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 0,
+    "eng_score": 65.62
+   }
+  },
+  {
+   "row": "complex_hierarchy.place",
+   "board": "complex_hierarchy",
+   "stage": "place",
+   "tier": 2,
+   "score": 92.858,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 63,
+   "eng_score": 87.45,
+   "critical": "5/5",
+   "time_s": 265.0,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 2,
+     "total": 3,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 5,
+     "total": 5,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 14,
+     "total": 14,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 2,
+     "total": 3,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 83,
+     "total": 90,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 93.124,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 0,
+    "eng_score": 65.62
+   }
+  },
+  {
+   "row": "ecc83_tube_amp.route",
+   "board": "ecc83_tube_amp",
+   "stage": "route",
+   "tier": 1,
+   "score": 96.905,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 2,
+   "eng_score": 91.67,
+   "critical": "-",
+   "time_s": 16.6,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E11": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 2,
+     "total": 3,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 16,
+     "total": 16,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 98.334,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 0,
+    "eng_score": 91.67
+   }
+  },
+  {
+   "row": "ecc83_tube_amp.place",
+   "board": "ecc83_tube_amp",
+   "stage": "place",
+   "tier": 1,
+   "score": 96.459,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 3,
+   "eng_score": 91.67,
+   "critical": "-",
+   "time_s": 47.2,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E11": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 2,
+     "total": 3,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 16,
+     "total": 16,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 98.334,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 0,
+    "eng_score": 91.67
+   }
+  },
+  {
+   "row": "multichannel_mixer.route",
+   "board": "multichannel_mixer",
+   "stage": "route",
+   "tier": 2,
+   "score": 81.121,
+   "missing": false,
+   "routed_pct": 97.0,
+   "placed_pct": 100.0,
+   "unconnected": 6,
+   "drc_errors": 0,
+   "vias": 82,
+   "eng_score": 53.63,
+   "critical": "1/2",
+   "time_s": 220.5,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 0,
+     "total": 5,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 1,
+     "total": 2,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 2,
+     "total": 6,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 148,
+     "total": 154,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 79.1,
+    "routed_pct": 100.0,
+    "drc_errors": 24,
+    "vias": 29,
+    "eng_score": 67.5
+   }
+  },
+  {
+   "row": "multichannel_mixer.place",
+   "board": "multichannel_mixer",
+   "stage": "place",
+   "tier": 2,
+   "score": 93.368,
+   "missing": false,
+   "routed_pct": 97.5,
+   "placed_pct": 100.0,
+   "unconnected": 5,
+   "drc_errors": 0,
+   "vias": 155,
+   "eng_score": 92.91,
+   "critical": "2/2",
+   "time_s": 1096.4,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 5,
+     "total": 5,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 6,
+     "total": 6,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 2,
+     "total": 6,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 130,
+     "total": 154,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 79.1,
+    "routed_pct": 100.0,
+    "drc_errors": 24,
+    "vias": 29,
+    "eng_score": 67.5
+   }
+  },
+  {
+   "row": "pic_programmer.route",
+   "board": "pic_programmer",
+   "stage": "route",
+   "tier": 2,
+   "score": 79.249,
+   "missing": false,
+   "routed_pct": 92.8,
+   "placed_pct": 100.0,
+   "unconnected": 9,
+   "drc_errors": 0,
+   "vias": 51,
+   "eng_score": 53.44,
+   "critical": "5/8",
+   "time_s": 231.1,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 1,
+     "total": 3,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 0,
+     "total": 1,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 4,
+     "total": 5,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 3,
+     "total": 4,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 2,
+     "total": 3,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 44,
+     "total": 58,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 73.59,
+    "routed_pct": 100.0,
+    "drc_errors": 4,
+    "vias": 6,
+    "eng_score": 46.7
+   }
+  },
+  {
+   "row": "pic_programmer.place",
+   "board": "pic_programmer",
+   "stage": "place",
+   "tier": 2,
+   "score": 83.2,
+   "missing": false,
+   "routed_pct": 92.8,
+   "placed_pct": 100.0,
+   "unconnected": 9,
+   "drc_errors": 0,
+   "vias": 71,
+   "eng_score": 74.39,
+   "critical": "5/8",
+   "time_s": 885.0,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 3,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 1,
+     "total": 1,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 5,
+     "total": 5,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 13,
+     "total": 13,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 2,
+     "total": 3,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 43,
+     "total": 58,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 73.59,
+    "routed_pct": 100.0,
+    "drc_errors": 4,
+    "vias": 6,
+    "eng_score": 46.7
+   }
+  },
+  {
+   "row": "royalblue54l_feather.route",
+   "board": "royalblue54l_feather",
+   "stage": "route",
+   "tier": 2,
+   "score": 73.213,
+   "missing": false,
+   "routed_pct": 75.89,
+   "placed_pct": 100.0,
+   "unconnected": 54,
+   "drc_errors": 0,
+   "vias": 136,
+   "eng_score": 62.36,
+   "critical": "36/90",
+   "time_s": 671.2,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 4,
+     "total": 9,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 20,
+     "total": 61,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 9,
+     "total": 14,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 7,
+     "total": 10,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 1,
+     "total": 1,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 3,
+     "total": 8,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 10,
+     "total": 14,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E13": {
+     "passed": 6,
+     "total": 12,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 31,
+     "total": 107,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 6,
+     "total": 8,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 81.516,
+    "routed_pct": 100.0,
+    "drc_errors": 186,
+    "vias": 183,
+    "eng_score": 84.4
+   }
+  },
+  {
+   "row": "royalblue54l_feather.place",
+   "board": "royalblue54l_feather",
+   "stage": "place",
+   "tier": 2,
+   "score": 70.825,
+   "missing": false,
+   "routed_pct": 74.11,
+   "placed_pct": 100.0,
+   "unconnected": 58,
+   "drc_errors": 0,
+   "vias": 158,
+   "eng_score": 56.58,
+   "critical": "33/88",
+   "time_s": 1899.5,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 4,
+     "total": 9,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 20,
+     "total": 61,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 11,
+     "total": 14,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 6,
+     "total": 10,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 1,
+     "total": 1,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 3,
+     "total": 8,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 2,
+     "total": 6,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 4,
+     "total": 12,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 30,
+     "total": 107,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 6,
+     "total": 8,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 81.516,
+    "routed_pct": 100.0,
+    "drc_errors": 186,
+    "vias": 183,
+    "eng_score": 84.4
+   }
+  },
+  {
+   "row": "stickhub.route",
+   "board": "stickhub",
+   "stage": "route",
+   "tier": 2,
+   "score": 74.108,
+   "missing": false,
+   "routed_pct": 81.42,
+   "placed_pct": 100.0,
+   "unconnected": 42,
+   "drc_errors": 0,
+   "vias": 54,
+   "eng_score": 54.98,
+   "critical": "9/27",
+   "time_s": 82.1,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 1,
+     "total": 18,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 13,
+     "total": 30,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 3,
+     "total": 4,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 0,
+     "total": 1,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 5,
+     "total": 5,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 13,
+     "total": 13,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 3,
+     "total": 6,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 28,
+     "total": 80,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 10,
+     "total": 16,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 83.603,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 87,
+    "eng_score": 55.05
+   }
+  },
+  {
+   "row": "synth_g4_6layer.route",
+   "board": "synth_g4_6layer",
+   "stage": "route",
+   "tier": 1,
+   "score": 95.0,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 23,
+   "eng_score": 75.0,
+   "critical": "11/11",
+   "time_s": 26.8,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 8,
+     "total": 8,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 0,
+     "total": 6,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 3,
+     "total": 3,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 14,
+     "total": 14,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 16,
+     "total": 16,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 80.16,
+    "routed_pct": 100.0,
+    "drc_errors": 93,
+    "vias": 32,
+    "eng_score": 75.0
+   }
+  },
+  {
+   "row": "synth_g4_6layer.place",
+   "board": "synth_g4_6layer",
+   "stage": "place",
+   "tier": 1,
+   "score": 99.166,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 21,
+   "eng_score": 95.83,
+   "critical": "11/11",
+   "time_s": 62.5,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 8,
+     "total": 8,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 5,
+     "total": 6,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 3,
+     "total": 3,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 14,
+     "total": 14,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 16,
+     "total": 16,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 80.16,
+    "routed_pct": 100.0,
+    "drc_errors": 93,
+    "vias": 32,
+    "eng_score": 75.0
+   }
+  },
+  {
+   "row": "synth_led_2layer.route",
+   "board": "synth_led_2layer",
+   "stage": "route",
+   "tier": 1,
+   "score": 99.444,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 4,
+   "eng_score": 100.0,
+   "critical": "2/2",
+   "time_s": 14.5,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 87.143,
+    "routed_pct": 100.0,
+    "drc_errors": 6,
+    "vias": 3,
+    "eng_score": 100.0
+   }
+  },
+  {
+   "row": "synth_led_2layer.place",
+   "board": "synth_led_2layer",
+   "stage": "place",
+   "tier": 1,
+   "score": 99.444,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 4,
+   "eng_score": 100.0,
+   "critical": "2/2",
+   "time_s": 19.5,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 87.143,
+    "routed_pct": 100.0,
+    "drc_errors": 6,
+    "vias": 3,
+    "eng_score": 100.0
+   }
+  },
+  {
+   "row": "synth_led_6layer.route",
+   "board": "synth_led_6layer",
+   "stage": "route",
+   "tier": 1,
+   "score": 100.0,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 6,
+   "eng_score": 100.0,
+   "critical": "4/4",
+   "time_s": 17.5,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 88.75,
+    "routed_pct": 100.0,
+    "drc_errors": 3,
+    "vias": 13,
+    "eng_score": 100.0
+   }
+  },
+  {
+   "row": "synth_led_6layer.place",
+   "board": "synth_led_6layer",
+   "stage": "place",
+   "tier": 1,
+   "score": 100.0,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 6,
+   "eng_score": 100.0,
+   "critical": "4/4",
+   "time_s": 22.7,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 88.75,
+    "routed_pct": 100.0,
+    "drc_errors": 3,
+    "vias": 13,
+    "eng_score": 100.0
+   }
+  },
+  {
+   "row": "synth_unknown_parts.route",
+   "board": "synth_unknown_parts",
+   "stage": "route",
+   "tier": 1,
+   "score": 96.385,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 6,
+   "eng_score": 95.56,
+   "critical": "-",
+   "time_s": 8.3,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E11": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 9,
+     "total": 10,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 46.513,
+    "routed_pct": 37.5,
+    "drc_errors": 4,
+    "vias": 0,
+    "eng_score": 64.44
+   }
+  },
+  {
+   "row": "video_4layer.route",
+   "board": "video_4layer",
+   "stage": "route",
+   "tier": 3,
+   "score": 23.51,
+   "missing": false,
+   "routed_pct": 0.0,
+   "placed_pct": 100.0,
+   "unconnected": 499,
+   "drc_errors": 0,
+   "vias": 252,
+   "eng_score": 38.66,
+   "critical": "33/424",
+   "time_s": 3512.4,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 12,
+     "total": 36,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 12,
+     "total": 367,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 5,
+     "total": 69,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 7,
+     "total": 17,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 2,
+     "total": 4,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 6,
+     "total": 8,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 23,
+     "total": 733,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 72,
+     "total": 79,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 89.593,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 808,
+    "eng_score": 60.23
+   }
+  },
+  {
+   "row": "video_4layer.place",
+   "board": "video_4layer",
+   "stage": "place",
+   "tier": 3,
+   "score": 25.926,
+   "missing": false,
+   "routed_pct": 0.0,
+   "placed_pct": 100.0,
+   "unconnected": 499,
+   "drc_errors": 0,
+   "vias": 244,
+   "eng_score": 47.79,
+   "critical": "58/424",
+   "time_s": 7124.6,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 24,
+     "total": 36,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 24,
+     "total": 367,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 16,
+     "total": 69,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 8,
+     "total": 17,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 2,
+     "total": 4,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 8,
+     "total": 10,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 46,
+     "total": 733,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 50,
+     "total": 79,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 89.593,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 808,
+    "eng_score": 60.23
+   }
+  },
+  {
+   "row": "foc_g431.route",
+   "board": "foc_g431",
+   "stage": "route",
+   "tier": 2,
+   "score": 37.186,
+   "missing": false,
+   "routed_pct": 47.3,
+   "placed_pct": 100.0,
+   "unconnected": 127,
+   "drc_errors": 11,
+   "vias": 23,
+   "eng_score": 40.45,
+   "critical": "15/82",
+   "time_s": 1648.8,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 1,
+     "total": 2,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 3,
+     "total": 44,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 9,
+     "total": 23,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 3,
+     "total": 6,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 11,
+     "total": 17,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 2,
+     "total": 4,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 8,
+     "total": 12,
+     "applicable": true
+    },
+    "E9": {
+     "passed": 0,
+     "total": 6,
+     "applicable": true
+    },
+    "E10": {
+     "passed": 0,
+     "total": 12,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 0,
+     "total": 5,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 47,
+     "total": 51,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 6,
+     "total": 88,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 5,
+     "total": 7,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 3,
+     "total": 3,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 72.569,
+    "routed_pct": 95.44,
+    "drc_errors": 4,
+    "vias": 425,
+    "eng_score": 53.08
+   }
+  },
+  {
+   "row": "pw_foc_drive.route",
+   "board": "pw_foc_drive",
+   "stage": "route",
+   "tier": 2,
+   "score": 85.241,
+   "missing": false,
+   "routed_pct": 91.67,
+   "placed_pct": 100.0,
+   "unconnected": 8,
+   "drc_errors": 0,
+   "vias": 42,
+   "eng_score": 67.87,
+   "critical": "5/8",
+   "time_s": 108.0,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 2,
+     "total": 11,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 1,
+     "total": 2,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E9": {
+     "passed": 0,
+     "total": 3,
+     "applicable": true
+    },
+    "E10": {
+     "passed": 3,
+     "total": 3,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 9,
+     "total": 9,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 27,
+     "total": 33,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 29,
+     "total": 34,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 95.114,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 66,
+    "eng_score": 81.82
+   }
+  },
+  {
+   "row": "pw_foc_drive.place",
+   "board": "pw_foc_drive",
+   "stage": "place",
+   "tier": 2,
+   "score": 77.869,
+   "missing": false,
+   "routed_pct": 85.42,
+   "placed_pct": 100.0,
+   "unconnected": 14,
+   "drc_errors": 0,
+   "vias": 35,
+   "eng_score": 60.7,
+   "critical": "3/8",
+   "time_s": 360.2,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 4,
+     "total": 11,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 1,
+     "total": 1,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 1,
+     "total": 2,
+     "applicable": true
+    },
+    "E9": {
+     "passed": 0,
+     "total": 3,
+     "applicable": true
+    },
+    "E10": {
+     "passed": 2,
+     "total": 3,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 4,
+     "total": 5,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 4,
+     "total": 6,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 28,
+     "total": 34,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 95.114,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 66,
+    "eng_score": 81.82
+   }
+  },
+  {
+   "row": "pw_test1.route",
+   "board": "pw_test1",
+   "stage": "route",
+   "tier": 1,
+   "score": 100.0,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 0,
+   "eng_score": 100.0,
+   "critical": "4/4",
+   "time_s": 16.8,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 21.666,
+    "routed_pct": 0.0,
+    "drc_errors": 0,
+    "vias": 0,
+    "eng_score": 33.33
+   }
+  },
+  {
+   "row": "pw_test2.route",
+   "board": "pw_test2",
+   "stage": "route",
+   "tier": 1,
+   "score": 100.0,
+   "missing": false,
+   "routed_pct": 100.0,
+   "placed_pct": 100.0,
+   "unconnected": 0,
+   "drc_errors": 0,
+   "vias": 0,
+   "eng_score": 100.0,
+   "critical": "2/2",
+   "time_s": 17.3,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    }
+   },
+   "human": {
+    "score": 20.264,
+    "routed_pct": 0.0,
+    "drc_errors": 0,
+    "vias": 0,
+    "eng_score": 26.32
+   }
+  },
+  {
+   "row": "public_motormonster.route",
+   "board": "public_motormonster",
+   "stage": "route",
+   "tier": 2,
+   "score": 73.488,
+   "missing": false,
+   "routed_pct": 83.27,
+   "placed_pct": 100.0,
+   "unconnected": 41,
+   "drc_errors": 0,
+   "vias": 68,
+   "eng_score": 43.38,
+   "critical": "51/127",
+   "time_s": 666.3,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 15,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 15,
+     "applicable": true
+    },
+    "E3": {
+     "passed": 32,
+     "total": 59,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 6,
+     "total": 23,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 2,
+     "total": 6,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 1,
+     "total": 2,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 4,
+     "total": 8,
+     "applicable": true
+    },
+    "E9": {
+     "passed": 0,
+     "total": 4,
+     "applicable": true
+    },
+    "E10": {
+     "passed": 10,
+     "total": 17,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 10,
+     "total": 12,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 3,
+     "total": 3,
+     "applicable": true
+    },
+    "E13": {
+     "passed": 4,
+     "total": 9,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 15,
+     "applicable": true
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 63,
+     "total": 118,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 5,
+     "total": 5,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 8,
+     "total": 8,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 80.17,
+    "routed_pct": 100.0,
+    "drc_errors": 1,
+    "vias": 246,
+    "eng_score": 54.49
+   }
+  },
+  {
+   "row": "public_motormonster.place",
+   "board": "public_motormonster",
+   "stage": "place",
+   "tier": 2,
+   "score": 74.641,
+   "missing": false,
+   "routed_pct": 81.38,
+   "placed_pct": 100.0,
+   "unconnected": 46,
+   "drc_errors": 0,
+   "vias": 89,
+   "eng_score": 53.05,
+   "critical": "53/124",
+   "time_s": 1984.2,
+   "invalid": [],
+   "hard_rule_breaks": 2,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 4,
+     "total": 15,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 15,
+     "applicable": true
+    },
+    "E3": {
+     "passed": 34,
+     "total": 59,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 20,
+     "total": 23,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 5,
+     "total": 6,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 1,
+     "total": 2,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 4,
+     "total": 8,
+     "applicable": true
+    },
+    "E9": {
+     "passed": 0,
+     "total": 4,
+     "applicable": true
+    },
+    "E10": {
+     "passed": 6,
+     "total": 17,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 13,
+     "total": 16,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 4,
+     "total": 9,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 11,
+     "applicable": true
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 68,
+     "total": 118,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 5,
+     "total": 5,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 8,
+     "total": 8,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 80.17,
+    "routed_pct": 100.0,
+    "drc_errors": 1,
+    "vias": 246,
+    "eng_score": 54.49
+   }
+  },
+  {
+   "row": "public_rp2040_minimal.route",
+   "board": "public_rp2040_minimal",
+   "stage": "route",
+   "tier": 1,
+   "score": 80.202,
+   "missing": false,
+   "routed_pct": 87.84,
+   "placed_pct": 100.0,
+   "unconnected": 18,
+   "drc_errors": 0,
+   "vias": 83,
+   "eng_score": 64.33,
+   "critical": "22/34",
+   "time_s": 281.6,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 7,
+     "total": 12,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 7,
+     "total": 12,
+     "applicable": true
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 2,
+     "total": 15,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 4,
+     "total": 6,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 3,
+     "total": 3,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 5,
+     "total": 6,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 5,
+     "applicable": true
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 50,
+     "total": 94,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 34,
+     "total": 34,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 88.526,
+    "routed_pct": 100.0,
+    "drc_errors": 1,
+    "vias": 34,
+    "eng_score": 83.07
+   }
+  },
+  {
+   "row": "public_rp2040_minimal.place",
+   "board": "public_rp2040_minimal",
+   "stage": "place",
+   "tier": 1,
+   "score": 71.671,
+   "missing": false,
+   "routed_pct": 77.03,
+   "placed_pct": 100.0,
+   "unconnected": 34,
+   "drc_errors": 0,
+   "vias": 58,
+   "eng_score": 61.22,
+   "critical": "12/34",
+   "time_s": 574.8,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 2,
+     "total": 12,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 2,
+     "total": 12,
+     "applicable": true
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 15,
+     "total": 15,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 6,
+     "total": 6,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 1,
+     "total": 1,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 2,
+     "total": 4,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 7,
+     "total": 9,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 2,
+     "total": 3,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 10,
+     "applicable": true
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 28,
+     "total": 94,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 34,
+     "total": 34,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 86.026,
+    "routed_pct": 100.0,
+    "drc_errors": 2,
+    "vias": 34,
+    "eng_score": 83.07
+   }
+  },
+  {
+   "row": "h743_fc.place",
+   "board": "h743_fc",
+   "stage": "place",
+   "tier": 3,
+   "score": 66.72,
+   "missing": false,
+   "routed_pct": 72.18,
+   "placed_pct": 96.13,
+   "unconnected": 138,
+   "drc_errors": 0,
+   "vias": 306,
+   "eng_score": 46.07,
+   "critical": "83/191",
+   "time_s": 3079.5,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 26,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 26,
+     "applicable": true
+    },
+    "E3": {
+     "passed": 74,
+     "total": 108,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 35,
+     "total": 48,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 6,
+     "total": 10,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 53,
+     "total": 53,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 2,
+     "total": 4,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 0,
+     "total": 18,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 0,
+     "total": 7,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 3,
+     "total": 3,
+     "applicable": true
+    },
+    "E13": {
+     "passed": 15,
+     "total": 15,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 26,
+     "applicable": true
+    },
+    "E15": {
+     "passed": 3,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 139,
+     "total": 207,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 15,
+     "total": 15,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 18,
+     "total": 38,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 95.583,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 470,
+    "eng_score": 85.06
+   }
+  },
+  {
+   "row": "esc_rev1.place",
+   "board": "esc_rev1",
+   "stage": "place",
+   "tier": 2,
+   "score": 50.561,
+   "missing": false,
+   "routed_pct": 52.87,
+   "placed_pct": 99.0,
+   "unconnected": 115,
+   "drc_errors": 1,
+   "vias": 65,
+   "eng_score": 52.54,
+   "critical": "29/77",
+   "time_s": 3392.1,
+   "invalid": [],
+   "hard_rule_breaks": 1,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 23,
+     "total": 47,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 14,
+     "total": 21,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 36,
+     "total": 36,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 3,
+     "total": 4,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 6,
+     "total": 12,
+     "applicable": true
+    },
+    "E9": {
+     "passed": 0,
+     "total": 6,
+     "applicable": true
+    },
+    "E10": {
+     "passed": 0,
+     "total": 12,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 0,
+     "total": 4,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 8,
+     "total": 12,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 43,
+     "total": 94,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 6,
+     "total": 6,
+     "applicable": true
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 7,
+     "total": 7,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 3,
+     "total": 3,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 82.369,
+    "routed_pct": 100.0,
+    "drc_errors": 1,
+    "vias": 618,
+    "eng_score": 63.63
+   }
+  },
+  {
+   "row": "stickhub.place",
+   "board": "stickhub",
+   "stage": "place",
+   "tier": 2,
+   "score": 72.858,
+   "missing": false,
+   "routed_pct": 77.88,
+   "placed_pct": 100.0,
+   "unconnected": 50,
+   "drc_errors": 0,
+   "vias": 69,
+   "eng_score": 64.02,
+   "critical": "6/27",
+   "time_s": 572.9,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 18,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E4": {
+     "passed": 26,
+     "total": 30,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 2,
+     "total": 4,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 1,
+     "total": 1,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 4,
+     "total": 5,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 11,
+     "total": 12,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 4,
+     "total": 6,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 21,
+     "total": 80,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E20": {
+     "passed": 6,
+     "total": 16,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 83.603,
+    "routed_pct": 100.0,
+    "drc_errors": 0,
+    "vias": 87,
+    "eng_score": 55.05
+   }
+  },
+  {
+   "row": "foc_g431.place",
+   "board": "foc_g431",
+   "stage": "place",
+   "tier": 2,
+   "score": 68.236,
+   "missing": false,
+   "routed_pct": 70.12,
+   "placed_pct": 100.0,
+   "unconnected": 72,
+   "drc_errors": 0,
+   "vias": 83,
+   "eng_score": 48.34,
+   "critical": "41/82",
+   "time_s": 2663.3,
+   "invalid": [],
+   "hard_rule_breaks": 1,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 2,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E3": {
+     "passed": 33,
+     "total": 44,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 14,
+     "total": 23,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 4,
+     "total": 6,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 12,
+     "total": 12,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 4,
+     "total": 12,
+     "applicable": true
+    },
+    "E9": {
+     "passed": 0,
+     "total": 6,
+     "applicable": true
+    },
+    "E10": {
+     "passed": 0,
+     "total": 12,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 0,
+     "total": 4,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 6,
+     "total": 9,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 61,
+     "total": 88,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 7,
+     "total": 7,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 3,
+     "total": 3,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 72.569,
+    "routed_pct": 95.44,
+    "drc_errors": 4,
+    "vias": 425,
+    "eng_score": 53.08
+   }
+  }
+ ],
+ "run": {
+  "run_id": "k504_baseline",
+  "kind": "run",
+  "jobs": 3,
+  "backend": null,
+  "seed": null,
+  "dry_run": false,
+  "try": null,
+  "snapshot": true,
+  "one_state": true,
+  "parts_changed": [],
+  "fingerprint": {
+   "engine": {
+    "sha256": "9e0fc0367398da06ee1343b03b4d4d644c4ed7b3bd669157236ca134105d4aac",
+    "files": 298
+   },
+   "judge": {
+    "sha256": "3419885f7c60601de7ff25e913ee32deb376bd3814172900d27a67d15326b0a0",
+    "files": 15
+   },
+   "knowledge": {
+    "sha256": "bd6820be227dcfd35dac269381f11231f695c6f23883fdbb7cc591a59b80031c",
+    "files": 113
+   },
+   "judge_inputs": {
+    "sha256": "27a65717c54e01c9fabcb92caeb1d3e3f1d4b0b509c740077fff99b4643f6024",
+    "files": 134
+   }
+  },
+  "baseline": "5ebfea065fd1",
+  "baseline_stale": 0,
+  "seconds": 16967.0,
+  "role": "CHECKER-B",
+  "caps": {
+   "video_4layer.route": {
+    "unconnected_full": true,
+    "open_true": 1019,
+    "errors_at_cap": []
+   },
+   "video_4layer.place": {
+    "unconnected_full": true,
+    "open_true": 1011,
+    "errors_at_cap": []
+   }
+  },
+  "memory": {
+   "peak_memory_mb": 2676.7,
+   "rows_above_limit": [],
+   "rows_ended": [],
+   "short_outside": 1,
+   "free_min_mb": 647.4,
+   "measured": true
+  }
+ }
+}

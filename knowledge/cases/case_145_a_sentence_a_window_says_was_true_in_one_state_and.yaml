@@ -1,0 +1,29 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-145
+title: A sentence a window says was true in one state and false in another that ends with the same exit code
+when: '2026-12-05'
+board: ''
+failure: 'B-604 (5) gave a check that ends with exit code 1 the sentence ''with open connections or failed checks (a result,
+  not a crash) ... every item in check.json''. Exit code 1 is also Python''s own when the engine fails before pcbx''s main
+  runs - a missing module, a broken install: the first run of a new user - where there is no check.json and it IS a crash.
+  The builder''s own test pinned the sentence for exactly that state: its stand-in ended with 1 and left no check.json.
+  Found by another builder reading the diff before `done`.'
+fix: 'Ruled into the task as its clause (8) instead of a task of its own (a second task would have meant a second verdict,
+  the stamps again, a second move): the window names check.json only when the file is there; without it the sentence says
+  that the engine did not get as far as a result.'
+lesson: A verdict names a file only when the file exists. A sentence shown to a user must be true in every state in which
+  it can be shown - also the state a test's stand-in builds by accident; a stand-in has to build the state the asserted
+  sentence is about.
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (added 2026-12-05 00:34)
+- results/verify/B-604.md
+test:
+  owner: BUILDER-C
+  kind: unit
+  target: 'pcbx/plugin: what the window says after a check'
+  given: exit code 1 with a check.json, and exit code 1 without one
+  expect: two different sentences; the second does not name check.json
+  implemented_in: pcbx/plugin's tests of B-604 clause (8)
+  status: partial
+  note: PASS in B-604's stamp; the test's name is written here at publication

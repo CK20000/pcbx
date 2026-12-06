@@ -1,0 +1,26 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-138
+title: 'A client library''s unit conversion cut instead of rounding: 133.45 mm became 133449999 nm'
+when: '2026-12-04'
+board: ''
+failure: 'kipy''s `from_mm()` truncates: 133.45 mm became 133449999 nm, and 2 of 19 tracks of synth_led_6layer were pushed
+  into the open KiCad board 1 nm short. The verification of 2026-12-02 could not see it - its two boards hold no coordinate
+  whose binary float lies below the decimal. Found by CHECKER-B''s measurement of every pushed item against the result file
+  in nanometres (21:20).'
+fix: 'B-602 point (8): the plugin rounds itself (`round()`) at the six places where millimetres become nanometres, with
+  a test of EVERY pushed item in the integer unit.'
+lesson: A conversion between a decimal unit and an integer grid is rounded by us, never left to a library. Its test uses
+  values that are not exact in binary (x.x5, x.x35) and compares in the integer unit.
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (cases of the evening of 2026-12-04)
+- results/verify/B-602.md
+test:
+  owner: BUILDER-C
+  kind: unit
+  target: pcbx/plugin (the push of a result into the open board)
+  given: coordinates such as 133.45 mm and 12.35 mm
+  expect: each pushed item equals the result file to the nanometre
+  implemented_in: pcbx/plugin's tests of B-602 point (8)
+  status: partial
+  note: PASS in B-602's stamp; the test's name is written here at publication

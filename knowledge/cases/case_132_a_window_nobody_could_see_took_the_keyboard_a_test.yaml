@@ -1,0 +1,26 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-132
+title: 'A window nobody could see took the keyboard: a test built a hidden tkinter window while the owner typed'
+when: '2026-12-04'
+board: ''
+failure: 'A tkinter window built the way the dashboard''s `--selftest` builds it - `overrideredirect`, alpha 0: not seen,
+  no button in the task bar - TAKES THE KEYBOARD FOCUS on Windows for as long as it lives. Found by CHECKER-B in the window
+  job of C-705 (00:14): nothing was on the screen, and the keyboard was the window''s.'
+fix: 'No chat builds a window - shown or hidden - while the owner may be at the keys. With CASE-141 (a console window per
+  `subprocess` call) it is the rule of the START files: nothing of the swarm reaches the owner''s screen or keyboard.'
+lesson: Invisible is not the same as absent. On a desktop the scarce things are the screen AND the focus; a tool that takes
+  either from the person at the PC is a defect whatever it computes.
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (2026-12-04 00:14, CHECKER-B)
+- DECISIONS.md D-367
+test:
+  owner: COORDINATOR
+  kind: static
+  target: tests/test_dashboard_live.py and the dashboards' `--selftest`
+  given: the test modules that build a tkinter root
+  expect: each is named in run_tests.py's list of modules that need the screen and is skipped with its reason unless asked
+    for
+  implemented_in: run_tests.py (`--list` names the skips), tests/test_run_tests.py
+  status: partial
+  note: run_tests.py names its skips; whether the window tests are among them by this reason is to be looked up at publication

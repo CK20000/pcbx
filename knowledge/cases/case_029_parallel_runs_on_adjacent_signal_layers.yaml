@@ -1,0 +1,25 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-029
+title: Parallel runs on adjacent signal layers
+failure: 'In4 and In5 are neighbouring signal layers. Rev B has one run above 3 mm among the fast nets: SPI3_MISO
+  beside FLASH_CS, 3.72 mm at 0.275 mm centre offset.'
+fix: Left as a logged deviation in Rev B.
+lesson: 'Definition: other net on the other of the two layers, parallel within 8 degrees, centre lines not more than
+  0.6 mm apart.'
+rules:
+- HR-SI-03
+source:
+- sources/FC/H743_FC/analysis/REV_B_LOG.md:177
+- sources/FC/H743_FC/analysis/REV_B_LOG.md:189
+test:
+  owner: CHECKER-V
+  kind: board
+  target: pcbx.checker E3 xtalk.parallel_adjacent
+  given: boards/h743_fc/H743_FC.kicad_pcb (Rev B)
+  expect: the pair /SPI3_MISO - /FLASH_CS on In4.Cu / In5.Cu is reported with 3.72 mm (within 0.2 mm); no other fast
+    net of the table has a run above 3 mm
+  implemented_in: pcbx/checker/tests/test_checks_si.py::H743.test_case_029_parallel_run_of_spi3_miso_beside_flash_cs
+    (+ _rev_a_spi2_miso_beside_uart6_tx)
+  status: pass
+  note: 'K-204, re-run by the coordinator 2026-12-01: SPI3_MISO beside FLASH_CS 3.74 mm (notes 3.72); Rev A SPI2_MISO
+    beside UART6_TX 14.78 mm (notes 14.76)'

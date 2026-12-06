@@ -1,0 +1,23 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-004
+title: A checker that exits 1 on a failed check is not a crashed tool
+when: '2026-11-25'
+failure: 'The shell call of fc_check.py raised: the script exits 1 whenever one check fails (expected at 101/126).'
+fix: Read the output and the exit code separately.
+lesson: 'Exit codes of pcbx check: 0 = ran, all pass; 1 = ran, at least one check failed; 2 = could not run. The benchmark
+  treats 1 as a result.'
+rules: []
+source:
+- sources/FC/H743_FC/ROUTING_LESSONS.md:23
+- sources/FC/H743_FC/FAILURE_LOG.md:49
+- sources/FC/H743_FC/FAILURE_LOG.md:14
+test:
+  owner: CHECKER-V
+  kind: unit
+  target: python -m pcbx check <board>
+  given: 'boards/h743_fc/H743_FC.kicad_pcb (known: the placement checks do not all pass)'
+  expect: exit code 1, a complete check.json with a TOTAL, no traceback
+  implemented_in: pcbx/checker/tests/test_gate.py::CheckJson::test_case_004_h743_fc_exit_code_1_a_complete_check_json_and_the_scoring_script_reads_it,
+    pcbx/checker/tests/test_drc.py::StepsOnARealBoard::test_case_004_a_failed_check_is_exit_code_1_not_a_crash
+  status: pass
+  note: test_gate re-run by the coordinator 2026-12-01 09:12 (30 tests OK)

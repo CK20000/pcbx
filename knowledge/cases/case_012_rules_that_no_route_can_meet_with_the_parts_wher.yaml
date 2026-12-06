@@ -1,0 +1,25 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-012
+title: Rules that no route can meet with the parts where they are
+when: '2026-11-25'
+board: boards/h743_fc_checkpoints/pre_routing/H743_FC.kicad_pcb
+failure: 'With the placement frozen, HSE_OUT needed 3.266 mm of copper at least (limit 2 mm), OSD_XIN 7.407 mm, OSD_XFB
+  9.141 mm: straight-line lower bounds between the pad copper.'
+fix: Stop before routing; report the bound; change the placement or the constraint.
+lesson: Compute the lower bound from the real pad polygons before searching.
+rules:
+- HR-METHOD-06
+source:
+- sources/FC/H743_FC/LAYOUT_NOTES.md:54
+- sources/FC/H743_FC/FAILURE_LOG.md:29
+test:
+  owner: COORDINATOR
+  kind: board
+  target: pcbx.board.Board.pad_gap(ref_pad_a, ref_pad_b)
+  given: boards/h743_fc_checkpoints/pre_routing/H743_FC.kicad_pcb
+  expect: U101.12 to Y101.1 = 0.764 mm, U101.13 to Y101.3 = 3.266 mm, U502.5 to Y501.1 = 7.407 mm, U502.6 to Y501.3
+    = 9.141 mm, each within 0.005 mm
+  implemented_in: 'tests/test_board_model.py::NumbersOfTheNotes.test_case_012_lower_bounds_between_pads; the escape
+    checker: pcbx/tests/test_escape.py::TestFixture::test_case_012_a_bound_no_route_can_meet, ::TestH743Checkpoints::test_case_012_on_the_placed_board
+    (0.766 / 3.268 / 7.407 / 9.143 mm)'
+  status: pass

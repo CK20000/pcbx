@@ -1,0 +1,30 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-123
+title: 'A switch was judged on rows that never made it act: its side changed no published board'
+when: '2026-12-03'
+board: ''
+failure: 'L-733 (a run that falls back to its checkpoint publishes it with its spokes) was judged in the second step on
+  side b. No side of the step returned its checkpoint: the switch made its copy on one row (10.9 s), tried on one (1.6 s),
+  was held back by its guard on two, and changed no published board. It could be neither kept nor shown wrong; it was reverted
+  for want of a gain (D-301).'
+fix: A round is planned with the row its candidate NEEDS - here a row that falls back to its checkpoint. Since the third
+  step each candidate names 'the rows it can move' before any number, the plan checks from the runs' own records that the
+  switch was met there (`improvements.used`, `taken_off[i].by`, `trying`), and a candidate that moves no score is not named
+  a loop candidate at all (D-385).
+lesson: A candidate costs one of the loop's counts. Before a switch is judged, show on a builder's row that the state it
+  is judged on reaches the lines behind it.
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (added 2026-12-03 12:56)
+- DECISIONS.md D-295, D-297, D-301, D-385
+- IMPROVEMENTS.md L-733
+test:
+  owner: CHECKER-B
+  kind: process
+  target: the plan of a judged step (tmp/checker-b/step3_plan.txt section 1)
+  given: a candidate and the rows named for it
+  expect: every row named for a candidate asks for its switch in the OFF side's own record; a row that does not is said,
+    and a row that asks unnamed gets its side
+  implemented_in: 'tmp/checker-b/step3_plan.txt (the guard: L-736 by `used`, L-742 by `taken_off[i].by`, L-726 by `trying`)'
+  status: partial
+  note: the plan's guard; no unit test under tests/

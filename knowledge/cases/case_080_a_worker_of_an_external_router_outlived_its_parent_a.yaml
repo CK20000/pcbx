@@ -1,0 +1,31 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-080
+title: A worker of an external router outlived its parent and left an error window on the owner's screen
+when: '2026-12-02'
+board: bench/boards/stickhub/route/StickHub.kicad_pcb
+failure: 'K-301 run 2, stickhub.route, 04:13:23: a pool worker of an external router (trouting with three workers)
+  was started in the second its parent was ended at the backend''s time limit. It died while starting (0xc0000142)
+  and left ''python.exe - Application Error'' on the owner''s screen until CHECKER-B ended it at 05:05. `pcbx/route/backends/_common.run_program`
+  ended a program''s children only at ITS OWN time limit and set no error mode. The foundation''s KiCad jobs had been
+  cured of exactly this (CASE-046); the twin module had not.'
+fix: 'With B-314 (BUILDER-B; in the tree 2026-12-02 07:43, `pcbx/route/backends/_common.py` a70278f38f1a): `run_program`
+  sets the error mode (no fault window) and puts every program into a Windows job, so that nothing it started can
+  outlive it. No row of the run was hurt.'
+lesson: 'A cure applied to one module is not applied to its twin. When a case is closed, search the tree for the same
+  pattern - here: every place that starts a foreign program.'
+rules: []
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-02T04:13 - 05:05 (the owner's screenshot, CHECKER-B, BUILDER-B)
+- knowledge/cases CASE-046
+test:
+  owner: BUILDER-B
+  kind: unit
+  target: pcbx.route.backends._common.run_program
+  given: a program that starts a child and ends; a program that is ended at its limit while a child starts
+  expect: no process of the program is alive after the call, and no fault window can open
+  implemented_in: pcbx/tests/test_backend_adopt.py::Helpers::test_what_a_program_started_and_left_behind_ends_with_it
+  status: pass
+  note: 'green on the tree 2026-12-02 09:54 (BUILDER-B, job ''limittree'' through tools/job.py: test_backend_adopt.Helpers
+    29 OK, with test_backend_programs.AtItsLimit 3 - a grandchild whose parent is gone ends at the limit); since D-209
+    the test reads a beat file instead of looking a process up by its id, and the program ends through the job object
+    it was put into at its start. Not re-run by the coordinator; B-314''s verification by a checker is still open'

@@ -1,0 +1,23 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-009
+title: Drilled holes were missing from the board dump; two same-net pours at one priority overlapped
+failure: 'A batch save gave 9 DRC errors: a VBUS route ran 0.2 mm inside the NPTH peg holes of J401, and two new link
+  pours overlapped an existing same-net pour at the same priority.'
+fix: Dump every drill hole as an all-layer obstacle; give each new pour its own priority.
+lesson: Holes of every kind are obstacles on all layers. Same-net zones need distinct priorities.
+rules:
+- HR-MFG-05
+source:
+- sources/FC/H743_FC/ROUTING_LESSONS.md:28
+- sources/FC/H743_FC/FAILURE_LOG.md:53
+- sources/FC/H743_FC/FAILURE_LOG.md:31
+- sources/FC/H743_FC/FAILURE_LOG.md:33
+test:
+  owner: COORDINATOR
+  kind: board
+  target: pcbx.board.Board.holes()
+  given: boards/h743_fc/H743_FC.kicad_pcb
+  expect: the two non-plated peg holes of J401 are in the list with kind 'npth'; every via and through-hole pad drill
+    is in it
+  implemented_in: tests/test_board_model.py::NumbersOfTheNotes.test_case_009_npth_holes_are_in_the_model
+  status: pass

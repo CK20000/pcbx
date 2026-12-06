@@ -1,0 +1,39 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-153
+title: 'A rename is no exclusive test on Windows: three waiters moved one stale lock file and all three calls returned without
+  an error'
+when: '2026-12-05'
+board: ''
+failure: 'The repaired lock of the swarm''s files (C-709) took a stale lock over by MOVING the file: ''one waiter wins the
+  rename, the others get an error and look again''. Its builder''s test had two waiters and was green. Its checker put SIX
+  waiters at one stale lock: in 4 of 8 traced rounds two or three waiters'' `os.rename(path, moved)` of the ONE file all
+  returned without an error within 1 - 2 ms; the file ended under one of their names, the others found nothing under theirs.
+  The takeover read ''my moved file has not the mark'' as ''a fresh lock caught between the look and the move'' and wrote
+  a line that said so - which had not happened; in other rounds two waiters each found the mark under their own name for
+  a moment and each wrote ''took over''. The builder''s probe showed the same in 3 of 90 rounds. No lock was lost in any
+  round - and the builder''s first reading of the checker''s line (''a fresh lock was moved'') was wrong for an hour, until
+  the trace of every waiter said otherwise.'
+fix: 'C-709R: the look and the move of a takeover happen under an OPERATING SYSTEM lock on one byte of a guard file (msvcrt.locking;
+  freed by the system when its process ends, so the guard cannot be left behind); a moved file that is not there under the
+  name it was moved to is ''another waiter has it'' - no line, nothing moved back. The probe on the repair: 90 rounds, one
+  line each. A test with six waiters over eight rounds, red on the bytes before.'
+lesson: 'On Windows a rename opens the file and then renames it by its handle: several processes that move one file at the
+  same instant can all succeed. ''Whoever wins the rename'' is not a mutual exclusion there. And a test of a race with two
+  contenders tests the easy half - the checker''s six found in three rounds what the builder''s two had not found in thirty
+  runs.'
+rules: []
+source:
+- results/verify/C-709.md (CHECKER-V2, 2026-12-05 13:24)
+- tmp/coordinator/tool_c709/NOTE_FOR_THE_VERIFIER.md section 5
+- tmp/coordinator/tool_c709/probe_two_takeovers.py and its two logs
+- DECISIONS.md D-391
+test:
+  owner: COORDINATOR
+  kind: unit
+  target: tools/swarm.py `_take_over` under `_one_takeover_at_a_time`
+  given: six processes that come at the same instant to one empty lock file five minutes old, eight rounds
+  expect: one 'took over stale lock' line a round, no other line; each process alone inside; each leaves with its own lock
+  implemented_in: tests/test_job_tool.py TheLockByTheFilesOwnAge.test_six_waiters_at_one_stale_lock_take_it_over_once_and_no_fresh_lock_is_moved
+    (in the copy tmp/coordinator/tool_c709/copy)
+  status: partial
+  note: red on f5775aa19fca, green on 946786864905; `pass` when CHECKER-V2 has verified C-709R and the tool is swapped

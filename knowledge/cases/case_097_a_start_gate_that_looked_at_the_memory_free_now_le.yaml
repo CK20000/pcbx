@@ -1,0 +1,27 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-097
+title: A start gate that looked at the memory free now let ten jobs with 13.6 GB of bounds run at once
+when: '2026-12-02'
+board: ''
+failure: 'Twenty-five minutes after the memory rule was loosened ten jobs with 13.6 GB of `--max-mb` ran at once: CPU 99
+  %, RAM free 1.78 GB; a row of 12 s took 51 s, a stage of esc_rev1 623 s instead of 392 s. The gate looked at the RAM that
+  was free at each start - every job found room because the jobs before it had not yet grown into theirs.'
+fix: 'The bound that replaced it (D-240): the sum of the running jobs'' `--max-mb`, held by tools/job.py - what the gate
+  has promised, not what is free at the moment. And the two rows of a pair are measured side by side, so that a load that
+  slows one slows the other.'
+lesson: Loosening a rule needs the bound that replaces it in the same change. A gate counts its promises, not the present.
+rules: []
+source:
+- DECISIONS.md D-239, D-240; swarm/INTERFACES.md 0
+- tmp/coordinator/pending_knowledge.md (added 2026-12-02 18:36)
+test:
+  owner: COORDINATOR
+  kind: unit
+  target: 'tools/job.py run (the start gate: the sum of the running jobs'' --max-mb)'
+  given: jobs whose bounds add up to more than the gap's sum, started one after the other while the first still holds little
+    memory
+  expect: the job that would pass the sum is refused with the numbers, although the RAM free now would hold it
+  implemented_in: tests/test_job_tool.py
+  status: partial
+  note: the gate and its sums are in tools/job.py since 2026-12-02 evening; the name of the test that holds this case is
+    to be written here by whoever next reads tests/test_job_tool.py

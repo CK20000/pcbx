@@ -1,0 +1,21 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-017
+title: Deleting by a coordinate band removed copper that belonged elsewhere
+failure: 'A clean-up filter ''all 3V3_IMU2 F.Cu tracks below y 114'' also deleted the LDO output links and a via:
+  two extra opens.'
+fix: Select the items to delete by tracing from the specific pad or via.
+lesson: Rip-up follows connectivity, never a rectangle.
+rules:
+- HR-TOOL-04
+- HR-OUT-02
+source:
+- sources/FC/H743_FC/FAILURE_LOG.md:69
+test:
+  owner: BUILDER-A
+  kind: unit
+  target: pcbx.board.Board.connected_items(start_item)
+  given: two separate copper islands of one net inside the same rectangle
+  expect: tracing from a pad of the first island returns only the items of that island
+  implemented_in: pcbx/tests/test_route_core.py::test_case_017_rip_up_follows_the_copper_not_a_rectangle
+  status: pass
+  note: B-301 (BUILDER-A), re-run by the coordinator 2026-12-01 without --quick (11 tests)

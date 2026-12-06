@@ -1,0 +1,36 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-116
+title: A lock left behind by a release that swallowed its error stopped every heartbeat for three and a half minutes
+when: '2026-12-03'
+board: ''
+failure: 'At 06:39:07 the runner of a judged job wrote its heartbeat; swarm/locks/HEARTBEAT.json.lock was not released.
+  `acquire` waits 20 s and raises, and a lock was taken over only after 30 minutes: every chat''s and every runner''s heartbeat
+  failed until the coordinator removed the lock by hand at 06:42:36 (two calls: look, then act; the takeover written into
+  takeover.log in the tool''s form). The likely cause, read in tools/swarm.py and not measured: `release` unlinks the lock
+  inside `contextlib.suppress(OSError)`; on Windows the unlink fails while another process has the lock file open to read
+  who holds it, and the failure is swallowed. Four runner processes started in one second all beat on the same clock; takeover.log
+  held ten earlier takeovers of the same kind.'
+fix: 'That morning: only the off side of a row sends the runner''s heartbeat, and the coordinator''s look every few minutes
+  with a takeover by hand was the net. The repair is C-707 (D-315; in the tree since the baseline had ended, by one `os.replace`):
+  `release` tries the unlink again while another process reads the lock file, and the lock of the heartbeat is taken over
+  after a minute instead of thirty. At C-707''s verification its checker found a second defect of the same `acquire` - CASE-146.'
+lesson: An error swallowed in a release is a lock that nobody holds and nobody may take. A release that can fail must retry
+  or say so, and the bound after which a lock counts as left behind must fit the lock's purpose - seconds for a heartbeat,
+  not half an hour.
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (the morning of 2026-12-03)
+- DECISIONS.md D-289, D-315
+- swarm/locks/takeover.log
+- swarm/TASKS.json C-707
+test:
+  owner: COORDINATOR
+  kind: unit
+  target: tools/swarm.py `acquire` / `release`
+  given: a heartbeat lock whose holder has gone; a release while another process holds the lock file open to read it
+  expect: the lock is taken over after a minute; the release tries again and the lock is gone
+  implemented_in: 'tests/test_job_tool.py (TheToolRepairsOfTheNight: test_a_heartbeat_lock_left_behind_is_taken_over_after_a_minute,
+    test_release_tries_again_while_another_process_reads_the_lock_file)'
+  status: partial
+  note: both tests stand in the tree (looked up 2026-12-05); set to `pass` at publication from the full run of run_tests.py
+    (C-710)

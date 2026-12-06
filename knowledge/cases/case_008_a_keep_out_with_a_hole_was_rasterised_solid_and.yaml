@@ -1,0 +1,22 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-008
+title: A keep-out with a hole was rasterised solid and blocked the whole board
+failure: 'The multi-layer search returned no route for every net: the board-edge keep-out was a polygon with a hole
+  and the rasteriser drew exteriors only.'
+fix: Rasterise polygons with their holes (or build the keep-out from simple shapes).
+lesson: Test the tool before blaming the board.
+rules:
+- HR-SI-07
+- HR-TOOL-01
+source:
+- sources/FC/H743_FC/ROUTING_LESSONS.md:27
+- sources/FC/H743_FC/FAILURE_LOG.md:51
+test:
+  owner: BUILDER-A
+  kind: unit
+  target: pcbx.route.grid.rasterise(polygon)
+  given: a 10 mm square with an 8 mm square hole, 0.1 mm grid
+  expect: the cell at the centre is free; the 1 mm frame is blocked
+  implemented_in: pcbx/tests/test_route_core.py::test_case_008_a_polygon_with_a_hole_keeps_its_hole
+  status: pass
+  note: B-301 (BUILDER-A), re-run by the coordinator 2026-12-01 without --quick (11 tests)

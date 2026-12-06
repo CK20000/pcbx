@@ -1,0 +1,27 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-139
+title: 'An exit code read as a verdict about a process somebody else had ended: a stopped run was called ''done'''
+when: '2026-12-04'
+board: ''
+failure: 'The plugin''s `Job.cancel()` ended the engine''s process tree and noted nothing. The ended process had exit code
+  1 - which is also the engine''s own ''done, with open connections'' - so the plugin''s window called a run the user had
+  stopped ''done''. Found by a builder''s reading (21:34) and measured by another''s probe (21:50): after a stop there is
+  no result board and no run.json; in a whole run the board file appears 0.3 s before run.json at the very end.'
+fix: 'B-603: the one who stops notes that he stopped; what is said afterwards is read from what the run folder HOLDS - this
+  run''s own run.json and its board = whole; a board without run.json = cut, ''do not use it''; a FORMER run''s run.json,
+  known by the stamp noted before the start = old.'
+lesson: An exit code is no verdict about a process somebody else ended. Read the outcome from the artefacts the run leaves,
+  and let whoever interrupts write that he did.
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (cases of the evening of 2026-12-04)
+- results/verify/B-603.md
+test:
+  owner: BUILDER-C
+  kind: unit
+  target: 'pcbx/plugin: the job and what its window says after a stop'
+  given: a run stopped by the user; a run that ends with open connections; a folder that holds a former run's files
+  expect: '''stopped'' for the first, ''done with open connections'' for the second, the former run is called old'
+  implemented_in: pcbx/plugin's tests of B-603
+  status: partial
+  note: PASS in B-603's stamp; the test's name is written here at publication

@@ -1,0 +1,21 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-010
+title: A raster safety margin closed every lane exactly one track wide
+failure: '''Stalled at 61'' was partly the tool: a 0.004 to 0.008 mm margin closes lanes at 0.25 mm pitch.'
+fix: Search with margin 0; let the exact geometric check accept or reject; add margin only after an exact-check failure.
+lesson: Always test the tool before blaming the board.
+rules:
+- HR-TOOL-01
+source:
+- sources/FC/H743_FC/ROUTING_LESSONS.md:29
+- sources/FC/H743_FC/FAILURE_LOG.md:55
+test:
+  owner: BUILDER-A
+  kind: unit
+  target: pcbx.route.search
+  given: two obstacles whose gap is exactly track width + 2 x clearance (0.15 + 2 x 0.10 = 0.35 mm), 0.05 mm grid
+  expect: the path through the gap is found and passes the exact check
+  implemented_in: pcbx/tests/test_route_core.py::test_case_010_a_lane_exactly_one_track_wide_is_found
+  status: pass
+  note: 'B-301 (BUILDER-A), re-run by the coordinator 2026-12-01 without --quick (11 tests): a lane of exactly w +
+    2c is found on the grid and 0.02 mm beside it; 0.01 mm narrower is not taken'

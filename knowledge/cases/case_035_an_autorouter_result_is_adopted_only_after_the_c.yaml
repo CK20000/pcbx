@@ -1,0 +1,26 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-035
+title: An autorouter result is adopted only after the checks on the copy
+failure: Run A of KiCadRoutingTools connected 28 nets and broke four power rails; its own gate accepted it. Run C
+  was adopted only after KiCad DRC without errors, every rail one piece, keep-outs intact, placement checker unchanged.
+fix: Supply nets excluded, temporary keep-outs over local pours and narrow places of the power layer, all existing
+  copper locked.
+lesson: An external router's own verdict is never the gate.
+rules:
+- HR-OUT-02
+- HR-OUT-03
+- HR-SI-08
+- HR-METHOD-08
+source:
+- sources/FC/H743_FC/report/H743_FC_Design_Report.html section 7.6
+- sources/FC/H743_FC/LAYOUT_NOTES.md:129
+test:
+  owner: BUILDER-B
+  kind: process
+  target: pcbx.route backend adoption gate
+  given: a backend result that closes nets but opens one supply connection
+  expect: the result is rejected and the board before the run is kept
+  implemented_in: pcbx/tests/test_backend_adopt.py::Flow.test_case_035_a_result_that_opens_a_supply_connection_is_rejected
+    (+ Flow.test_a_good_session_is_adopted_and_locked_copper_comes_back_identical)
+  status: pass
+  note: B-302 (BUILDER-B), re-run by the coordinator 2026-12-01 without --quick

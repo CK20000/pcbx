@@ -1,0 +1,41 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-072
+title: A break named its victim and the engine took the victim's own copper off until nothing was left
+when: '2026-12-02'
+board: bench/boards/h743_fc/route/H743_FC.kicad_pcb
+failure: 'With the gate of K-219 (HR-PWR-01 (b) for every net with fill on the input) both engines ended h743_fc with
+  0 new items. The F.Cu pour of /GND reaches pad D103.1 by a way 0.659 mm wide on the input; the run parted the pour
+  3 to 7 mm from the pad, and the widest way between the same pads fell to 0.369 mm at a sliver whose copper is the
+  same on both boards. The gate looks for the squeezing copper round the narrowest place of the RESULT, found none
+  there (''no copper of another net of this run lies within R mm of it'') and gave `nets` = [/GND], `uuids` = [].
+  INTERFACES 4 said of a break: ''`nets`, `uuids` (the run''s tracks / vias / zones to take off)''. `pcbx route` (`_take_off`)
+  therefore took the run''s copper of /GND off - which parted nothing - was refused again for the same neck, and went
+  on round after round until the board carried nothing of the run.'
+fix: 'Reading in force for every engine (ACCEPTANCE_NOTES N-025d, INTERFACES 4 point 8): `nets` are the nets a finding
+  is ABOUT; for an open net (HR-OUT-02) and a squeezed pour (an item of HR-PWR-01 with ''(zone of the input'') that
+  is the victim and it is never taken off for it. The copper to take off is what `uuids` names; where a break names
+  none the engine looks for the run''s copper of OTHER nets on that layer in a growing radius, and when there is none
+  the board the judge accepted before stands (BUILDER-A, B-315). After K-301 the gate names the copper across the
+  INPUT''s way itself and gives the squeezed nets a key of their own (K-221).'
+lesson: A finding has a victim and a culprit, and a field that can hold either will be read as the wrong one sooner
+  or later. An interface between a judge and a repair names them in separate keys; and a repair that takes copper
+  off checks that the finding it answers got smaller - copper of the squeezed net cannot widen that net's own pour.
+rules:
+- HR-PWR-01
+- HR-OUT-02
+source:
+- 'swarm/inbox/COORDINATOR.md 2026-12-02T00:23 (BUILDER-A: the measurement on h743_fc, both engines) and T00:29 (CHECKER-V:
+  what the gate compares, what it blames, 102 necks of the 21 originals all named)'
+- DECISIONS.md D-182; ACCEPTANCE_NOTES.md N-025d; swarm/INTERFACES.md 4 point 8
+test:
+  owner: BUILDER-A
+  kind: unit
+  target: pcbx.route.run._take_off
+  given: a refusal whose only break is an item of HR-PWR-01 with '(zone of the input', nets = [the squeezed net],
+    uuids = [], on a board where the run laid copper of that net and of others
+  expect: no copper of the squeezed net is taken off; copper of other nets on that layer near the neck is, or - when
+    there is none - nothing is and the board accepted before stands
+  implemented_in: pcbx/tests/test_route_run.py::Route::test_a_squeezed_neck_the_judge_names_no_copper_for_never_costs_the_squeezed_net
+  status: pass
+  note: 're-run by the coordinator 2026-12-02 00:59 with the two tests beside it (test_a_refusal_nobody_can_be_blamed_for_takes_nothing_off_when_an_accepted_board_exists,
+    test_a_pad_kicad_calls_starved_gets_a_spoke_before_anything_is_taken_off): 3 OK; tmp/coordinator/b315_rerun.log'

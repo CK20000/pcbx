@@ -1,0 +1,38 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-086
+title: A process tree found by parent ids can name a stranger and misses a helper whose parent has gone
+when: '2026-12-02'
+board: ''
+failure: 'Six places ended their own child at a time limit ''with everything below it'' through the Windows program
+  for ending tasks: pcbx/kicad.py (behind every kicad-cli call and KiCad-Python job), the router backends'' _common.py,
+  the benchmark runner (a row at its limit, the memory watch), pcbx/checker/batch/rules_data.py, the plugin''s Cancel
+  and a verify script. That program finds ''below'' by parent id alone, and Windows gives process ids out again: an
+  older process of somebody else, whose long-gone parent once had the number the child has now, would be taken for
+  a child and ended - what the owner''s rule of 09:13 forbids. Found by BUILDER-B reading its own function (09:31);
+  never observed, and not testable on purpose. Measured beside it: a helper whose parent has ended by itself is NOT
+  found below the child''s id - with a limit of 5 s the caller waited 20 s and the helper lived on.'
+fix: '`pcbx.kicad.job_for_child(process)` puts a child into a Windows job object of its own directly after it is started;
+  `end_child(process, job)` ends that job through its handle - the child and its descendants, nothing else on the
+  PC; `close_job(job)` gives the handle back. `_run_captured` uses them since 09:44 (pcbx/kicad.py 80258855d932);
+  the other places follow their owners (D-209). Where no job can be made the child alone is ended, through its own
+  handle; no process table is read.'
+lesson: A process id is a number that comes back, and a parent id may be the number of somebody long gone. What a
+  child started is known to the system itself as a job object - ask the system, do not rebuild the family from ids.
+  A test of 'ended with everything it started' needs a helper that outlives its parent, or it tests only the easy
+  half.
+rules: []
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-02T09:31 (BUILDER-B)
+- DECISIONS.md D-209; swarm/INTERFACES.md 2.7
+test:
+  owner: COORDINATOR
+  kind: unit
+  target: pcbx.kicad._run_captured, job_for_child, end_child, close_job
+  given: a child that starts a helper holding its output and then ends itself, run with a limit of 5 s; a child with
+    a helper ended through its job; a child without a job
+  expect: TimeoutExpired within 15 s and the helper writes no more (read from the file it writes - no process is looked
+    up); with a job the helper goes with the child; without one the child alone is ended through its handle
+  implemented_in: tests/test_shared_modules.py::KiCadJobs::test_what_a_job_left_behind_is_ended_through_its_job_and_not_found_by_a_parent_id
+  status: pass
+  note: fails on pcbx/kicad.py 3bd0d1e597cd (20.2 s waited, the helper alive), green on 80258855d932; the 13 tests
+    of the module green on the tree 2026-12-02 09:44

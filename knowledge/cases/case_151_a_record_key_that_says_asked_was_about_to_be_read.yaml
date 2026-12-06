@@ -1,0 +1,36 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-151
+title: 'A record key that says ''asked'' was about to be read as ''acted'': the switch of L-742 is named on every run with
+  a take-off'
+when: '2026-12-05'
+board: ''
+failure: 'run.json''s `improvements.used` names the switches a run asked for; the loop''s plan used it as its guard - ''a
+  control row''s `used` does not name the switch at all''. L-742''s switch is asked at the top of `_take_off`, for whatever
+  rule the copper goes: EVERY run with a take-off names it, also rows on which its path is never walked. Read from `used`,
+  the guard would have given L-742 a side on every such row. Its builder said so in the minute the batch was prepared, before
+  the checker read it from a file; whether the path was walked stands in another key, `taken_off[i].by` - on nine rows of
+  the baseline, two of which the change can move by its builder''s word.'
+fix: 'The plan''s guard reads `taken_off[i].by` for L-742, `used` for L-736 and `trying` for L-726 (which is named on 39
+  of 39 rows); the words went into swarm/INTERFACES.md with the move. The cure - ask the switch where the report''s path
+  begins - is one line and was NOT made in the batch: it would have changed the bytes the checker had stamped; it is a line
+  of the fourth step. For the seven rows where the path is walked and nothing is expected to move, a rule was fixed before
+  any judged number (D-389).'
+lesson: Know what each field of a record asserts - 'the code asked', 'the code acted', 'the result changed' are three things.
+  And when the author of a change sees that a reader is about to take one for another, he says it before the reader has
+  read.
+rules: []
+source:
+- swarm/INBOX/COORDINATOR.md 2026-12-05T06:07:11 (BUILDER-A)
+- DECISIONS.md D-389
+- swarm/INTERFACES.md 5.6, 10.1 d
+- tmp/builder/b341_interfaces_words.md
+test:
+  owner: CHECKER-B
+  kind: unit
+  target: tmp/checker-b/step3_read.py (the guard of a pair's sides)
+  given: a side whose run.json names a switch under `used` and holds no take-off by the report's path
+  expect: the side is not counted as one on which L-742's path was walked
+  implemented_in: 'tmp/checker-b/step3_read.py (tried on made pairs: a side that tried anything else gives ''NOT THE SIDES
+    THE PAIR SAYS'')'
+  status: partial
+  note: the reader's own trials; the one line in pcbx/route/run.py is owed to the fourth step

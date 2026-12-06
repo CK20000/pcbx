@@ -1,0 +1,21 @@
+# knowledge/improvements.yaml - which changes of the improvement loop are in force. Only the coordinator edits it.
+#
+# A change of the loop (task L-7xx) lives behind a switch, pcbx.improve.on("L-7xx"). A switch is ON when its id is
+# in `kept`, or when the benchmark run that tries it names it in the environment variable PCBX_TRY.
+#   kept      ids the coordinator kept from CHECKER-B's numbers, in the order they were kept (IMPROVEMENTS.md)
+#   reverted  ids that were tried and taken back (their code STAYS in the tree behind its switch, off, unless its entry
+#             in IMPROVEMENTS.md says it was taken out; kept here so that an id is never reused for another change -
+#             a repaired change returns under a NEW task id, its switch keeps its id, and the id moves to `kept`
+#             only by the coordinator's hand with both verdicts named: D-376)
+#   overrides values of preferences.yaml / recovery.yaml a change replaces while it is on:
+#               L-704:
+#                 preferences:
+#                   weights.via: 25        # dotted path to a value that exists (lists by index)
+# With nothing kept pcbx behaves as if this file did not exist. The judge never reads it.
+# 2026-12-06 00:07, behind the loop's third step (D-393, D-404, D-409): L-742 kept; L-726 moved from
+# `reverted` to `kept` by the coordinator's hand - reverted 2026-12-03 09:08 as loop task L-726, KEPT 2026-12-05
+# 19:20 as its repair's task L-740 (the switch keeps its id, D-376); L-736 kept 2026-12-06 00:06 on nine of its
+# ten rows, automation.place watched (D-409).
+kept: [L-722, L-725, L-734, L-742, L-726, L-736]
+reverted: [L-701, L-732, L-733, L-703, L-735]
+overrides: {}

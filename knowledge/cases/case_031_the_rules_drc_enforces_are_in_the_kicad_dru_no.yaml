@@ -1,0 +1,24 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-031
+title: The rules DRC enforces are in the .kicad_dru, not in the net class
+failure: The net class of the H743 still says 0.2 mm clearance and 0.6 mm vias; KiCad's check gives 0 errors with
+  H743_FC.kicad_dru beside the board and 907 without it.
+fix: Keep the .kicad_dru beside every copy; read the rules DRC will enforce.
+lesson: A tool that reads only the net class routes far too coarsely - or judges wrongly.
+rules:
+- HR-TOOL-02
+- HR-OUT-03
+source:
+- sources/FC/H743_FC/ROUTING_LESSONS.md:11
+- sources/FC/H743_FC/analysis/FINDINGS.md:360
+test:
+  owner: CHECKER-V
+  kind: board
+  target: pcbx.checker.drc.run(board)
+  given: boards/h743_fc/ as copied (with .kicad_pro and .kicad_dru), and a temp copy without the .kicad_dru
+  expect: 'with: 0 errors, 0 unconnected; without: more than 500 errors'
+  implemented_in: pcbx/checker/tests/test_drc.py (NumbersOfTheNotes)
+  status: pass
+  note: 'CHECKER 2026-12-01: 0 / 0 / 0 with the .kicad_dru. Without it: 906 errors with the fill as saved (the notes
+    say 907: sources/FC/H743_FC/analysis/FINDINGS.md:360 - 1 less, reported, not adjusted), 898 errors + 20 unconnected
+    after a refill without the rules file'

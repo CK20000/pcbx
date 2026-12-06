@@ -1,0 +1,42 @@
+# H743 flight controller - what the owner's notes fix for this board. Coordinator-owned; sources are the copies in sources/.
+schema: 1
+board: H743_FC
+currents:        # "Assumed loads ... (not measured)" - the owner's own figures for the rail regions
+  /VBAT_PAD:      {amps: 3.0, basis: user, source: "sources/FC/H743_FC/LAYOUT_NOTES.md:156"}
+  /5V_BEC:        {amps: 3.0, basis: user, source: "sources/FC/H743_FC/LAYOUT_NOTES.md:156"}
+  /Power/10V_RAW: {amps: 1.2, basis: user, source: "sources/FC/H743_FC/LAYOUT_NOTES.md:156 (design target 2 A: analysis/FINDINGS.md:95)"}
+  /10V_VTX:       {amps: 1.2, basis: user, source: "sources/FC/H743_FC/LAYOUT_NOTES.md:156 (design target 2 A: analysis/FINDINGS.md:95)"}
+  /5V_SYS:        {amps: 0.8, basis: user, source: "sources/FC/H743_FC/LAYOUT_NOTES.md:156"}
+  /3V3_MCU:       {amps: 0.5, basis: user, source: "sources/FC/H743_FC/LAYOUT_NOTES.md:156"}
+  # The next two are NOT figures of the notes. They are derived by the coordinator (2026-12-01, DECISIONS D-134): both nets
+  # only pass what /5V_SYS draws - /EXT_5V (TP3, C321, U303.6) feeds the power mux U303, /Power/5V_AUX (C322, C323) joins
+  # U303 to the second mux U304, whose output is /5V_SYS. Without them the estimate is the 2.5 A RATING of the TPS2116.
+  /EXT_5V:        {amps: 0.8, basis: user, source: "derived (coordinator, D-134): feeds only /5V_SYS through the muxes U303 -> U304; /5V_SYS is 0.8 A in sources/FC/H743_FC/LAYOUT_NOTES.md:156"}
+  /Power/5V_AUX:  {amps: 0.8, basis: user, source: "derived (coordinator, D-134): joins the muxes U303 -> U304 and feeds only /5V_SYS; /5V_SYS is 0.8 A in sources/FC/H743_FC/LAYOUT_NOTES.md:156"}
+voltages:
+  /VBAT_PAD: 25.2          # 2-6S LiPo, 25.2 V maximum continuous - sources/FC/H743_FC/ASSUMPTIONS.md:8
+layer_plan:                # the 8-layer stack as built - sources/FC/H743_FC/LAYOUT_NOTES.md:347
+  F.Cu: signal
+  In1.Cu: gnd_plane
+  In2.Cu: signal
+  In3.Cu: power_regions
+  In4.Cu: signal_no_fast   # no ground plane next to it - LAYOUT_NOTES.md:359
+  In5.Cu: signal
+  In6.Cu: gnd_plane
+  B.Cu: signal
+placement:                 # project rules of this board - sources/FC/H743_FC/fc_check.py:190-204
+  sensitive_to_noisy_min_mm: 8.0
+  imu_to_board_centre_max_mm: 6.0
+  signal_to_mounting_hole_centre_min_mm: 3.0     # design report section 2.1
+net_targets_mm:            # sources/FC/H743_FC/fc_check.py:119-122 ("targets, not hard limits")
+  USB_D: 12
+  UART: 15
+  SPI2: 12
+  SPI3: 12
+  OSD_CS: 12
+  FLASH_CS: 12
+  "re:^/M[1-8]$": 15
+manufacturing:
+  profile: jlcpcb
+  via_in_pad: true         # the board as built has 49 vias in pads and is ordered with filled and capped vias - LAYOUT_NOTES.md:367
+  hole_to_copper_mm: 0.20  # deliberate deviation of 2026-11-26 - LAYOUT_NOTES.md:95

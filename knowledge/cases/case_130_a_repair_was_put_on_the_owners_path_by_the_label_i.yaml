@@ -1,0 +1,28 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-130
+title: A repair was put on the owner's path by the label its coordinator had written, not by what its parent is
+when: '2026-12-03'
+board: ''
+failure: The owner's order of 21:44 named a path (phase 3 and phase 5 complete, then one full run) and said that a worker
+  without a task on it waits. The coordinator put B-508R on the path as 'a failed stamp of a phase 5 task' and let a builder
+  claim it. B-508 is a task of PHASE 7 - prepared for the loop, behind a switch that stands in `reverted`; nothing of it
+  acts in the tree, so its repair completes no phase. The coordinator had labelled the repair `phase5` when it added it
+  at 03:50 and read its own label at 21:46 instead of the parent's (D-331).
+fix: 'B-508R was taken off the path and rests; the builder was told at 22:19, 25 minutes after its claim. A task''s phase
+  is read from its PARENT and from what its switch does in the tree. (B-508 and B-508R were closed on 2026-12-05 with the
+  field that says so: taken back with L-703, the repair never built.)'
+lesson: A label is a claim written at one moment by someone in a hurry. Before a label decides who works on what, read the
+  thing it labels.
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (added 2026-12-03 12:56)
+- DECISIONS.md D-329, D-330, D-331, D-382
+test:
+  owner: COORDINATOR
+  kind: static
+  target: the `phase` of a repair task in swarm/TASKS.json
+  given: a task whose id ends in R and its parent
+  expect: the repair's phase is its parent's
+  implemented_in: none yet
+  status: todo
+  note: a check over swarm/TASKS.json; to be added after the loop

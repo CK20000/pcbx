@@ -1,0 +1,55 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-061
+title: Text on a copper layer is copper - and an assumed bound of a font has to be measured
+failure: 'The board model read lines, arcs, circles, rectangles and polygons on copper layers, but no text. KiCad''s
+  DRC counts text on a copper layer as copper without a net: the first run of the block loop placed parts on the board''s
+  name of complex_hierarchy (''Complex hierarchy / Demo'' on F.Cu and B.Cu): 9 clearance errors and 8 solder_mask_bridge
+  errors where the input has none; pic_programmer (19 texts on copper) 3 + 3. A track or via across such a text is
+  a clearance error as well. The first repair used a box with assumed bounds of KiCad''s stroke font (a character
+  at most 1.25 font widths, a line 1.62 font heights): measured with KiCad''s own outline, ''m'' is 1.27, Greek and
+  Cyrillic capitals 1.29 and CJK glyphs 1.42 font widths wide, and accented capitals reach 0.93 font heights above
+  the anchor where the box allowed 0.81 - the assumed box would not have held them.'
+fix: 'pcbx.board lists text on copper layers under copper_graphics (kind ''text'', no net): a board text as a box
+  turned with the text, on both sides of its anchor when it is justified to one side; a footprint''s own text as a
+  disc round its anchor. The bounds (1.5 font widths per character, 1.0 font height above and below a line, line pitch
+  1.7) are above every value measured with KiCad''s TransformTextToPolySet on the 22 copper texts of the registry
+  boards and on constructed strings; the test builds the cases with KiCad again. Every module that uses copper_graphics
+  as obstacles (placement model, router fields, exact check) sees the text without a change.'
+lesson: 'What the judge counts as copper is copper - look at every kind of item KiCad draws on a copper layer, not
+  only at the kinds the notes mention. And an upper bound that is only assumed is a guess: measure it on the extremes
+  (the widest glyph, accents, descenders) before a check relies on it.'
+rules:
+- HR-OUT-03
+- HR-TOOL-01
+source:
+- swarm/inbox/COORDINATOR.md 2026-12-01T10:28 (BUILDER-C, B-504; measured with KiCad 9.0.6)
+- tests/test_board_model.py::CopperText (KiCad's outlines; measured 2026-12-01 by the coordinator)
+test:
+  owner: COORDINATOR
+  kind: board
+  target: pcbx.board.Board.copper_graphics (kind 'text')
+  given: complex_hierarchy (2 copper texts), pic_programmer (19), video_4layer (1), and a board KiCad builds with
+    texts justified to every side, turned, mirrored, of several lines, with the widest glyphs, and five footprint
+    texts on turned and flipped footprints
+  expect: every text is in copper_graphics with a shape that contains KiCad's own outline of the drawn text (smallest
+    margin measured 0.148 mm); hidden text and text off the copper layers are not listed
+  implemented_in: 'tests/test_board_model.py::CopperText::test_the_copper_texts_of_the_benchmark_boards_are_obstacles,
+    ::test_hidden_text_and_text_off_the_copper_are_no_obstacle, ::test_every_way_kicad_draws_a_text_stays_inside_the_box
+    (not in --quick: calls KiCad); pcbx/tests/test_place_model.py::TestCopperText (BUILDER-C: a part on the letters
+    is a KiCad clearance error); pcbx/tests/test_route_exact.py::AgreementWithKiCad::test_text_on_a_copper_layer_is_copper_without_a_net
+    (BUILDER-B: a track across the letters is `shorting_items` for KiCad and for the exact check); C-702 (the letters
+    instead of the box): tests/test_board_model.py::CopperText::test_the_letters_from_kicad_replace_the_box_of_a_board_text,
+    ::test_an_outline_that_leaves_its_box_is_not_trusted, ::test_kicad_agrees_with_the_letters_not_with_the_box'
+  status: pass
+  note: 'KiCad''s type for copper ON the text is shorting_items (nets <no net> and the track''s net), `clearance`
+    is copper beside it; the exact check needed no change and errs on the safe side only (inside the box but above
+    the letters: clean for KiCad, refused by pcbx). None of the four external routers is told about the text - the
+    adoption gate''s KiCad check takes their copper off (K-300 v2, pic_programmer: clearance 0 -> 9 and shorting_items
+    0 -> 3) | 2026-12-01, the cost of the bound and its cure (C-702): on the human originals 6 pads touch the box
+    of a text and 2 more stand within 0.2 mm (pic_programmer P2.1, D9.1, D12.1, two pads of P3, D8.1, R21.1; complex_hierarchy
+    P302.2) where KiCad has no finding (BUILDER-C); on pic_programmer.route the box of ''1=>>'' kept 4 of 4 connections
+    of /VPP{slash}MCLR open - tracks refused 0.22 mm from a box that are 2.3 mm from the letters (BUILDER-A). Board.use_text_outlines()
+    takes the letters from KiCad once per board file: pic_programmer 1643.2 mm2 of boxes -> 219.9 mm2 of letters (19
+    texts, 3.7 s, then 0.2 s from the file), complex_hierarchy 612.8 -> 51.9, video_4layer 37.8 -> 3.6; KiCad''s DRC
+    has no finding against the text for a track inside the box and 0.6 mm clear of the letters, and one for a track
+    across them. CopperText: 6 tests OK (25 s) on 2026-12-01 20:36.'

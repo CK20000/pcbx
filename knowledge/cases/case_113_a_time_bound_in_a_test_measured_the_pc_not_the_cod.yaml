@@ -1,0 +1,32 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-113
+title: A time bound in a test measured the PC, not the code - four times in four days
+when: '2026-12-02'
+board: ''
+failure: '(1) 2026-12-02: the start of a job, before its own clock runs, took 0.3 to 19 s under a judged run and once 75
+  s; a test''s bound of 60 s on the whole call failed on an unchanged tool. (2) 2026-12-03 (B-329): a bound of 2000 candidates
+  per second failed an unchanged check under load; the ratio against a reference workload that replaced it held 0.130 to
+  0.144 in most jobs and fell to 0.1176 in one slow process - and its builder took its own explanation (the garbage collector)
+  back twice when its measurement did not bear it out. (3) 2026-12-05: of 43 tests of tests/test_job_tool.py on the copy
+  of the repaired tool one ended in an ERROR - a wait of 60 s that ran out under the PC''s load; alone the same test was
+  OK in 21 s. (4) 2026-12-05, the same afternoon: a test of the job tool slept 4 s and then ''gave the room'' to a job that
+  was to wait at the start gate; beside the gap''s rows the job''s own start took longer than 4 s, it met the gate with
+  the room already there and wrote no line - the test failed in 2 of 4 runs on an unchanged tool.'
+fix: The bound of (1) is on the job's own count of seconds, not on the call. For (2) the ratio is kept with its measured
+  spread and the case stays open. For (3) the test is run again alone before a module's result is read, and the report says
+  so. For (4) the test waits until the job itself SAYS that it stands at the gate, and only then gives the room.
+lesson: A wall-clock bound in a test is a statement about the PC at that minute. Bound what the code counts itself, or a
+  ratio whose spread under load has been measured - and when such a test fails, run it alone before reading it.
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (added 2026-12-02 15:48; the morning of 2026-12-03)
+- tmp/coordinator/tool_c709/NOTE_FOR_THE_VERIFIER.md (2026-12-05)
+test:
+  owner: COORDINATOR
+  kind: unit
+  target: tests/test_job_tool.py and B-329's bound
+  given: the modules run under a judged run's load and again alone
+  expect: no test fails by the PC's load alone; a bound that can is named in the module's head
+  implemented_in: 'tests/test_job_tool.py (43 tests on the copy of C-709: 42 OK, 1 ERROR under load, OK alone)'
+  status: todo
+  note: 'open: the 60 s wait of (3) and B-329''s ratio of (2) still stand as written; (4) is repaired in the copy of C-709R'

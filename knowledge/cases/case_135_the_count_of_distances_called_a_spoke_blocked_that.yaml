@@ -1,0 +1,33 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-135
+title: The count of distances called a spoke 'blocked' that KiCad lays, and a pad KiCad names passed unjudged
+when: '2026-12-04'
+board: ''
+failure: 'The placement''s count of distances calls a thermal spoke blocked when two rule areas take both its flanks half-way
+  through the gap - although KiCad lays the middle when it is as wide as the zone''s minimum width (0.25 mm). The pad is
+  then ''not judged'', the exact count is never asked (it is asked only to lift a refusal), and a pad KiCad names (''actual
+  1'') passes. With the island cells (a spoke into an island of fill counts as a sure spoke: eight cells under a minimum
+  of 2) it is the list of what the thermal kind is known to miss.'
+fix: 'B-339 repaired the count of distances for the squeezed spoke (PASS, in the tree). The island side is the loop''s:
+  B-506R behind L-738 counts the pieces of fill two spokes of a pad lead into, and the idea ''ask the exact count also where
+  the kind would ACCEPT'' is noted as not built. On 2026-12-05 the same family showed once more: a part may take a pad''s
+  last SURE spoke as long as an unsure one is left (BUILDER-C''s reading; B-343).'
+lesson: A fast approximation in front of an exact check must err to one known side. Here it could miss in both directions,
+  and the exact check stood only behind one of them.
+rules:
+- HR-OUT-03
+source:
+- tmp/coordinator/pending_knowledge.md (2026-12-04 08:38)
+- DECISIONS.md D-356
+- results/verify/B-336.md (its last section)
+- swarm/INBOX/COORDINATOR.md 2026-12-05T06:43:00 (BUILDER-C)
+test:
+  owner: BUILDER-C
+  kind: fixture
+  target: pcbx/place/thermal.py (the count of distances, the exact count)
+  given: a spoke squeezed by two rule areas to the zone's minimum width; a pad whose spokes lead into an island
+  expect: the first is counted as KiCad lays it; the second is named - both as KiCad 9.0.6 prints them
+  implemented_in: pcbx/tests/test_place_thermal.py (B-339's tests); the island cells are not covered
+  status: partial
+  note: 'the squeezed spoke: in the tree; the island and the ''last sure spoke'' cases: open (L-738 after the third step,
+    B-343)'

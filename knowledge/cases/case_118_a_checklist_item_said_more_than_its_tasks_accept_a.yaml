@@ -1,0 +1,30 @@
+# knowledge/cases - one past failure (or kept example) and its fix, written as a test. Coordinator-owned.
+id: CASE-118
+title: A checklist item said more than its task's accept, and the percent followed the wrong one of the two
+when: '2026-12-03'
+board: ''
+failure: 'K-601''s accept: ''plugin and CLI give the same board ...; what was and was not tested inside the KiCad window
+  is stated plainly''. The dashboard''s item for it: ''plugin installed and run with the installed KiCad; same result as
+  the CLI''. The task passed on its accept - one job, the same SHA-256 from the plugin''s launcher and from the typed command,
+  and a report that said plainly that nothing had been tried inside a KiCad window. The item could not be counted on that;
+  it stood `blocked` for the owner''s hand, who installed the plugin and opened the way to the window within the hour (D-285,
+  D-290).'
+fix: The item was held open, not counted, and said so to the owner in his own line; the task's accept was not bent to fit
+  the item nor the item to fit the task. K-601's part in the real window was done on 2026-12-05 under the owner's later
+  order.
+lesson: When a short line the owner reads and the contract behind it differ, the percent follows the line the owner reads
+  - and the difference is told the same hour, with what is missing.
+rules: []
+source:
+- tmp/coordinator/pending_knowledge.md (the morning of 2026-12-03)
+- DECISIONS.md D-285, D-290
+- results/verify/phase6_verification.md
+test:
+  owner: COORDINATOR
+  kind: process
+  target: PROGRESS.json's checklist against the accept texts of swarm/TASKS.json
+  given: an item whose words promise more than the accept of the task that closes it
+  expect: the item is not set done on the task's PASS; the difference stands in the item's note
+  implemented_in: GOAL_CHECK.md (the coordinator's check of each goal against its evidence)
+  status: partial
+  note: held by the coordinator's goal check every four hours; no test compares the two texts
