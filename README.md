@@ -188,6 +188,25 @@ Project progress at the close (66 of 66 checklist items verified). This shows th
 
 ![progress dashboard](docs/images/progress-dashboard.png)
 
+## Version 2: in progress
+
+Version 2 started on 6 Dec 2026 in a separate working folder; v1.0.0 stays the tagged, measured state described above. The plan has 51 items in six features and is due to end on 11 Dec 2026 with a final benchmark run, one run of two new set-aside boards and a report. Snapshot from **10 Dec 2026, 13:38 (UTC+5:30)**: **38 of 51 plan items done (70.8 % weighted by phase, 82.2 % by linked tasks)**.
+
+![v2 plan progress by phase](docs/images/v2-progress-dashboard.png)
+
+![v2 plan items done over time](docs/images/v2-progress-timeline.png)
+
+This percentage measures the plan, not how good the tool is: v1 reached 100 % of its plan and still trailed human layouts by about 10 points on real boards. Nothing in v2 has been measured against the benchmark or the holdout yet; the features are what is being built, not results.
+
+| Feature | What it is | Items done |
+|---|---|---|
+| F1 Area batch placement | You draw an area and pick its parts by block, sheet or reference list; the parts are placed with the routing between and out of them. Each routable area then acts like a large IC with pins for the top-level routing. | 4 of 6 |
+| F2 Power region manager | A plane is chosen for each power net, and a power region follows the vias so one lies right under every via that needs it. | 2 of 4 |
+| F3 IC fan-out inward | Pins of an IC fan out inward under the body, then through a via. | 3 of 3 |
+| F4 Length tuning | High-speed groups (USB, video and similar) are found automatically and their lengths matched. | 3 of 4 |
+| F5 Small part adjustments | Parts move slightly when a path cannot be routed: path first, space second. | 1 of 2 |
+| F6 Flexible interface | Every routing parameter is chosen automatically, and can be overridden, in a KiCadRoutingTools-like dialog with areas. | 3 of 4 |
+
 ## What it produces
 
 Placement results on the benchmark boards (each coloured region is one block; fixed connectors stay grey):
