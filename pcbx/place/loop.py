@@ -18,6 +18,8 @@ the time is gone); the dict is kept with the try (`Attempt.route`). `before_bloc
 a block is tried at all: the placer's stages between two blocks (the fan-out of the controller, the corridors).
 `after_anchor(block, loop)` is called in every try of a block when its anchor stands and before any other part of the
 block is placed (L-703, B-508: the placer keeps the ways out of a controller's pins free before its own parts come).
+`next_way(block, attempts, ways)` (v2, A-110; None by default) is asked how a block is tried next where one is set:
+`ways.after(attempts)` is v1's own answer, and a caller may put a way of its own before it.
 Without it nothing is routed: such a run only shows where the parts would go, it is marked PLACED ONLY in its
 report, `Outcome.assert_result()` refuses it and nothing here publishes it as a `pcbx place` result (HR-METHOD-01:
 never place everything first and route afterwards).
@@ -94,9 +96,27 @@ without their measure - also when none was - and names them; `Outcome.measured()
 The loop works on the board as the project has it in memory (`project.board()`): parts that stand are not placed
 again, so a second run on the same Project object places nothing - open the project anew for a run from the file.
 
-The work of one search is bounded (pcbx.place.candidates: pieces of CHUNK_PAD_PLACES, ANCHOR_WORK_MAX;
-`Options.anywhere_work`): measured on video_4layer (312 x 107 mm, ICs of 160 pads), where the 1 mm grid of the
-whole board for one anchor is 133 000 places - 250 s and more memory than the PC has.
+The work of one search is bounded (pcbx.place.candidates: ANCHOR_WORK_MAX; `Options.anywhere_work`,
+`Options.anywhere_points`) - in places x pads, a count that stands for its TIME: measured on video_4layer (312 x
+107 mm, ICs of 160 pads), where the 1 mm grid of the whole board for one anchor is 133 000 places - 250 s for one
+anchor. Memory is no argument for these bounds (D-004, task A-010): the places are tested in pieces
+(CHUNK_PAD_PLACES), a search holds one piece at a time.
+
+AN ANCHOR NEVER LOSES THE PLACE THE FLOOR PLAN KEPT FOR IT (v2, task A-010, behind its switch
+V2-PLACE-NO-MEMORY-STOP; `Loop._anchor`). A kept anchor stands on the board while the earlier blocks are placed and
+routed: their parts keep the placement's margin from it, their COPPER the bare distances of the rules - the router
+lays a track at the clearance from a pad, and the placement asks `Options.margin_mm` on top. Lifted at its turn,
+such an anchor is refused the very place it stood on (video_4layer.place, U12: `pad U12.38 is 0.241 mm from via ...
+(needs 0.250 mm)`, and legal at the rules' own 0.200 mm), on a full board it finds no other, stays off the board,
+and the later blocks build over its place: ten ICs of 177 parts with the blocks routed. v1.0.0 placed them only
+because its memory rule dropped the copper of the first block; with the PC under load, when that rule does not
+fire, v1 loses the first of them too (the CHECKER's three logs, 2026-12-08). So: where v1's own steps end without a
+place - the way's place, then the search of one part - the anchor GOES BACK TO ITS KEPT PLACE AT THE DISTANCES OF
+THE RULES (margin 0): the place it had a moment ago, with everything round it as it was laid. The model tests it
+like every place. A kept place it refuses even so is taken all the same - nothing was placed or laid since the anchor
+was lifted, so the board is what it was while the anchor stood there, and a part left off the board is the worse
+result: the reasons are said in the log and kept with the outcome (`anchors_back_where_the_model_refuses`), and
+KiCad's DRC judges what stands there. A board on which every anchor finds a place is placed as before, step for step.
 """
 from __future__ import annotations
 
@@ -112,6 +132,7 @@ from shapely.geometry import MultiPoint, Point
 from shapely.ops import unary_union
 
 from .. import congestion as congestion_module
+from .. import improve
 from . import candidates
 from . import measure as measure_module
 from . import score as score_module
@@ -121,6 +142,10 @@ from .model import PlaceError
 
 PLACED_ONLY = "PLACED ONLY - not a result (HR-METHOD-01)"
 Place = Tuple[float, float, float, str]
+# v2, task A-010: the switch its changes stand behind (pcbx.place.placer.MEMORY_SWITCH is the same name: with no
+# memory rule every block's copper stands, and an anchor needs its kept place back - `Loop._anchor`)
+BACK_SWITCH = "V2-PLACE-NO-MEMORY-STOP"
+BACK = "kept place"                 # `PartRecord.how` of an anchor that went back to the place the floor plan kept
 
 # the stages of a block: name -> (the kinds of parts (pcbx.place.candidates.Plan.kind), placed as a set)
 STAGE = {
@@ -373,14 +398,23 @@ class Loop:
                  route_block: Optional[Callable] = None, time_limit_s: Optional[float] = None, *,
                  rules: Optional[dict] = None, layer_plan: Optional[dict] = None, netlist=None,
                  options: Optional[Options] = None, log: Optional[Callable[[str], None]] = None,
-                 before_block: Optional[Callable] = None, after_anchor: Optional[Callable] = None):
+                 before_block: Optional[Callable] = None, after_anchor: Optional[Callable] = None,
+                 model=None, sides: Optional[Sequence[str]] = None, next_way: Optional[Callable] = None):
+        # `model` (v2, task A-102): a placement model the caller made - pcbx.area.place hands in one whose parts
+        # outside the selection are fixed and whose selected parts are kept in their area. None: v1's own model.
+        # `sides` (v2, A-102): the sides the parts may take ('F', 'B') - an area names them. None: v1's own choice.
         self.project, self.classes = project, classes or {}
         self.route_block = route_block
         self.before_block = before_block          # before_block(block, loop): called before a block is tried at all
         self.after_anchor = after_anchor          # after_anchor(block, loop): in every try, when the anchor stands
+        # next_way(block, attempts, ways) -> Way | None (v2, task A-110): the caller says how a block is tried next -
+        # `ways.after(attempts)` is v1's own answer and what a caller returns where it has nothing to add. None (the
+        # default): v1's answer alone. pcbx.place.bundled asks for the SAME place once more, without its bundle
+        self.next_way = next_way
         self.time_limit_s = float(time_limit_s) if time_limit_s else None
         self.options = options or Options()
-        self._given = {"blocks": blocks, "rules": rules, "layer_plan": layer_plan, "netlist": netlist}
+        self._given = {"blocks": blocks, "rules": rules, "layer_plan": layer_plan, "netlist": netlist, "model": model,
+                       "sides": tuple(sides) if sides else None}
         self._log = log
         self.lines: List[str] = []
         self.notes: List[str] = []
@@ -397,6 +431,10 @@ class Loop:
         self._route_takes_loop: Optional[bool] = None
         self.reserved: Dict[str, Place] = {}         # anchors of blocks to come, standing on the place kept for them
         self.claims: Dict[str, Tuple[float, float, float, float]] = {}      # ... and the room kept for their blocks
+        self.kept_of: Dict[str, Place] = {}          # v2, A-010: anchor -> the place that was kept for it, from its turn on
+        self.came_back: List[str] = []               # ... the anchors that went back to it: no other place was left
+        self.back_refused: List[dict] = []           # ... and those of them the model refuses there: {"ref", "why"}
+        self._searched: set = set()                  # ... and those whose own search has ended without a place
         self._kept: Optional[measure_module.Kept] = None     # the estimate of the last measure, kept for the next one
         self.before_of: Optional[str] = None         # the block `before` was measured after (None: before the first block)
         self.in_a_hurry = False                      # the try whose routing is asked for was placed in a hurry (D-208)
@@ -459,11 +497,13 @@ class Loop:
                 netlist = netlist_module.load(self.project)
             except Exception as error:                   # no schematic: the pin types of the board file are used
                 self.notes.append(f"no netlist ({type(error).__name__}): pin types are read from the board file")
-        self.plan = Plan(self.project, self.classes, blocks=given["blocks"], layer_plan=self.layer_plan, netlist=netlist)
+        self.plan = Plan(self.project, self.classes, blocks=given["blocks"], layer_plan=self.layer_plan, netlist=netlist,
+                         model=given["model"], sides=given["sides"])
         self.model = self.plan.model
         self._tie_thermal()
         self.origin: Dict[str, Place] = {ref: part.pose for ref, part in self.model.parts.items()}
-        if self.model.allowed is not None and len(self.plan.sides) == 1 and len(self.model.board.copper_layers) > 1:
+        if given["sides"] is None and self.model.allowed is not None and len(self.plan.sides) == 1 \
+                and len(self.model.board.copper_layers) > 1:
             courtyards = sum(part.area for part in self.model.parts.values() if not part.fixed or part.on_board)
             fill = courtyards / max(self.model.allowed.area, 1e-9)
             if fill > self.options.one_side_fill:
@@ -553,6 +593,7 @@ class Loop:
         if block["anchor"] in self.reserved:              # its turn has come: the anchor is placed for good now
             anchor = block["anchor"]
             kept = self.reserved.pop(anchor)
+            self.kept_of[anchor] = kept                   # (A-010: where it stood while the earlier blocks were laid)
             model.move(anchor, *self.origin[anchor], check=False)
             self.claims.pop(anchor, None)
         todo = [ref for ref in plan.order(block_id)
@@ -574,7 +615,7 @@ class Loop:
             attempts.append(attempt)
             if attempt.fine or self.hurried:
                 break
-            way = ways.after(attempts)
+            way = ways.after(attempts) if self.next_way is None else self.next_way(block, attempts, ways)
             if way is None:
                 break
             self.say(f"{block_id}: try {attempt.number} is taken back ({attempt.why}); placed again {way.text}")
@@ -627,8 +668,7 @@ class Loop:
         anchor = block["anchor"]
         how: Dict[str, str] = {}
         if anchor in todo:
-            how[anchor] = "anchor" if self._put(anchor, way.anchor_place, options.margin_mm) \
-                else self._one(anchor, options.margin_mm)
+            how[anchor] = self._anchor(block, way)
         if self.after_anchor is not None:             # the anchor stands, no other part of the block does
             self.after_anchor(block, self)
         self._stages([ref for ref in todo if ref != anchor], way.margin, how,
@@ -654,6 +694,46 @@ class Loop:
         attempt.routed = self._route(block, attempt)
         attempt.seconds = time.perf_counter() - begun
         return attempt
+
+    def _anchor(self, block: dict, way: Way) -> str:
+        """Place the anchor of a block in a try -> how ('' = it has no place). v1: at the way's place, else as one
+        part is placed (`_one`). v2 (task A-010, behind V2-PLACE-NO-MEMORY-STOP; the module text says why): an anchor
+        the floor plan kept a place for, that ends these steps without a place, goes back to that place at the
+        distances of the rules (margin 0) - tested by the model like every place; and where the model refuses it
+        even so, it goes back all the same, with the reasons said (the board is what it was while it stood there:
+        AN ANCHOR THAT HAD A PLACE IS NEVER LEFT OFF THE BOARD). The search of one part is made once a block: a
+        later try of the same block starts from the board the first one started from (the try before it was taken
+        back), so the search would end as it did."""
+        anchor, options = block["anchor"], self.options
+        if self._put(anchor, way.anchor_place, options.margin_mm):
+            return "anchor"
+        kept = self.kept_of.get(anchor) if improve.on(BACK_SWITCH) else None
+        found = "" if kept is not None and anchor in self._searched else self._one(anchor, options.margin_mm)
+        if found or kept is None:
+            return found
+        first = anchor not in self._searched
+        self._searched.add(anchor)
+        if self._put(anchor, kept, 0.0):
+            if first:
+                self.came_back.append(anchor)
+                self.say(f"{block['id']}: {anchor} finds no place at its turn - it goes back to the place the floor plan "
+                         f"kept for it ({kept[0]:.2f}, {kept[1]:.2f}), where the earlier blocks were laid round it: the "
+                         f"distances of the rules hold there, the placement's own margin of {options.margin_mm:.2f} mm is "
+                         f"not asked of a place it already had")
+            return BACK
+        # the model refuses that place even at the distances of the rules. Nothing was placed and nothing laid since
+        # the anchor was lifted: the board is what it was while the anchor stood there - so it stands there again, the
+        # reasons are said and kept with the outcome, and KiCad's DRC judges the board as it judges every board
+        why = self.model.legal(anchor, *kept, margin=0.0).text(3)
+        self.model.move(anchor, *kept, check=False)
+        if first:
+            self.came_back.append(anchor)
+            self.back_refused.append({"ref": anchor, "why": why})
+            self.say(f"{block['id']}: {anchor} finds no place at its turn - it goes back to the place the floor plan kept "
+                     f"for it ({kept[0]:.2f}, {kept[1]:.2f}) ALTHOUGH THE MODEL REFUSES IT THERE ({why}): it stood there "
+                     f"while everything round it was placed and laid, nothing has changed since it was lifted, and a part "
+                     f"left off the board is the worse result - KiCad's DRC is the judge of what stands there")
+        return BACK
 
     def _route(self, block: dict, holder=None) -> Optional[bool]:
         """Call the router that was plugged in: route_block(block) - or route_block(block, loop) when it takes
@@ -761,7 +841,7 @@ class Loop:
             return None
         x0, y0, x1, y1 = self._extent(anchor)
         grow = options.wide_mm
-        ox0, oy0, ox1, oy1 = model.outline.bounds
+        ox0, oy0, ox1, oy1 = candidates.search_box(model, ref)        # the outline's box, or the box of the part's area (v2)
         windows = [(max(x0 - grow, ox0), max(y0 - grow, oy0), min(x1 + grow, ox1), min(y1 + grow, oy1))]
         return candidates.around(plan, ref, step=2.0 * options.step_mm, margin=margin, windows=windows, fine=False,
                                  grow=())
@@ -775,7 +855,7 @@ class Loop:
         plan, model, options = self.plan, self.model, self.options
         if model.outline is None:
             return None
-        bounds = model.outline.bounds
+        bounds = candidates.search_box(model, ref)        # the outline's box, or the box of the part's area (v2, A-102)
         area = (bounds[2] - bounds[0]) * (bounds[3] - bounds[1])
         pads = max(len(model.parts[ref].fp.pads), 1)
         points_max = min(options.anywhere_points, options.hurry_points) if self.hurried else options.anywhere_points
@@ -1260,6 +1340,9 @@ class Loop:
         xs, ys = x0 + (np.arange(nx) + 0.5) * cell, y0 + (np.arange(ny) + 0.5) * cell
         grid_x, grid_y = np.meshgrid(xs, ys)
         free = shapely.contains_xy(model.allowed if model.allowed is not None else model.outline, grid_x, grid_y)
+        room = getattr(model, "area_room", None)        # v2 (A-102): the parts to place are kept in one area -
+        if room is not None:                             # only what lies inside it is room for a block
+            free &= shapely.contains_xy(room, grid_x, grid_y)
         placed = self.plan.placed()
         for ref, part in model.parts.items():
             if ref not in placed:
@@ -1713,6 +1796,10 @@ class Outcome:
         }
         if self.loop.mounting_holes:                 # B-374: the key stands only where the board has such parts
             data["mounting_holes"] = [dict(entry) for entry in self.loop.mounting_holes]
+        if self.loop.came_back:                      # A-010: ... and these only where an anchor went back
+            data["anchors_back_on_their_kept_place"] = list(self.loop.came_back)
+        if self.loop.back_refused:                   # (of them: back although the model refuses the place)
+            data["anchors_back_where_the_model_refuses"] = [dict(entry) for entry in self.loop.back_refused]
         return data
 
     def report(self) -> str:
@@ -1829,5 +1916,6 @@ def loop(project, classes: dict, blocks: Optional[dict] = None, route_block: Opt
     """Place the board block by block (see the module text). `route_block(block) -> bool` is called when the
     parts of a block stand; without it the outcome is PLACED ONLY. Nothing is written: Outcome.save(copy).
     More by keyword: rules (rules.json), layer_plan, netlist, options (Options), log (a function for the lines),
-    before_block (called before a block is tried), after_anchor (called in every try when the anchor stands)."""
+    before_block (called before a block is tried), after_anchor (called in every try when the anchor stands),
+    next_way (asked how a block is tried next; None: v1's own ways)."""
     return Loop(project, classes, blocks, route_block, time_limit_s, **more).run()

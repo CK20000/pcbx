@@ -42,6 +42,8 @@ from __future__ import annotations
 
 import functools
 import math
+import os
+import weakref
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 import numpy as np
@@ -52,22 +54,172 @@ INF = np.float32(1e6)
 TOL = 1e-6                       # the tolerance of the exact check
 Pt = Tuple[float, float]
 GRID_STEP_MM = 0.05              # the cell of the fields (knowledge/preferences.yaml routing.grid_mm coarse)
-# Memory grows with the board: the fields, the passable map and the search keep 60 to 100 bytes per cell and copper
-# layer (measured 2026-12-01 on public_motormonster, 109.5 x 65 mm, 4 layers, 11.4 M cell-layers at 0.05 mm: 0.67 to
-# 1.18 GB of working set while routing). The cell is doubled until cells x layers fits this budget, so that one route
-# process stays far below the 3 GB a process may take on the owner's PC (coordinator's rule D-148): video_4layer
-# (312 x 107 mm, 4 layers) has 53.4 M cell-layers at 0.05 mm - 3 to 5 GB - and gets a 0.1 mm grid (13.4 M).
+# v1 (the kept state until NO_MEMORY_BOUND is kept): memory grows with the board - the fields, the passable map and the
+# search keep 60 to 100 bytes per cell and copper layer (measured 2026-12-01 on public_motormonster, 109.5 x 65 mm, 4
+# layers, 11.4 M cell-layers at 0.05 mm: 0.67 to 1.18 GB of working set while routing). The cell is doubled until
+# cells x layers fits this budget, so that one route process stays far below the 3 GB a process may take on the
+# owner's PC (coordinator's rule D-148 of v1): video_4layer (312 x 107 mm, 4 layers) has 53.4 M cell-layers at 0.05 mm
+# and gets a 0.1 mm grid (13.4 M).
+# v2 (task B-010, the owner's order 'no memory rules at all', swarm/DECISIONS.md D-004; behind NO_MEMORY_BOUND):
+# MEMORY ASKS FOR NOTHING. Measured on 2026-12-07 on video_4layer at 0.05 mm: the fields are built in 9 to 13 s (0.1 mm:
+# 4 to 6 s) and the router holds 1.1 GB (peak 1.8 GB while it searches), not the 3 to 5 GB v1 feared. What the fine cell
+# costs is TIME: the same 302 connections of that board took 392 s of searching instead of 109 s, and 282 instead of
+# 294 were laid (13 searches instead of 7 gave up at their cell count); h743_fc 10.2 s against 3.3 s, sensor_board
+# 13.3 s against 3.5 s, public_motormonster 52 s against 37 s (55 against 62 laid) - `grid_step` and `pass_seconds`
+# below. The number stays as the size up to which the 0.05 mm cell is PROVEN IN TIME: the 28 boards of the benchmark
+# that v1 searches at 0.05 mm all lie under it (the largest: libresolar_bms_c1 15.2 M, hackrf_one 14.5 M,
+# tinytapeout_rp2040 13.6 M), under the time limits of their rows; four lie above (system76_launch 60.9 M,
+# video_4layer 53.4 M, corne_cherry 23.9 M, lumenpnp_mobo 22.8 M).
 CELL_LAYER_BUDGET = 16_000_000
+NO_MEMORY_BOUND = "V2-NO-MEMORY-BOUND"        # the switch of B-010 (pcbx.route.run has the same name for the stage's clock)
+# What one plain pass of the search over a board's connections takes, measured on the owner's PC on 2026-12-07 with
+# the router alone on the route inputs of four boards (h743_fc, public_motormonster, sensor_board, video_4layer: every
+# fourth net, at 0.05 and at 0.1 mm - eight measurements between 1.1 M and 53.4 M cell-layers,
+# work/BUILDER-B/scratch/b010_fit): seconds per connection = SEARCH_S x (million cell-layers) ^ SEARCH_EXPONENT, the
+# least-squares line through the eight; each lies within a factor of 2.2 of it. The registry has the three numbers as
+# `grid.search_s`, `grid.search_exponent` and `grid.passes` (pcbx.route.values): the stage reads them there.
+SEARCH_S = 0.107                 # MEASURED: seconds of search per connection on fields of one million cell-layers
+SEARCH_EXPONENT = 0.67           # MEASURED: ... and how that grows with the cell-layers (half the cell: 1.4 to 3.8 times)
+PASSES = 6.0                     # MEASURED on video_4layer.route in the floor: critical and other nets took 3 139 s at
+#                                  0.1 mm, 5.9 times a plain pass (0.36 s x 1 458 connections), and the limit ended them.
+#                                  (The other three rows: 0.8, 2.9 and 17 - a board's own difficulty; an estimate.)
 
 
-def grid_step(board, base: float = GRID_STEP_MM, budget: int = CELL_LAYER_BUDGET) -> float:
-    """The cell size (mm) of the fields for a board: `base`, doubled until cells x copper layers is within `budget`.
-    The grid only proposes (HR-TOOL-01: the exact check decides), so a coarser grid costs lanes, never correctness."""
+_NUMBERS_OF = weakref.WeakKeyDictionary()     # a run -> the three numbers of its project, read once (`run_limit`)
+CELL_LIMIT_ENV = "PCBX_CELL_LIMIT_S"          # a command hands ITS --time-limit to the second run it starts: `cell_limit`
+
+
+def cell_limit(run=None) -> Optional[float]:
+    """The time LIMIT that decides the cell for `run` (None: no limit): its own --time-limit - or, in a process that a
+    command started as its SECOND RUN (pcbx.route.backends._second: `pcbx route --backend best` with what the first
+    run's clock has left as its limit), the --time-limit of the command that started it, handed down in the
+    environment (CELL_LIMIT_ENV: seconds, or `none`). The second run's clock runs on the remainder, a time that was
+    measured; its CELL follows the row's own limit like everything else the row builds (D-034; the CHECKER's reading
+    of 2026-12-07 12:38). A value that is no number is not taken."""
+    handed = os.environ.get(CELL_LIMIT_ENV, "").strip().lower()
+    if handed == "none":
+        return None
+    if handed:
+        try:
+            return float(handed) if float(handed) > 0.0 else None
+        except ValueError:
+            pass
+    limit = run.options.get("time_limit") if run is not None else None
+    return float(limit) if limit else None
+
+
+def handed_limit(run) -> str:
+    """What a command writes into CELL_LIMIT_ENV of the second run it starts: the limit that decides ITS cell."""
+    limit = cell_limit(run)
+    return "none" if limit is None else repr(float(limit))
+
+
+def numbers(project=None) -> Dict[str, float]:
+    """The three numbers of the estimate - {"passes", "search_s", "exponent"} - as the registry has them for
+    `project` (`grid.passes`, `grid.search_s`, `grid.search_exponent` of pcbx.route.values): the owner's value in the
+    project's user file lies above the registry's own (INTERFACES C.3). None, or a stand-in without a folder: the
+    registry's own. The route stage and every other caller read them HERE, so they cannot differ."""
+    from .. import params
+    from ..params import values as params_values
+    from . import values as _declared                       # noqa: F401 - declares grid.*
+    parameters, source = {}, "the owner's values"
+    if project is not None:
+        parameters, source, _user, _files = params_values.owner_values(project)
+    context = params.Context(project=project, owner=parameters, owner_source=source)
+    return {name: float(params.resolve(f"grid.{key}", context).value)
+            for name, key in (("passes", "passes"), ("search_s", "search_s"), ("exponent", "search_exponent"))}
+
+
+def run_limit() -> Tuple[Optional[float], Optional[Dict[str, float]]]:
+    """(seconds, numbers) of THE RUN THIS PROCESS WORKS ON - pcbx.run.standing(): the run made last that has not
+    ended. `seconds`: its --time-limit, a number of the command line (D-034: never a time that was measured; in a
+    command's second run the limit of that command: `cell_limit`); `numbers`: `numbers(its project)`, read once a
+    run. (None, None): no run stands, or the run has no limit.
+
+    Every caller of `grid_step` that names no time of its own - the placer's router of a block, the fan-out's
+    fields, a region's, a backend's router - gets its cell from this: ONE cell for everything a run builds on a
+    board (B-010; the CHECKER's reading of 2026-12-07: asked by the route stage alone, the placer's blocks of a
+    large board would have been searched at 0.05 mm under the limit that gives the last stage 0.1 mm).
+    NOTHING IS KEPT BETWEEN RUNS: the limit is read from the run itself each time, a run that has ended is not
+    asked, and a second run in one process answers for itself. An owner's file that cannot be read is said by the
+    stage that reads it (pcbx.classify, pcbx.params); the cell then stands on the registry's own numbers."""
+    from .. import run as run_module
+    standing = run_module.standing()
+    limit = cell_limit(standing) if standing is not None else None
+    if not limit:
+        return None, None
+    found = _NUMBERS_OF.get(standing)
+    if found is None:
+        from .. import params
+        try:
+            found = numbers(standing.work if standing.work is not None else standing.project)
+        except (params.ParamError, ValueError, OSError):
+            found = numbers(None)
+        _NUMBERS_OF[standing] = found
+    return float(limit), dict(found)
+
+
+def cell_layers(board, step: float) -> float:
+    """Cells x copper layers of the fields of `board` on a grid of `step` mm."""
     outline = board.outline
     minx, miny, maxx, maxy = outline.bounds if outline is not None and not outline.is_empty else board.bounds()
-    layers = max(1, len(board.copper_layers))
+    return ((maxx - minx) / step + 5) * ((maxy - miny) / step + 5) * max(1, len(board.copper_layers))
+
+
+def connections_of(board) -> int:
+    """How many connections the nets of `board` need at most: pads less one per net with two pads or more (what is
+    joined already is not looked at - the careful side for a time)."""
+    return sum(len(members) - 1 for net, members in board.net_pads().items() if net and len(members) > 1)
+
+
+def pass_seconds(cells: float, connections: int, search_s: float = SEARCH_S, exponent: float = SEARCH_EXPONENT) -> float:
+    """Seconds ONE plain pass of the search over `connections` connections takes on fields of `cells` cell-layers
+    (the measurement above: an estimate within a factor of two on the owner's PC)."""
+    return float(connections) * float(search_s) * (max(float(cells), 1.0) / 1.0e6) ** float(exponent)
+
+
+def grid_step(board, base: float = GRID_STEP_MM, budget: int = CELL_LAYER_BUDGET, seconds: Optional[float] = None,
+              connections: Optional[int] = None, passes: Optional[float] = None, search_s: Optional[float] = None,
+              exponent: Optional[float] = None) -> float:
+    """The cell size (mm) of the fields for a board. The grid only proposes (HR-TOOL-01: the exact check decides), so
+    a coarser grid costs lanes, never correctness.
+
+    v1 (NO_MEMORY_BOUND off): `base`, doubled until cells x copper layers is within `budget` - the memory bound.
+
+    v2 (NO_MEMORY_BOUND, task B-010): THE CELL IS CHOSEN BY TIME ALONE. `seconds`: the time LIMIT the caller works
+    under (the route stage: the run's --time-limit, a number of the command line - never a time that was measured,
+    so that the same board under the same limit gets the same cell: D-034); None: the limit of the run this
+    process works on (`run_limit`), no limit where none stands; 1e8 and more: no limit.
+    `connections`: how many it has to lay (None: `connections_of(board)`). `passes`, `search_s`, `exponent`: the
+    numbers of the estimate (None: those of the run whose limit is taken, else the registry's own - PASSES,
+    SEARCH_S, SEARCH_EXPONENT).
+      * without a time the cell is `base` on every board, however large;
+      * with a time the cell is `base` wherever the fine cell is proven in time (cells x layers within `budget`:
+        the 28 boards of the benchmark that v1 searches at 0.05 mm) - and above that size as well when the limit
+        holds `passes` plain passes of the search over the connections at that cell (`pass_seconds`);
+      * else it is doubled until one of the two holds (video_4layer.route under its limit of 3 600 s: a pass at
+        0.05 mm is about 2 200 s and six of them do not fit; 0.1 mm lies within the proven size).
+    Nothing here reads how much memory there is or how much the process holds."""
+    from .. import improve
     step = float(base)
-    while ((maxx - minx) / step + 5) * ((maxy - miny) / step + 5) * layers > budget and step < 64 * base:
+    if not improve.on(NO_MEMORY_BOUND):
+        while cell_layers(board, step) > budget and step < 64 * base:
+            step *= 2.0
+        return round(step, 6)
+    of_the_run: Dict[str, float] = {}
+    if seconds is None:
+        seconds, found = run_limit()                          # the run this process works on: its limit, its numbers
+        of_the_run = found or {}
+    if seconds is None or float(seconds) >= 1.0e8:
+        return round(step, 6)
+    passes = of_the_run.get("passes", PASSES) if passes is None else passes
+    search_s = of_the_run.get("search_s", SEARCH_S) if search_s is None else search_s
+    exponent = of_the_run.get("exponent", SEARCH_EXPONENT) if exponent is None else exponent
+    count = connections_of(board) if connections is None else int(connections)
+    while step < 64 * base:
+        cells = cell_layers(board, step)
+        if cells <= budget or float(passes) * pass_seconds(cells, count, search_s, exponent) <= float(seconds):
+            break
         step *= 2.0
     return round(step, 6)
 
@@ -300,8 +452,9 @@ class Fields:
         zones the exact check was given; `planes`: (zone, layer name) of a board-wide supply plane; `grounds`: (zone,
         layer name) of a ground plane; `rules_json`: the result of pcbx.rules.derive - the width a region's net needs
         (without it no via of another net passes a region). What a track and a via of another net may do there: the
-        module text. `step`: the cell in mm; None = grid_step(board): 0.05 mm, coarser on a board so large that the
-        fields would not fit the memory budget."""
+        module text. `step`: the cell in mm; None = grid_step(board): 0.05 mm (v1: coarser on a board so large that
+        the fields would not fit the memory budget; v2, NO_MEMORY_BOUND: coarser only where the time limit of the
+        run this process works on does not hold the passes of the search - `grid_step`, `run_limit`)."""
         from .exact import Exact
         step = grid_step(board) if step is None else float(step)
         self.board, self.rules = board, rules

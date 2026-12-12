@@ -1,0 +1,4 @@
+# No end-of-line conversion, ever: the benchmark pins its inputs and the engine's fingerprint by the bytes of the files
+# (bench manifests, results). With this line a clone under any git setting holds the bytes of the working folder
+# (C-753, 2026-12-10: 601 files had CRLF in the folder and LF in the index; 422 of 573 pinned inputs differed in a clone).
+* -text

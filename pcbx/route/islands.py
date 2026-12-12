@@ -46,6 +46,11 @@ The vias that stay are LOCKED in the file as the critical stage's copper is: no 
 NO TRACK IS LAID: a stub into such a zone is read with the net's whole current (measured by hand on esc_rev1,
 2026-12-06: '0.400 mm for 24.7 A (mesh), needs 83.725 mm'). The via is the net's own (rules.json); where that finds no
 place, a size the designer's project names with the same drill and a larger land (board.design_settings.via_dimensions).
+
+A SECOND DOOR (BUILDER-C, task C-609 = v1's B-355; behind the switch V2-ISLAND-VIA, asked by pcbx.route.run's last
+stage): `join_pad(router, filled, pad, layer)` - a piece of a pad's pour that hangs on THAT PAD ALONE gets a via of
+its net. KiCad calls such a pad starved ('N spokes connected to isolated island'); it is the same question as above
+with one pad left out of what holds copper, asked on the board KiCad has just filled. `tie` is as it was.
 """
 from __future__ import annotations
 
@@ -493,6 +498,162 @@ def tie(router, log: Optional[Callable[[str], None]] = None) -> dict:
                 + (f" ({len(ways)} of them between two pieces of the net's copper, with the judge's count)" if ways else "")
                 + (f", {len(taken)} laid and taken back" if taken else "")
                 + (f"; {len(left)} zone(s) stay as they came: {left[0]['why']}" if left else "") + " (L-756)")
+    return told
+
+
+# --------------------------------------------------------------------------------------------- one pad's piece of pour
+class _PadAlone(_Net):
+    """The copper of one net on a board KiCad has just filled, with ONE pad left out of what holds copper: a piece of
+    fill that only this pad touches is `loose` here, what any other pad, track or via of the net touches is `held`."""
+
+    def __init__(self, filled, layers: Sequence[str], net: str, pad):
+        self.router, self.net = None, net
+        self.layers = [layer for layer in layers]
+        self._today: Dict[Tuple[str, str], object] = {}                  # KiCad's own fill: nothing was laid since
+        here = (pad.name, tuple(pad.pos))
+        pads = [other for other in filled.net_pads().get(net, [])
+                if other is not pad and (other.name, tuple(other.pos)) != here]
+        self.fill: Dict[str, object] = {}
+        self.held: Dict[str, object] = {}
+        self.loose: Dict[str, object] = {}
+        for layer in self.layers:
+            fills = []
+            for zone in filled.copper_zones:
+                if zone.net == net and layer in zone.layers:
+                    fills += _pieces(zone.fill(layer))
+            own = [other.polygon(layer) for other in pads if layer in other.copper_layers]
+            own += [track.shape for track in filled.tracks if track.net == net and track.layer == layer]
+            own += [via.shape for via in filled.vias if via.net == net and layer in via.layers]
+            own = [shape for shape in own if shape is not None and not shape.is_empty]
+            copper = _pieces(unary_union(fills)) if fills else []       # fills of the net that touch are one piece
+            held, loose = list(own), []
+            for piece in copper:
+                (held if any(shape.distance(piece) < TOUCH_MM for shape in own) else loose).append(piece)
+            self.fill[layer] = unary_union(copper) if copper else shapely.Polygon()
+            self.held[layer] = unary_union(held) if held else shapely.Polygon()
+            self.loose[layer] = unary_union(loose) if loose else shapely.Polygon()
+
+
+def join_pad(router, filled, pad, layer: str) -> dict:
+    """A PIECE OF POUR THAT HANGS ON ONE PAD GETS A VIA OF ITS NET (task C-609 = v1's B-355; behind the switch
+    V2-ISLAND-VIA of pcbx.improve, asked by pcbx.route.run._spoke_the_rest).
+
+    KiCad calls a pad starved when its spokes end on a piece of its pour that nothing else holds ('Thermal relief
+    connection to zone incomplete (...; N spokes connected to isolated island)'). A track onto that piece joins it
+    to nothing more, so the manual spoke is no cure and the last stage left such a pad with a line in the log. What
+    a designer does is ONE via of the net inside the piece, onto the net's copper on another layer. MEASURED BY HAND
+    on the floor's published boards before this was written (2026-12-07, work/BUILDER-C/research/c609_measurement.md):
+    public_devobordo.route J5.8 (four slivers of about 1 mm2 between the pins of a header; a via 0.6 / 0.3 at 1.5 mm
+    from the pad) and aioc.place J2.5 - KiCad names the pad no more, nothing new, no finding names the via, every
+    hard rule of the judge passes: the row's one DRC error is gone. A via at each of the four slivers scored less
+    than one: ONE via is laid.
+
+    router   the run's router: the via is laid through its exact check and its transaction, as copper of this run
+    filled   the board as KiCad has just filled it (the judge's fill of the board the run stands on): its fills say
+             which piece hangs on what; it is only read
+    pad      the starved pad, a pad of `filled`; `layer`: the layer KiCad names
+    WHAT THE VIA NEEDS is what `tie` asks, each point of the code that owns it: the land MARGIN_MM deep on a piece
+    of the pour at the pad that only this pad holds AND on copper of the net on another layer that something else
+    holds; a place on one piece of held copper before a place between two; the router's exact check; its hole off
+    every SMD pad that is no tab of the net unless the owner allows vias in pads; the net's own via, then the
+    designer's larger lands with the same drill. THE JUDGE'S OWN READING decides whether it stays
+    (pcbx.route.power.small_for_the_judge): where it asks a count for the current it reads through the via, the
+    count is laid in the pieces the pad holds - or the via goes again; and no track of the net pays for it (a
+    second way round a track: the net's whole current, N-011).
+    -> {"vias": [the vias laid and kept], "at": [[x, y], ...], "size", "drill", "pieces": the pieces of the pad's
+        pour on `layer` that hang on it alone, "why": why no via stands ("" where one does)}"""
+    from . import power as power_module
+    from .backends import _thermals
+
+    net = pad.net
+    told = {"vias": [], "at": [], "size": None, "drill": None, "pieces": 0, "why": ""}
+    zones = [zone for zone in filled.copper_zones if zone.net == net and layer in zone.layers] if net else []
+    copper = pad.polygon(layer) if layer in pad.copper_layers else None
+    if not zones or copper is None or copper.is_empty:
+        told["why"] = f"the pad has no copper on {layer}, or its net no pour there"
+        return told
+    view = _PadAlone(filled, router.layers, net, pad)
+    ring = copper.buffer(max(_thermals.thermal_gap(zone) for zone in zones) + 0.05)      # where its spokes end
+    alone = sorted((piece for piece in _pieces(view.loose.get(layer)) if piece.intersects(ring)),
+                   key=lambda piece: (-round(piece.area, 6), round(piece.centroid.x, 4), round(piece.centroid.y, 4)))
+    told["pieces"] = len(alone)
+    if not alone:
+        told["why"] = "no piece of its pour at the pad hangs on this pad alone: other copper of the net holds them"
+        return told
+    tabs = dict(getattr(router.exact, "tabs", None) or {})
+    smd = None if router.in_pad else _smd_copper(router, leave={name for name, tab_net in tabs.items() if tab_net == net})
+    off_pads = "" if router.in_pad else (", its hole off every SMD pad that is no tab of the net" if tabs else
+                                         ", its hole off every SMD pad")
+
+    def closed_for(size: Tuple[float, float]):
+        return None if smd is None else smd.buffer(size[1] / 2.0)
+
+    currents = (getattr(router, "rules_json", None) or {}).get("nets") or {}
+    with_current = bool((currents.get(net) or {}).get("amps"))
+    short_before = _short_tracks(power_module, router, net) if with_current else set()
+
+    # 1. ONE via: the largest piece first, the net's own via first - a place on one piece of the net's held copper
+    #    before a place between two
+    mine: List[object] = []
+    for piece in alone:
+        for size in _via_sizes(router, net):
+            radius = size[0] / 2.0
+            room, deep = view.room({layer: piece}, radius, False), view.room({layer: piece}, radius, True)
+            if room.is_empty:
+                continue
+            between = view.between(room, radius)
+            areas = [deep, room] if between.is_empty else [deep.difference(between), room.difference(between), deep, room]
+            places = _places(areas, closed_for(size))
+            mine = _lay(router, net, places, size, 1) if places else []
+            if mine:
+                break
+        if mine:
+            break
+    if not mine:
+        told["why"] = ("no place for a via of its net with its land on a piece of the pour that hangs on the pad alone and on "
+                       "copper of the net on another layer that something else holds" + off_pads)
+        return told
+
+    # 2. the judge's own reading of the net: where it asks a count, the count is laid in the pieces this pad holds -
+    #    or the via goes again (a refusal would cost the run more than the one error does)
+    size = (float(mine[0].size), float(mine[0].drill))
+    for round_number in range(ROUNDS + 1):
+        short = [finding for finding in power_module.small_for_the_judge(router, net, mine)
+                 if finding.get("kind") == "vias" and any(via is item for via in mine for item in finding["items"])]
+        if not short:
+            break
+        finding = short[0]
+        missing = int(finding["needs"]) - int(finding.get("all", len(finding["items"])))
+        added: List[object] = []
+        if missing > 0 and round_number < ROUNDS:
+            radius = size[0] / 2.0
+            places: List[Pt] = []
+            for piece in alone:
+                room, deep = view.room({layer: piece}, radius, False), view.room({layer: piece}, radius, True)
+                if room.is_empty:
+                    continue
+                strange = view.strangers(room, radius, mine)
+                places += _places([deep.difference(strange), room.difference(strange)], closed_for(size))
+            added = _lay(router, net, places, size, missing)
+        if len(added) < missing or (missing > 0 and round_number >= ROUNDS):
+            told["why"] = (f"the judge reads {float(finding['amps']):g} A through the via ({finding['why']}): "
+                           f"{int(finding['needs'])} are needed, {int(finding.get('all', len(mine))) + len(added)} fit in the "
+                           f"piece(s) the pad holds" + off_pads)
+            power_module.take_back(router, None, mine + added)
+            return told
+        mine += added
+        if missing <= 0:
+            break
+
+    # 2b. no track of the net pays for the via: where the judge would now refuse a track it took before, it goes again
+    if with_current:
+        more = sorted(_short_tracks(power_module, router, net) - short_before)
+        if more:
+            told["why"] = (f"with the via the judge would refuse {len(more)} track piece(s) of the net it takes without it "
+                           "(a second way round a track: the net's whole current, N-011)")
+            power_module.take_back(router, None, mine)
+            return told
+    told.update(vias=list(mine), at=[[round(via.x, 4), round(via.y, 4)] for via in mine], size=size[0], drill=size[1])
     return told
 
 

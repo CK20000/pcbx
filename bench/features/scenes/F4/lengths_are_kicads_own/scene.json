@@ -1,0 +1,103 @@
+{
+ "schema": 1,
+ "id": "lengths_are_kicads_own",
+ "feature": "F4",
+ "what": "A LENGTH pcbx SAYS IS THE LENGTH KiCad COUNTS. `pcbx tune length` on the same routed StickHub prints the length of every net; for the sixteen nets of its eight USB pairs the scene holds pcbx's figure against the length KiCad's DRC prints for the same net under the scene's own probe rule: equal within 0.001 mm, every one (tracks, the vias' height, what lies inside a pad). The board is not changed: the result that is measured is the input's own copy, and the eight pairs stand inside 3 mm on it.",
+ "expect": "pass",
+ "input": "../pairs_as_designed_stand_inside/in/StickHub.kicad_pro",
+ "switch": "V2-LENGTH-TUNE",
+ "command": [
+  "tune",
+  "length",
+  "{project}"
+ ],
+ "exit_codes": [
+  0
+ ],
+ "result": "{board}",
+ "time_limit_s": 600,
+ "measures": [
+  {
+   "kind": "one_document"
+  },
+  {
+   "kind": "f4_lengths",
+   "groups": [
+    {
+     "id": "usb_up",
+     "kind": "pair_skew",
+     "nets": [
+      "/D+",
+      "/D-"
+     ],
+     "tolerance_mm": 3.0
+    },
+    {
+     "id": "usb_1",
+     "kind": "pair_skew",
+     "nets": [
+      "/U1D+",
+      "/U1D-"
+     ],
+     "tolerance_mm": 3.0
+    },
+    {
+     "id": "usb_2",
+     "kind": "pair_skew",
+     "nets": [
+      "/U2D+",
+      "/U2D-"
+     ],
+     "tolerance_mm": 3.0
+    },
+    {
+     "id": "usb_3",
+     "kind": "pair_skew",
+     "nets": [
+      "/U3D+",
+      "/U3D-"
+     ],
+     "tolerance_mm": 3.0
+    },
+    {
+     "id": "usb_4",
+     "kind": "pair_skew",
+     "nets": [
+      "/U4D+",
+      "/U4D-"
+     ],
+     "tolerance_mm": 3.0
+    },
+    {
+     "id": "usb_5",
+     "kind": "pair_skew",
+     "nets": [
+      "/U5D+",
+      "/U5D-"
+     ],
+     "tolerance_mm": 3.0
+    },
+    {
+     "id": "usb_6",
+     "kind": "pair_skew",
+     "nets": [
+      "/U6D+",
+      "/U6D-"
+     ],
+     "tolerance_mm": 3.0
+    },
+    {
+     "id": "usb_7",
+     "kind": "pair_skew",
+     "nets": [
+      "/U7D+",
+      "/U7D-"
+     ],
+     "tolerance_mm": 3.0
+    }
+   ],
+   "lengths_file": "{stdout}",
+   "lengths_key": "result.lengths"
+  }
+ ]
+}

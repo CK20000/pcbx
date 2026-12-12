@@ -1,0 +1,26 @@
+{
+ "schema": 1,
+ "id": "missing_file_document",
+ "feature": "F6",
+ "source": {"from": "bench/boards/synth_led_2layer/route", "board": "boards/synth_led_2layer", "whose": "the owner's own: a synthetic fixture of his earlier project", "licence": null, "changed": {}},
+ "what": "a project file that is not there: the failure is one JSON document too (exit code 2)",
+ "expect": "pass",
+ "input": "in/synth_led_2layer.kicad_pcb",
+ "switch": "V2-JSON-STDOUT",
+ "command": [
+  "route",
+  "{in}/nothing_here.kicad_pro",
+  "--out",
+  "{out}"
+ ],
+ "exit_codes": [
+  2
+ ],
+ "result": "",
+ "time_limit_s": 300,
+ "measures": [
+  {
+   "kind": "one_document"
+  }
+ ]
+}

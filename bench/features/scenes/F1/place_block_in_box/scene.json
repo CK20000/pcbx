@@ -1,0 +1,76 @@
+{
+ "schema": 1,
+ "id": "place_block_in_box",
+ "feature": "F1",
+ "source": {"from": "pcbx/tests/fixtures/c", "board": null, "whose": "pcbx's own", "licence": null, "changed": {"place_loop_buck.pcbx_areas.json": "the scene's own: the area it asks"}},
+ "what": "area place: the four parts of a buck block, off the board in the input, are placed inside a box of 24 x 22 mm; no other part moves and KiCad's DRC has no error the input does not have",
+ "expect": "pass",
+ "input": "in/place_loop.kicad_pro",
+ "switch": "V2-AREA,V2-AREA-PLACE",
+ "command": [
+  "area",
+  "place",
+  "{project}",
+  "--id",
+  "buck",
+  "--areas",
+  "{in}/place_loop_buck.pcbx_areas.json",
+  "--out",
+  "{out}"
+ ],
+ "exit_codes": [
+  0
+ ],
+ "result": "{out}/place_loop.kicad_pcb",
+ "time_limit_s": 600,
+ "measures": [
+  {
+   "kind": "one_document"
+  },
+  {
+   "kind": "f1_parts_inside",
+   "area": {
+    "polygon": [
+     [
+      132.0,
+      104.0
+     ],
+     [
+      156.0,
+      104.0
+     ],
+     [
+      156.0,
+      126.0
+     ],
+     [
+      132.0,
+      126.0
+     ]
+    ],
+    "sides": [
+     "F",
+     "B"
+    ]
+   },
+   "parts": [
+    "C6",
+    "C7",
+    "L1",
+    "U2"
+   ]
+  },
+  {
+   "kind": "parts_kept",
+   "may_move": [
+    "C6",
+    "C7",
+    "L1",
+    "U2"
+   ]
+  },
+  {
+   "kind": "new_errors"
+  }
+ ]
+}

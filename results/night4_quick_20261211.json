@@ -1,0 +1,881 @@
+{
+ "schema": 1,
+ "written": "2026-12-11T06:20:50+05:30",
+ "by": "CHECKER",
+ "off": "n4_quick_off",
+ "all": "n4_quick_all",
+ "rows": [
+  {
+   "row": "aioc.place",
+   "off": {
+    "routed_pct": 77.78,
+    "placed_pct": 100.0,
+    "unconnected": 24,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 76.829,
+    "time_s": 234.9,
+    "result": true,
+    "why": null
+   },
+   "all": {
+    "routed_pct": 77.78,
+    "placed_pct": 100.0,
+    "unconnected": 24,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 76.829,
+    "time_s": 318.7,
+    "result": true,
+    "why": null
+   },
+   "same_bytes": false,
+   "all_against_off": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "off_against_the_floor": {
+    "state": "above",
+    "by": "drc_errors",
+    "why": "drc_errors 1 -> 0; NAMED, no verdict: the score rose (score 69.329 -> 76.829 (band 0.0))",
+    "worse": [],
+    "better": [
+     "drc_errors"
+    ],
+    "score": "rose"
+   },
+   "all_against_the_floor": {
+    "state": "above",
+    "by": "drc_errors",
+    "why": "drc_errors 1 -> 0; NAMED, no verdict: the score rose (score 69.329 -> 76.829 (band 0.0))",
+    "worse": [],
+    "better": [
+     "drc_errors"
+    ],
+    "score": "rose"
+   }
+  },
+  {
+   "row": "complex_hierarchy.place",
+   "off": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 92.858,
+    "time_s": 211.7,
+    "result": true,
+    "why": null
+   },
+   "all": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 92.858,
+    "time_s": 219.3,
+    "result": true,
+    "why": null
+   },
+   "same_bytes": true,
+   "all_against_off": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "off_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "all_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+    "worse": [],
+    "better": [],
+    "score": null
+   }
+  },
+  {
+   "row": "complex_hierarchy.route",
+   "off": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 90.19,
+    "time_s": 171.4,
+    "result": true,
+    "why": null
+   },
+   "all": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 90.19,
+    "time_s": 170.0,
+    "result": true,
+    "why": null
+   },
+   "same_bytes": true,
+   "all_against_off": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "off_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "all_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   }
+  },
+  {
+   "row": "ecc83_tube_amp.place",
+   "off": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 96.459,
+    "time_s": 38.1,
+    "result": true,
+    "why": null
+   },
+   "all": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 96.459,
+    "time_s": 39.5,
+    "result": true,
+    "why": null
+   },
+   "same_bytes": true,
+   "all_against_off": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "off_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "all_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+    "worse": [],
+    "better": [],
+    "score": null
+   }
+  },
+  {
+   "row": "ecc83_tube_amp.route",
+   "off": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 97.501,
+    "time_s": 40.4,
+    "result": true,
+    "why": null
+   },
+   "all": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 97.501,
+    "time_s": 40.4,
+    "result": true,
+    "why": null
+   },
+   "same_bytes": true,
+   "all_against_off": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "off_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "all_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   }
+  },
+  {
+   "row": "public_motormonster.route",
+   "off": {
+    "routed_pct": 83.27,
+    "placed_pct": 100.0,
+    "unconnected": 41,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 73.488,
+    "time_s": 525.6,
+    "result": true,
+    "why": null
+   },
+   "all": {
+    "routed_pct": 84.08,
+    "placed_pct": 100.0,
+    "unconnected": 39,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 74.978,
+    "time_s": 564.2,
+    "result": true,
+    "why": null
+   },
+   "same_bytes": false,
+   "all_against_off": {
+    "state": "above",
+    "by": "routed_pct",
+    "why": "routed_pct 83.27 -> 84.08 (band 0.0); NAMED, no verdict: the score rose (score 73.488 -> 74.978 (band 0.0))",
+    "worse": [],
+    "better": [
+     "routed_pct"
+    ],
+    "score": "rose"
+   },
+   "off_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "all_against_the_floor": {
+    "state": "above",
+    "by": "routed_pct",
+    "why": "routed_pct 83.27 -> 84.08 (band 0.0); NAMED, no verdict: the score rose (score 73.488 -> 74.978 (band 0.0))",
+    "worse": [],
+    "better": [
+     "routed_pct"
+    ],
+    "score": "rose"
+   }
+  },
+  {
+   "row": "public_rp2040_minimal.route",
+   "off": {
+    "routed_pct": 87.84,
+    "placed_pct": 100.0,
+    "unconnected": 18,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 80.202,
+    "time_s": 473.7,
+    "result": true,
+    "why": null
+   },
+   "all": {
+    "routed_pct": 85.14,
+    "placed_pct": 100.0,
+    "unconnected": 22,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 74.742,
+    "time_s": 463.9,
+    "result": true,
+    "why": null
+   },
+   "same_bytes": false,
+   "all_against_off": {
+    "state": "below",
+    "by": "routed_pct",
+    "why": "routed_pct 87.84 -> 85.14 (band 0.0); NAMED, no verdict: the score fell (score 80.202 -> 74.742 (band 0.0))",
+    "worse": [
+     "routed_pct"
+    ],
+    "better": [],
+    "score": "fell"
+   },
+   "off_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "all_against_the_floor": {
+    "state": "below",
+    "by": "routed_pct",
+    "why": "routed_pct 87.84 -> 85.14 (band 0.0); NAMED, no verdict: the score fell (score 80.202 -> 74.742 (band 0.0))",
+    "worse": [
+     "routed_pct"
+    ],
+    "better": [],
+    "score": "fell"
+   }
+  },
+  {
+   "row": "pw_test1.route",
+   "off": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 12.5,
+    "result": true,
+    "why": null
+   },
+   "all": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 13.0,
+    "result": true,
+    "why": null
+   },
+   "same_bytes": true,
+   "all_against_off": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "off_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "all_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   }
+  },
+  {
+   "row": "pw_test2.route",
+   "off": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 17.0,
+    "result": true,
+    "why": null
+   },
+   "all": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 13.5,
+    "result": true,
+    "why": null
+   },
+   "same_bytes": true,
+   "all_against_off": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "off_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "all_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   }
+  },
+  {
+   "row": "stickhub.place",
+   "off": {
+    "routed_pct": 78.76,
+    "placed_pct": 100.0,
+    "unconnected": 48,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 73.481,
+    "time_s": 448.0,
+    "result": true,
+    "why": null
+   },
+   "all": {
+    "routed_pct": 82.3,
+    "placed_pct": 100.0,
+    "unconnected": 40,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 75.528,
+    "time_s": 383.1,
+    "result": true,
+    "why": null
+   },
+   "same_bytes": false,
+   "all_against_off": {
+    "state": "above",
+    "by": "routed_pct",
+    "why": "routed_pct 78.76 -> 82.3 (band 0.0); NAMED, no verdict: the score rose (score 73.481 -> 75.528 (band 0.0))",
+    "worse": [],
+    "better": [
+     "routed_pct"
+    ],
+    "score": "rose"
+   },
+   "off_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "all_against_the_floor": {
+    "state": "above",
+    "by": "routed_pct",
+    "why": "routed_pct 78.76 -> 82.3 (band 0.0); NAMED, no verdict: the score rose (score 73.481 -> 75.528 (band 0.0))",
+    "worse": [],
+    "better": [
+     "routed_pct"
+    ],
+    "score": "rose"
+   }
+  },
+  {
+   "row": "synth_g4_6layer.place",
+   "off": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 99.166,
+    "time_s": 50.1,
+    "result": true,
+    "why": null
+   },
+   "all": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 99.166,
+    "time_s": 54.6,
+    "result": true,
+    "why": null
+   },
+   "same_bytes": true,
+   "all_against_off": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "off_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "all_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+    "worse": [],
+    "better": [],
+    "score": null
+   }
+  },
+  {
+   "row": "synth_g4_6layer.route",
+   "off": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 95.0,
+    "time_s": 22.0,
+    "result": true,
+    "why": null
+   },
+   "all": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 95.0,
+    "time_s": 28.3,
+    "result": true,
+    "why": null
+   },
+   "same_bytes": false,
+   "all_against_off": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "off_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "all_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   }
+  },
+  {
+   "row": "synth_led_2layer.place",
+   "off": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 99.444,
+    "time_s": 15.6,
+    "result": true,
+    "why": null
+   },
+   "all": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 99.444,
+    "time_s": 17.1,
+    "result": true,
+    "why": null
+   },
+   "same_bytes": true,
+   "all_against_off": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "off_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "all_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+    "worse": [],
+    "better": [],
+    "score": null
+   }
+  },
+  {
+   "row": "synth_led_2layer.route",
+   "off": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 99.444,
+    "time_s": 33.7,
+    "result": true,
+    "why": null
+   },
+   "all": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 99.444,
+    "time_s": 33.3,
+    "result": true,
+    "why": null
+   },
+   "same_bytes": true,
+   "all_against_off": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "off_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "all_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   }
+  },
+  {
+   "row": "synth_led_6layer.place",
+   "off": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 18.4,
+    "result": true,
+    "why": null
+   },
+   "all": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 21.6,
+    "result": true,
+    "why": null
+   },
+   "same_bytes": true,
+   "all_against_off": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "off_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "all_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+    "worse": [],
+    "better": [],
+    "score": null
+   }
+  },
+  {
+   "row": "synth_led_6layer.route",
+   "off": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 13.8,
+    "result": true,
+    "why": null
+   },
+   "all": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 15.1,
+    "result": true,
+    "why": null
+   },
+   "same_bytes": true,
+   "all_against_off": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "off_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "all_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   }
+  },
+  {
+   "row": "synth_unknown_parts.route",
+   "off": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 21.4,
+    "result": true,
+    "why": null
+   },
+   "all": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 22.3,
+    "result": true,
+    "why": null
+   },
+   "same_bytes": true,
+   "all_against_off": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "off_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   },
+   "all_against_the_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "worse": [],
+    "better": [],
+    "score": null
+   }
+  }
+ ],
+ "words": {
+  "same": 2,
+  "SAME BYTES": 12,
+  "above": 2,
+  "below": 1
+ }
+}

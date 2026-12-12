@@ -1,0 +1,28 @@
+{
+ "name": "aioc",
+ "what": "benchmark input of pcbx, derived from an open hardware design of somebody else: data beside the tool, no part of pcbx; the licence below is the design's own and holds for these files",
+ "origin": {
+  "project": "AIOC - the ham radio 'All-in-one-Cable'",
+  "author": "Simon Kueppers (the licence's copyright line; skuep: the repository's owner and the commit's author)",
+  "link": "https://github.com/skuep/AIOC",
+  "commit": "159895aac4c44efba64ffb7afb825c0e3b0b8588",
+  "link_at_the_commit": "https://github.com/skuep/AIOC/tree/159895aac4c44efba64ffb7afb825c0e3b0b8588"
+ },
+ "licence": {
+  "licence": "MIT",
+  "files": [
+   "LICENSE.md"
+  ],
+  "said_in": [
+   "LICENSE.md, first lines: MIT License / Copyright (c) 2022 Simon Kueppers"
+  ],
+  "note": "The repository's one licence file; hardware and firmware stand in the same repository."
+ },
+ "changed": {
+  "place": "as the route input, and every movable part taken off the board (front side, 0 degrees, in rows to the right of the outline, unlocked); fixed parts keep their place and are locked; zones that cover less than 60 % of the board outline are removed, board-wide planes and all rule areas stay",
+  "route": "the designer's placement, with every track, via and teardrop removed and the zone fills dropped; zones and rule areas stay as the designer drew them"
+ },
+ "changed_by": "tools/make_benchmark.py of pcbx, from the copy in boards/ (not in the repository)",
+ "read": "2026-12-06 - CHECKER-V of the pcbx swarm (task K-520, the owner's order of 2026-12-06 11:23); boards/aioc/SOURCE.json has the whole record",
+ "second_reading": null
+}

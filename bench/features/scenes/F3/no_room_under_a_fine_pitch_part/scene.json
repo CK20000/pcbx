@@ -1,0 +1,50 @@
+{
+ "schema": 1,
+ "id": "no_room_under_a_fine_pitch_part",
+ "feature": "F3",
+ "what": "NEGATIVE: A FULL INWARD FAN-OUT THAT DOES NOT FIT. U22 of the same board is a TQFP-100 at 0.5 mm pitch: a 0.2 mm stub does not pass between its neighbours' vias - 0.7 mm would be needed for the board's smallest via of 0.8 mm (the decision table says `outward` for it). `pcbx fanout run --ref U22 --scope all` asks for EVERY pin (86 have a net with another pad) and must say so: every signal pin `unserved` with that reason (67 of them: they fall to v1's escape outward), exit code 0 - and the measure pins_escaped FAILS, which is what this scene expects: the inward fan-out invents nothing for a package it has no room under. The 19 ground and +5V pins are not what this scene is about: since B-308 they are tried one by one and 18 get a via under the body (escapes_inward passes for them; U22.100 gets none - a track of GND stands in its way - so supply_reaches_its_plane fails with 18 of 19); before B-308 none of them did (0 of 86, supply_reaches_its_plane 0 of 19, escapes_inward cannot run). `expect_failing` names pins_escaped, the one measure the scene is about. No part moved, no new DRC error.",
+ "expect": "fail",
+ "expect_failing": [
+  "pins_escaped"
+ ],
+ "input": "../supply_pins_reach_their_planes/in/video.kicad_pro",
+ "switch": "V2-FANOUT-INWARD",
+ "command": [
+  "fanout",
+  "run",
+  "{project}",
+  "--ref",
+  "U22",
+  "--out",
+  "{out}",
+  "--scope",
+  "all"
+ ],
+ "exit_codes": [
+  0
+ ],
+ "result": "{out}/candidate/video.kicad_pcb",
+ "time_limit_s": 1500,
+ "measures": [
+  {
+   "kind": "one_document"
+  },
+  {
+   "kind": "f3_fanout",
+   "ref": "U22",
+   "plane_layers": {
+    "GND": "In1.Cu",
+    "+5V": "In2.Cu"
+   },
+   "inward": true,
+   "escape_target": 1.0
+  },
+  {
+   "kind": "parts_kept",
+   "may_move": []
+  },
+  {
+   "kind": "new_errors"
+  }
+ ]
+}

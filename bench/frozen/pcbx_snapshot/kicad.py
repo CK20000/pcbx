@@ -61,10 +61,18 @@ last_stderr = ""          # what KiCad's Python wrote to stderr in the last run_
 
 # Every KiCad Python job starts with this: messages KiCad would show in a window go to stderr instead, so a
 # batch run never waits for somebody to click (a "Message" window appeared once while a board was loaded).
+# Asserts of wxWidgets are switched off as well, as the engine's pcbx/kicad.py has done since 2026-12-01 (K-020,
+# 2026-12-07: a "wxWidgets Debug Alert" window of a job started through THIS file stood on the owner's screen at
+# 20:47 - KiCad met a length beyond its 32-bit nanometres - and held the job until somebody clicked). The call
+# changes no number a job returns: where KiCad would have asked, it goes on as it does after a click on "No".
 _PREAMBLE = """
 try:
     import wx
     wx.Log.SetActiveTarget(wx.LogStderr())
+    try:
+        wx.DisableAsserts()
+    except Exception:
+        pass
 except Exception:
     pass
 """

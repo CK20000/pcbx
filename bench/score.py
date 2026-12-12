@@ -42,12 +42,16 @@ sys.path.insert(0, str(HERE / "frozen"))
 from pcbx_snapshot import holdout, kicad                 # noqa: E402
 from pcbx_snapshot.board import Board                    # noqa: E402
 
-MANIFEST = HERE / "manifest.json"
+MANIFEST = HERE / "manifest.json"                # v1's 39 rows
+MANIFEST_V2 = HERE / "manifest_v2.json"          # pcbx v2 (K-001, announced 2026-12-07): the rows v2 adds - v1's two holdout
+#                                                  boards, seen now, and the new boards. Read behind v1's rows; no
+#                                                  formula, weight, limit or rule of this script is touched by it
 FROZEN = HERE / "FROZEN.json"
 BASELINE = ROOT / "results" / "baseline"
 if holdout.final_evaluation():
     # the final evaluation (CHECKER, once): the two holdout boards have their own inputs and reference scores
     MANIFEST = Path(os.environ.get("PCBX_BENCH_MANIFEST") or MANIFEST)
+    MANIFEST_V2 = MANIFEST.with_name("no_manifest_v2.json")          # ... and the one manifest
     BASELINE = Path(os.environ.get("PCBX_BASELINE_DIR") or BASELINE)
 
 # ---------------------------------------------------------------------------------------------- frozen definitions
@@ -75,6 +79,26 @@ FIXED_TOLERANCE_MM = 0.001
 OUTSIDE_TOLERANCE_MM = 0.01
 STAGE_LIMITS = {"route": {"boards_min": 4}, "place": {"boards_min": 3}}
 
+# pcbx v2 (K-007, announced 2026-12-07): ROWS AT THE CAP OF KiCad's LIST. KiCad's DRC report lists at most 499
+# unconnected items (ACCEPTANCE_NOTES N-018). On a board with more connections the list of the unrouted input AND the
+# list of a result are both cut off there, and "routed %" stops telling. A row that carries `connections_true` in its
+# manifest entry - the NEW rows whose input list is full; v1's rows never: their floor is v1's count - is counted by
+# KiCad's connectivity on both sides: total = the missing connections of the unrouted input (zones unfilled, as
+# `connections_total` is), open = the missing connections of the judged board after KiCad's fill, both pcbnew's
+# GetUnconnectedCount, which has no cap. The formula routed = 1 - open / total is untouched.
+CAP_OPEN = 499
+_OPEN_COUNT = r"""
+import sys, json, pcbnew
+board = pcbnew.LoadBoard(sys.argv[1])
+if board is None:
+    print("RESULT " + json.dumps({"error": "KiCad could not load the board"})); sys.exit(3)
+zones = board.Zones()
+if sys.argv[2] == "fill":
+    pcbnew.ZONE_FILLER(board).Fill(zones)
+board.BuildConnectivity()
+print("RESULT " + json.dumps({"open": board.GetConnectivity().GetUnconnectedCount(False)}))
+"""
+
 
 def now() -> str:
     return datetime.now().astimezone().isoformat(timespec="seconds")
@@ -89,14 +113,32 @@ def sha256_of(path) -> str:
 
 
 def manifest() -> dict:
-    return json.loads(MANIFEST.read_text(encoding="utf-8"))
+    """The rows of the benchmark: v1's manifest and, behind its rows, the rows of bench/manifest_v2.json."""
+    data = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    if MANIFEST_V2.is_file():
+        data["rows"] = data["rows"] + json.loads(MANIFEST_V2.read_text(encoding="utf-8"))["rows"]
+    return data
+
+
+def open_connections(board_path, fill: bool = True) -> int:
+    """The missing connections of a board as KiCad's connectivity counts them - no cap (K-007). `fill`: KiCad fills
+    every zone in memory first (a judged board: what its planes join counts as joined); False: the board as it is
+    saved (an unrouted input, zones unfilled: every connection the netlist needs). The file is only read."""
+    output = kicad.run_python(_OPEN_COUNT, [str(board_path), "fill" if fill else "as-saved"], timeout=1800.0)
+    line = next((text for text in output.splitlines() if text.startswith("RESULT ")), None)
+    if line is None:
+        raise SystemExit(f"KiCad's connectivity gave no count for {Path(board_path).name}: {output[-300:]}")
+    data = json.loads(line[7:])
+    if "error" in data:
+        raise SystemExit(f"{Path(board_path).name}: {data['error']}")
+    return int(data["open"])
 
 
 def find_row(row_id: str) -> dict:
     for row in manifest()["rows"]:
         if row["id"] == row_id:
             return row
-    raise SystemExit(f"no benchmark row {row_id!r} (bench/manifest.json)")
+    raise SystemExit(f"no benchmark row {row_id!r} (bench/manifest.json, bench/manifest_v2.json)")
 
 
 # ---------------------------------------------------------------------------------------------- judging one board
@@ -198,8 +240,13 @@ def judge(row: dict, board_path: Path, keep_work: bool = False) -> dict:
                 if extra > 0:
                     scored_by_type[kind] = extra
         other = {kind: count for kind, count in summary["errors_by_type"].items() if kind not in SCORED_TYPES}
+        unconnected, total, listed = summary["unconnected"], row["connections_total"], None
+        if row.get("connections_true"):                    # a row at the cap of KiCad's list (K-007): KiCad's connectivity
+            listed = unconnected                            # what the list shows, kept beside it - cut off at 499
+            unconnected = open_connections(filled, fill=True)
+            total = int(row["connections_true"])
         return {"kicad_version": summary["kicad_version"], "zones": fill.get("zones"), "zones_filled": fill.get("filled"),
-                "unconnected": summary["unconnected"], "connections_total": row["connections_total"],
+                "unconnected": unconnected, "connections_total": total, "unconnected_listed": listed,
                 "drc_errors": sum(scored_by_type.values()), "drc_errors_by_type": scored_by_type,
                 "drc_errors_all": summary["errors"], "drc_errors_all_by_type": summary["errors_by_type"],
                 "drc_errors_not_scored": other, "drc_inherent": inherent,
@@ -242,8 +289,8 @@ def read_check(path) -> dict:
 
 def board_score(row: dict, judged: dict, check: dict, human_vias) -> dict:
     """The score of one row, 0..100 (ACCEPTANCE.md section 7)."""
-    total = max(1, int(row["connections_total"]))
-    routed = min(1.0, max(0.0, 1.0 - judged["unconnected"] / total))
+    total = max(1, int(judged.get("connections_total") or row["connections_total"]))     # the judge's own total on a row
+    routed = min(1.0, max(0.0, 1.0 - judged["unconnected"] / total))                    # at KiCad's cap (K-007), else the row's
     integrity = judged["integrity"]
     placed = 1.0
     if row["stage"] == "place" and integrity["movable_parts"]:
@@ -297,6 +344,9 @@ def score_row(row_id: str, board_path: Path, check_path=None, seconds=None, is_h
            "score": result["score"], "score_parts": result["parts"], "invalid": result["invalid"],
            "routed_pct": result["routed_pct"], "placed_pct": result["placed_pct"],
            "unconnected": judged["unconnected"], "connections_total": judged["connections_total"],
+           "unconnected_listed": judged.get("unconnected_listed"),
+           "connections_counted_by": "KiCad's connectivity (K-007: the row's input list is at the cap of 499)"
+           if judged.get("unconnected_listed") is not None else "KiCad's DRC list of unconnected items",
            "drc_errors": judged["drc_errors"], "drc_errors_by_type": judged["drc_errors_by_type"],
            "drc_errors_not_scored": judged["drc_errors_not_scored"], "drc_errors_all": judged["drc_errors_all"],
            "parity": judged["parity"], "vias": judged["vias"], "tracks": judged["tracks"],
@@ -430,8 +480,13 @@ def acceptance(summary: dict) -> dict:
 
 # ---------------------------------------------------------------------------------------------- frozen files
 def frozen_files() -> list:
-    files = [ROOT / "ACCEPTANCE.md", ROOT / "HOLDOUT.md", ROOT / "boards" / "holdout.json",
-             ROOT / "boards" / "holdout_hashes.json", HERE / "score.py", HERE / "reference_calc.py", MANIFEST]
+    """What `freeze` pins. pcbx v2: v1's acceptance document (docs/ACCEPTANCE.md in the v2 tree), the guard's list
+    of the holdout (boards/holdout_hashes.json), this script, the reference calculations, both manifests and the
+    list of v2's boards, the frozen snapshot. v1 also pinned HOLDOUT.md (in v2 it carries a log that grows) and
+    boards/holdout.json (in v2 read by nobody before the final evaluation): these two are not pinned any more."""
+    files = [ROOT / "docs" / "ACCEPTANCE.md", ROOT / "boards" / "holdout_hashes.json", HERE / "score.py",
+             HERE / "reference_calc.py", MANIFEST]
+    files += [path for path in (MANIFEST_V2, HERE / "boards_v2.json") if path.is_file()]
     files += sorted(p for p in (HERE / "frozen").rglob("*") if p.is_file() and "__pycache__" not in p.parts)
     return files
 

@@ -50,7 +50,7 @@ from typing import Dict, List, Optional
 from .. import __version__, classify as classify_module, designrules, knowledge, layerplan as layerplan_module
 from ..run import now_iso, write_json
 from . import currents as currents_module
-from . import impedance, ipc2152, spacing
+from . import impedance, ipc2152, spacing, vias
 from . import planes as planes_module
 
 SCHEMA = 1
@@ -61,6 +61,7 @@ KICAD_ERROR_LIMIT = 199       # KiCad's DRC stops reporting one kind of violatio
 MAX_PAIR_GAP_H = 4.0          # ASSUMED: beyond a gap of 4 h the two tracks of a pair no longer couple; not offered as a pair geometry
 UNWRITABLE = "*?'\""          # a net name with one of these cannot be quoted in a rule condition or a class pattern
 PAIR_KIND = {"usb": "USB", "can": "CAN", "ethernet": "Ethernet", "rs485": "RS-485"}
+PAIR_CLEARANCE_SWITCH = "V2-PAIR-CLEARANCE-IN-FORCE"   # C-618: a pair is solved with the clearance in force for its nets
 
 
 class RulesError(ValueError):
@@ -96,16 +97,29 @@ def _printed(width_mm: float) -> float:
     return round(width_mm, 4)
 
 
+def _owner(project, classes: dict, currents: dict, profile: str, plan: Optional[dict]):
+    """pcbx v2 (task C-601, switch V2-PARAMS): the owner's values for one call of `derive` - `parameters:` of the
+    user file, and the four minima of its `manufacturing:` that derive reads - as pcbx.params.values.Honoured; None
+    where the owner says nothing of that or the switch is off: then every line of `derive` is v1.0.0's."""
+    from ..params import values
+    return values.for_derive(project, classes, currents, profile, plan)
+
+
 def derive(project, classes: dict, currents: dict, profile: str = "jlcpcb", plan: Optional[dict] = None) -> dict:
     """Width per layer, via, clearance, allowed layers for every net with two or more pads; the pairs; the KiCad
     net classes and custom rules that carry them; findings on the board as it is. -> rules.json content.
-    `plan`: the layer plan when the caller already has it (else pcbx.layerplan.plan(project, classes))."""
+    `plan`: the layer plan when the caller already has it (else pcbx.layerplan.plan(project, classes)).
+    pcbx v2 (task C-601): with the switch V2-PARAMS the owner's values stand for what is calculated here, each
+    marked in its net's entry (`owner`) and listed under `owner_values` (pcbx.params.values)."""
     board = project.board()
     rules = project.rules()
     kb = knowledge.load()
     minimum = _profile(profile)
     if plan is None:
         plan = layerplan_module.plan(project, classes)
+    owner = _owner(project, classes, currents, profile, plan)
+    if owner is not None:
+        minimum = owner.minima(minimum)
     layers = list(board.copper_layers)
     dt = float(currents.get("default_dt_k") or currents_module.default_dt_k())
     board_mm = float(board.thickness or 1.6)
@@ -194,6 +208,11 @@ def derive(project, classes: dict, currents: dict, profile: str = "jlcpcb", plan
             via["count"] = ipc2152.via_count(amps, via_drill, ipc2152.DEFAULT_PLATING_UM, dt)
             via["amps_per_via"] = round(ipc2152.via_current_a(via_drill, ipc2152.DEFAULT_PLATING_UM, dt), 3)
             via["count_smallest"] = ipc2152.via_count(amps, smallest[1], ipc2152.DEFAULT_PLATING_UM, dt)
+            # C-804 (v1's B-326): the ONE via that carries the net's whole current, one drill step above the class via
+            # (pcbx.rules.vias) - None unless such a via exists for the net and V2-L728 is on; the searches lay it
+            single = vias.single_for(amps, via, widths, dt, ipc2152.DEFAULT_PLATING_UM, ring)
+            if single:
+                via["single"] = single
         project_clearance = float(own.clearance or 0.0)
         clearance, reason = max(project_clearance, float(minimum["clearance_mm"])), ""
         volts = record.get("voltage_v")
@@ -216,20 +235,25 @@ def derive(project, classes: dict, currents: dict, profile: str = "jlcpcb", plan
                             f"{max(least.values()):g} mm is extrapolated and ASSUMED")
     for skipped in currents.get("not_estimated", []):
         findings.append(f"{skipped['net']} ({skipped['class']}): no current, so no width from IPC-2152 - {skipped['reason']}")
+    owner_values = owner.nets(nets, dt) if owner is not None else None      # v2 (C-601): BEFORE KiCad's rules are made of the nets
 
     pairs = _pairs(board, rules, classes, plan, nets, minimum, findings)
     netclasses, custom = _kicad_rules(nets, pairs, rules, layers, findings, float(minimum["track_mm"]))
     findings.extend(_narrow_tracks(board, nets))
-    return {"schema": SCHEMA, "board": project.name, "profile": profile, "dt_k": dt, "generated": now_iso(),
-            "pcbx_version": __version__, "board_mm": board_mm, "board_area_in2": area_in2, "planes": planes,
-            "plane_area_in2": plane_area, "plane_evidence": thermal["evidence"], "notes": thermal["notes"],
-            "nets": nets, "pairs": pairs, "netclasses": netclasses, "custom_rules": custom, "findings": findings}
+    derived = {"schema": SCHEMA, "board": project.name, "profile": profile, "dt_k": dt, "generated": now_iso(),
+               "pcbx_version": __version__, "board_mm": board_mm, "board_area_in2": area_in2, "planes": planes,
+               "plane_area_in2": plane_area, "plane_evidence": thermal["evidence"], "notes": thermal["notes"],
+               "nets": nets, "pairs": pairs, "netclasses": netclasses, "custom_rules": custom, "findings": findings}
+    if owner_values is not None:
+        derived["owner_values"] = owner_values
+    return derived
 
 
 def _pairs(board, rules, classes: dict, plan: dict, nets: dict, minimum: dict, findings: List[str]) -> List[dict]:
     """Width and gap of every differential pair from the stack-up (IPC-2141A): on an outer layer with a reference
     plane as a microstrip, on an inner layer between two planes as a stripline. A pair geometry the project
-    itself gives is kept and its impedance is shown."""
+    itself gives is kept and its impedance is shown. With the switch V2-PAIR-CLEARANCE-IN-FORCE (C-618) the gap of a
+    solved pair is at least the clearance in force for its two nets, and `basis` says so."""
     out = []
     by_name = {entry["name"]: entry for entry in plan["layers"]}
     layers = list(board.copper_layers)
@@ -270,16 +294,29 @@ def _pairs(board, rules, classes: dict, plan: dict, nets: dict, minimum: dict, f
             er = float(board.stackup.epsilon_r(layer, reference))
             shape, zdiff = "microstrip", lambda w, s: impedance.microstrip_zdiff(w, s, h, t, er)
         entry.update({"h_mm": round(h, 4), "er": round(er, 3), "t_mm": round(t, 4), "formula": impedance.FORMULAS[f"{shape}_zdiff"]})
-        solved = impedance.solve_pair(target, h, t, er, kind=shape, w_min=w_min, s_min=s_min)
+        # C-618 (switch V2-PAIR-CLEARANCE-IN-FORCE): the gap of a solved pair is never below the clearance the router
+        # keeps between its two halves (_clearance_in_force). v1 solved with the profile's least clearance alone: where
+        # the project asks for more, the solved gap was a figure no router lays, and the class written for the pair
+        # carried a diff_pair_gap below its clearance (tinytapeout_rp2040 with its whole stack-up: 0.11 mm solved,
+        # 0.2 mm in force). The switch is asked only where the two differ
+        s_pair, held = s_min, ""
+        in_force = _clearance_in_force(rules, nets, p_net, n_net)
+        if in_force > s_min + EPS:
+            from .. import improve
+            if improve.on(PAIR_CLEARANCE_SWITCH):
+                s_pair = in_force
+                held = (f" - {s_pair:g} mm is the clearance in force for the pair's two nets (the profile's least is "
+                        f"{s_min:g} mm)")
+        solved = impedance.solve_pair(target, h, t, er, kind=shape, w_min=w_min, s_min=s_pair)
         found = {"width_mm": solved["width_mm"], "gap_mm": solved["gap_mm"], "ohm": solved["ohm"],
-                 "basis": f"solved for {target:g} ohm; gap: {solved['gap_basis']}", "valid": bool(solved["valid"]),
+                 "basis": f"solved for {target:g} ohm; gap: {solved['gap_basis']}{held}", "valid": bool(solved["valid"]),
                  "why_not": "; ".join(solved.get("notes", []))}
         if not found["valid"]:
-            wider = impedance.solve_pair(target, h, t, er, kind=shape, w=w_min, w_min=w_min, s_min=s_min)
+            wider = impedance.solve_pair(target, h, t, er, kind=shape, w=w_min, w_min=w_min, s_min=s_pair)
             if wider["valid"] and wider["gap_mm"] <= MAX_PAIR_GAP_H * h:
                 found = {"width_mm": wider["width_mm"], "gap_mm": wider["gap_mm"], "ohm": wider["ohm"], "valid": True, "why_not": "",
                          "basis": f"solved for {target:g} ohm at the least width {w_min:g} mm: the gap is widened until the pair "
-                                  "reaches the target (at s = 0.8 h it would need a narrower track than can be made)"}
+                                  f"reaches the target (at s = 0.8 h it would need a narrower track than can be made){held}"}
         if given:
             width, gap = given
             entry.update({"width_mm": width, "gap_mm": gap, "z_diff_ohm": round(zdiff(width, gap), 2),
@@ -298,6 +335,13 @@ def _pairs(board, rules, classes: dict, plan: dict, nets: dict, minimum: dict, f
                                 f"{found['width_mm']:g} / {found['gap_mm']:g} mm")
         out.append(entry)
     return out
+
+
+def _clearance_in_force(rules, nets: dict, p_net: str, n_net: str) -> float:
+    """C-618 - the clearance the router keeps between the two halves of a pair: the larger of what rules.json holds for
+    each of the two nets (the project's class, the profile's least, the spacing of its voltage) and of the project's
+    own rule between the two (pcbx.route.core.Router.parameters takes the largest of the same)."""
+    return max(float(nets[p_net]["clearance_mm"]), float(nets[n_net]["clearance_mm"]), float(rules.clearance(p_net, n_net)))
 
 
 def _project_pair(rules, net: str) -> Optional[tuple]:
@@ -354,10 +398,14 @@ def _kicad_rules(nets: dict, pairs: List[dict], rules, layers: List[str], findin
     project already allows (a rule with `opt` alone would switch the project's own minimum off for that net).
     A net class `pcbx_...` is added for the nets the project left in `Default`: it gives KiCad's own router the
     trunk width, the via and the pair geometry. A net that already has a class of the project keeps it (two classes
-    on one net would change what the project's `A.NetClass == ...` conditions select)."""
+    on one net would change what the project's `A.NetClass == ...` conditions select).
+    pcbx v2 (task C-601): a net with a value of the owner's (`owner` in its entry: only with the switch V2-PARAMS and
+    an entry under `parameters:`) gets a class of its own, `..._owner_<n>`, also where nothing else asks for one: the
+    owner's width and via are that net's alone."""
     classes: Dict[str, dict] = {}
     custom: List[dict] = []
     clearance_rules: List[tuple] = []
+    owned_nets = 0                                        # v2 (C-601): nets with a value of the owner's, counted in the order below
     names_default = any("'Default'" in (rule.condition or "") for rule in rules.custom)
     project_classes = {name: float(entry.get("clearance") or 0.0) for name, entry in rules.classes.items()}
     unwritable: List[str] = []
@@ -374,7 +422,8 @@ def _kicad_rules(nets: dict, pairs: List[dict], rules, layers: List[str], findin
         asks_width = bool(entry["amps"]) and bool(raised)
         wider_trunk = bool(entry["amps"]) and any(entry["width_mm"][layer] > float(project["track_width"] or 0.0) + EPS for layer in layers)
         asks_clearance = entry["clearance_mm"] > float(project["clearance"] or 0.0) + EPS
-        if not (asks_width or wider_trunk or asks_clearance):
+        owned = bool(entry.get("owner"))                  # pcbx v2 (C-601): the owner set a value of this net (`parameters:`)
+        if not (asks_width or wider_trunk or asks_clearance or owned):
             continue
         if any(character in net for character in UNWRITABLE):
             unwritable.append(net)
@@ -383,6 +432,9 @@ def _kicad_rules(nets: dict, pairs: List[dict], rules, layers: List[str], findin
             name = _class_name(entry["class"], entry["amps"] if (asks_width or wider_trunk) else None)
             if asks_clearance:
                 name += "_c" + f"{entry['clearance_mm']:.2f}".replace(".", "mm")
+            if owned:                                     # v2 (C-601): a class of its own - its width and via are this net's,
+                owned_nets += 1                           # not those of the nets that share its current and its kind
+                name += f"_owner_{owned_nets}"
             outer_width = max(entry["width_mm"][layers[0]], entry["width_mm"][layers[-1]])
             group = classes.setdefault(name, {"name": name, "track_width": outer_width, "clearance": entry["clearance_mm"],
                                               "via_diameter": entry["via"]["diameter"], "via_drill": entry["via"]["drill"], "nets": []})
@@ -636,6 +688,11 @@ def report_md(rules: dict, currents: dict, plan: dict, drc: Optional[dict] = Non
     if not rules["netclasses"] and not rules["custom_rules"]:
         lines.append("Nothing: the project's own rules already ask for at least what was derived.")
     lines.append("")
+    if rules.get("owner_values"):                        # pcbx v2 (task C-601): what the owner's `parameters:` changed
+        lines.append("## The owner's values\n")
+        lines.append("Each stands for what pcbx calculated (`parameters:` of the user file; `pcbx params` shows both with their reasons):\n")
+        lines += [f"- {text}" for text in rules["owner_values"]]
+        lines.append("")
     lines.append("## Findings\n")
     if rules["findings"]:
         lines += [f"- {text}" for text in rules["findings"]]
@@ -685,7 +742,8 @@ def command(run) -> None:
     with run.stage("currents"):
         currents = currents_module.estimate(project, classes)
         if run.options.get("dt"):
-            currents["default_dt_k"] = float(run.options["dt"])
+            from ..params import values as owner_values          # pcbx v2 (C-601): an owner's rise is not overwritten by
+            currents["default_dt_k"] = owner_values.given_rise(project, float(run.options["dt"]))      # the option's default
         run.wrote(currents_module.write(currents, run.out / "currents.yaml"))
     with run.stage("layer plan"):
         plan = layerplan_module.plan(project, classes)

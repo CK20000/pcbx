@@ -82,17 +82,53 @@ not in the project and nothing of it is shipped - the plotted numbers are in `re
 | `tools/progress_dashboard.py`, `tools/progress_update.py`, `run_progress.bat` | `Desktop\kicad_plugin\tools` | adapted |
 | notes, CSVs, checkpoints in `sources/`, `boards/` | `Desktop\FC`, `simulation`, `kicad_plugin`, `foc_g431`, `automation`, `pcb workshop` | copies, hashes in `boards/SOURCES.md` |
 
-## Public boards in the benchmark (data only, not part of the tool)
+## Designs of other people in the benchmark (data only, not part of the tool)
 
-| Board | Source | Licence |
-|---|---|---|
-| `boards/public_motormonster` | https://github.com/CarVac/MotorMonster @ ff22eadab0ff | CERN-OHL-S-2.0 |
-| `boards/public_devobordo` | https://github.com/Travis8795/devobordo @ 5823d7a0d7fc | MIT |
-| `boards/public_rp2040_minimal` | https://github.com/tommy-gilligan/RP2040-minimal-design @ 7a3e5234447a | BSD-3-Clause |
+Every folder `bench/boards/<name>` below holds the design's own licence file(s) and a `SOURCE.json`: the project, its
+author, the link at the commit or tag, the licence, and what pcbx changed (a benchmark input has its routing taken
+off - the share-alike licences ask that this is said). `boards/<name>` holds the copy as it was read at the source.
 
-The KiCad demo boards among the kicad_plugin test boards (complex_hierarchy, ecc83, multichannel_mixer,
-pic_programmer, stickhub, video) come with KiCad (their licence: KiCad's demo files); the other test boards were
-collected by the owner's digital-twin work (`sources/kicad_plugin/REPORT.md`).
+| Board | Project | Author | Source | Licence | Licence file(s) |
+|---|---|---|---|---|---|
+| `aioc` | AIOC - the ham radio 'All-in-one-Cable' | Simon Kueppers (the licence's copyright line; skuep: the repository's owner and the commit's author) | https://github.com/skuep/AIOC @ 159895aac4c4 | MIT | `LICENSE.md` |
+| `buspirate5` | Bus Pirate 5 - a universal serial-interface tool (board revision 10A) | Ian Lesnet, Where Labs LLC (the licence's copyright line; the repository: DangerousPrototypes) | https://github.com/DangerousPrototypes/BusPirate5-hardware @ acb9cd667ce6 | MIT | `LICENSE.TXT` |
+| `catsniffer` | CatSniffer v3 (the board's title block: Cat-Stick, rev v3.2) | Electronic Cats | https://github.com/ElectronicCats/CatSniffer @ f7af615e3b0c | CERN OHL v1.2 (the hardware) | `LICENSE.md` |
+| `complex_hierarchy` | KiCad demo project demos/complex_hierarchy | the KiCad project's demo files (authors as each file's title block and KiCad's AUTHORS.txt name them) | https://gitlab.com/kicad/code/kicad/-/tree/9.0.6/demos/complex_hierarchy tag 9.0.6 | CC BY-SA 4.0 | `LICENSE.CC-BY-SA-4.0` |
+| `corne_cherry` | Corne keyboard (crkbd) - corne-cherry v4.1, hot-swap board | foostan (the licences' copyright lines; the commit's author: Kosuke Adachi) | https://github.com/foostan/crkbd @ 1747b2623b01 | MIT and CC BY 4.0 (two licence files at the root; the README does not say which holds for the board) | `LICENSE_CC`, `LICENSE_MIT` |
+| `cynthion` | Cynthion - a USB test instrument | Great Scott Gadgets (the licence's copyright line; the commit's author: Michael Ossmann) | https://github.com/greatscottgadgets/cynthion-hardware @ babfb2332e1c | CERN-OHL-P v2 | `LICENSE` |
+| `ecc83_tube_amp` | KiCad demo project demos/ecc83 | the KiCad project's demo files (authors as each file's title block and KiCad's AUTHORS.txt name them) | https://gitlab.com/kicad/code/kicad/-/tree/8.0.9/demos/ecc83 tag 8.0.9 | CC BY-SA 4.0 | `LICENSE.CC-BY-SA-4.0` |
+| `glasgow_revc3` | Glasgow Interface Explorer, revision C3 | Glasgow Interface Explorer contributors (the licence's copyright line) | https://github.com/GlasgowEmbedded/glasgow @ fe84050f284b | 0BSD or Apache-2.0, at the user's choice | `LICENSE-0BSD.txt`, `LICENSE-Apache-2.0.txt`, `license.rst` |
+| `hackrf_one` | HackRF One - a wideband software-radio transceiver | Great Scott Gadgets (the licence's copyright line; the source's README: 'principal author: Michael Ossmann') | https://github.com/greatscottgadgets/hackrf @ 6166455ade26 | CERN-OHL-P v2 for the hardware (hardware/hackrf-one/LICENSE) | `LICENSE` |
+| `libresolar_bms_c1` | Libre Solar BMS C1 - a battery management system | Libre Solar (the repository's owner; the commit's author: Martin Jäger) | https://github.com/LibreSolar/bms-c1 @ 7c2dcc1c4f26 | CERN-OHL-W v2 for the hardware (the documentation: CC BY-SA 4.0) | `LICENCE` |
+| `lumenpnp_mobo` | LumenPnP - the motherboard of Opulo's open-source pick-and-place machine | Opulo (the licence notice: 'LumenPnP is (c) by Opulo'; the commit's author: Stephen Hawes) | https://github.com/opulo-inc/lumenpnp @ 64cf68d5b798 | CERN-OHL-W v2 for the hardware designs; the KiCad libraries under lib/kicad/: CC BY-SA 4.0 | `LICENSE` |
+| `moteus_x1` | moteus x1 brushless servo controller | mjbots (the repository's owner; Josh Pieper: the commit's author) | https://github.com/mjbots/moteus @ dfd74db65ce3 | Apache-2.0 | `LICENSE` |
+| `multichannel_mixer` | KiCad demo project demos/multichannel | the KiCad project's demo files (authors as each file's title block and KiCad's AUTHORS.txt name them) | https://gitlab.com/kicad/code/kicad/-/tree/9.0.6/demos/multichannel tag 9.0.6 | CC BY-SA 4.0 | `LICENSE.CC-BY-SA-4.0` |
+| `olimex_esp32_poe` | OLIMEX ESP32-PoE, hardware revision M2 | Olimex Ltd | https://github.com/OLIMEX/ESP32-POE @ deb38a377d50 | Apache-2.0 (the hardware) | `LICENSE` |
+| `pic_programmer` | KiCad demo project demos/pic_programmer | the KiCad project's demo files (authors as each file's title block and KiCad's AUTHORS.txt name them) | https://gitlab.com/kicad/code/kicad/-/tree/8.0.9/demos/pic_programmer tag 8.0.9 | CC BY-SA 4.0 | `LICENSE.CC-BY-SA-4.0` |
+| `pico_ice` | pico-ice, board revision 3 | tinyVision.ai Inc. (the licence's copyright line) | https://github.com/tinyvision-ai-inc/pico-ice @ 00e13360969d | MIT | `LICENSE` |
+| `public_devobordo` | devobordo | as the licence file names | https://github.com/Travis8795/devobordo @ 5823d7a0d7fc | MIT | `LICENSE` |
+| `public_motormonster` | motormonster | as the licence file names | https://github.com/CarVac/MotorMonster @ ff22eadab0ff | CERN-OHL-S-2.0 | `LICENSE` |
+| `public_rp2040_minimal` | rp2040_minimal | as the licence file names | https://github.com/tommy-gilligan/RP2040-minimal-design @ 7a3e5234447a | BSD-3-Clause | `LICENSE.txt` |
+| `royalblue54l_feather` | KiCad demo project demos/royalblue54L_feather | Lord's Boards (https://github.com/LordsBoards); the README's note: 'Modified by KiCad Project Feb 17, 2025 - Removed Manufacturing files - Update README.md' | https://gitlab.com/kicad/code/kicad/-/tree/9.0.6/demos/royalblue54L_feather tag 9.0.6 | CERN-OHL-P v2 | `LICENSE` |
+| `sparkfun_xrp` | SparkFun XRP Controller | SparkFun Electronics | https://github.com/sparkfun/SparkFun_XRP_Controller @ 86c4cd7fbc40 | CC BY-SA 4.0 (the hardware) | `LICENSE.md` |
+| `stickhub` | KiCad demo project demos/stickhub | Stefan Hamminga, https://rbts.co (the demo's README.md) | https://gitlab.com/kicad/code/kicad/-/tree/9.0.6/demos/stickhub tag 9.0.6 | CC BY-NC-SA 4.0 with the author's commercial-use exemption, version 1.0.0 | `LICENSE.md` |
+| `system76_launch` | System76 Launch - a configurable keyboard with a USB hub | System76 (the repository's owner; the README: registered open source hardware, OSHWA UID US001062) | https://github.com/system76/launch @ 04dc963adad4 | GPL v3 for the PCB (the chassis: CC BY-SA 4.0) | `LICENSE.md` |
+| `thunderscope` | ThunderScope, hardware revision 5.3 | EEVengers (the root licence's copyright line; Aleksa Bjelogrlic: the commit's author) | https://github.com/EEVengers/ThunderScope @ df2b845927f9 | CERN-OHL-P v2 (the hardware) | `LICENSE`, `LICENSE_HARDWARE` |
+| `tinytapeout_rp2040` | KiCad demo project demos/tiny_tapeout | not named in the demo's own files | https://gitlab.com/kicad/code/kicad/-/tree/9.0.6/demos/tiny_tapeout tag 9.0.6 | Apache License 2.0 | `LICENSE.txt` |
+| `ulx4m` | ULX4M-LS: ECP5 FPGA module in the Compute Module 4 form | Intergalaktik d.o.o. (the licence's copyright line; Goran Mahovlic) | https://github.com/intergalaktik/ulx4m @ a1ec45ee4988 | CERN-OHL-S v2 or later | `LICENSE.md` |
+| `video_4layer` | KiCad demo project demos/video | the KiCad project's demo files (authors as each file's title block and KiCad's AUTHORS.txt name them) | https://gitlab.com/kicad/code/kicad/-/tree/9.0.6/demos/video tag 9.0.6 | CC BY-SA 4.0 | `LICENSE.CC-BY-SA-4.0` |
+
+NOT CLEARED - no licence is stated anywhere in the tree for these (the owner's own designs and the synthetic
+fixtures of his earlier project); it is his to give, and until then they cannot travel to another repository:
+`automation`, `esc_rev1`, `foc_g431`, `h743_fc`, `pw_foc_drive`, `pw_test1`, `pw_test2`, `sensor_board`, `synth_g4_6layer`, `synth_led_2layer`, `synth_led_6layer`, `synth_unknown_parts`.
+
+
+KiCad's own demo projects among them (complex_hierarchy, ecc83_tube_amp, multichannel_mixer, pic_programmer,
+royalblue54l_feather, stickhub, tinytapeout_rp2040, video_4layer) are byte for byte the files of KiCad's tags 9.0.6 and
+8.0.9 (`boards/<name>/SOURCE.json` holds each file's sha256). ONE OF THEM IS NON-COMMERCIAL: StickHub's own `LICENSE.md` is
+CC BY-NC-SA 4.0 with its author's commercial-use exemption - stricter than KiCad's general CC BY-SA 4.0 line for its demos.
+Every licence was read at its source twice (the coordinator, then the CHECKER on 2026-12-10: 42 licence files, 36 the
+source's bytes, 6 the same text but for line ends). `bench/tests/test_board_licences.py` holds the folders to this.
 
 ## New sample boards in `boards_new/` (data only; NOT part of the tool and NOT in the benchmark)
 

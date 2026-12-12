@@ -1,0 +1,120 @@
+{
+ "schema": 1,
+ "id": "prove_too_small_on_purpose",
+ "feature": "F1",
+ "source": {"from": "pcbx/tests/fixtures/a", "board": null, "whose": "pcbx's own", "licence": null, "changed": {"nudge_narrow.pcbx_areas.json": "the scene's own: the area it asks"}},
+ "what": "NEGATIVE - area prove: the board's own neck is 1.9 mm high - beside the capacitors no track passes, no part can give way (the board edge) and growing gains nothing: NOT proven, exit 1, every failing net named - /SENSE and GND stay open inside the area (internal_connections_closed fails: the measure this scene is about) and VIN does not reach its exit on the edge (exits_reached fails with it, 7 of 8); nothing moved, the polygon is the drawn one",
+ "expect": "fail",
+ "input": "in/nudge_narrow.kicad_pro",
+ "switch": "V2-AREA,V2-AREA-PLACE,V2-AREA-PROVE,V2-ROUTE-CONFINED,V2-NUDGE",
+ "command": [
+  "area",
+  "prove",
+  "{project}",
+  "--id",
+  "neck",
+  "--areas",
+  "{in}/nudge_narrow.pcbx_areas.json",
+  "--out",
+  "{out}"
+ ],
+ "exit_codes": [
+  1
+ ],
+ "result": "{out}/nudge_narrow.kicad_pcb",
+ "time_limit_s": 600,
+ "measures": [
+  {
+   "kind": "one_document"
+  },
+  {
+   "kind": "f1_proof",
+   "area": {
+    "polygon": [
+     [
+      106.5,
+      100.5
+     ],
+     [
+      159.5,
+      100.5
+     ],
+     [
+      159.5,
+      139.5
+     ],
+     [
+      106.5,
+      139.5
+     ]
+    ],
+    "layers": [
+     "F.Cu",
+     "B.Cu"
+    ],
+    "sides": [
+     "F",
+     "B"
+    ]
+   },
+   "parts": [
+    "C6",
+    "C7",
+    "R1",
+    "U1"
+   ],
+   "polygon_key": "result.polygon",
+   "pins_file": "{stdout}",
+   "pins_key": "result.pins"
+  },
+  {
+   "kind": "f1_area_growth",
+   "area": {
+    "polygon": [
+     [
+      106.5,
+      100.5
+     ],
+     [
+      159.5,
+      100.5
+     ],
+     [
+      159.5,
+      139.5
+     ],
+     [
+      106.5,
+      139.5
+     ]
+    ],
+    "layers": [
+     "F.Cu",
+     "B.Cu"
+    ],
+    "sides": [
+     "F",
+     "B"
+    ]
+   },
+   "parts": [
+    "C6",
+    "C7",
+    "R1",
+    "U1"
+   ],
+   "polygon_key": "result.polygon",
+   "growth_key": "result.growth"
+  },
+  {
+   "kind": "parts_kept",
+   "may_move": []
+  },
+  {
+   "kind": "new_errors"
+  }
+ ],
+ "expect_failing": [
+  "internal_connections_closed"
+ ]
+}

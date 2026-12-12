@@ -189,6 +189,25 @@ def file_stamp(path):
     return (status.st_mtime_ns, status.st_size)
 
 
+def without_document(text):
+    """(what pcbx printed for a reader, its document or None). pcbx v2 ends what it prints on stdout with ONE line of
+    JSON - `{"ok": ..., "command": ...}`, the result for a program (pcbx.envelope, task C-604) - and the log of a run
+    holds stdout and stderr together: that line is taken out of what a window shows."""
+    import json
+    lines = text.splitlines(True)
+    for index in range(len(lines) - 1, -1, -1):
+        line = lines[index].strip()
+        if not (line.startswith('{"ok": ') and line.endswith("}")):
+            continue
+        try:
+            document = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(document, dict) and "command" in document and "exit_code" in document:
+            return "".join(lines[:index] + lines[index + 1:]), document
+    return text, None
+
+
 class Job:
     """One run of the engine in its own process."""
 
@@ -245,12 +264,14 @@ class Job:
         return (end - self.started).total_seconds()
 
     def log(self, tail=4000):
-        """What the engine printed (stdout and stderr), the last `tail` characters."""
+        """What the engine printed for a reader (stdout and stderr), the last `tail` characters - without the ONE line
+        of JSON pcbx v2 ends its stdout with (task C-604: `without_document`)."""
         try:
             with open(self.log_path, "r", encoding="utf-8", errors="replace") as handle:
                 text = handle.read()
         except OSError:
             return ""
+        text = without_document(text)[0]
         return text[-tail:] if tail else text
 
     def meaning(self):

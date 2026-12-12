@@ -1,0 +1,1190 @@
+/*
+ * pcbx - the shell in KiCad's own look (pcbx/ui/static/kit.css), ROUND UI-3 (C-931). After style.css.
+ * One screen: the toolbar (32 px), the notebook of tabs, the status bar (22 px). The page itself never scrolls: a long
+ * list, log or grid scrolls inside its own pane. Segoe UI 9 pt = 12 px for all text; flat, 1 px borders, radius 2 px.
+ */
+
+/* ------------------------------------------------------------------------------------------ the frame: 100vh */
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-height: 0;
+  background: var(--k-dialog);
+  color: var(--k-text);
+  font: 12px/1.35 "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: auto;
+}
+
+body * {
+  letter-spacing: normal;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0;
+}
+
+/* ------------------------------------------------------------------------------------------ controls (Windows) */
+button,
+.k-btn {
+  height: 23px;
+  min-width: 0;
+  padding: 0 10px;
+  font: inherit;
+  color: var(--k-text);
+  background: var(--k-btn);
+  border: 1px solid var(--k-btn-border);
+  border-radius: 2px;
+  box-shadow: none;
+  cursor: default;
+  white-space: nowrap;
+}
+
+button:hover:not(:disabled),
+.k-btn:hover:not(:disabled) {
+  background: var(--k-btn-hover);
+  border-color: var(--k-btn-hover-border);
+}
+
+button:active:not(:disabled) {
+  background: var(--k-sel);
+  border-color: var(--k-primary);
+}
+
+button.primary,
+.k-btn.primary {
+  color: var(--k-text);
+  background: var(--k-btn);
+  border-color: var(--k-primary);
+  outline: 1px solid var(--k-primary);
+  outline-offset: -2px;
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--k-btn-hover);
+  color: var(--k-text);
+}
+
+button.danger {
+  border-color: var(--k-error);
+  outline: 1px solid var(--k-error);
+  outline-offset: -2px;
+  background: var(--k-btn);
+  color: var(--k-text);
+}
+
+button:disabled {
+  color: var(--k-dim);
+  opacity: 0.65;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+.k-rows:focus-visible {
+  outline: 1px dotted var(--k-text);
+  outline-offset: -3px;
+}
+
+select {
+  height: 23px;
+  padding: 0 4px;
+  font: inherit;
+  color: var(--k-text);
+  background: var(--k-pane);
+  border: 1px solid var(--k-outer);
+  border-radius: 2px;
+}
+
+select:hover {
+  border-color: var(--k-primary);
+}
+
+input[type="search"],
+input[type="number"],
+input[type="text"] {
+  height: 23px;
+  padding: 0 5px;
+  font: inherit;
+  color: var(--k-text);
+  background: var(--k-pane);
+  border: 1px solid var(--k-outer);
+  border-radius: 2px;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  font: inherit;
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  accent-color: var(--k-primary);
+}
+
+.seg {
+  border-radius: 2px;
+  border-color: var(--k-outer);
+}
+
+.seg button {
+  height: 21px;
+  border: 0;
+  border-right: 1px solid var(--k-outer);
+  border-radius: 0;
+  outline: none;
+  background: var(--k-btn);
+}
+
+.seg button[aria-pressed="true"] {
+  background: var(--k-sel);
+  color: var(--k-text);
+  box-shadow: inset 0 0 0 1px var(--k-sel-border);
+}
+
+/* ------------------------------------------------------------------------------------------ the toolbar */
+.toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 6px;
+  background: var(--k-dialog);
+  border-bottom: 1px solid var(--k-border);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.tb-board {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+}
+
+.toolbar .logo {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.toolbar .logo-plate {
+  fill: var(--k-primary);
+}
+
+.toolbar .logo-track {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.toolbar .board {
+  font-weight: 600;
+  font-size: 12px;
+  overflow: hidden;
+}
+
+.tb-meta {
+  color: var(--k-dim);
+  overflow: hidden;
+}
+
+.tb-sep {
+  flex: none;
+  width: 1px;
+  height: 20px;
+  background: var(--k-border);
+  margin: 0 2px;
+}
+
+.tb-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+
+#tb-start {
+  min-width: 96px;
+}
+
+.toolbar .sel-chip {
+  font-size: 12px;
+  padding: 1px 6px;
+  border-radius: 2px;
+}
+
+/* ------------------------------------------------------------------------------------------ the notebook (wx) */
+.nb-tabs {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+  padding: 5px 6px 0;
+  background: var(--k-dialog);
+  overflow: hidden;
+}
+
+.nb-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 23px;
+  padding: 0 9px;
+  margin: 0 -1px -1px 0;
+  color: var(--k-text);
+  background: var(--k-dialog);
+  border: 1px solid var(--k-border);
+  border-bottom-color: var(--k-outer);
+  border-radius: 0;
+  outline: none;
+  z-index: 0;
+}
+
+.nb-tab:hover:not([aria-selected="true"]) {
+  background: var(--k-btn-hover);
+  border-color: var(--k-border);
+  border-bottom-color: var(--k-outer);
+}
+
+.nb-tab[aria-selected="true"] {
+  height: 25px;
+  background: var(--k-pane);
+  border-color: var(--k-outer);
+  border-bottom-color: var(--k-pane);
+  z-index: 2;
+}
+
+.nb-tab:focus-visible .nb-title {
+  outline: 1px dotted var(--k-text);
+  outline-offset: 1px;
+}
+
+.nb-tab .k-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.nb-count {
+  color: var(--k-dim);
+}
+
+.nb-tab[aria-selected="true"] .nb-count {
+  color: var(--k-text);
+}
+
+.nb-pages {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 6px 6px;
+  background: var(--k-pane);
+  border: 1px solid var(--k-outer);
+  z-index: 1;
+}
+
+.nb-page {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  padding: 6px 8px;
+}
+
+.nb-own {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.nb-page:has(> .nb-own:not([hidden])) {
+  overflow: hidden;
+}
+
+.nb-empty {
+  padding: 8px 2px;
+  color: var(--k-dim);
+}
+
+
+/* the old sections, now inside their tab: flat, no frame of their own */
+.nb-page > .panel,
+.nb-page .panel {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.nb-page > .panel + .panel {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--k-border);
+}
+
+.panel > h2,
+.panel h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.panel h3 {
+  margin: 10px 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.h-meta,
+.hint,
+figcaption {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--k-dim);
+}
+
+/* ------------------------------------------------------------------------------------------ the status bar */
+.statusbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 22px;
+  padding: 0 8px;
+  background: var(--k-dialog);
+  border-top: 1px solid var(--k-border);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.sb-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.sb-main .k-pill {
+  padding: 0 5px 0 2px;
+}
+
+.sb-main .k-icon,
+.sb-main .k-spin {
+  width: 14px;
+  height: 14px;
+}
+
+.sb-sep {
+  color: var(--k-dim);
+}
+
+.sb-note {
+  color: var(--k-dim);
+  overflow: hidden;
+}
+
+.offline {
+  flex: none;
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 0;
+}
+
+/* ------------------------------------------------------------------------------------------ the kit's pieces */
+.k-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
+}
+
+.k-spin {
+  flex: none;
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--k-border);
+  border-top-color: var(--k-primary);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+.k-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px 1px 3px;
+  background: var(--k-pane);
+  border: 1px solid var(--k-border);
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+.k-pill b {
+  font-weight: 600;
+}
+
+.k-split {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.k-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.k-splitter {
+  position: relative;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.k-splitter::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 2px;
+  width: 1px;
+  background: var(--k-border);
+}
+
+.k-splitter:hover::before,
+.k-dragging .k-splitter::before {
+  background: var(--k-primary);
+}
+
+.k-dragging {
+  cursor: col-resize;
+  user-select: none;
+}
+
+.k-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.k-form {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 10px;
+  align-items: center;
+}
+
+.k-form .k-label {
+  align-self: start;
+  padding-top: 4px;
+}
+
+.k-control {
+  min-width: 0;
+}
+
+.k-hint {
+  color: var(--k-dim);
+  margin-top: 2px;
+}
+
+.k-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+
+.k-rows {
+  flex: 1 1 auto;
+  min-height: 66px;
+  overflow: auto;
+  background: var(--k-pane);
+  border: 1px solid var(--k-outer);
+  outline: none;
+}
+
+.k-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-height: 22px;
+  padding: 2px 5px;
+  border: 1px solid transparent;
+  cursor: default;
+}
+
+.k-row .k-icon {
+  margin-top: 1px;
+}
+
+.k-row:hover {
+  background: var(--k-hover);
+}
+
+.k-row[aria-selected="true"] {
+  background: var(--k-sel);
+  border-color: var(--k-sel-border);
+}
+
+.k-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding-top: 1px;
+}
+
+.k-empty {
+  padding: 5px 7px;
+  color: var(--k-dim);
+}
+
+.k-detail {
+  flex: none;
+  max-height: 40%;
+  overflow: auto;
+  padding: 5px 7px;
+  background: var(--k-dialog);
+  border: 1px solid var(--k-outer);
+  border-top: 0;
+}
+
+.k-d-head {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  font-weight: 600;
+}
+
+.k-d-text,
+.k-d-fix {
+  margin-top: 3px;
+  padding-left: 22px;
+}
+
+.k-d-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 5px;
+  padding-left: 22px;
+}
+
+.k-filters {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 6px 0 0;
+}
+
+.k-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.k-check .k-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.k-num {
+  color: var(--k-dim);
+}
+
+.k-footer {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-top: 6px;
+}
+
+.k-failed {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  padding: 5px 7px;
+  margin-bottom: 6px;
+  border: 1px solid var(--k-border);
+}
+
+/* ------------------------------------------------------------------------------------------ Tools: Board Setup */
+#tab-tools {
+  overflow: hidden;
+}
+
+#tools {
+  height: 100%;
+}
+
+.setup {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 0;
+  height: 100%;
+  min-height: 0;
+}
+
+.setup-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  background: var(--k-pane);
+  border: 1px solid var(--k-outer);
+}
+
+.setup-list button {
+  display: block;
+  width: 100%;
+  height: 22px;
+  padding: 0 8px;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0;
+  outline: none;
+}
+
+.setup-list button:hover:not(:disabled) {
+  background: var(--k-hover);
+  border-color: transparent;
+}
+
+.setup-list button[aria-pressed="true"],
+.setup-list button[aria-selected="true"] {
+  background: var(--k-sel);
+  border-color: var(--k-sel-border);
+}
+
+.setup-page {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 0 0 10px;
+}
+
+.setup-page:has(.tool-body:not([hidden])) {
+  overflow: hidden;
+}
+
+#tools-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#tools-body > .tool-body:not([hidden]) {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+
+.setup-head {
+  color: var(--k-dim);
+  margin-bottom: 6px;
+}
+
+/* ------------------------------------------------------------------------------------------ Log */
+#tab-log {
+  overflow: hidden;
+}
+
+.log-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.log-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+#log-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+  overflow: auto;
+}
+
+pre.log {
+  font: 12px/1.4 var(--mono);
+  background: var(--k-pane);
+  color: var(--k-text);
+  border: 1px solid var(--k-outer);
+  border-radius: 0;
+  padding: 4px 6px;
+}
+
+/* ------------------------------------------------------------------------------------------ the old pieces, denser */
+.card {
+  padding: 5px 7px;
+  gap: 6px;
+  border-radius: 0;
+  border: 1px solid var(--k-border);
+  border-left-width: 1px;
+  background: var(--k-pane);
+}
+
+.cards {
+  gap: 4px;
+}
+
+.card .title {
+  font-weight: 600;
+}
+
+.chip,
+.bchip,
+.badge {
+  border-radius: 2px;
+  font-size: 12px;
+}
+
+.chip {
+  padding: 1px 6px;
+  background: var(--k-dialog);
+  border: 1px solid var(--k-border);
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+}
+
+.verdict {
+  padding: 6px 8px;
+  border: 1px solid var(--k-border);
+  border-radius: 0;
+  background: var(--k-pane);
+}
+
+.verdict .big {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.v-pill {
+  padding: 1px 6px 1px 3px;
+  border-radius: 2px;
+  background: var(--k-pane);
+  border: 1px solid var(--k-border);
+  color: var(--k-text);
+}
+
+.tiles {
+  gap: 4px;
+}
+
+.tile {
+  padding: 4px 7px;
+  border-radius: 0;
+  border: 1px solid var(--k-border);
+  background: var(--k-pane);
+}
+
+.tile .num {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tile .num small {
+  font-size: 12px;
+}
+
+.fab,
+.order,
+.changes {
+  border-radius: 0;
+  background: var(--k-pane);
+}
+
+.field {
+  gap: 4px 10px;
+  margin-bottom: 6px;
+}
+
+.start-row {
+  gap: 8px;
+  margin-top: 6px;
+}
+
+figure {
+  margin: 0;
+}
+
+.said {
+  border-radius: 0;
+  padding: 4px 6px;
+}
+
+.toast {
+  border-radius: 2px;
+  box-shadow: none;
+  font-size: 12px;
+  bottom: 30px;
+}
+
+table.data th,
+table.data td {
+  padding: 2px 6px;
+}
+
+details > summary {
+  font-size: 12px;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* ------------------------------------------------------------------------------------------ Result: the DRC dialog */
+#tab-result {
+  overflow: hidden;
+}
+
+.r-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.r-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 23px;
+}
+
+.r-title {
+  font-weight: 600;
+  min-width: 0;
+}
+
+.r-meta {
+  margin-left: auto;
+  color: var(--k-dim);
+  white-space: nowrap;
+}
+
+.r-summary {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 0;
+  padding: 4px 0 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--k-border);
+}
+
+.rs-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.rs-item + .rs-item::before {
+  content: "\00B7";
+  color: var(--k-dim);
+  margin: 0 8px;
+}
+
+.rs-lab {
+  color: var(--k-dim);
+}
+
+.rs-num {
+  font-weight: 600;
+}
+
+.rs-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 2px;
+}
+
+.rs-state .icon,
+.rs-item > .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.r-split {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.r-left {
+  padding-right: 3px;
+}
+
+.r-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.r-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.r-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.r-buttons:empty {
+  display: none;
+}
+
+.r-right {
+  padding-left: 3px;
+}
+
+.r-pic-head {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.r-pic {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  border: 1px solid var(--k-outer);
+  background: var(--canvas);
+}
+
+.r-pic.canvas > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.r-rules {
+  border: 1px solid var(--k-border);
+}
+
+.r-tech .det-list {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.r-tech-acts {
+  display: flex;
+  gap: 6px;
+  margin-top: 5px;
+}
+
+.k-detail .nets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.k-detail .r-open {
+  margin-top: 4px;
+}
+
+/* the old pieces' icons are KiCad's filled ones now (app.js icon() -> kit.js): no disc of their own behind them */
+.icon:has(> svg.k-icon) {
+  width: 16px;
+  height: 16px;
+  margin-top: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.icon > svg.k-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.rs-state .icon:has(> svg.k-icon),
+.rs-state .icon > svg.k-icon,
+.badge .icon:has(> svg.k-icon),
+.badge .icon > svg.k-icon,
+.bchip .icon > svg.k-icon,
+.bchip .icon:has(> svg.k-icon),
+ol.stages .icon:has(> svg.k-icon),
+ol.stages .icon > svg.k-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.r-rules table.data td:first-child {
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------------------------------ Run: form | the board */
+#tab-run {
+  overflow: hidden;
+}
+
+.run-left {
+  padding-right: 4px;
+  overflow: auto;
+}
+
+.run-right {
+  padding-left: 3px;
+}
+
+.run-left > .panel + .panel {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.run-form {
+  gap: 8px 12px;
+}
+
+.run-form .k-label {
+  padding-top: 3px;
+}
+
+.run-form select {
+  min-width: 150px;
+}
+
+.run-form .tick {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 2px 12px 2px 0;
+}
+
+.run-form .tick.sub {
+  display: flex;
+  margin: 3px 0 0 18px;
+}
+
+.run-form .dims {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.run-form .dims input {
+  width: 64px;
+}
+
+.run-form .copy-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+#actions .start-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--k-border);
+}
+
+#actions #start {
+  min-width: 90px;
+}
+
+.run-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.run-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.run-card ol.stages {
+  margin: 0;
+  padding: 0;
+  gap: 4px 14px;
+}
+
+.run-card .prog-line {
+  margin: 0;
+}
+
+.run-card .prog-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+}
+
+.run-card ul.notices {
+  margin: 0;
+}
+
+.run-more {
+  display: flex;
+  gap: 6px;
+}

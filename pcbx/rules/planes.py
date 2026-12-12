@@ -23,6 +23,15 @@ from these five boards). A layer that fails it gets no plane factor - the conduc
 The fill is KiCad's own, on a scratch copy in which the ground zones keep their islands: on a board without vias
 an inner plane touches no pad, and KiCad would remove it as an island although it is the plane the vias will
 reach.
+
+WITH THE SWITCH V2-WIDTH-PLANES (task B-211; v1's B-359 / L-731, ACCEPTANCE_NOTES N-001b) that hope is not counted on: A PLANE OF THE
+PLAN THAT CARRIES NO GROUND ON THE INPUT IS NO WIDTH PLANE, whoever named it - the owner's plan too. The input is
+filled a second time AS ITS ZONES ASK (`ground_fill(..., islands=False)`): a ground zone that no pad, via or track of
+its net reaches is removed by KiCad as an island, and a layer that so measures 0.0 gets no plane factor. Whether the
+vias of a run reach such a zone is left to chance - esc_rev1.place, ten published samples: five results with In1.Cu
+a plane (88 to 92 %), five with 0.0 % and HR-PWR-01 broken on Net-(D1-K), laid 0.470 mm on F.Cu for a plane 0.1 mm
+under it where the judge reads 0.60 mm. A conductor sized without the plane is wider, never narrower: it holds on
+both results. (pcbx.route.run hands its own gate the same set: `width_planes`.)
 """
 from __future__ import annotations
 
@@ -34,9 +43,10 @@ from typing import Dict, List, Optional
 
 from shapely.ops import unary_union
 
-from .. import kicad, sexpr
+from .. import improve, kicad, sexpr
 from ..board import Board
 
+SWITCH = "V2-WIDTH-PLANES"                  # B-211: a plane of the plan without ground on the input is no width plane
 THERMAL_PLANE_FILL = 0.86
 PLANE_AREA_SHARE = 0.80           # ACCEPTANCE section 6: a ground plane layer has ground copper over at least 80 %
 MM2_PER_IN2 = 645.16
@@ -110,12 +120,16 @@ def plane_area_in2(board: Board, layer: str) -> float:
     return round(PLANE_AREA_SHARE * fillable_area(board, layer) / MM2_PER_IN2, 3)
 
 
-def ground_fill(project, ground_nets) -> Dict[str, float]:
+def ground_fill(project, ground_nets, islands: bool = True) -> Dict[str, float]:
     """KiCad's fill of the ground zones of the project's board, islands kept, as a share of the fillable board area
     per layer. Works on a scratch copy in the system's temporary folder; the project is not written.
+    `islands=False` (V2-WIDTH-PLANES): the fill AS THE ZONES ASK - a ground zone no pad, via or track of its net reaches is
+    removed by KiCad as an island, and its layer measures 0.0.
     Raises pcbx.kicad.KiCadError when KiCad cannot fill."""
     ground = set(ground_nets)
     digest = hashlib.sha256(Path(project.pcb_path).read_bytes()).hexdigest() + "|" + ",".join(sorted(ground))
+    if not islands:
+        digest += "|as the zones ask"
     if digest in _cache:
         return dict(_cache[digest])
     base = Path(project.dir) / "pcbx_out"
@@ -133,7 +147,8 @@ def ground_fill(project, ground_nets) -> Dict[str, float]:
             if (folder / "in" / name).is_file():
                 shutil.copyfile(folder / "in" / name, folder / "out" / name)
         board = Board.load(project.pcb_path)
-        _keep_islands(board, ground)
+        if islands:
+            _keep_islands(board, ground)
         board.save(folder / "in" / f"{stem}.kicad_pcb")
         kicad.refill_zones(folder / "in" / f"{stem}.kicad_pcb", folder / "out" / f"{stem}.kicad_pcb")
         result = measure(Board.load(folder / "out" / f"{stem}.kicad_pcb"), ground)
@@ -152,10 +167,14 @@ def thermal(project, classes: dict, plan: dict) -> dict:
     if not candidates:
         return {"layers": [], "evidence": {}, "notes": ["the layer plan has no ground plane: the widths are those of a conductor "
                                                      "without a plane beside it"]}
+    empty = _without_ground(project, classes, candidates, notes) if improve.on(SWITCH) else set()
     if owner_plan(plan):
         for layer in candidates:
+            if layer in empty:
+                evidence[layer] = {"accepted": False, "basis": NO_GROUND, "ground_fill": 0.0}
+                continue
             evidence[layer] = {"accepted": True, "basis": f"ground plane of the owner's layer plan ({plan['source']})", "ground_fill": None}
-        return {"layers": candidates, "evidence": evidence, "notes": notes}
+        return {"layers": [layer for layer in candidates if layer not in empty], "evidence": evidence, "notes": notes}
     fills: Optional[Dict[str, float]] = None
     try:
         fills = ground_fill(project, classes.get("ground_nets", []))
@@ -165,6 +184,9 @@ def thermal(project, classes: dict, plan: dict) -> dict:
     accepted = []
     for layer in candidates:
         share = (fills or {}).get(layer)
+        if layer in empty:                                # V2-WIDTH-PLANES: with its islands kept it may fill - as its zones ask it is empty
+            evidence[layer] = {"accepted": False, "ground_fill": share, "basis": NO_GROUND}
+            continue
         good = share is not None and share >= THERMAL_PLANE_FILL
         evidence[layer] = {"accepted": good, "ground_fill": share,
                            "basis": ("not measured" if share is None else
@@ -177,6 +199,28 @@ def thermal(project, classes: dict, plan: dict) -> dict:
                          f"{THERMAL_PLANE_FILL * 100:.0f} %, not counted as a plane for the IPC-2152 factors (it would not reach the "
                          "80 % of a ground plane layer once the board is routed)")
     return {"layers": accepted, "evidence": evidence, "notes": notes}
+
+
+NO_GROUND = ("no ground on the input: KiCad fills 0.0 % of this layer with ground as its zones ask - no pad, via or track of a "
+             "ground net reaches a ground zone there, or it has none (V2-WIDTH-PLANES) - so it is no plane for the IPC-2152 factors")
+
+
+def _without_ground(project, classes: dict, candidates, notes: List[str]) -> set:
+    """V2-WIDTH-PLANES (B-211): the `gnd_plane` layers of the plan that carry NO ground on the input as KiCad fills it (the
+    zones' own island removal). Where that fill cannot be made nothing is found, and it is said."""
+    try:
+        asked = ground_fill(project, classes.get("ground_nets", []), islands=False)
+    except Exception as error:                     # no KiCad, or a board KiCad cannot fill
+        notes.append(f"KiCad's fill as the zones ask could not be measured ({type(error).__name__}: {str(error)[:120]}): a plane of "
+                     f"the plan without ground on the input is not found (V2-WIDTH-PLANES)")
+        return set()
+    empty = {layer for layer in candidates if float(asked.get(layer) or 0.0) <= 0.0}
+    for layer in candidates:
+        if layer in empty:
+            notes.append(f"{layer}: a ground plane of the plan that carries no ground on the input - KiCad fills 0.0 % of it as "
+                         f"its zones ask (a ground zone no pad, via or track of its net reaches is removed as an island): no plane "
+                         f"factor for the widths (V2-WIDTH-PLANES); whether the vias of a run reach it is not known before the run")
+    return empty
 
 
 # ----------------------------------------------------------------------------- what the engine promises the judge

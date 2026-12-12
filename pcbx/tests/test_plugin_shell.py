@@ -508,8 +508,12 @@ class TestInKiCad(unittest.TestCase):
         info = self.run_in_kicad([
             "import sys, json, os",
             "sys.path.insert(0, sys.argv[1])",
+            # KiCad's own Python aborts on a second register() where no application exists (inside KiCad one does):
+            # the package registers two actions now - the page and the classic dialogs (order no. 49)
+            "import wx",
+            "app = wx.App(False)",
             "import pcbnew",
-            "import pcbx_kicad                                  # registers the action, as KiCad's loader does",
+            "import pcbx_kicad                                  # registers the actions, as KiCad's loader does",
             "from pcbx_kicad import action, launcher",
             "plugin = action.PcbxAction()",
             "print(json.dumps({'name': plugin.name, 'category': plugin.category, 'button': plugin.show_toolbar_button,",
@@ -517,12 +521,47 @@ class TestInKiCad(unittest.TestCase):
             "                  'home': launcher.find_home(), 'python': list(sys.version_info[:2]),",
             "                  'pcbnew': pcbnew.GetBuildVersion()}))",
         ], [])
-        self.assertEqual(info["name"], "pcbx: check / rules / route / place on the saved board")
+        self.assertEqual(info["name"], "pcbx: the pcbx page (health check, place, route, tools)")     # order no. 49
         self.assertEqual((info["category"], info["button"], info["is_action"]), ("pcbx", True, True))
         self.assertEqual(Path(info["icon"]), PACKAGE / "icon.png")
         self.assertTrue(Path(info["icon"]).is_file())
         self.assertEqual(Path(info["home"]), ROOT)
         self.assertEqual(info["pcbnew"].split(".")[0], str(kicad.find().major))
+
+    def test_the_button_opens_the_page_and_the_menu_entry_the_classic_dialogs(self):
+        """Order no. 49: the toolbar button (PcbxAction) opens the pcbx page of the SAVED board - pcbx_kicad.window's
+        open_page(parent, board path), no choice box; the classic dialogs are the menu entry PcbxClassicAction, no
+        button. The page is a stand-in here: no server and no web view start in a test."""
+        with Work() as work:
+            info = self.run_in_kicad([
+                "import sys, json, os",
+                "sys.path.insert(0, sys.argv[1])",
+                "import wx",
+                "app = wx.App(False)",
+                "import pcbnew",
+                "import pcbx_kicad",
+                "from pcbx_kicad import action, window",
+                "seen = {'pages': [], 'boxes': [], 'asked': []}",
+                "window.open_page = lambda parent, board_path: seen['pages'].append(board_path)",
+                "action.wx.MessageBox = lambda *a, **k: seen['boxes'].append(str(a[0]))",
+                "action._ask_action = lambda parent, board_path: seen['asked'].append(board_path)     # (None: nothing runs)",
+                "class Saved(object):",
+                "    def GetFileName(self):",
+                "        return sys.argv[2]",
+                "pcbnew.GetBoard = lambda: Saved()",
+                "os.environ.pop('PCBX_CLASSIC', None)",
+                "page, classic = action.PcbxAction(), action.PcbxClassicAction()",
+                "page.Run()",
+                "seen['after_page'] = list(seen['asked'])",
+                "classic.Run()",
+                "seen['buttons'] = [page.show_toolbar_button, classic.show_toolbar_button]",
+                "print(json.dumps(seen))",
+            ], [work.board])
+        self.assertEqual(info["pages"], [str(work.board)], "the button opens the page of the saved board, once")
+        self.assertEqual(info["after_page"], [], "the button asks nothing: the page is the whole of it")
+        self.assertEqual(info["asked"], [str(work.board)], "the menu entry asks what to run, as v2.0.0's button did")
+        self.assertEqual(info["boxes"], [])
+        self.assertEqual(info["buttons"], [True, False])
 
     def test_the_engine_is_started_from_kicad_as_its_own_process(self):
         with Work() as work:
@@ -846,6 +885,72 @@ class TestInKiCad(unittest.TestCase):
             self.assertEqual(entry["inside"], max(entry["built"], needed), "the window's width" + at)
         self.assertGreater(seen[2]["inside"], seen[2]["built"], "at 1.50 the row of buttons needs more than 900 px gave")
 
+    def test_every_control_of_the_run_window_and_of_the_outline_box_has_a_stable_wx_name(self):
+        """D-047 (task C-723): who drives the windows from outside (the CHECKER's GUI pass in an open KiCad) finds every
+        control with wx.FindWindowByName(name, window) - `pcbx.run.<attribute>` in the run window, `pcbx.outline.<attribute>`
+        in the box that asks for the outline's size. Both are built in KiCad's Python and never shown. No control that takes
+        input is without a name, and a name of the one window is not found in the other."""
+        with Work() as work:
+            seen = self.run_in_kicad([
+                "import sys, json, os",
+                "sys.path.insert(0, sys.argv[1])",
+                "import wx",
+                "app = wx.App(False)",
+                "from pcbx_kicad import action, launcher",
+                "class Job:                                         # a place run that has ended",
+                "    action, out, exit_code, seconds, board_path, argv = 'place', sys.argv[2], 0, 1.0, 'board', ['pcbx']",
+                "    home, time_limit = None, 60",
+                "    def done(self): return True",
+                "    def meaning(self): return 'done'",
+                "    def text(self): return 'THE RUN'",
+                "    def log(self, tail=0): return ''",
+                "    def can_push(self): return False",
+                "    def report_path(self): return None",
+                "    def cancel(self): pass",
+                "def walk(window):",
+                "    for child in window.GetChildren():",
+                "        yield child",
+                "        for below in walk(child):",
+                "            yield below",
+                "taking = (wx.TextCtrl, wx.Button)",
+                "def read(window, constant):",
+                "    named = window.named()",
+                "    return {'window': window.GetName(), 'constant': constant, 'names': sorted(named),",
+                "            'found': sorted(name for name, control in named.items() if wx.FindWindowByName(name, window) is control),",
+                "            'own': sorted(name for name, control in named.items() if control.GetName() == name),",
+                "            'attributes': sorted(name for name, control in named.items()",
+                "                                 if getattr(window, name[len(constant) + 1:]) is control),",
+                "            'unnamed': [type(child).__name__ + ' ' + child.GetName() for child in walk(window)",
+                "                        if isinstance(child, taking) and child.GetName() not in named]}",
+                "window = action.RunWindow(None, Job())             # built, never shown",
+                "window.timer.Stop()",
+                "box = action.OutlineDialog(None, Job(), asked={'can_draw': True, 'bound': 'the parts need 30 x 20 mm', 'where': ''})",
+                "seen = {'run': read(window, action.RUN_NAME), 'outline': read(box, action.OUTLINE_NAME),",
+                "        'shown': [window.IsShown(), box.IsShown()],",
+                "        'across': [wx.FindWindowByName('pcbx.outline.width_field', window) is None,",
+                "                   wx.FindWindowByName('pcbx.run.stop_button', box) is None]}",
+                "box.Destroy()",
+                "window.Destroy()",
+                "print(json.dumps(seen))",
+            ], [work.path])
+        run_names = sorted(["pcbx.run." + name for name in (
+            "panel", "status", "text", "folder_button", "report_button", "push_button", "stop_button", "close_button",
+            "outline_text", "outline_button")])
+        outline_names = sorted(["pcbx.outline." + name for name in (
+            "intro", "bound", "width_label", "width_field", "height_label", "height_field", "message", "draw_button",
+            "cancel_button")])
+        self.assertEqual(seen["shown"], [False, False], "a window was shown")
+        for key, name, names in (("run", "pcbx.run", run_names), ("outline", "pcbx.outline", outline_names)):
+            found = seen[key]
+            with self.subTest(window=name):
+                self.assertEqual((found["window"], found["constant"]), (name, name))
+                self.assertEqual(found["names"], names, "the names a driver may rely on (INTERFACES C.4)")
+                self.assertEqual(found["own"], names, "every control carries its name")
+                self.assertEqual(found["found"], names, "wx finds each control by its name, and no other one: the names are unique")
+                self.assertEqual(found["attributes"], names, "a name says which attribute of the window the control is")
+                self.assertEqual(found["unnamed"], [], "a control that takes input and has no name of the window's")
+        self.assertEqual(seen["across"], [True, True], "a name of the one window is not found in the other")
+
     def test_the_report_button_says_what_it_opens(self):
         """B-604 (5): `pcbx check` writes check.json and no report. The window of a finished run - built in KiCad's
         Python, never shown - over run folders as the commands leave them: after a check the button reads 'Open
@@ -1005,13 +1110,36 @@ class TestSources(unittest.TestCase):
             code = re.sub(r'""".*?"""', "", text, flags=re.S)                # the texts name what is NOT done
             used |= set(re.findall(r"\bpcbnew\.(\w+)", code))
             for forbidden in ("update_items", "create_items", "remove_items", "SetPosition", "SetOrientation",
-                              "Flip(", "SaveBoard", "SetLocked", "kipy", "BOARD_COMMIT"):
+                              "Flip(", "SaveBoard", "SetLocked", "kipy", "BOARD_COMMIT", "SetSelected", "ClearSelected",
+                              "SetBrightened", "SetPath", "SetReference"):
                 self.assertNotIn(forbidden, code, f"{path.name}: {forbidden}")
         self.assertEqual(used, {"ActionPlugin", "GetBoard"})
-        # the board object is asked for its file name once and is never kept
+        # the board object is asked ONCE; of it the button reads the file name and - for the area dialog (C-603) -
+        # which footprints are selected and their symbol paths. Reads, each named here; nothing is set, and no other
+        # file of the package touches the board at all
         action = re.sub(r'""".*?"""', "", (PACKAGE / "action.py").read_text(encoding="utf-8"), flags=re.S)
-        self.assertEqual(re.findall(r"GetBoard\(\)\.(\w+)", action), ["GetFileName"])
-        self.assertEqual(action.count("GetBoard("), 1)
+        self.assertEqual(action.count("GetBoard("), 2)                   # once in each entry: the page, the classic dialogs
+        self.assertEqual(sorted(set(re.findall(r"\b(?:board|footprint)\.(\w+)\(", action))),
+                         ["GetFileName", "GetFootprints", "GetPath", "IsSelected"])
+        # C-757: the board object the button holds is handed to time_limit.size_of, which COUNTS - its pads' nets, its
+        # footprints, its copper layers. Four reads, each named here; that file sets nothing and asks KiCad for nothing
+        self.assertEqual(action.count("time_limit.size_of(board)"), 1)
+        counted = re.sub(r'""".*?"""', "", (PACKAGE / "time_limit.py").read_text(encoding="utf-8"), flags=re.S)
+        self.assertEqual(sorted(set(re.findall(r"\b(?:board|pad)\.(\w+)\(", counted))),
+                         ["GetCopperLayerCount", "GetFootprints", "GetNetCode", "GetPads"])
+        self.assertNotIn("import pcbnew", counted)
+        self.assertNotIn("import wx", counted)
+        # order no. 49: the page's window hands the parts selected in KiCad to the page - it asks the board object once
+        # a second and READS which footprints are selected, their references and symbol paths; nothing is set
+        page = re.sub(r'""".*?"""', "", (PACKAGE / "window.py").read_text(encoding="utf-8"), flags=re.S)
+        self.assertEqual(page.count("GetBoard("), 1)
+        self.assertEqual(sorted(set(re.findall(r"\b(?:board|fp)\.(\w+)\(", page))),
+                         ["GetFootprints", "GetPath", "GetReference", "IsSelected"])
+        for path in sorted(PACKAGE.glob("*.py")):
+            if path.name not in ("action.py", "time_limit.py", "window.py"):
+                code = re.sub(r'""".*?"""', "", path.read_text(encoding="utf-8"), flags=re.S)
+                self.assertEqual(re.findall(r"\b(?:GetFootprints|IsSelected|GetPath|GetPads|GetNetCode|GetCopperLayerCount)\(", code),
+                                 [], path.name)
         launcher = (PACKAGE / "launcher.py").read_text(encoding="utf-8")
         self.assertNotIn("import pcbnew", launcher)
         self.assertNotIn("import wx", launcher)

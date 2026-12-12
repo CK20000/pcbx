@@ -1,5 +1,6 @@
 """
-pcbx.improve - the switches of the improvement loop (SHARED module: only the coordinator edits it).
+pcbx.improve - the switches of the improvement loop (SHARED module: v1 - only the coordinator edits it; v2 -
+BUILDER-C's, by the coordinator's word of 2026-12-07 01:00).
 
 One loop task (L-7xx) is ONE change, and the full benchmark that judges it must see exactly the kept changes plus
 the one under test. Three BUILDERs work on loop tasks at the same time, so a change stays behind a switch until
@@ -11,6 +12,10 @@ the coordinator has kept it:
         ...the new behaviour...
     else:
         ...the behaviour of the kept state...
+
+A change of v2 has a NAME instead of a loop task's number: V2-<NAME> in capitals, digits and dashes
+(`improve.on("V2-OUTLINE-FP")`; the form is the one tools/swarm.py asks of `done --switch`, task C-006). The move
+script writes it into `kept`. With no V2 switch kept or tried the engine is v1.0.0.
 
     improve.on(change_id) -> bool     True when the id is in `kept` of knowledge/improvements.yaml, or named in the
                                       environment variable PCBX_TRY of this process (comma separated)
@@ -44,7 +49,8 @@ from . import ROOT
 FILE = ROOT / "knowledge" / "improvements.yaml"
 ENV_TRY = "PCBX_TRY"
 ENV_FILE = "PCBX_IMPROVEMENTS_FILE"          # tests point this at a scratch file
-ID_FORM = re.compile(r"^L-\d+$")
+# the id of a loop task of v1 (L-701), or the name of a v2 change (V2-OUTLINE-FP: the form of tools/swarm.py, C-006)
+ID_FORM = re.compile(r"^(?:L-\d+|V2-[A-Z0-9][A-Z0-9-]{1,30})$")
 SECTIONS = ("preferences", "recovery")
 
 _state = None
@@ -89,7 +95,8 @@ def active() -> Dict[str, List[str]]:
 
 def on(change_id: str) -> bool:
     if not ID_FORM.match(str(change_id)):
-        raise ImprovementError(f"a switch is the id of a loop task (L-701), not {change_id!r}")
+        raise ImprovementError(f"a switch is the id of a loop task (L-701) or the name of a v2 change (V2-NAME), "
+                               f"not {change_id!r}")
     if change_id not in _used:
         _used.append(change_id)
     return change_id in _loaded()["kept"] or change_id in trying()

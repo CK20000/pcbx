@@ -43,7 +43,10 @@ SECOND_DEVIATIONS = [{"time": "t", "stage": "route", "net_or_part": "C", "kind":
 SUMMARY = {"critical_nets": 2, "locked": 11, "settle_rounds": 3, "taken_off": [], "mended": [], "declared_regions": ["VCC @ In2.Cu"],
            "ground_planes": {"relied": [], "promised": []}, "returned_unchanged": False, "returned_checkpoint": False,
            "checkpoint": {"judgement": 1, "items": 11}, "zones_judged": {}, "grid_step_mm": 0.05,
-           "backend_result": {"ok": True, "backend": "freerouting"}}
+           "backend_result": {"ok": True, "backend": "freerouting"},
+           # C-611: what the child's last stage said of the pads the input brought starved (C-609's via for a piece of
+           # pour that hangs on one pad) - the row's own run.json shows the same rows where the child's board is kept
+           "spokes_of_the_input": [{"pad": "J5.8", "net": "GND", "layer": "B.Cu", "vias": 1, "at": [[101.6, 77.47]]}]}
 
 
 def tearDownModule():

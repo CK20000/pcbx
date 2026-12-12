@@ -1,0 +1,75 @@
+{
+ "schema": 1,
+ "id": "superspeed_pairs_get_their_bumps",
+ "feature": "F4",
+ "source": {"from": "boards/system76_launch", "board": "boards/system76_launch", "whose": "System76 (github.com/system76/launch @ 04dc963adad4)", "licence": "boards/system76_launch/LICENSE.md", "changed": {}},
+ "what": "MEANDERS ARE LAID AND THE GROUP STANDS INSIDE. `pcbx tune run` on the designer's routed system76_launch (a keyboard with a USB 3 hub): its four SuperSpeed pairs to the USB-C sockets are routed 0.22 to 0.43 mm apart in length, where pcbx's figure for a USB 3.x SuperSpeed pair on this board is 0.15 mm (0.85 ps - an intra-pair skew of at most 5 mil, TI SPRAAR7 appendix A and TI SLLU149 - at the board's 5.5891 ps/mm on F.Cu). The two RX pairs are each ONE leg from the hub to the socket and have the whole 0.15 mm; the two TX pairs are each a leg of a lane cut by its capacitors - a share of 0.07 mm a leg (B-415) - and a leg is held to THE SUM OVER ITS LANE (B-418): the leg before the capacitors and the leg behind them together inside the lane's 0.15 mm. The shorter line of each pair gets low bumps without legs, away from the other line (one to four of them), and the board that is published has all four pairs inside 0.15 mm BY KiCad's OWN COUNT under the scene's own skew rules: 0.119, 0.075, 0.075 and 0.074 mm by pcbx's lengths (each TX pair above its share and in order - the other leg of its lane takes 0.000 and 0.002 mm). No part moved, no new DRC error, one document. THE EXIT CODE IS 1: the same run leaves the board's Quad-SPI bus as it was - its clock has no room, and two of its data lines stay more than the tolerance above it - the negative scene `no_room_for_a_quad_spi_net` is that.",
+ "expect": "pass",
+ "input": "in/launch.kicad_pro",
+ "switch": "V2-LENGTH-TUNE",
+ "command": [
+  "tune",
+  "run",
+  "{project}",
+  "--out",
+  "{out}"
+ ],
+ "exit_codes": [
+  1
+ ],
+ "result": "{out}/candidate/launch.kicad_pcb",
+ "time_limit_s": 2400,
+ "measures": [
+  {
+   "kind": "one_document"
+  },
+  {
+   "kind": "f4_lengths",
+   "groups": [
+    {
+     "id": "ss_rx1",
+     "kind": "pair_skew",
+     "nets": [
+      "/USB/CL_RX1+",
+      "/USB/CL_RX1-"
+     ],
+     "tolerance_mm": 0.15
+    },
+    {
+     "id": "ss_rx2",
+     "kind": "pair_skew",
+     "nets": [
+      "/USB/CL_RX2+",
+      "/USB/CL_RX2-"
+     ],
+     "tolerance_mm": 0.15
+    },
+    {
+     "id": "ss_tx1",
+     "kind": "pair_skew",
+     "nets": [
+      "/USB/CL_TX1+",
+      "/USB/CL_TX1-"
+     ],
+     "tolerance_mm": 0.15
+    },
+    {
+     "id": "ss_tx2",
+     "kind": "pair_skew",
+     "nets": [
+      "/USB/CL_TX2D+",
+      "/USB/CL_TX2D-"
+     ],
+     "tolerance_mm": 0.15
+    }
+   ]
+  },
+  {
+   "kind": "parts_kept",
+   "may_move": []
+  },
+  {
+   "kind": "new_errors"
+  }
+ ]
+}

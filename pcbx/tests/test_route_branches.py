@@ -189,7 +189,8 @@ class TheMendDoesNotRepeatWhatJoinedNothing(unittest.TestCase):
 
         connectivity = mock.Mock()
         connectivity.by_net.return_value = {"GND": 13}
-        self.patches = [mock.patch.object(route_run.Board, "load", return_value=mock.Mock()),
+        # (B-330: the mend reads the zones of the filled board before it asks its switch - this board has none)
+        self.patches = [mock.patch.object(route_run.Board, "load", return_value=mock.Mock(copper_zones=[])),
                         mock.patch("pcbx.route.connectivity.Connectivity", return_value=connectivity),
                         mock.patch.object(route_run, "_only_held", return_value=False),
                         mock.patch.object(route_run, "_router_on", side_effect=router_on),

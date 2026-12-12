@@ -1,0 +1,721 @@
+{
+ "schema": 1,
+ "by": "CHECKER-2",
+ "what": "THE KEPT SET's ROUND BEFORE THE FREEZE (D-119): kept against off and the floor, six lanes at one clock, then the set QUICK; foc_g431.place once more on the head after V2-POUR-REJOIN was un-kept",
+ "sides": [
+  {
+   "name": "tinytapeout_rp2040.place:off",
+   "root": "a",
+   "run_id": "k11",
+   "folder": "D:\\vector\\ES2\\work\\CHECKER\\a\\results\\runs\\k11",
+   "long_name": "k4_off_tinytapeout_rp2040_place",
+   "started": "2026-12-11T09:28:20+05:30",
+   "finished": true,
+   "engine": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+   "rows": 1,
+   "kept_counts": [
+    24
+   ],
+   "pour_rejoin_kept": [
+    false
+   ],
+   "pour_rejoin_lines_in_the_logs": 0
+  },
+  {
+   "name": "tinytapeout_rp2040.place:kept",
+   "root": "b",
+   "run_id": "k12",
+   "folder": "D:\\vector\\ES2\\work\\CHECKER\\b\\results\\runs\\k12",
+   "long_name": "k4_kept_tinytapeout_rp2040_place",
+   "started": "2026-12-11T09:28:20+05:30",
+   "finished": true,
+   "engine": "D:\\vector\\ES2\\work\\CHECKER-2\\v_kept",
+   "rows": 1,
+   "kept_counts": [
+    44
+   ],
+   "pour_rejoin_kept": [
+    true
+   ],
+   "pour_rejoin_lines_in_the_logs": 0
+  },
+  {
+   "name": "automation.route:kept",
+   "root": "c",
+   "run_id": "k13",
+   "folder": "D:\\vector\\ES2\\work\\CHECKER\\c\\results\\runs\\k13",
+   "long_name": "k4_kept_automation_route",
+   "started": "2026-12-11T09:28:20+05:30",
+   "finished": true,
+   "engine": "D:\\vector\\ES2\\work\\CHECKER-2\\v_kept",
+   "rows": 1,
+   "kept_counts": [
+    44
+   ],
+   "pour_rejoin_kept": [
+    true
+   ],
+   "pour_rejoin_lines_in_the_logs": 0
+  },
+  {
+   "name": "esc_rev1.place:off",
+   "root": "d",
+   "run_id": "k14",
+   "folder": "D:\\vector\\ES2\\work\\CHECKER\\d\\results\\runs\\k14",
+   "long_name": "k4_off_esc_rev1_place",
+   "started": "2026-12-11T09:28:20+05:30",
+   "finished": true,
+   "engine": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+   "rows": 1,
+   "kept_counts": [
+    24
+   ],
+   "pour_rejoin_kept": [
+    false
+   ],
+   "pour_rejoin_lines_in_the_logs": 0
+  },
+  {
+   "name": "esc_rev1.place:kept",
+   "root": "e",
+   "run_id": "k15",
+   "folder": "D:\\vector\\ES2\\work\\CHECKER\\e\\results\\runs\\k15",
+   "long_name": "k4_kept_esc_rev1_place",
+   "started": "2026-12-11T09:28:20+05:30",
+   "finished": true,
+   "engine": "D:\\vector\\ES2\\work\\CHECKER-2\\v_kept",
+   "rows": 1,
+   "kept_counts": [
+    44
+   ],
+   "pour_rejoin_kept": [
+    true
+   ],
+   "pour_rejoin_lines_in_the_logs": 1
+  },
+  {
+   "name": "foc_g431.place:kept",
+   "root": "f",
+   "run_id": "k16",
+   "folder": "D:\\vector\\ES2\\work\\CHECKER\\f\\results\\runs\\k16",
+   "long_name": "k4_kept_foc_g431_place",
+   "started": "2026-12-11T09:29:44+05:30",
+   "finished": true,
+   "engine": "D:\\vector\\ES2\\work\\CHECKER-2\\v_kept",
+   "rows": 1,
+   "kept_counts": [
+    44
+   ],
+   "pour_rejoin_kept": [
+    true
+   ],
+   "pour_rejoin_lines_in_the_logs": 1
+  },
+  {
+   "name": "esc_rev1.route:kept",
+   "root": "f",
+   "run_id": "k17",
+   "folder": "D:\\vector\\ES2\\work\\CHECKER\\f\\results\\runs\\k17",
+   "long_name": "k4_kept_esc_rev1_route",
+   "started": "2026-12-11T10:02:34+05:30",
+   "finished": true,
+   "engine": "D:\\vector\\ES2\\work\\CHECKER-2\\v_kept",
+   "rows": 1,
+   "kept_counts": [
+    44
+   ],
+   "pour_rejoin_kept": [
+    true
+   ],
+   "pour_rejoin_lines_in_the_logs": 0
+  },
+  {
+   "name": "public_rp2040_minimal.route:kept",
+   "root": "f",
+   "run_id": "k18",
+   "folder": "D:\\vector\\ES2\\work\\CHECKER\\f\\results\\runs\\k18",
+   "long_name": "k4_kept_public_rp2040_minimal_route",
+   "started": "2026-12-11T10:18:26+05:30",
+   "finished": true,
+   "engine": "D:\\vector\\ES2\\work\\CHECKER-2\\v_kept",
+   "rows": 1,
+   "kept_counts": [
+    43
+   ],
+   "pour_rejoin_kept": [
+    false
+   ],
+   "pour_rejoin_lines_in_the_logs": 0
+  },
+  {
+   "name": "QUICK@kept",
+   "root": "f",
+   "run_id": "k19",
+   "folder": "D:\\vector\\ES2\\work\\CHECKER\\f\\results\\runs\\k19",
+   "long_name": "k4_kept_quick",
+   "started": "2026-12-11T10:36:52+05:30",
+   "finished": true,
+   "engine": "D:\\vector\\ES2\\work\\CHECKER-2\\v_kept",
+   "rows": 17,
+   "kept_counts": [
+    43
+   ],
+   "pour_rejoin_kept": [
+    false
+   ],
+   "pour_rejoin_lines_in_the_logs": 0
+  },
+  {
+   "name": "foc_g431.place:kept43",
+   "root": "e",
+   "run_id": "k20",
+   "folder": "D:\\vector\\ES2\\work\\CHECKER\\e\\results\\runs\\k20",
+   "long_name": "k4_kept43_foc_g431_place",
+   "started": "2026-12-11T10:10:46+05:30",
+   "finished": true,
+   "engine": "D:\\vector\\ES2\\work\\CHECKER-2\\v_kept",
+   "rows": 1,
+   "kept_counts": [
+    43
+   ],
+   "pour_rejoin_kept": [
+    false
+   ],
+   "pour_rejoin_lines_in_the_logs": 0
+  }
+ ],
+ "rows": [
+  {
+   "row": "tinytapeout_rp2040.place",
+   "kept": {
+    "folder": "D:\\vector\\ES2\\work\\CHECKER\\b\\results\\runs\\k12",
+    "finished": true,
+    "there": true,
+    "hard": 0,
+    "drc": 0,
+    "drc_by_type": {},
+    "routed": 85.57,
+    "placed": 100.0,
+    "open": 72,
+    "score": 78.255,
+    "board": "433139a1bf7e",
+    "list_full": false,
+    "open_true": null,
+    "seconds": 4035.2,
+    "engine": "bd4825f4f34e",
+    "judge": "4fdf86d135e4",
+    "tags": {
+     "V2-ROUTE-SPOKES-AT-CHECKPOINT": 1
+    },
+    "second_router": []
+   },
+   "off": {
+    "folder": "D:\\vector\\ES2\\work\\CHECKER\\a\\results\\runs\\k11",
+    "finished": true,
+    "there": true,
+    "hard": 0,
+    "drc": 0,
+    "drc_by_type": {},
+    "routed": 85.37,
+    "placed": 100.0,
+    "open": 73,
+    "score": 78.245,
+    "board": "92c95e7f45c7",
+    "list_full": false,
+    "open_true": null,
+    "seconds": 3780.6,
+    "engine": "f0b2e3ea943f",
+    "judge": "4fdf86d135e4",
+    "tags": {},
+    "second_router": []
+   },
+   "off_from": "off at the check's clock",
+   "against_off": {
+    "word": "ABOVE",
+    "worse": [],
+    "better": [
+     "routed % 85.37 -> 85.57 (73 -> 72 open)"
+    ],
+    "types_with_more": {}
+   },
+   "against_the_floor": {
+    "word": "the floor has no figures on this row",
+    "worse": [],
+    "better": []
+   }
+  },
+  {
+   "row": "automation.route",
+   "kept": {
+    "folder": "D:\\vector\\ES2\\work\\CHECKER\\c\\results\\runs\\k13",
+    "finished": true,
+    "there": true,
+    "hard": 0,
+    "drc": 0,
+    "drc_by_type": {},
+    "routed": 87.54,
+    "placed": 100.0,
+    "open": 43,
+    "score": 75.389,
+    "board": "48f5ead633ef",
+    "list_full": false,
+    "open_true": null,
+    "seconds": 3165.6,
+    "engine": "bd4825f4f34e",
+    "judge": "4fdf86d135e4",
+    "tags": {
+     "L-736": 13,
+     "V2-ROUTE-GROUP-RIPUP": 8
+    },
+    "second_router": [
+     "nd router: not asked - 440 s of the time limit are left and a second run needs 1580 s (at least 120 s and half the 3160 s this run has taken) beside the 169 s this run keeps for its own end: the own router's board stays the result"
+    ]
+   },
+   "off": {
+    "folder": "D:\\vector\\ES2\\results\\runs\\n4_off_automation_route",
+    "finished": true,
+    "there": true,
+    "hard": 0,
+    "drc": 0,
+    "drc_by_type": {},
+    "routed": 84.64,
+    "placed": 100.0,
+    "open": 53,
+    "score": 73.972,
+    "board": "261fafc42489",
+    "list_full": false,
+    "open_true": null,
+    "seconds": 3409.1,
+    "engine": "f0b2e3ea943f",
+    "judge": "4fdf86d135e4",
+    "tags": {
+     "L-736": 9,
+     "L-742": 1
+    },
+    "second_router": [
+     "nd router: `best` on the same input, 1271 s (the own router's board: 53 open, 316 vias)",
+     "nd router: its board has 61 open and 255 vias, the own router's 53 and 316: not fewer open and, with as many, not fewer vias - the own router's board stays the result (1238 s)"
+    ]
+   },
+   "off_from": "the night's off board (n4_off_automation_route)",
+   "against_off": {
+    "word": "ABOVE",
+    "worse": [],
+    "better": [
+     "routed % 84.64 -> 87.54 (53 -> 43 open)"
+    ],
+    "types_with_more": {}
+   },
+   "against_the_floor": {
+    "word": "ABOVE",
+    "worse": [],
+    "better": [
+     "routed % 84.64 -> 87.54 (53 -> 43 open)"
+    ],
+    "types_with_more": {}
+   },
+   "floor": {
+    "routed": 84.64,
+    "open": 53,
+    "drc": 0,
+    "hard": 0
+   }
+  },
+  {
+   "row": "esc_rev1.place",
+   "kept": {
+    "folder": "D:\\vector\\ES2\\work\\CHECKER\\e\\results\\runs\\k15",
+    "finished": true,
+    "there": true,
+    "hard": 0,
+    "drc": 1,
+    "drc_by_type": {
+     "starved_thermal": 1
+    },
+    "routed": 52.87,
+    "placed": 100.0,
+    "open": 115,
+    "score": 51.296,
+    "board": "db5349dd6393",
+    "list_full": false,
+    "open_true": null,
+    "seconds": 2421.7,
+    "engine": "bd4825f4f34e",
+    "judge": "4fdf86d135e4",
+    "tags": {
+     "L-742": 3,
+     "V2-L752": 2,
+     "V2-POUR-REJOIN": 1,
+     "V2-ROUTE-SPOKES-AT-CHECKPOINT": 1,
+     "V2-ROUTE-GROUP-RIPUP": 1,
+     "V2-POUR-STITCH": 1
+    },
+    "second_router": []
+   },
+   "off": {
+    "folder": "D:\\vector\\ES2\\work\\CHECKER\\d\\results\\runs\\k14",
+    "finished": true,
+    "there": true,
+    "hard": 0,
+    "drc": 0,
+    "drc_by_type": {},
+    "routed": 52.87,
+    "placed": 99.0,
+    "open": 115,
+    "score": 58.061,
+    "board": "0c3f7aa2926a",
+    "list_full": false,
+    "open_true": null,
+    "seconds": 2553.3,
+    "engine": "f0b2e3ea943f",
+    "judge": "4fdf86d135e4",
+    "tags": {
+     "L-742": 1
+    },
+    "second_router": []
+   },
+   "off_from": "off at the check's clock",
+   "against_off": {
+    "word": "BELOW",
+    "worse": [
+     "DRC errors 0 -> 1"
+    ],
+    "better": [
+     "placed % 99.0 -> 100.0"
+    ],
+    "types_with_more": {
+     "starved_thermal": [
+      0,
+      1
+     ]
+    }
+   },
+   "against_the_floor": {
+    "word": "ABOVE",
+    "worse": [],
+    "better": [
+     "placed % 99.0 -> 100.0"
+    ],
+    "types_with_more": {
+     "starved_thermal": [
+      0,
+      1
+     ]
+    }
+   },
+   "floor": {
+    "routed": 52.87,
+    "open": 115,
+    "drc": 1,
+    "hard": 0
+   }
+  },
+  {
+   "row": "foc_g431.place",
+   "kept": {
+    "folder": "D:\\vector\\ES2\\work\\CHECKER\\f\\results\\runs\\k16",
+    "finished": true,
+    "there": true,
+    "hard": 0,
+    "drc": 0,
+    "drc_by_type": {},
+    "routed": 30.71,
+    "placed": 100.0,
+    "open": 167,
+    "score": 41.469,
+    "board": "50681f206bc1",
+    "list_full": false,
+    "open_true": null,
+    "seconds": 1848.8,
+    "engine": "bd4825f4f34e",
+    "judge": "4fdf86d135e4",
+    "tags": {
+     "L-742": 42,
+     "V2-L752": 2,
+     "V2-POUR-REJOIN": 1,
+     "V2-POUR-STITCH": 1
+    },
+    "second_router": []
+   },
+   "off": {
+    "folder": "D:\\vector\\ES2\\results\\runs\\n4_off_foc_g431_place",
+    "finished": true,
+    "there": true,
+    "hard": 0,
+    "drc": 0,
+    "drc_by_type": {},
+    "routed": 70.95,
+    "placed": 100.0,
+    "open": 70,
+    "score": 68.715,
+    "board": "8981d125293a",
+    "list_full": false,
+    "open_true": null,
+    "seconds": 1778.8,
+    "engine": "f0b2e3ea943f",
+    "judge": "4fdf86d135e4",
+    "tags": {
+     "L-742": 1
+    },
+    "second_router": []
+   },
+   "off_from": "the night's off board (n4_off_foc_g431_place)",
+   "against_off": {
+    "word": "BELOW",
+    "worse": [
+     "routed % 70.95 -> 30.71 (70 -> 167 open)"
+    ],
+    "better": [],
+    "types_with_more": {}
+   },
+   "against_the_floor": {
+    "word": "BELOW",
+    "worse": [
+     "routed % 70.12 -> 30.71 (72 -> 167 open)"
+    ],
+    "better": [],
+    "types_with_more": {}
+   },
+   "floor": {
+    "routed": 70.12,
+    "open": 72,
+    "drc": 0,
+    "hard": 0
+   }
+  },
+  {
+   "row": "esc_rev1.route",
+   "kept": {
+    "folder": "D:\\vector\\ES2\\work\\CHECKER\\f\\results\\runs\\k17",
+    "finished": true,
+    "there": true,
+    "hard": 0,
+    "drc": 42,
+    "drc_by_type": {
+     "isolated_copper": 40,
+     "starved_thermal": 1,
+     "copper_sliver": 1
+    },
+    "routed": 65.16,
+    "placed": 100.0,
+    "open": 85,
+    "score": 48.272,
+    "board": "8ee8e0d3a673",
+    "list_full": false,
+    "open_true": null,
+    "seconds": 880.0,
+    "engine": "bd4825f4f34e",
+    "judge": "4fdf86d135e4",
+    "tags": {
+     "V2-ROUTE-GROUP-RIPUP": 3,
+     "V2-ROUTE-SPOKES-AT-CHECKPOINT": 1
+    },
+    "second_router": []
+   },
+   "off": {
+    "folder": "D:\\vector\\ES2\\results\\runs\\n4_off_esc_rev1_route",
+    "finished": true,
+    "there": true,
+    "hard": 0,
+    "drc": 42,
+    "drc_by_type": {
+     "isolated_copper": 40,
+     "starved_thermal": 1,
+     "copper_sliver": 1
+    },
+    "routed": 65.16,
+    "placed": 100.0,
+    "open": 85,
+    "score": 48.272,
+    "board": "eea417476e7e",
+    "list_full": false,
+    "open_true": null,
+    "seconds": 768.2,
+    "engine": "f0b2e3ea943f",
+    "judge": "4fdf86d135e4",
+    "tags": {},
+    "second_router": []
+   },
+   "off_from": "the night's off board (n4_off_esc_rev1_route)",
+   "against_off": {
+    "word": "THE SAME COUNTS",
+    "worse": [],
+    "better": [],
+    "types_with_more": {}
+   },
+   "against_the_floor": {
+    "word": "THE SAME COUNTS",
+    "worse": [],
+    "better": [],
+    "types_with_more": {
+     "isolated_copper": [
+      0,
+      40
+     ],
+     "starved_thermal": [
+      0,
+      1
+     ],
+     "copper_sliver": [
+      0,
+      1
+     ]
+    }
+   },
+   "floor": {
+    "routed": 65.16,
+    "open": 85,
+    "drc": 42,
+    "hard": 0
+   }
+  },
+  {
+   "row": "public_rp2040_minimal.route",
+   "kept": {
+    "folder": "D:\\vector\\ES2\\work\\CHECKER\\f\\results\\runs\\k18",
+    "finished": true,
+    "there": true,
+    "hard": 0,
+    "drc": 0,
+    "drc_by_type": {},
+    "routed": 87.84,
+    "placed": 100.0,
+    "open": 18,
+    "score": 80.202,
+    "board": "cd7e4e9c78a5",
+    "list_full": false,
+    "open_true": null,
+    "seconds": 457.1,
+    "engine": "32f3e3762e55",
+    "judge": "4fdf86d135e4",
+    "tags": {
+     "V2-ROUTE-GROUP-RIPUP": 4,
+     "V2-ROUTE-SPOKES-AT-CHECKPOINT": 1
+    },
+    "second_router": [
+     "nd router: `best` on the same input, 180 s (the own router's board: 18 open, 83 vias)",
+     "nd router: its board has 22 open and 61 vias, the own router's 18 and 83: not fewer open and, with as many, not fewer vias - the own router's board stays the result (149 s)"
+    ]
+   },
+   "off": {
+    "folder": "D:\\vector\\ES2\\results\\runs\\n4_off_public_rp2040_minimal_route",
+    "finished": true,
+    "there": true,
+    "hard": 0,
+    "drc": 0,
+    "drc_by_type": {},
+    "routed": 87.84,
+    "placed": 100.0,
+    "open": 18,
+    "score": 80.202,
+    "board": "67a15590ce31",
+    "list_full": false,
+    "open_true": null,
+    "seconds": 432.1,
+    "engine": "f0b2e3ea943f",
+    "judge": "4fdf86d135e4",
+    "tags": {},
+    "second_router": [
+     "nd router: `best` on the same input, 271 s (the own router's board: 18 open, 83 vias)",
+     "nd router: its board has 22 open and 71 vias, the own router's 18 and 83: not fewer open and, with as many, not fewer vias - the own router's board stays the result (201 s)"
+    ]
+   },
+   "off_from": "the night's off board (n4_off_public_rp2040_minimal_route)",
+   "against_off": {
+    "word": "THE SAME COUNTS",
+    "worse": [],
+    "better": [],
+    "types_with_more": {}
+   },
+   "against_the_floor": {
+    "word": "THE SAME COUNTS",
+    "worse": [],
+    "better": [],
+    "types_with_more": {}
+   },
+   "floor": {
+    "routed": 87.84,
+    "open": 18,
+    "drc": 0,
+    "hard": 0
+   }
+  }
+ ],
+ "rows_again_on_the_head": [
+  {
+   "row": "foc_g431.place",
+   "kept": {
+    "folder": "D:\\vector\\ES2\\work\\CHECKER\\e\\results\\runs\\k20",
+    "finished": true,
+    "there": true,
+    "hard": 0,
+    "drc": 0,
+    "drc_by_type": {},
+    "routed": 71.78,
+    "placed": 100.0,
+    "open": 68,
+    "score": 69.979,
+    "board": "9fe45d0270c6",
+    "list_full": false,
+    "open_true": null,
+    "seconds": 1247.9,
+    "engine": "32f3e3762e55",
+    "judge": "4fdf86d135e4",
+    "tags": {
+     "L-736": 2,
+     "V2-ROUTE-GROUP-RIPUP": 1
+    },
+    "second_router": []
+   },
+   "off": {
+    "folder": "D:\\vector\\ES2\\results\\runs\\n4_off_foc_g431_place",
+    "finished": true,
+    "there": true,
+    "hard": 0,
+    "drc": 0,
+    "drc_by_type": {},
+    "routed": 70.95,
+    "placed": 100.0,
+    "open": 70,
+    "score": 68.715,
+    "board": "8981d125293a",
+    "list_full": false,
+    "open_true": null,
+    "seconds": 1778.8,
+    "engine": "f0b2e3ea943f",
+    "judge": "4fdf86d135e4",
+    "tags": {
+     "L-742": 1
+    },
+    "second_router": []
+   },
+   "off_from": "the night's off board (n4_off_foc_g431_place)",
+   "against_off": {
+    "word": "ABOVE",
+    "worse": [],
+    "better": [
+     "routed % 70.95 -> 71.78 (70 -> 68 open)"
+    ],
+    "types_with_more": {}
+   },
+   "against_the_floor": {
+    "word": "ABOVE",
+    "worse": [],
+    "better": [
+     "routed % 70.12 -> 71.78 (72 -> 68 open)"
+    ],
+    "types_with_more": {}
+   },
+   "floor": {
+    "routed": 70.12,
+    "open": 72,
+    "drc": 0,
+    "hard": 0
+   }
+  }
+ ],
+ "quick": {
+  "exit": 0,
+  "printed": "quick_off = D:\\vector\\ES2\\results\\runs\\n4_quick_off\nquick_all = D:\\vector\\ES2\\work\\CHECKER\\f\\results\\runs\\k19\n17 rows\n  aioc.place                     off 77.78 % / 24 open / 0 DRC / 0 hard | all 77.78 % / 24 / 0 / 0 | the same counts, another board | mine on all: {\"V2-BUNDLE-ESCAPE\": 7, \"V2-BUNDLE-NEXT-PLACE\": 2}\n  complex_hierarchy.place        off 100.0 % / 0 open / 0 DRC / 0 hard | all 100.0 % / 0 / 0 / 0 | THE SAME BOARD\n  complex_hierarchy.route        off 100.0 % / 0 open / 0 DRC / 0 hard | all 100.0 % / 0 / 0 / 0 | THE SAME BOARD\n  ecc83_tube_amp.place           off 100.0 % / 0 open / 0 DRC / 0 hard | all 100.0 % / 0 / 0 / 0 | THE SAME BOARD\n  ecc83_tube_amp.route           off 100.0 % / 0 open / 0 DRC / 0 hard | all 100.0 % / 0 / 0 / 0 | THE SAME BOARD\n  public_motormonster.route      off 83.27 % / 41 open / 0 DRC / 0 hard | all 83.27 % / 41 / 0 / 0 | the same counts, another board\n  public_rp2040_minimal.route    off 87.84 % / 18 open / 0 DRC / 0 hard | all 87.84 % / 18 / 0 / 0 | the same counts, another board\n  pw_test1.route                 off 100.0 % / 0 open / 0 DRC / 0 hard | all 100.0 % / 0 / 0 / 0 | THE SAME BOARD\n  pw_test2.route                 off 100.0 % / 0 open / 0 DRC / 0 hard | all 100.0 % / 0 / 0 / 0 | THE SAME BOARD\n  stickhub.place                 off 78.76 % / 48 open / 0 DRC / 0 hard | all 78.76 % / 48 / 0 / 0 | the same counts, another board | mine on all: {\"V2-BUNDLE-ESCAPE\": 2, \"V2-BUNDLE-NEXT-PLACE\": 2, \"V2-ROUTE-PAIR-LEGS\": 1}\n  synth_g4_6layer.place          off 100.0 % / 0 open / 0 DRC / 0 hard | all 100.0 % / 0 / 0 / 0 | THE SAME BOARD\n  synth_g4_6layer.route          off 100.0 % / 0 open / 0 DRC / 0 hard | all 100.0 % / 0 / 0 / 0 | THE SAME BOARD\n  synth_led_2layer.place         off 100.0 % / 0 open / 0 DRC / 0 hard | all 100.0 % / 0 / 0 / 0 | THE SAME BOARD\n  synth_led_2layer.route         off 100.0 % / 0 open / 0 DRC / 0 hard | all 100.0 % / 0 / 0 / 0 | THE SAME BOARD\n  synth_led_6layer.place         off 100.0 % / 0 open / 0 DRC / 0 hard | all 100.0 % / 0 / 0 / 0 | THE SAME BOARD\n  synth_led_6layer.route         off 100.0 % / 0 open / 0 DRC / 0 hard | all 100.0 % / 0 / 0 / 0 | THE SAME BOARD\n  synth_unknown_parts.route      off 100.0 % / 0 open / 0 DRC / 0 hard | all 100.0 % / 0 / 0 / 0 | THE SAME BOARD\nrows below on `all`: none"
+ }
+}

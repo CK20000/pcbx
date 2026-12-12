@@ -114,7 +114,9 @@ def the_list(router: Answers, environment: dict, kept=(), time_left=None, nets=N
             mock.patch.object(recovery, "neck_down", return_value=no_neck), \
             mock.patch.object(recovery.ripup_module, "rip_and_reroute", side_effect=rip):
         summary = recovery.recover(router, None, nets=nets, time_left=time_left)
-        return summary, improve.used()
+        # (B-329's switch is asked wherever a pass leaves a net open - pcbx/tests/test_route_recovery.py says when; what
+        #  is compared here is every OTHER switch the list asked)
+        return summary, [name for name in improve.used() if name != recovery.GROUP_RIPUP]
 
 
 def left_by_the_backend():

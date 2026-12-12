@@ -166,6 +166,15 @@ POWER_ROLES = ("in", "out", "gnd", "sw", "vdd", "drain", "source", "collector", 
 SUPPLY_PIN_NAME = re.compile(r"^(?:[+-]?(?:\d+(?:\.\d+)?V|\d+V\d+)|[ADPE]?(?:VCC|VDD|VSS|VEE|GND)[A-Z0-9_+\-]*"
                              r"|V(?:IN|I|OUT|O|BAT|BUS|M|S|PP|\+|-)|PWR|POWER|GROUND)$", re.IGNORECASE)
 VOLATILE = ("generated",)        # keys of the engine's files that change with every run: not in a frozen file
+# task K-029 (D-073; K-021's verdict, CHECKER-2 2026-12-08) - the classes of CLOSED parts: no current enters or leaves the
+# board through such a part and it sources none, so Kirchhoff holds at it (`closed_part_bounds`, rule 7 of pad_currents).
+# The set that was measured on the floor's 46 rows. NOT closed: a connector, a test point, an antenna, a battery, a
+# mechanical part, a module with its own way off the board, a part of unknown kind - and every class not named here.
+# A resistor keeps V / R; a part with a typical current keeps it (it is the smaller figure wherever both apply).
+CLOSED_CLASSES = frozenset({
+    "capacitor", "diode", "diode_dual", "led", "inductor", "ferrite_bead", "fuse", "jumper", "net_tie", "switch",
+    "mosfet", "bjt", "ldo", "buck", "boost", "converter", "regulator", "protection", "optocoupler", "gate_driver",
+    "driver", "potentiometer", "resistor_network", "crystal", "transceiver"})
 _knowledge: Optional[dict] = None
 
 
@@ -219,6 +228,68 @@ def _three_digits(value: float) -> float:
     return round(value, max(3 - int(math.floor(math.log10(abs(value)))) - 1, 0))
 
 
+def closed_part_bounds(parts: dict, board_nets: dict, nets: dict) -> Dict[str, Dict[str, Tuple[float, str]]]:
+    """KIRCHHOFF AT A CLOSED PART (task K-029, D-073; K-021's verdict) - THE ONE FUNCTION for the judge (`pad_currents`,
+    rule 7) and for the engine (pcbx.rules.currents calls it: C-620), a pure function of plain data:
+
+        parts        {ref: {"class", "dnp"}} - the parts with the class of the part knowledge
+        board_nets   {net: [(ref, pad number), ...]} - who stands on which net (every pad once: two pads of one
+                     number on a net are two entries)
+        nets         {net: {"amps", "pads": {"C2.2": amps}}} - the currents; a net that is not in it has NO current, a
+                     pad that is not in `pads` counts with its net's current (N-011, N-016)
+
+    What goes into a part that has no way off the board comes out of it: a pad of a closed part (CLOSED_CLASSES - by
+    its class, never by its reference letter) passes no more than the pads of its own part on its OTHER nets can pass
+    together:
+
+        bound(a pad on net N) = the sum over the part's other nets M of
+                                min(the current of M, the SUM of the figures of the part's pads on M)
+
+    The part's pads on one other net count TOGETHER (two pads of 0.3 A pass 0.6 A: their sum, not the larger) and
+    never with more than that net carries. Formed only where EVERY other net of the part has a current - a net
+    nobody gave a current gives no bound, never a guess. It never raises a figure and is never above the net's own
+    current (the figure is not). Every bound is formed from the figures as they came, not from one another: the
+    result does not depend on an order. Left out: a part that is not fitted (`dnp`), a part on one net only.
+
+    -> {net: {"C2.2": (amps, why)}} for every pad whose figure the bound LOWERS; amps rounded to 6 digits behind
+       the point - the figure both the judge's currents.json and the engine's rules.json write."""
+    by_part: Dict[str, Dict[str, List[str]]] = {}
+    for net, nodes in board_nets.items():
+        if not net:
+            continue
+        for ref, number in nodes:
+            by_part.setdefault(ref, {}).setdefault(net, []).append(str(number))
+    found: Dict[str, Dict[str, Tuple[float, str]]] = {}
+    for ref in sorted(by_part):
+        part = parts.get(ref) or {}
+        kind = part.get("class")
+        if part.get("dnp") or kind not in CLOSED_CLASSES:
+            continue
+        by_net = by_part[ref]
+        if len(by_net) < 2:
+            continue
+
+        def figure(net: str, number: str) -> float:
+            entry = nets[net]
+            return float((entry.get("pads") or {}).get(f"{ref}.{number}", entry["amps"]))
+
+        for net in sorted(by_net):
+            if net not in nets:
+                continue
+            others = sorted(other for other in by_net if other != net)
+            if any(other not in nets for other in others):
+                continue                              # a net without a current among them: no bound, never a guess
+            passes = {other: min(float(nets[other]["amps"]), sum(figure(other, number) for number in by_net[other]))
+                      for other in others}
+            bound = round(sum(passes.values()), 6)
+            why = (f"{kind} {ref} passes no more than its pads on its other nets ("
+                   + ", ".join(f"{other} {round(passes[other], 6):g} A" for other in others) + ")")
+            for number in by_net[net]:
+                if bound < figure(net, number) - 1e-12:
+                    found.setdefault(net, {})[f"{ref}.{number}"] = (bound, why)
+    return found
+
+
 def pad_currents(board: Board, classes: dict, currents: dict, pins: dict, records: dict) -> Tuple[dict, dict, dict]:
     """The current each pad of a net with a current can source or sink, by rule (ACCEPTANCE_NOTES N-011, N-016,
     N-019e) - nobody chooses these values:
@@ -241,6 +312,10 @@ def pad_currents(board: Board, classes: dict, currents: dict, pins: dict, record
          else the ASSUMED value of its class - on every pad
       6. every other pad (connector, regulator, converter, switch, driver, FET, inductor, fuse, diode, a part of
          unknown kind): the net's current
+      7. (task K-029, D-073) a pad of a CLOSED part - a capacitor, a diode, an inductor, a fuse, a FET, a regulator
+         ... (CLOSED_CLASSES): no more than its part's pads on its OTHER nets pass together (`closed_part_bounds`), where
+         every other net of the part has a current. Applied to the figures of rules 1 to 6, all at once: the
+         ground pad of a 22 uF capacitor on a 2 A rail passes 2 A, not the 24.7 A of the ground net
     An output pin of a part that PASSES load current (the switch pin of a converter is of type output in many
     symbols) keeps the net's current: it is a load pin.
 
@@ -362,8 +437,36 @@ def pad_currents(board: Board, classes: dict, currents: dict, pins: dict, record
                     continue
                 values.setdefault(net, {})[pad.name] = value
                 rules.setdefault(net, {})[pad.name] = why
+    # 7. Kirchhoff at a closed part (K-029): from the figures of rules 1 to 6, every bound formed before one is applied
+    plain_nets, plain_parts, board_nets, pads_named = {}, {}, {}, {}
+    for net, entry in (currents.get("nets") or {}).items():
+        amps = entry.get("amps") if isinstance(entry, dict) else entry
+        if isinstance(amps, (int, float)) and not isinstance(amps, bool) and amps > 0:
+            plain_nets[net] = {"amps": float(amps), "pads": dict(values.get(net, {}))}
+    for fp in board.footprints:
+        plain_parts[fp.ref] = {"class": (parts.get(fp.ref) or {}).get("class") or (records.get(fp.ref) or {}).get("class")
+                               or "unknown", "dnp": bool(fp.dnp)}
+        for pad in fp.pads:
+            if pad.net:
+                board_nets.setdefault(pad.net, []).append((fp.ref, pad.number))
+                if not fp.dnp:
+                    pads_named[(pad.net, pad.name)] = pads_named.get((pad.net, pad.name), 0) + 1
+    bounded = 0
+    for net, entries in sorted(closed_part_bounds(plain_parts, board_nets, plain_nets).items()):
+        for pad_name, (bound, said) in sorted(entries.items()):
+            was = values.get(net, {}).get(pad_name, plain_nets[net]["amps"])
+            own_rule = rules.get(net, {}).get(pad_name)
+            if own_rule is None:
+                at_net -= pads_named.get((net, pad_name), 1)      # it stood at the net's current and had no entry
+            values.setdefault(net, {})[pad_name] = bound
+            rules.setdefault(net, {})[pad_name] = (
+                f"{said} - Kirchhoff at a closed part (K-029); "
+                f"by {'the rule `' + own_rule + '`' if own_rule else 'the net'} {was:g} A")
+            bounded += pads_named.get((net, pad_name), 1)
     summary = {"pads": total, "at_net_current": at_net, "by_rule": dict(sorted(by_rule.items())),
                "assumed_parts": sorted(assumed)}
+    if bounded:
+        summary["bounded_at_closed_parts"] = bounded   # only where there is one: a board without keeps its bytes
     return values, rules, summary
 
 

@@ -1,0 +1,29 @@
+{
+ "name": "system76_launch",
+ "what": "benchmark input of pcbx, derived from an open hardware design of somebody else: data beside the tool, no part of pcbx; the licence below is the design's own and holds for these files",
+ "origin": {
+  "project": "System76 Launch - a configurable keyboard with a USB hub",
+  "author": "System76 (the repository's owner; the README: registered open source hardware, OSHWA UID US001062)",
+  "link": "https://github.com/system76/launch",
+  "commit": "04dc963adad49b6c8c81e77382fb644e48d4f98b",
+  "link_at_the_commit": "https://github.com/system76/launch/tree/04dc963adad49b6c8c81e77382fb644e48d4f98b"
+ },
+ "licence": {
+  "licence": "GPL v3 for the PCB (the chassis: CC BY-SA 4.0)",
+  "files": [
+   "LICENSE.md"
+  ],
+  "said_in": [
+   "LICENSE.md, first lines: GNU GENERAL PUBLIC LICENSE / Version 3, 29 June 2007",
+   "README: The Launch PCB is licensed GPLv3 and can be viewed in the [pcb](./pcb/) folder using [KiCad](https://kicad.org/)."
+  ],
+  "note": null
+ },
+ "changed": {
+  "place": "as the route input, and every movable part taken off the board (front side, 0 degrees, in rows to the right of the outline, unlocked); fixed parts keep their place and are locked; zones that cover less than 60 % of the board outline are removed, board-wide planes and all rule areas stay",
+  "route": "the designer's placement, with every track, via and teardrop removed and the zone fills dropped; zones and rule areas stay as the designer drew them"
+ },
+ "changed_by": "tools/make_benchmark.py of pcbx, from the copy in boards/ (not in the repository)",
+ "read": "2026-12-06 - CHECKER-V of the pcbx swarm (task K-520, the owner's order of 2026-12-06 11:23); boards/system76_launch/SOURCE.json has the whole record",
+ "second_reading": null
+}

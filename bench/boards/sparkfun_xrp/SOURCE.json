@@ -1,0 +1,28 @@
+{
+ "name": "sparkfun_xrp",
+ "what": "benchmark input of pcbx, derived from an open hardware design of somebody else: data beside the tool, no part of pcbx; the licence below is the design's own and holds for these files",
+ "origin": {
+  "project": "SparkFun XRP Controller",
+  "author": "SparkFun Electronics",
+  "link": "https://github.com/sparkfun/SparkFun_XRP_Controller",
+  "commit": "86c4cd7fbc40c49308ec9d28007809906f18eec3",
+  "link_at_the_commit": "https://github.com/sparkfun/SparkFun_XRP_Controller/tree/86c4cd7fbc40c49308ec9d28007809906f18eec3"
+ },
+ "licence": {
+  "licence": "CC BY-SA 4.0 (the hardware)",
+  "files": [
+   "LICENSE.md"
+  ],
+  "said_in": [
+   "LICENSE.md: SparkFun hardware is released under Creative Commons Share-alike 4.0 International."
+  ],
+  "note": "Hardware and code are licensed apart (the code: MIT); LICENSE.md is SparkFun's notice for both."
+ },
+ "changed": {
+  "place": "as the route input, and every movable part taken off the board (front side, 0 degrees, in rows to the right of the outline, unlocked); fixed parts keep their place and are locked; zones that cover less than 60 % of the board outline are removed, board-wide planes and all rule areas stay",
+  "route": "the designer's placement, with every track, via and teardrop removed and the zone fills dropped; zones and rule areas stay as the designer drew them"
+ },
+ "changed_by": "tools/make_benchmark.py of pcbx, from the copy in boards/ (not in the repository)",
+ "read": "2026-12-07 - CHECKER of the pcbx v2 swarm (task K-005: more open-licence boards for the NEW set); boards/sparkfun_xrp/SOURCE.json has the whole record",
+ "second_reading": null
+}

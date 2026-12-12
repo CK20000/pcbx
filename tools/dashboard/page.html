@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>pcbx v2 - progress</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  The progress dashboard of pcbx v2 (task C-002; the owner's order of 2026-12-06, swarm/OWNER_ORDERS.md no. 3).
+  One page, served by tools/dashboard/server.py; it asks /api/state every 10 s and draws what it gets.
+  Dark theme, no bright text, no harsh colours: every colour below is a muted one, and the palette is all there is.
+  THE PICTURES (task C-733, the owner's order no. 20): the overview, the benchmark and the ETAs are shown as rings, a
+  radar, bars, dots and columns - the page's own SVG, nothing loaded from anywhere - drawn from `charts` of
+  /api/state; a line of caption a chart, the figures on the marks or under the pointer; every table of before is
+  folded under its chart.
+-->
+<style>
+  :root {
+    --ground: #15181d; --panel: #1b1f26; --raised: #222730; --line: #2c323c;
+    --text: #b4bbc7; --dim: #7c8594; --faint: #596170; --head: #c2b48c;
+    --good: #7da68a; --warn: #c0a062; --bad: #bd706b; --info: #6f95b5; --wait: #9287b3; --idle: #5d6573;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--ground); color: var(--text);
+               font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+  header { display: flex; align-items: baseline; gap: 18px; padding: 14px 22px 10px; border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 19px; font-weight: 600; color: var(--head); }
+  header .when { color: var(--dim); font-size: 12.5px; }
+  header .next { margin-left: auto; color: var(--faint); font-size: 12.5px; }
+  main { padding: 14px 22px 40px; max-width: 1500px; margin: 0 auto; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; }
+  section > h2 { margin: 0 0 10px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--head); font-weight: 600; }
+  h3 { margin: 12px 0 6px; font-size: 13px; color: var(--dim); font-weight: 600; }
+  .dim { color: var(--dim); } .faint { color: var(--faint); } .small { font-size: 12.5px; }
+  .good { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); } .info { color: var(--info); }
+  .mono { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12.5px; }
+
+  /* NO ALERTS AT THE TOP (the owner's order no. 31 of 2026-12-09): what an alert said stands where it belongs - a silent
+     role in its card, a job past its end in its line, a long wait in its bookmark's colour, a row below the floor in the
+     benchmark's pictures, the refresher at the foot of the live work. */
+
+  .range { margin-top: 10px; padding: 9px 11px; background: var(--raised); border-radius: 6px; border: 1px solid var(--line); }
+  .range b { color: var(--text); font-weight: 600; }
+
+  .bar { background: var(--raised); border-radius: 4px; height: 12px; overflow: hidden; position: relative; border: 1px solid var(--line); }
+  .bar > i { display: block; height: 100%; background: var(--good); opacity: .85; }
+  .bar > i.second { position: absolute; left: 0; top: 0; background: var(--info); opacity: .35; }
+  .bar.thin { height: 8px; }
+  .phase { display: grid; grid-template-columns: 70px 1fr 64px 250px; gap: 10px; align-items: center; padding: 3px 0; }
+  .phase .id { font-weight: 600; } .phase.feature .id { color: var(--head); }
+  .phase .counts { color: var(--dim); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .items { margin: 2px 0 8px 80px; display: none; } .phase.open + .items { display: block; }
+  .item { display: grid; grid-template-columns: 62px 70px 1fr; gap: 8px; font-size: 12.5px; padding: 1px 0; color: var(--dim); }
+  .state-done { color: var(--good); } .state-doing { color: var(--info); } .state-failed { color: var(--bad); } .state-todo { color: var(--faint); }
+  .phase { cursor: pointer; }
+
+  .days { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin-top: 4px; position: relative; }
+  .day { background: var(--raised); border: 1px solid var(--line); border-radius: 5px; padding: 6px 8px; min-height: 64px; font-size: 12px; color: var(--dim); }
+  .day b { display: block; color: var(--text); font-weight: 600; margin-bottom: 2px; }
+  .day.today { border-color: var(--head); } .day.today b { color: var(--head); }
+
+  .roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }   /* six roles: two rows of three */
+  .role { background: var(--raised); border: 1px solid var(--line); border-radius: 7px; padding: 10px 11px; min-width: 0; }
+  .role .name { font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+  .pill { font-size: 11.5px; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--line); white-space: nowrap; }
+  .pill.working { color: var(--good); border-color: #3f5a49; } .pill.waiting { color: var(--wait); border-color: #4b4563; }
+  .pill.stopped { color: var(--idle); } .pill.silent { color: var(--bad); border-color: #6a403d; }
+  .role .task { margin: 6px 0; font-size: 12.5px; min-height: 54px; overflow-wrap: anywhere;
+                display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  /* THE BOOKMARKS (the owner's order no. 32): under each worker a row of ribbons - its tasks in work, its records that wait
+     for a verdict, a repair or a move, what a checker has taken, the switches that wait for their rows. A click opens the
+     detail of ONE; nothing else of it is written on the page. */
+  .marks { display: flex; flex-wrap: wrap; gap: 5px 4px; margin-top: 9px; padding-top: 7px; border-top: 1px solid var(--line); min-height: 50px; }
+  .mark { font: inherit; font-size: 11px; line-height: 1.2; color: var(--text); background: var(--panel); border: 0; border-top: 3px solid var(--idle);
+          padding: 3px 6px 12px; min-width: 50px; text-align: center; cursor: pointer;
+          clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+  .mark small { display: block; font-size: 10px; color: var(--dim); }
+  .mark:hover { background: var(--line); }
+  .mark.open { background: var(--line); color: var(--head); }
+  .mark.m-good { border-top-color: var(--good); } .mark.m-info { border-top-color: var(--info); } .mark.m-wait { border-top-color: var(--wait); }
+  .mark.m-warn { border-top-color: var(--warn); } .mark.m-warn small { color: var(--warn); }
+  .mark.m-bad { border-top-color: var(--bad); } .mark.m-bad small { color: var(--bad); }
+  .mark.m-head { border-top-color: var(--head); } .mark.m-idle { border-top-color: var(--idle); color: var(--dim); }
+  .nomarks { color: var(--faint); font-size: 11.5px; font-style: italic; align-self: center; }
+  .markdetail { margin-top: 6px; padding: 8px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; font-size: 12px; overflow-wrap: anywhere; }
+  .markdetail .mhead { color: var(--head); font-weight: 600; } .markdetail .mtitle { margin: 3px 0 4px; }
+  .markdetail .mline { color: var(--dim); margin-top: 2px; }
+  .runstrip { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; font-size: 12.5px; color: var(--warn); }
+  .foot { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; font-size: 12px; color: var(--dim); }
+  .role .meta { font-size: 12px; color: var(--dim); }
+  .job { margin-top: 7px; padding-top: 6px; border-top: 1px dashed var(--line); font-size: 12px; color: var(--dim); overflow-wrap: anywhere; }
+  .pc { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 18px; margin-top: 12px; align-items: center; }
+  .gauge { display: grid; grid-template-columns: 54px 1fr 150px; gap: 8px; align-items: center; font-size: 12.5px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { text-align: left; color: var(--dim); font-weight: 600; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--line); }
+  td { padding: 4px 8px 4px 0; border-bottom: 1px solid #242932; vertical-align: top; }
+  td.num, th.num { text-align: right; }
+  .empty { color: var(--faint); font-style: italic; }
+  .notes li { color: var(--dim); font-size: 12.5px; margin-bottom: 4px; }
+  svg text { fill: var(--dim); font-size: 10px; }
+  /* THE PICTURES (task C-733, the owner's order no. 20): the page's own SVG and bars. Every colour is one of the palette's. */
+  .glance { display: grid; gap: 22px; align-items: start; }
+  .glance.three { grid-template-columns: 210px 280px 1fr; }
+  .glance.bench { grid-template-columns: 210px 1fr 1fr; }
+  .glance.two { grid-template-columns: 1fr 350px; }
+  .chart { min-width: 0; }
+  .chart svg { display: block; max-width: 100%; }
+  .cap { color: var(--dim); font-size: 12px; margin-top: 5px; }
+  .cap b { color: var(--text); font-weight: 600; }
+  .s-good { stroke: var(--good); } .s-warn { stroke: var(--warn); } .s-bad { stroke: var(--bad); } .s-info { stroke: var(--info); }
+  .s-wait { stroke: var(--wait); } .s-idle { stroke: var(--idle); } .s-line { stroke: var(--line); } .s-faint { stroke: var(--faint); }
+  .s-head { stroke: var(--head); } .s-dim { stroke: var(--dim); }
+  .f-good { fill: var(--good); } .f-warn { fill: var(--warn); } .f-bad { fill: var(--bad); } .f-info { fill: var(--info); }
+  .f-wait { fill: var(--wait); } .f-idle { fill: var(--idle); } .f-line { fill: var(--line); } .f-faint { fill: var(--faint); }
+  .f-head { fill: var(--head); }
+  .b-good { background: var(--good); } .b-warn { background: var(--warn); } .b-bad { background: var(--bad); } .b-info { background: var(--info); }
+  .b-wait { background: var(--wait); } .b-idle { background: var(--idle); } .b-line { background: var(--line); } .b-faint { background: var(--faint); }
+  .b-head { background: var(--head); }
+  svg text.t-mid { fill: var(--text); font-size: 11.5px; }
+  svg text.t-big { fill: var(--head); font-size: 30px; font-weight: 600; }
+  svg text.t-bad { fill: var(--bad); } svg text.t-good { fill: var(--good); } svg text.t-warn { fill: var(--warn); } svg text.t-head { fill: var(--head); }
+  .legend { display: flex; flex-wrap: wrap; gap: 3px 12px; font-size: 12px; color: var(--dim); margin-top: 5px; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+  .daybar { position: relative; height: 30px; margin: 16px 0 8px; background: var(--raised); border: 1px solid var(--line); border-radius: 5px; }
+  .daybar .past { position: absolute; left: 0; top: 0; bottom: 0; background: var(--info); opacity: .28; border-radius: 4px 0 0 4px; }
+  .daybar .seg { position: absolute; top: 0; bottom: 0; border-right: 1px solid var(--line); font-size: 11.5px; color: var(--dim);
+                 padding: 6px 0 0 7px; overflow: hidden; white-space: nowrap; }
+  .daybar .seg.today { color: var(--head); box-shadow: inset 0 0 0 1px var(--head); }
+  .daybar .band { position: absolute; top: -9px; height: 5px; border-radius: 3px; }
+  .daybar .plan { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--warn); }
+  .daybar .now { position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--head); }
+  .minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 16px; margin-top: 14px; }
+  .mini { display: grid; grid-template-columns: 72px 1fr; gap: 6px; align-items: center; font-size: 11.5px; }
+  .rolebar { display: grid; grid-template-columns: 200px 1fr 150px; gap: 10px; align-items: center; padding: 3px 0; font-size: 12.5px; }
+  .rolebar.feature { grid-template-columns: 78px 1fr 92px; }
+  .rolebar.pair { grid-template-columns: 215px 62px 1fr 230px; } .rolebar.pair .pill { text-align: center; }
+  .lane { position: relative; height: 12px; background: var(--raised); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .lane i { position: absolute; top: 0; bottom: 0; left: 0; }
+  .lane i.likely { opacity: .85; } .lane i.late { opacity: .32; }
+  .stack { display: flex; height: 16px; border-radius: 4px; overflow: hidden; margin-top: 6px; }
+  .stack i { display: block; font-style: normal; font-size: 11px; line-height: 16px; text-align: center; color: var(--ground); overflow: hidden; }
+  .waits { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-top: 12px; align-items: flex-start; }
+  .waits .chart { text-align: center; }
+  .waits .chart svg { margin: 0 auto; }
+  .going { display: grid; grid-template-columns: 140px 1fr; gap: 18px; align-items: center; margin: 8px 0 14px; }
+  details.fold { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 6px; }
+  details.fold > summary { cursor: pointer; color: var(--dim); font-size: 12.5px; }
+  details.fold > summary:hover { color: var(--text); }
+  details.fold[open] > summary { color: var(--head); margin-bottom: 6px; }
+  @media (max-width: 1100px) { .roles { grid-template-columns: repeat(2, 1fr); } .phase { grid-template-columns: 60px 1fr 56px; } .phase .counts { display: none; }
+    .glance.three, .glance.bench, .glance.two { grid-template-columns: 1fr; } .rolebar { grid-template-columns: 150px 1fr 120px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">pcbx v2 - progress</h1>
+  <nav class="tabs" style="display:flex;gap:6px"><a href="/" style="color:#c2b48c;text-decoration:none;padding:4px 10px;border:1px solid #2c323c;border-radius:6px;background:#222730">v2 progress</a><a href="/ux" style="color:#7c8594;text-decoration:none;padding:4px 10px;border:1px solid transparent;border-radius:6px">UX review</a></nav>
+  <span class="when" id="when">reading the swarm's files ...</span>
+  <span class="next" id="next"></span>
+</header>
+<main>
+  <section><h2>Overview</h2><div id="overview"></div></section>
+  <section><h2>Live work</h2><div id="live"></div></section>
+  <section><h2>Benchmark</h2><div id="benchmark"></div></section>
+  <section><h2>ETAs - measured, not guessed</h2><div id="eta"></div></section>
+  <section><h2>Notes</h2><div id="notes"></div></section>
+</main>
+<script>
+"use strict";
+const REFRESH_MS = 10000;                 // the owner's order: the page refreshes every 10 s (30 s until 2026-12-07)
+let nextAt = 0;
+let pageSeen = null;                      // the version of page.html this window was loaded with (state.page)
+const openPhases = new Set();
+
+const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const pad2 = (n) => String(n).padStart(2, "0");
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+function clock(iso, withDay = true) {
+  if (!iso) return "-";
+  const d = new Date(iso);
+  if (isNaN(d)) return esc(iso);
+  return (withDay ? DAYS[d.getDay()] + " " + pad2(d.getDate()) + " " : "") + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+}
+function age(seconds) {
+  if (seconds === null || seconds === undefined) return "?";
+  const s = Math.max(0, seconds);
+  if (s < 90) return Math.round(s) + " s";
+  if (s < 5400) return Math.round(s / 60) + " min";
+  if (s < 172800) return (s / 3600).toFixed(1) + " h";
+  return (s / 86400).toFixed(1) + " days";
+}
+const bar = (percent, cls = "", second = null) =>
+  `<div class="bar ${cls}">${second === null ? "" : `<i class="second" style="width:${Math.min(100, second)}%"></i>`}<i style="width:${Math.max(0, Math.min(100, percent || 0))}%"></i></div>`;
+
+// ---------------------------------------------------------------------------------------------- THE PICTURES (C-733)
+// The owner's order no. 20: a picture at a glance, far less text. Every chart is the page's own SVG or bars, drawn from
+// state.charts - the series tools/dashboard/data.py `charts` makes from the tables' own numbers; the page reckons
+// nothing but places on the screen. Every table of before stands FOLDED under its chart (`fold`): nothing is lost, and
+// what the owner has opened stays open over the refreshes (openFolds).
+const openFolds = new Set();
+const NO_CHARTS_YET = `<div class="warn small">The pictures need the dashboard's newer data (this server gives no "charts" yet): start run_progress.bat again. The tables below are as they were.</div>`;
+let NO_CHARTS = NO_CHARTS_YET;            // what stands in the pictures' place: an older server - or a reading whose series could not be made (C-734)
+function fold(id, title, html, open = false) {
+  if (!html) return "";
+  return `<details class="fold" data-fold="${esc(id)}"${open || openFolds.has(id) ? " open" : ""}><summary>${esc(title)}</summary>${html}</details>`;
+}
+function rememberFolds(box) {
+  box.querySelectorAll("details[data-fold]").forEach((part) => part.addEventListener("toggle", () => {
+    if (part.open) openFolds.add(part.dataset.fold); else openFolds.delete(part.dataset.fold);
+  }));
+}
+function safe(draw) {                       // a picture that cannot be drawn says so and costs nothing else of the page
+  try { return draw(); } catch (error) { return `<div class="warn small">this picture could not be drawn (${esc(error)})</div>`; }
+}
+const known = (value) => value !== null && value !== undefined;
+const figure = (value, digits = 1) => known(value) ? String(Number(Number(value).toFixed(digits))) : "-";
+const percentOf = (share) => (100 * Math.max(0, Math.min(1, share || 0))).toFixed(2) + "%";
+const TURN = 2 * Math.PI;
+const polar = (cx, cy, radius, turn) => [cx + radius * Math.sin(TURN * turn), cy - radius * Math.cos(TURN * turn)];   // turn 0: twelve o'clock, clockwise
+const spot = (point) => point[0].toFixed(1) + "," + point[1].toFixed(1);
+function arcPath(cx, cy, radius, from, to) {            // a piece of a circle; `from` and `to` in turns
+  const span = Math.max(0, Math.min(0.9999, to - from));
+  const start = polar(cx, cy, radius, from), end = polar(cx, cy, radius, from + span);
+  return `M ${start[0].toFixed(2)} ${start[1].toFixed(2)} A ${radius} ${radius} 0 ${span > 0.5 ? 1 : 0} 1 ${end[0].toFixed(2)} ${end[1].toFixed(2)}`;
+}
+// A ring: `parts` [{share: 0..1, cls: a stroke class, title}] one after the other from twelve o'clock; `inner`: what
+// stands in its middle (svg); `second`: {share, cls, title} - a thin second ring inside the first
+function ring(size, width, parts, inner = "", second = null) {
+  const centre = size / 2, radius = centre - width / 2 - 1;
+  let turn = 0;
+  const arcs = parts.filter((part) => part.share > 0).map((part) => {
+    const piece = `<path class="${part.cls}" d="${arcPath(centre, centre, radius, turn, turn + part.share)}" fill="none" stroke-width="${width}"><title>${esc(part.title || "")}</title></path>`;
+    turn += part.share;
+    return piece;
+  }).join("");
+  const thin = second && second.share > 0
+    ? `<path class="${second.cls}" d="${arcPath(centre, centre, radius - width / 2 - 5, 0, Math.min(1, second.share))}" fill="none" stroke-width="3" stroke-opacity=".6"><title>${esc(second.title || "")}</title></path>` : "";
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img"><circle class="s-line" cx="${centre}" cy="${centre}" r="${radius}" fill="none" stroke-width="${width}"/>${arcs}${thin}${inner}</svg>`;
+}
+const legend = (entries) => `<div class="legend">${entries.map(([tone, text]) => `<span><i class="b-${tone}"></i>${text}</span>`).join("")}</div>`;
+
+// (1) the ring of v2's overall percent, the finish range in its middle
+function chartOverall(o) {
+  const size = 200, c = size / 2;
+  const range = o.likely
+    ? `<text x="${c}" y="${c + 22}" text-anchor="middle" class="t-mid">${clock(o.likely)}</text>
+       <text x="${c}" y="${c + 38}" text-anchor="middle" class="${o.in_time === false ? "t-bad" : "t-mid"}">- ${clock(o.late)}</text>`
+    : `<text x="${c}" y="${c + 24}" text-anchor="middle">no open task</text>`;
+  const inner = `<text x="${c}" y="${c - 2}" text-anchor="middle" class="t-big">${esc(o.percent)}<tspan font-size="15" dx="3">%</tspan></text>${range}`;
+  const picture = ring(size, 16, [{share: (o.percent || 0) / 100, cls: "s-good", title: `${o.items_done} of ${o.items_total} checklist items done: ${o.percent} %`}], inner,
+    {share: (o.percent_tasks || 0) / 100, cls: "s-info", title: `counted by tasks: ${o.percent_tasks} %`});
+  // the owner's order no. 33: a pause moves the deadline - `later than planned` is said against the plan's end MOVED by the pauses
+  const moved = o.paused_h > 0 && o.planned_end_moved ? ` (${clock(o.planned_end_moved)}: the plan's ${clock(o.planned_end)} moved by ${esc(figure(o.paused_h))} h of pauses)` : "";
+  const against = o.in_time === false ? ` · <span class="bad">later than planned</span>${moved}` : o.in_time === true && moved ? ` · inside the plan${moved}` : "";
+  return `<div class="chart">${picture}<div class="cap"><b>${esc(o.items_done)}/${esc(o.items_total)}</b> items done · in the ring: v2 complete, likely - late${against}</div></div>`;
+}
+
+// (2) the radar of the six features: one shape for the items done, one for those done or in work
+function chartRadar(features) {
+  const n = features.length;
+  if (n < 3) return "";
+  const w = 280, h = 232, cx = w / 2, cy = h / 2 + 2, reach = 84;
+  const at = (index, share) => polar(cx, cy, reach * Math.max(0, Math.min(1, share)), index / n);
+  const outline = (share) => features.map((f, index) => spot(at(index, share))).join(" ");
+  const shape = (key) => features.map((f, index) => spot(at(index, f[key] || 0))).join(" ");
+  const grid = [0.25, 0.5, 0.75, 1].map((share) => `<polygon class="s-line" fill="none" points="${outline(share)}"/>`).join("");
+  const spokes = features.map((f, index) => { const end = at(index, 1); return `<line class="s-line" x1="${cx}" y1="${cy}" x2="${end[0].toFixed(1)}" y2="${end[1].toFixed(1)}"/>`; }).join("");
+  const said = (f) => `${f.name}: ${f.items_done} of ${f.items_total} items done, ${f.in_work} in work (${f.percent} %)`;
+  const dots = features.map((f, index) => { const place = at(index, f.done_share || 0);
+    return `<circle class="f-good" cx="${place[0].toFixed(1)}" cy="${place[1].toFixed(1)}" r="2.8"><title>${esc(said(f))}</title></circle>`; }).join("");
+  const labels = features.map((f, index) => { const place = polar(cx, cy, reach + 17, index / n);
+    return `<text x="${place[0].toFixed(1)}" y="${(place[1] + 4).toFixed(1)}" text-anchor="middle" class="${f.weakest ? "t-warn" : "t-mid"}">${esc(f.id)} ${esc(f.items_done)}/${esc(f.items_total)}<title>${esc(said(f))}</title></text>`; }).join("");
+  const weak = features.filter((f) => f.weakest).map((f) => f.id);
+  return `<div class="chart"><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img">${grid}${spokes}
+      <polygon class="f-info s-info" fill-opacity=".15" stroke-opacity=".65" points="${shape("reached_share")}"/>
+      <polygon class="f-good s-good" fill-opacity=".4" stroke-width="1.6" points="${shape("done_share")}"/>${dots}${labels}</svg>
+    <div class="cap">The six features: the inner shape is what is <b>done</b>, the outer what is done or <b>in work</b>.${weak.length ? ` <span class="warn">Least done: ${esc(weak.join(", "))}.</span>` : ""}</div></div>`;
+}
+
+// the phases that are no feature, as small bars
+function chartPhases(phases) {
+  return phases.map((p) => `<div class="mini" title="${esc(p.name)}: ${esc(p.items_done)} of ${esc(p.items_total)} items done (${esc(p.percent)} %; by tasks ${esc(p.percent_tasks)} %)"><span class="${p.percent >= 100 ? "good" : "dim"}">${esc(p.id)}</span>${bar(p.percent, "thin", p.percent_tasks)}</div>`).join("");
+}
+
+// (3) the five days as ONE bar: the days, now, the finish range as a band above it, the planned end where the bar runs on
+function chartDays(d, o) {
+  if (!known(d.now_fraction)) return "";
+  const segments = d.days.map((day) => { const width = day.to - day.from;
+    const label = width > 0.07 ? `Day ${esc(day.day)} <span class="faint">${esc(String(day.date).slice(5))}</span>` : "";
+    return `<div class="seg${day.today ? " today" : ""}" style="left:${percentOf(day.from)};width:${percentOf(width)}" title="Day ${esc(day.day)} · ${esc(day.date)}${day.today ? " · today" : ""}: ${esc(day.plan)}">${label}</div>`; }).join("");
+  const band = known(d.likely_fraction) && known(d.late_fraction)
+    ? `<div class="band ${o.in_time === false ? "b-bad" : "b-good"}" style="left:${percentOf(d.likely_fraction)};width:${percentOf(Math.max(0.005, d.late_fraction - d.likely_fraction))}" title="v2 complete: likely ${clock(o.likely)} - late ${clock(o.late)}"></div>` : "";
+  const pauses = d.paused_h > 0 && d.planned_end_moved ? ` - moved by the pauses: ${clock(d.planned_end)} + ${figure(d.paused_h)} h = ${clock(d.planned_end_moved)}` : "";
+  const planned = known(d.planned_fraction) && d.planned_fraction < 0.999 ? `<div class="plan" style="left:${percentOf(d.planned_fraction)}" title="the planned end${esc(pauses) || ": " + clock(d.planned_end)}"></div>` : "";
+  return `<div class="chart"><div class="daybar"><div class="past" style="width:${percentOf(d.now_fraction)}"></div>${segments}${band}${planned}<div class="now" style="left:${percentOf(d.now_fraction)}" title="now"></div></div>
+    <div class="cap">The five days, ${clock(d.started)} to ${clock(d.end)}: the mark is <b>now</b>, the band above is the finish range${planned ? ', the dashed line the planned end' + esc(pauses) : ""}.</div></div>`;
+}
+
+// (4) a bar a role: its work left, likely (solid) to late (pale); a role that waits in another tone with the one word why
+function chartRoles(roles) {
+  const most = Math.max(1, ...roles.map((r) => r.late_h || 0));
+  const tones = {working: "good", waiting: "wait", silent: "bad", stopped: "idle"};
+  const lines = roles.map((r) => { const tone = tones[r.state] || "idle", has = known(r.likely_h);
+    const lane = has ? `<i class="late b-${tone}" style="width:${percentOf((r.late_h || 0) / most)}"></i><i class="likely b-${tone}" style="width:${percentOf(r.likely_h / most)}"></i>` : "";
+    const word = r.state === "waiting" ? ` <span class="pill waiting">${esc(r.why)}</span>` : r.state === "silent" ? ` <span class="pill silent">silent</span>` : r.state === "stopped" ? ` <span class="pill stopped">stopped</span>` : "";
+    return `<div class="rolebar" title="${esc(r.role)}: ${esc(r.open)} open task(s)${has ? "; its own work ends " + clock(r.likely) + " - " + clock(r.late) : ""}"><span>${esc(r.role)}${word}</span><div class="lane">${lane}</div>
+      <span class="dim">${has ? `${figure(r.likely_h)} - ${figure(r.late_h)} h · ${esc(r.open)} open` : "nothing open"}</span></div>`; }).join("");
+  return `<div class="chart">${lines}<div class="cap">The work left, role by role: solid to its <b>likely</b> end, pale to its <b>late</b> end; a role that waits says for what.</div></div>`;
+}
+
+// (5) how the estimates came true: a dot an estimate, the hours estimated against the hours it took
+function chartEstimates(e) {
+  if (!e.points.length) return `<div class="chart"><div class="empty">No estimate is judged yet: none of the estimated tasks is complete.</div></div>`;
+  const w = 340, h = 250, left = 34, right = 10, top = 10, bottom = 26, least = 0.02, most = 200;
+  const decades = Math.log10(most / least);
+  const along = (hours) => Math.log10(Math.min(most, Math.max(least, hours)) / least) / decades;
+  const x = (hours) => left + (w - left - right) * along(hours), y = (hours) => h - bottom - (h - top - bottom) * along(hours);
+  const grid = [0.1, 1, 10, 100].map((hours) => `<line class="s-line" x1="${x(hours).toFixed(1)}" y1="${top}" x2="${x(hours).toFixed(1)}" y2="${h - bottom}"/>
+      <line class="s-line" x1="${left}" y1="${y(hours).toFixed(1)}" x2="${w - right}" y2="${y(hours).toFixed(1)}"/>
+      <text x="${x(hours).toFixed(1)}" y="${h - bottom + 12}" text-anchor="middle">${hours} h</text><text x="${left - 4}" y="${(y(hours) + 3).toFixed(1)}" text-anchor="end">${hours}</text>`).join("");
+  const tones = {"early": "f-info", "in range": "f-good", "late": "f-bad"};
+  const dots = e.points.map((p) => `<circle class="${tones[p.outcome] || "f-idle"}" cx="${x(p.estimated_h).toFixed(1)}" cy="${y(p.real_h).toFixed(1)}" r="2.6" fill-opacity=".8"><title>${esc(p.task)} (${esc(p.status)}): estimated ${figure(p.estimated_h, 2)} h to its likely end, ${figure(p.late_h, 2)} h to its late end; it took ${figure(p.real_h, 2)} h - ${esc(p.outcome)}</title></circle>`).join("");
+  const judged = Math.max(1, e.judged);
+  const strip = [[e.early, "info", "earlier than the likely end"], [e.in_range, "good", "inside their range"], [e.late, "bad", "later than the late end"]]
+    .map(([count, tone, said]) => count ? `<i class="b-${tone}" style="width:${percentOf(count / judged)}" title="${esc(count)} ${said}">${esc(count)}</i>` : "").join("");
+  return `<div class="chart"><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img">${grid}
+      <line class="s-head" stroke-dasharray="4 3" x1="${x(least).toFixed(1)}" y1="${y(least).toFixed(1)}" x2="${x(most).toFixed(1)}" y2="${y(most).toFixed(1)}"/>${dots}
+      <text x="${w - right}" y="${h - 2}" text-anchor="end">estimated (to the likely end)</text><text x="${left + 5}" y="${top + 9}">it really took</text></svg>
+    <div class="stack">${strip}</div>
+    <div class="cap">A dot an estimate: on the line it came true, above it the task took longer. ${legend([["info", "earlier"], ["good", "inside the range"], ["bad", "later"]])}
+      ${e.assumed ? `<div style="margin-top:4px">${esc(e.assumed)} moves of stamped tasks stood here as a straight line at 3 minutes: that figure was ASSUMED, not measured - they are no estimates and are taken out. A stamped task's move is measured now, from its stamp to the tree.</div>` : ""}
+      ${e.moved && e.moved.estimates ? `<div style="margin-top:4px">A pause moves the deadline: ${esc(e.moved.estimates)} of these estimates had a pause in their time and are judged with it taken out - <b>${esc(e.moved.not_late_now)}</b> of them were late only by the clock and are not marked late; ${esc(e.moved.late_all_the_same)} are late in working hours all the same.</div>` : ""}</div></div>`;
+}
+
+// the three waits, measured: how often a check fails, how long the PC is a timed run's, how long a verdict takes
+function chartWaits(w) {
+  const small = (share, tone, big, said, title) => `<div class="chart" title="${esc(title)}">${ring(74, 9, [{share: Math.max(0, Math.min(1, share || 0)), cls: "s-" + tone, title: title}],
+      `<text x="37" y="41" text-anchor="middle" class="t-mid">${esc(big)}</text>`)}<div class="cap">${said}</div></div>`;
+  const scale = Math.max(4, w.verdict_late_h || 0);
+  const verdict = known(w.verdict_likely_h)
+    ? `<div class="chart" style="width:230px" title="a verdict comes ${esc(w.verdict_likely_h)} h (likely) to ${esc(w.verdict_late_h)} h (late) after 'done' (${esc(w.verdict_records)} records)">
+        <div class="lane" style="margin-top:30px"><i class="late b-info" style="width:${percentOf((w.verdict_late_h || 0) / scale)}"></i><i class="likely b-info" style="width:${percentOf(w.verdict_likely_h / scale)}"></i></div>
+        <div class="cap"><b>${figure(w.verdict_likely_h)} - ${figure(w.verdict_late_h)} h</b> to a verdict</div></div>` : "";
+  return `<div class="waits">${small(w.failed_share, "bad", Math.round(100 * (w.failed_share || 0)) + " %", "of the checks fail", `${w.fails} of ${w.verdicts} verdicts were a failed check`)}
+    ${small(w.pc_share, "wait", Math.round(100 * (w.pc_share || 0)) + " %", "the PC in timed runs", `timed runs have had the PC for ${w.pc_busy_h} h of ${w.pc_span_h} h (${w.pc_runs} runs)`)}${verdict}
+    ${w.pc_free_in_h ? `<div class="chart warn small" style="align-self:center">a run is on: the PC is expected free in ${esc(w.pc_free_in_h)} h</div>` : ""}</div>`;
+}
+
+// (6) the pie of the benchmark's rows: above / at / BELOW the floor / no board / not compared / not run yet
+const ROW_TONES = [["below", "bad", "below the floor"], ["above", "good", "above the floor"], ["same", "info", "at the floor"],
+                   ["no board", "idle", "no board (as v1.0.0)"], ["not compared", "warn", "not compared"], ["not run", "line", "not run yet"]];
+function chartRows(r) {
+  if (!r.floor || !r.total) return `<div class="chart"><div class="empty">No row is compared with v1.0.0's floor yet.</div></div>`;
+  const size = 200, c = size / 2, below = r.counts["below"] || 0;
+  const parts = ROW_TONES.map(([key, tone, said]) => ({share: (r.counts[key] || 0) / r.total, cls: "s-" + tone, title: `${r.counts[key] || 0} of ${r.total} rows: ${said}`}));
+  const inner = `<text x="${c}" y="${c + 6}" text-anchor="middle" class="t-big ${below ? "t-bad" : "t-good"}">${below}</text>
+    <text x="${c}" y="${c + 26}" text-anchor="middle" class="${below ? "t-bad" : "t-mid"}">below the floor</text>`;
+  const listed = ROW_TONES.filter(([key]) => r.counts[key]).map(([key, tone, said]) => [tone, `${r.counts[key]} ${said}`]);
+  return `<div class="chart">${ring(size, 26, parts, inner)}${legend(listed)}
+    ${below ? `<div class="cap"><span class="bad">${esc(r.below_rows.join(", "))}</span></div>` : ""}<div class="cap">${esc(r.total)} rows, each by the newest comparison that holds it.</div></div>`;
+}
+
+// (7) routed % row by row: v1.0.0's floor (a dash) against now (a dot), sorted by the floor's; a row below the floor in the bad tone
+function chartRouted(list) {
+  if (!list.length) return "";
+  const step = 24, left = 30, top = 12, plot = 150, names = 134, w = left + step * list.length + 80, h = top + plot + names;
+  const y = (value) => top + plot * (1 - Math.max(0, Math.min(100, value)) / 100);
+  const grid = [0, 25, 50, 75, 100].map((value) => `<line class="s-line" x1="${left}" y1="${y(value)}" x2="${left + step * list.length}" y2="${y(value)}"/><text x="${left - 5}" y="${y(value) + 3}" text-anchor="end">${value}</text>`).join("");
+  const tones = {"below": "bad", "above": "good", "same": "info", "not compared": "warn", "no board": "idle", "not run": "faint"};
+  const marks = list.map((r, index) => { const x = left + step * index + step / 2, tone = tones[r.class] || "idle";
+    const before = known(r.floor) ? r.floor + " %" : "no board", after = known(r.now) ? r.now + " %" : r.class === "not run" ? "not run yet" : "no board";
+    const said = `${r.row}: v1.0.0 ${before}, now ${after}${r.class === "below" ? " - BELOW THE FLOOR" + (r.why ? " (" + r.why + ")" : "") : r.class === "above" ? " - above the floor" : ""}`;
+    const stem = known(r.floor) && known(r.now) && r.floor !== r.now ? `<line class="s-${tone}" stroke-width="2" x1="${x}" y1="${y(r.floor).toFixed(1)}" x2="${x}" y2="${y(r.now).toFixed(1)}"/>` : "";
+    const was = known(r.floor) ? `<line class="s-dim" stroke-width="2" x1="${x - 6}" y1="${y(r.floor).toFixed(1)}" x2="${x + 6}" y2="${y(r.floor).toFixed(1)}"/>` : "";
+    const now = known(r.now) ? `<circle class="f-${tone}" cx="${x}" cy="${y(r.now).toFixed(1)}" r="${r.class === "below" ? 4.6 : 3.3}"/>`
+      : r.class === "no board" ? `<text x="${x}" y="${y(0) - 4}" text-anchor="middle">x</text>` : "";
+    const name = `<text transform="translate(${x - 2},${top + plot + 12}) rotate(60)" class="${r.class === "below" ? "t-bad" : r.class === "above" ? "t-good" : ""}">${esc(r.row)}</text>`;
+    return `<g><title>${esc(said)}</title><rect x="${x - step / 2}" y="${top}" width="${step}" height="${plot}" fill-opacity="0"/>${stem}${was}${now}${name}</g>`; }).join("");
+  return `<div class="chart" style="margin-top:14px"><svg width="100%" viewBox="0 0 ${w} ${h}" role="img">${grid}${marks}</svg>
+    <div class="cap">Routed % row by row, sorted by the floor's: the dash is <b>v1.0.0</b>, the dot is <b>now</b> ${legend([["good", "above the floor"], ["info", "at the floor"], ["bad", "BELOW THE FLOOR"], ["warn", "not compared"], ["faint", "not run yet (the dash alone)"]])}</div></div>`;
+}
+
+// (8) the quick set over time: a stacked column a comparison (rows at / above / below the floor, not compared), the mean score as a line
+function chartQuick(quick) {
+  if (!quick.length) return `<div class="chart"><div class="empty">The quick set has not been compared with the floor yet.</div></div>`;
+  const shown = quick.slice(-24);
+  const w = 380, h = 176, left = 24, right = 44, top = 14, bottom = 24, plot = h - top - bottom;
+  const step = Math.min(36, (w - left - right) / shown.length), most = Math.max(1, ...shown.map((q) => q.rows || 0));
+  const parts = [["same", "info"], ["above", "good"], ["not_compared", "warn"], ["below", "bad"]];
+  const columns = shown.map((q, index) => { const x = left + step * index + 3, width = Math.max(4, step - 6);
+    let base = top + plot;
+    const pieces = parts.map(([key, tone]) => { const height = plot * (q[key] || 0) / most;
+      base -= height;
+      return height > 0 ? `<rect class="f-${tone}" x="${x.toFixed(1)}" y="${base.toFixed(1)}" width="${width.toFixed(1)}" height="${height.toFixed(1)}" fill-opacity=".72"/>` : ""; }).join("");
+    const count = q.below ? `<text class="t-bad" x="${(x + width / 2).toFixed(1)}" y="${(base - 3).toFixed(1)}" text-anchor="middle">${esc(q.below)}</text>` : "";
+    return `<g><title>${esc(q.label)} (${clock(q.time)}): ${esc(q.rows)} rows - ${esc(q.above)} above the floor, ${esc(q.same)} at it, ${esc(q.below)} below, ${esc(q.not_compared)} not compared; mean score ${esc(q.score)}</title>${pieces}${count}</g>`; }).join("");
+  const scored = shown.map((q, index) => [left + step * index + step / 2, q.score]).filter((pair) => known(pair[1]));
+  let line = "";
+  if (scored.length) {
+    const low = Math.min(...scored.map((pair) => pair[1])) - 1, high = Math.max(...scored.map((pair) => pair[1])) + 1;
+    const ys = (score) => top + 8 + (plot - 16) * (1 - (score - low) / Math.max(1e-9, high - low));
+    const last = scored[scored.length - 1];
+    line = `<polyline class="s-head" fill="none" stroke-width="1.5" points="${scored.map((pair) => pair[0].toFixed(1) + "," + ys(pair[1]).toFixed(1)).join(" ")}"/>`
+      + scored.map((pair) => `<circle class="f-head" cx="${pair[0].toFixed(1)}" cy="${ys(pair[1]).toFixed(1)}" r="2.4"><title>mean score ${esc(pair[1])}</title></circle>`).join("")
+      + `<text class="t-head" x="${(last[0] + 7).toFixed(1)}" y="${(ys(last[1]) + 3).toFixed(1)}">${esc(last[1])}</text>`;
+  }
+  const ends = `<text x="${left}" y="${h - 6}">${clock(shown[0].time)}</text>` + (shown.length > 1 ? `<text x="${(left + step * shown.length).toFixed(1)}" y="${h - 6}" text-anchor="end">${clock(shown[shown.length - 1].time)}</text>` : "");
+  return `<div class="chart"><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img">
+      <line class="s-line" x1="${left}" y1="${top + plot}" x2="${w - right}" y2="${top + plot}"/><text x="${left - 4}" y="${top + 4}" text-anchor="end">${most}</text>${columns}${line}${ends}</svg>
+    <div class="cap">The quick set over time, a column a comparison of its rows; the line is the mean score. ${legend([["info", "at the floor"], ["good", "above"], ["bad", "below"], ["warn", "not compared"]])}</div></div>`;
+}
+
+// (9) the feature tests: the scenes of each feature as expected / NOT as expected / could not run; a feature that fails in the bad tone
+function chartFeatureTests(f) {
+  if (f === "not yet" || !f || !f.features) return `<div class="chart"><div class="empty">Feature tests: not yet (results/features.json).</div></div>`;
+  const most = Math.max(1, ...f.features.map((x) => x.scenes || 0));
+  const piece = (count, tone, said) => count ? `<i class="b-${tone}" style="width:${percentOf(count / most)}" title="${esc(count)} scene(s) ${said}">${esc(count)}</i>` : "";
+  const words = {"pass": "", "fail": " FAIL", "could_not_run": " ?", "no_scenes": ""};
+  const lines = f.features.map((x) => { const tone = x.state === "pass" ? "good" : x.state === "fail" ? "bad" : x.state === "no_scenes" ? "faint" : "warn";
+    const few = x.enough_scenes === false && x.scenes ? ` <span class="warn" title="fewer than three scenes, or no negative one">few</span>` : "";
+    return `<div class="rolebar feature" title="${esc(x.feature)}: ${esc(x.scenes)} scene(s), ${esc(x.negative_scenes)} negative - ${esc(x.as_expected)} as expected, ${esc(x.not_as_expected)} not, ${esc(x.could_not_run)} could not run">
+      <span class="${tone}"><b>${esc(x.feature)}</b>${words[x.state] === undefined ? " " + esc(x.state) : words[x.state]}</span>
+      <div class="stack" style="margin-top:0">${piece(x.as_expected, "good", "as expected")}${piece(x.not_as_expected, "bad", "NOT as expected")}${piece(x.could_not_run, "warn", "could not run")}</div>
+      <span class="dim">${x.scenes ? esc(x.as_expected) + "/" + esc(x.scenes) : "no scenes"}${few}</span></div>`; }).join("");
+  return `<div class="chart">${lines}<div class="cap">The feature tests${f.run ? " (run " + esc(f.run) + ", " + clock(f.written) + ")" : ""}: scenes ${legend([["good", "as expected"], ["bad", "NOT as expected"], ["warn", "could not run"]])}</div></div>`;
+}
+
+// (10) the run that is going: a ring rows ended / all, and a column a row in the run's own order (the taller, the longer it ran)
+function chartPairs(pairs) {
+  // a night's pairs (the runs in the checkers' runner roots): every side a bar of its time, the mark v1.0.0's time on the floor
+  const most = Math.max(1, ...pairs.map((p) => Math.max(p.used_s || 0, p.floor_time_s || 0)));
+  const tones = {"running": "info", "judged": "good", "no result": "idle", "not yet": "faint"};
+  let last = "";
+  const lines = pairs.map((p) => { const first = p.row !== last; last = p.row;
+    const mark = known(p.floor_time_s) && p.floor_time_s > 60 ? `<i class="b-head" style="left:${percentOf(Math.min(0.995, p.floor_time_s / most))};width:2px" title="v1.0.0 took ${age(p.floor_time_s)} for this row"></i>` : "";
+    const said = p.state === "judged" ? `routed ${figure(p.routed_pct)} %${known(p.drc_errors) ? " · DRC " + esc(p.drc_errors) : ""} · ${age(p.used_s)}` : p.state === "running" ? `runs for ${age(p.used_s)}` : esc(p.state);
+    return `<div class="rolebar pair" title="${esc(p.row)}, side ${esc(p.side)} (${esc(p.root)}): ${esc(said)}"><span class="mono">${first ? esc(p.row) : ""}</span><span class="pill">${esc(p.side)}</span>
+      <div class="lane"><i class="likely b-${tones[p.state] || "idle"}" style="width:${percentOf((p.used_s || 0) / most)}"></i>${mark}</div><span class="dim">${said}</span></div>`; }).join("");
+  return `<div class="chart" style="margin:8px 0 14px">${lines}<div class="cap">The timed run's pairs, side by side at one clock: a bar a side and its time, the mark <b>v1.0.0</b>'s time on the floor; a side that has ended says its routed %.</div></div>`;
+}
+
+function chartGoing(g) {
+  const size = 132, c = size / 2, total = Math.max(1, g.rows_total);
+  const parts = [{share: Math.max(0, g.rows_done - g.below) / total, cls: "s-good", title: `${g.rows_done} of ${g.rows_total} rows ended`},
+                 {share: g.below / total, cls: "s-bad", title: `${g.below} of them below the floor so far`},
+                 {share: g.running / total, cls: "s-info", title: `${g.running} running now`}];
+  const inner = `<text x="${c}" y="${c + 4}" text-anchor="middle" class="t-big" style="font-size:22px">${esc(g.rows_done)}/${esc(g.rows_total)}</text><text x="${c}" y="${c + 20}" text-anchor="middle">rows ended</text>`;
+  const step = 14, tall = 92, top = 6, w = 8 + step * g.rows.length, h = top + tall + 4;
+  const most = Math.max(1, ...g.rows.map((r) => Math.max(r.time_s || 0, r.floor_time_s || 0)));
+  const high = (seconds) => Math.max(3, tall * Math.sqrt(Math.max(0, seconds) / most));
+  const columns = g.rows.map((r, index) => { const x = 4 + step * index + 2, width = step - 4, foot = top + tall;
+    const tick = known(r.floor_time_s) ? `<line class="s-dim" x1="${x - 1}" y1="${(foot - high(r.floor_time_s)).toFixed(1)}" x2="${x + width + 1}" y2="${(foot - high(r.floor_time_s)).toFixed(1)}"/>` : "";
+    let mark, said = "not yet";
+    if (r.state === "judged") { const height = high(r.time_s || 0);
+      mark = `<rect class="f-${r.below ? "bad" : "good"}" x="${x}" y="${(foot - height).toFixed(1)}" width="${width}" height="${height.toFixed(1)}" fill-opacity=".85"/>`;
+      said = `score ${figure(r.score, 3)}${known(r.floor_score) ? " (the floor: " + figure(r.floor_score, 3) + ")" : ""}, ${known(r.time_s) ? age(r.time_s) : "?"}${r.below ? " - BELOW THE FLOOR so far" : ""}`;
+    } else if (r.state === "no result") {
+      mark = `<rect class="f-warn" x="${x}" y="${foot - 9}" width="${width}" height="9" fill-opacity=".85"/>`; said = "ended, no board to judge";
+    } else if (r.state === "running") { const height = high(known(r.floor_time_s) ? r.floor_time_s : most / 4);
+      mark = `<rect class="s-info" fill="none" stroke-width="1.4" stroke-dasharray="3 2" x="${x}" y="${(foot - height).toFixed(1)}" width="${width}" height="${height.toFixed(1)}"/>`; said = "running";
+    } else {
+      mark = `<rect class="f-line" x="${x}" y="${foot - 3}" width="${width}" height="3"/>`;
+    }
+    return `<g><title>${esc(r.row)}: ${esc(said)}${known(r.floor_time_s) ? "; v1.0.0 took " + age(r.floor_time_s) : ""}</title><rect x="${x - 2}" y="${top}" width="${step}" height="${tall}" fill-opacity="0"/>${tick}${mark}</g>`; }).join("");
+  return `<div class="going"><div class="chart">${ring(size, 14, parts, inner)}</div>
+    <div class="chart"><svg width="${Math.min(w, 900)}" viewBox="0 0 ${w} ${h}" role="img">${columns}</svg>
+      <div class="cap">The run that is going - <b>${esc(g.run)}</b>, since ${clock(g.started)}: a column a row in the run's order, the taller the longer it ran; the dash is v1.0.0's time. ${legend([["good", "judged"], ["bad", "below the floor so far"], ["warn", "no board"], ["info", "running"]])}</div></div></div>`;
+}
+
+function drawOverview(o, c) {
+  const finish = o.finish || {};
+  const counts = (t) => [["complete", t.complete], ["stamped", t.verified], ["waits for a check", t.done], ["waiting for repair", t.failed], ["in work", t.claimed], ["to do", t.todo]]
+    .filter(([, n]) => n).map(([name, n]) => `${n} ${name}`).join(" · ");
+  const phases = o.phases.map((p) => {
+    const items = p.items.map((i) => `<div class="item"><span>${esc(i.id)}</span><span class="state-${esc(i.state)}">${esc(i.state)} ${i.tasks_complete}/${i.tasks_total}</span><span>${esc(i.text)} <span class="faint">${i.tasks.map((t) => esc(t.id) + " " + esc(t.status)).join(", ")}</span></span></div>`).join("");
+    return `<div class="phase ${p.feature ? "feature" : ""} ${openPhases.has(p.id) ? "open" : ""}" data-phase="${esc(p.id)}" title="${esc(p.name)} - weight ${esc(p.weight)}, ${esc(p.owner)}">
+        <span class="id">${esc(p.id)}</span>${bar(p.percent, "", p.percent_tasks)}
+        <span class="num">${p.items_done}/${p.items_total} <span class="faint">items</span></span>
+        <span class="counts">${esc(counts(p.tasks)) || "no task yet"}</span></div><div class="items">${items}</div>`;
+  }).join("");
+  const t = o.timeline || {};
+  const days = (t.days || []).map((d) => `<div class="day ${d.today ? "today" : ""}"><b>Day ${esc(d.day)} · ${esc(d.date)}${d.today ? " · today" : ""}</b>${esc(d.plan)}</div>`).join("");
+  const range = finish.likely
+    ? `<div class="range small">v2 complete: likely <b>${clock(finish.likely)}</b> - late <b>${clock(finish.late)}</b><br>
+         <span class="dim">planned end ${clock(finish.planned_end)}; ${finish.open_tasks} open tasks; the last to end is most often ${esc(finish.late_role) || "-"}</span></div>`
+    : `<div class="range small dim">no open task to estimate</div>`;
+  // the pictures: the ring, the radar, the five days as one bar - and under them, folded, what stood here in words
+  const pictures = !c ? NO_CHARTS : `<div class="glance three">${safe(() => chartOverall(c.overall))}${safe(() => chartRadar(c.features))}
+      <div>${safe(() => chartDays(c.days, c.overall))}<div class="minis">${safe(() => chartPhases(c.phases))}</div>
+        <div class="cap">The phases beside the six features - solid: items done; pale: counted by tasks.</div></div></div>`;
+  const words = `<div class="small dim">${o.items_done} of ${o.items_total} checklist items done (stamped and moved): ${esc(o.overall_percent)} % · ${esc(o.overall_percent_tasks)} % counted by tasks · the five days: ${clock(t.started)} to ${clock(t.planned_end)}</div>
+    ${range}<div class="days" style="margin-top:8px">${days}</div>`;
+  const box = document.getElementById("overview");
+  box.innerHTML = pictures
+    + fold("overview-phases", "The list: every feature and phase with its items and tasks", `<div class="faint small">solid: items done; pale: counted by tasks; click a row for its items</div>${phases}`, !c)
+    + fold("overview-days", "The five days and their plans, the finish in words", words, !c);
+  box.querySelectorAll(".phase").forEach((row) => row.addEventListener("click", () => {
+    const id = row.dataset.phase; openPhases.has(id) ? openPhases.delete(id) : openPhases.add(id); row.classList.toggle("open"); }));
+  rememberFolds(box);
+}
+
+function jobLine(j, etas) {
+  let progress = "";
+  if (j.progress && j.progress.total) progress = bar(j.progress.percent, "thin") + `<div>${j.progress.done}/${j.progress.total} ${esc(j.progress.unit)}</div>`;
+  else if (j.expect_s) progress = `<div title="no PROGRESS line in its log: the time it has used against the time it expects">${bar(100 * j.running_s / j.expect_s, "thin")}</div>`;
+  const late = j.late_s ? ` <span class="warn">${age(j.late_s)} past its expected end</span>` : "";
+  const eta = (etas || {})[j.job];
+  const range = eta && eta.likely ? `<div title="${esc(eta.basis)}">ends likely ${clock(eta.likely, false)}${eta.late ? " - late " + clock(eta.late, false) : ""}</div>` : "";
+  return `<div class="job"><span class="mono">${esc(j.name)}</span> ${j.task ? "(" + esc(j.task) + ")" : ""} · ${age(j.running_s)}${j.expected_end ? " · end expected " + clock(j.expected_end, false) : ""}${late}${progress}${range}</div>`;
+}
+
+// ---------------------------------------------------------------------------------------------- THE BOOKMARKS
+// The owner's order no. 32 (2026-12-09): no table of the verification queue and none of the switches - under each worker
+// a row of bookmarks (data.py `marks`: its tasks in work, its records that wait for a verdict, a repair or a move, what a
+// checker has taken, its switches that wait for their rows). A bookmark says its task and its wait; a click opens the
+// detail of that ONE under its worker, a second click closes it. A verdict awaited for more than 1 h is amber, for more
+// than 1.5 h red (D-080) - that colour is all that is left of the alerts of before (order no. 31).
+const MARKS = {repair: ["bad", "failed a check: to repair", "repair"], verdict: ["info", "waits for its verdict", "verdict"],
+               verify: ["wait", "taken to verify", "verify"], read: ["wait", "a small record to read", "read"],
+               move: ["head", "stamped: moves into the tree", "stamped"], work: ["good", "in work", "work"],
+               "switch": ["idle", "in the tree, its switch waits for its rows", "switch"]};
+let openMark = "";                          // "<ROLE>|<kind>|<task>": the one bookmark whose detail is open; it stays open over the refreshes
+let lastLive = null;                        // what drawLive drew last: a click draws it again at once
+const markKey = (role, m) => role + "|" + m.kind + "|" + m.id;
+const markWords = (m) => MARKS[m.kind] || ["idle", m.kind, m.kind];
+function markChip(role, m) {
+  const tone = m.level === "red" ? "bad" : m.level === "amber" ? "warn" : markWords(m)[0], key = markKey(role, m);
+  return `<button type="button" class="mark m-${tone}${openMark === key ? " open" : ""}" data-mark="${esc(key)}" title="${esc(markWords(m)[1])}: ${esc(m.head)}">${esc(m.label)}<small>${esc(m.age_said || markWords(m)[2])}</small></button>`;
+}
+function markDetail(role, marks) {
+  const m = marks.find((x) => markKey(role, x) === openMark);
+  if (!m) return "";
+  return `<div class="markdetail"><div class="mhead"><span class="mono">${esc(m.id)}</span> · ${esc(markWords(m)[1])}</div>
+    <div class="mtitle">${esc(m.head)}</div>${(m.lines || []).map((line) => `<div class="mline">${esc(line)}</div>`).join("")}</div>`;
+}
+
+function drawLive(l, etas, pauses, refresher, verdicts) {
+  lastLive = [l, etas, pauses, refresher, verdicts];
+  const roles = l.roles.map((r) => {
+    const state = r.silent ? "silent" : r.state;
+    const beat = r.heartbeat_age_s === null ? "no heartbeat yet" : "heartbeat " + age(r.heartbeat_age_s) + " ago";
+    const own = r.progress ? `<div class="meta">${r.progress.done}/${r.progress.total} ${esc(r.progress.unit || "")}${r.eta ? " · its own ETA " + esc(r.eta) : ""}</div>${bar(100 * r.progress.done / Math.max(1, r.progress.total), "thin")}` : "";
+    const marks = r.marks || [];
+    const ribbons = marks.length ? marks.map((m) => markChip(r.role, m)).join("") : `<span class="nomarks">no bookmark: nothing of it is open</span>`;
+    const why = r.why ? `<div class="meta" style="color:var(--wait)" title="${esc(r.why)}">${esc(r.why.length > 96 ? r.why.slice(0, 94) + " ..." : r.why)}</div>` : "";
+    return `<div class="role"><div class="name"><span>${esc(r.role)}</span><span class="pill ${esc(state)}">${esc(r.silent ? "silent" : r.state)}</span></div>
+      <div class="task" title="${esc(r.task)}">${esc(r.task) || '<span class="empty">nothing said yet</span>'}</div>
+      <div class="meta ${r.silent ? "bad" : ""}">${beat}${r.state_since_s !== null ? " · " + esc(r.state) + " for " + age(r.state_since_s) : ""}</div>
+      ${why}${own}
+      ${r.jobs.map((j) => jobLine(j, etas)).join("")}
+      <div class="marks">${ribbons}</div>${markDetail(r.role, marks)}</div>`;
+  }).join("");
+  const pc = l.pc || {};
+  const gauge = (name, value, said) => `<div class="gauge"><span>${name}</span>${bar(value)}<span class="dim">${value === null || value === undefined ? "not measured yet" : value + " %"}${said}</span></div>`;
+  const t = l.timed_run;
+  const run = t ? `<div class="runstrip" title="${esc(t.label)} (by ${esc(t.by)}) - no jobs meanwhile"><span>TIMED RUN · ${esc(String(t.label).split(/[:(]/)[0].trim().slice(0, 40))} · since ${clock(t.started, false)}</span>${bar(t.expect_s ? 100 * t.running_s / t.expect_s : 0, "thin")}<span>${t.expected_end ? "the PC free about " + clock(t.expected_end, false) : age(t.running_s)}</span></div>`
+                : `<div class="dim small">No timed run: jobs may start.${l.stop ? " STOP.txt stands." : ""}</div>`;
+  const legend = `<div class="legend" style="margin-top:9px" title="a click on a bookmark opens its detail under its worker; a second click closes it">${Object.values(MARKS).map((m) => `<span><i class="b-${m[0]}"></i>${esc(m[1])}</span>`).join("")}<span><i class="b-warn"></i>a verdict awaited for more than 1 h</span><span><i class="b-bad"></i>more than 1.5 h</span></div>`;
+  const foot = [];
+  if (verdicts && known(verdicts.verdicts)) foot.push(`<span title="${esc(verdicts.said || "")}">verdicts of the last ${esc(verdicts.span_h)} h: ${esc(verdicts.verdicts)}, ${esc(verdicts.fails)} of them a failed check · median wait ${known(verdicts.median_s) ? age(verdicts.median_s) : "-"}</span>`);
+  if (refresher && refresher.said) foot.push(`<span class="${refresher.running === false ? "bad" : ""}">the refresher${refresher.running === false ? " is NOT RUNNING" : ""}: ${esc(refresher.said)}</span>`);
+  if (pauses && pauses.said) foot.push(`<span title="${esc(pauses.said)}">${esc(String(pauses.said).split(" - ")[0])} - counted in no wait</span>`);
+  const box = document.getElementById("live");
+  box.innerHTML = `<div class="roles">${roles}</div>${legend}
+    <div class="pc">${gauge("CPU", pc.cpu_percent, "")}${gauge("Memory", pc.ram_percent, pc.ram_total_gb ? ` · ${pc.ram_used_gb} of ${pc.ram_total_gb} GB` : "")}${gauge("Disk", pc.disk_percent, pc.disk_total_gb ? ` · <span class="${pc.disk_free_gb < 20 ? "warn" : ""}">${pc.disk_free_gb} GB free</span>` : "")}${run}</div>
+    <div class="foot">${foot.join("")}</div>`;
+  box.querySelectorAll("button[data-mark]").forEach((ribbon) => ribbon.addEventListener("click", () => {
+    openMark = openMark === ribbon.dataset.mark ? "" : ribbon.dataset.mark;
+    drawLive(...lastLive);
+  }));
+}
+
+function drawBenchmark(b, c) {
+  const box = document.getElementById("benchmark");
+  const number = (v) => v === null || v === undefined ? "-" : esc(v);
+  let going = "";
+  if (b.running) {
+    const g = b.running, states = {"judged": "", "no result": "no board to judge", "running": "running", "not yet": "not yet"};
+    const lines = g.rows.map((r) => { const f = r.floor || {};
+      return `<tr><td class="mono">${esc(r.row)}</td><td class="num ${r.state === "judged" ? (r.below ? "bad" : "") : "faint"}">${r.state === "judged" ? number(r.score) : esc(states[r.state] || r.state)}</td>
+        <td class="num">${number(r.routed_pct)}</td><td class="num">${number(r.drc_errors)}</td><td class="num">${number(r.hard_breaks)}</td><td class="num">${r.time_s === null || r.time_s === undefined ? "-" : age(r.time_s)}</td>
+        <td class="num dim">${number(f.score)}</td><td class="num dim">${number(f.routed_pct)}</td><td class="num dim">${number(f.drc_errors)}</td>
+        <td class="${r.below ? "bad" : "warn"}">${r.below ? "BELOW THE FLOOR so far: " + esc(r.why) : esc((r.invalid || []).join("; "))}</td></tr>`; }).join("");
+    going = `<div class="faint small">${esc(g.run)}: ${esc(g.label)}${g.try ? " · trying " + esc(g.try) : ""} · since ${clock(g.started, false)} · ${g.rows_judged} of ${g.rows_total} rows ended</div>
+      <table><tr><th>Row</th><th class="num">Score</th><th class="num">Routed %</th><th class="num">DRC errors</th><th class="num">Hard-rule breaks</th><th class="num">Time</th><th class="num">Floor: score</th><th class="num">routed %</th><th class="num">DRC</th><th></th></tr>${lines}</table>
+      <div class="faint small" style="margin-top:6px">Rows as they are judged. Against the floor only what has no band is said here (more DRC errors, more hard-rule breaks); the verdict on routed % and score is the CHECKER's comparison when the run has ended.</div>`;
+  }
+  let features = `<div class="empty">Feature tests: not yet (results/features.json).</div>`;
+  if (b.features !== "not yet") {
+    const said = {"pass": "pass", "fail": "FAIL", "could_not_run": "could not run", "no_scenes": "no scenes yet"};
+    const lines = Object.entries(b.features.features || {}).map(([name, f]) => {
+      const cls = f.state === "pass" ? "good" : f.state === "fail" ? "bad" : f.state === "no_scenes" ? "faint" : "warn";
+      const few = f.enough_scenes === false && f.scenes ? ` <span class="warn">fewer than three scenes, or no negative one</span>` : "";
+      const tests = (f.tests || []).map((t) => { const scene = t.expect !== null && t.expect !== undefined;
+        const word = t.pass === true ? (scene ? "as expected" : "pass") : t.pass === false ? (scene ? "NOT AS EXPECTED" : "FAIL") : "could not run";
+        return `<span class="${t.pass === true ? "good" : t.pass === false ? "bad" : "warn"}" title="${esc([t.what, t.detail].filter(Boolean).join(" - "))}">${esc(t.test)}${t.expect === "fail" ? " (must fail)" : ""}: ${word}${t.measure ? " (" + esc(t.measure) + ")" : ""}</span>`; }).join(" · ");
+      return `<div><b>${esc(name)}</b> <span class="${cls}">${esc(said[f.state] || f.state)}</span> <span class="faint">${esc(f.scenes)} scene(s), ${esc(f.negative_scenes)} negative</span>${few}${tests ? '<div class="small">' + tests + '</div>' : ""}</div>`; }).join("");
+    features = `<div class="dim small">${b.features.run ? "Run " + esc(b.features.run) + ", " : ""}${clock(b.features.written)}${b.features.engine ? " on " + (b.features.engine === "." ? "the tree" : esc(b.features.engine)) : ""}</div>${lines}`;
+  }
+  let floor = `<div class="empty">Not yet: v1.0.0's floor (results/floor.json) is written by the CHECKER's baseline.${b.runs ? " " + b.runs + " run(s) in results/history.jsonl, " + b.compared + " of them compared with a floor." : ""}</div>`;
+  let table = "";
+  if (b.floor !== "not yet") {
+    floor = `<div class="dim small">Floor: ${esc(b.floor.engine)} - ${esc(b.floor.run)} (${b.floor.rows} rows${b.floor.rows_missing ? ", " + b.floor.rows_missing + " rows have no floor yet" : ""}); ${b.compared} of ${b.runs} run(s) in results/history.jsonl are comparisons with it.</div>`;
+    const rows = b.rows.map((r) => { const f = r.floor || {}, l = r.latest;
+      const cls = !l ? "faint" : r.below ? "bad" : r.state === "not compared" ? "warn" : "good";
+      const said = r.below ? "BELOW THE FLOOR: " + esc(r.why) : r.floor_note ? esc(r.floor_note) : esc(r.run || "") + (r.state === "above" ? " · above the floor" : r.state === "not compared" ? " · not compared" : "") + (r.score_fell ? " · the score fell (named, no verdict)" : "");
+      return `<tr><td class="mono">${esc(r.row)}</td><td class="num">${number(f.score)}</td><td class="num ${cls}">${l ? number(l.score) : "not run yet"}</td>
+        <td class="num">${number(f.routed_pct)}</td><td class="num">${l ? number(l.routed_pct) : "-"}</td><td class="num">${number(f.drc_errors)}</td><td class="num">${l ? number(l.drc_errors) : "-"}</td>
+        <td class="${r.below ? "bad" : "dim"}">${said}</td></tr>`; }).join("");
+    table = `<div class="faint small">The newest comparison that holds the row.</div><table><tr><th>Row</th><th class="num">Floor</th><th class="num">Latest</th><th class="num">Routed % floor</th><th class="num">latest</th><th class="num">DRC floor</th><th class="num">latest</th><th></th></tr>${rows}</table>`;
+  }
+  // the pictures: a run that is going (ring and columns), the pie of the rows, the quick set's columns, the feature
+  // tests' bars, routed % row by row - and under them, folded, the tables that stood here
+  const pictures = !c ? NO_CHARTS : `${(c.pairs || []).length ? safe(() => chartPairs(c.pairs)) : ""}${c.going ? safe(() => chartGoing(c.going)) : ""}
+    <div class="glance bench">${safe(() => chartRows(c.rows))}${safe(() => chartQuick(c.quick))}${safe(() => chartFeatureTests(c.feature_tests))}</div>${safe(() => chartRouted(c.routed))}`;
+  box.innerHTML = `${floor}${pictures}`
+    + fold("bench-going", "The table: the rows of the run that is going", going, !c)
+    + fold("bench-features", "The feature tests, scene by scene", features, !c)
+    + fold("bench-rows", "The table: score, routed % and DRC errors of every row against the floor", table, !c);
+  rememberFolds(box);
+}
+
+function drawEta(e, c) {
+  const h = e.history || {}, w = e.waits || {}, cor = h.correction || {};
+  const judged = h.judged ? `${h.in_range} inside their range, ${h.early} earlier than the likely end, ${h.late} later than the late end` : "none of them is complete yet";
+  const rows = e.tasks.filter((t) => t.status !== "todo").concat(e.tasks.filter((t) => t.status === "todo").slice(0, 12)).map((t) =>
+    `<tr><td class="mono">${esc(t.id)}</td><td>${esc(t.role)}</td><td>${esc(t.status)}</td><td>${esc(t.kind)} ${esc(t.size)}</td>
+      <td>${clock(t.likely)} - ${clock(t.late)}</td><td class="num">${t.left_likely_h} - ${t.left_late_h} h</td><td class="dim">${esc(t.basis)}</td></tr>`).join("");
+  const roles = Object.entries(e.by_role || {}).map(([role, r]) => `<span>${esc(role)}: ${r.open} open, its own work ends ${clock(r.likely)} - ${clock(r.late)}${r.waits_for_pc_h ? " (after the PC is free, in " + r.waits_for_pc_h + " h)" : ""}</span>`).join(" · ");
+  const jobs = Object.entries(e.jobs || {}).map(([job, j]) => `<tr><td class="mono">${esc(job)}</td><td>${j.likely ? clock(j.likely, false) + (j.late ? " - " + clock(j.late, false) : "") : "-"}</td><td class="dim">${esc(j.basis)}</td></tr>`).join("");
+  const outcome = (o) => o === "in range" ? `<span class="good">inside its range</span>` : o === "early" ? `<span class="info">earlier</span>` : o === "late" ? `<span class="bad">later than its late end</span>` : `<span class="faint">open</span>`;
+  const past = (h.tasks || []).slice().reverse().slice(0, 40).map((t) => t.estimates.map((s, i) =>
+    `<tr><td class="mono">${i ? "" : esc(t.task)}</td><td>${esc(s.status)}</td><td class="dim">${clock(s.at)}</td><td>${clock(s.likely)} - ${clock(s.late)}</td>
+      <td>${i ? "" : (t.completed ? clock(t.completed) : '<span class="faint">not yet</span>')}</td><td>${s.assumed ? '<span class="faint">assumed 3 min - no estimate</span>' : outcome(s.outcome)}${s.paused_s ? ` <span class="faint">(its deadline moved by ${age(s.paused_s)} of pauses)</span>` : ""}</td><td class="dim">${i ? "" : esc(t.title)}</td></tr>`).join("")).join("");
+  const verdict = w.verdict || {}, failed = w.failed_checks || {}, pc = w.pc || {};
+  // the pictures: a bar a role, the three waits, the estimates as dots - and under them, folded, the words and tables
+  const pictures = !c ? NO_CHARTS : `<div class="glance two"><div>${safe(() => chartRoles(c.roles))}${safe(() => chartWaits(c.waits))}</div>${safe(() => chartEstimates(c.estimates))}</div>`;
+  const words = `<div class="small" style="margin:6px 0">${roles}</div>
+    <div class="small">A verdict: ${verdict.likely_h ?? "?"} - ${verdict.late_h ?? "?"} h after "done" <span class="faint">(${verdict.records || 0} records)</span> ·
+      failed checks: ${failed.fails || 0} of ${failed.verdicts || 0} verdicts <span class="faint">(${Math.round(100 * (failed.share || 0))} %: a repair is drawn that often)</span> ·
+      the PC busy with timed runs: ${pc.busy_h || 0} h of ${pc.span_h || 0} h <span class="faint">(${Math.round(100 * (pc.share || 0))} %, ${pc.runs || 0} runs)</span>${pc.free_in_h ? ` · <span class="warn">a run is on: the PC is expected free in ${pc.free_in_h} h</span>` : ""}</div>`;
+  const history = `<div class="small">The first estimate of a task in each of its states, against the moment it was complete: ${h.estimates || 0} estimates written down, ${h.judged || 0} judged: ${judged}. <span class="${cor.applied ? "warn" : "dim"}">The method: ${esc(cor.said || "")}.</span></div>
+    ${past ? `<table><tr><th>Task</th><th>Estimated as</th><th>At</th><th>Likely - late</th><th>Complete</th><th>Outcome</th><th></th></tr>${past}</table>` : ""}`;
+  const box = document.getElementById("eta");
+  box.innerHTML = `<div class="small dim">From ${e.records.v1} task records of v1 and ${e.records.v2} finished tasks of v2.</div>${pictures}`
+    + fold("eta-words", "The roles' ends and the three waits in words", words, !c)
+    + fold("eta-jobs", "The table: running jobs", jobs ? `<table><tr><th>Job</th><th>Ends: likely - late</th><th>Measured from</th></tr>${jobs}</table>` : '<div class="empty">No job is running.</div>', !c)
+    + fold("eta-open", "The table: open tasks, each with its range", `<table><tr><th>Task</th><th>Role</th><th>State</th><th>Kind, size</th><th>Complete: likely - late</th><th class="num">Left</th><th>Measured from</th></tr>${rows}</table>`, !c)
+    + fold("eta-history", "The table: how often the estimates came true, task by task", history, !c);
+  rememberFolds(box);
+}
+
+async function refresh() {
+  nextAt = Date.now() + REFRESH_MS;
+  try {
+    const answer = await fetch("/api/state", {cache: "no-store"});
+    const state = await answer.json();
+    if (state.page) {                       // the page's own file changed under the server: this window loads the new page itself
+      if (pageSeen === null) pageSeen = state.page;
+      else if (state.page !== pageSeen) { location.reload(); return; }
+    }
+    document.getElementById("title").textContent = "pcbx v2 - progress";
+    document.getElementById("when").textContent = "read " + clock(state.generated) + " from " + state.root + "\\swarm - the dashboard only reads";
+    const failed = state.charts && state.charts.error ? String(state.charts.error) : "";      // C-734: the tables came, the series did not
+    NO_CHARTS = failed ? `<div class="warn small">The pictures could not be made from this reading (${esc(failed)}): the tables below are as they were.</div>` : NO_CHARTS_YET;
+    const charts = failed ? null : (state.charts || null);      // the series of the pictures (data.py `charts`); an older server gives none
+    drawOverview(state.overview, charts); drawLive(state.live, state.eta.jobs, state.pauses, state.refresher, state.verdicts);
+    drawBenchmark(state.benchmark, charts); drawEta(state.eta, charts);
+    const notes = document.getElementById("notes");
+    notes.innerHTML = fold("notes", "How every figure of this page is measured", `<ul class="notes">${state.notes.concat([
+      "The refresher: " + (state.refresher.said || "") + " Only the modification times of its two files are asked.",
+      "CPU and memory are totals of the PC asked of Windows; no process is listed.",
+    ]).map((n) => `<li>${esc(n)}</li>`).join("")}</ul>`);
+    rememberFolds(notes);
+  } catch (error) {
+    document.getElementById("when").textContent = "the dashboard's server does not answer (" + error + ") - start run_progress.bat";
+  }
+}
+setInterval(() => { const left = Math.max(0, Math.round((nextAt - Date.now()) / 1000)); document.getElementById("next").textContent = "next reading in " + left + " s"; }, 1000);
+setInterval(refresh, REFRESH_MS);
+refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+{
+ "what": "THE AREAS FLOW END TO END THROUGH THE PLUGIN'S AREAS DIALOG with the real engine (task C-750): on a copy of bench/boards/pw_foc_drive/route two areas - each the box round a connector's block - are defined, placed and proven through the dialog (built in KiCad's own Python, never shown), the second on the working board the first proof wrote where that proof was accepted; then `Join the areas on a copy`. Every `said`, `placed`, `proof` and `verdict` below is the dialog's own line.",
+ "made": "2026-12-10T16:48:16+05:30 by `python pcbx/tests/test_plugin_areas_flow.py --figures <this file>`; ONE run each - the seconds are of that run, beside whatever else the PC did",
+ "board": "bench/boards/pw_foc_drive/route/FOC drive v2.1.kicad_pcb",
+ "areas": [
+  {
+   "id": "J4_conn",
+   "box_mm": "120.805 92.63 136.43 98.17",
+   "block": "J4_conn"
+  },
+  {
+   "id": "J3_conn",
+   "box_mm": "103.551 40.922 117.128 53.847",
+   "block": "J3_conn"
+  }
+ ],
+ "kicad": "9.0.6",
+ "with_the_switches": {
+  "PCBX_TRY": [
+   "V2-AREA-JOIN",
+   "V2-ROUTE-CLOSURE",
+   "V2-ROUTE-CONFINED",
+   "V2-AREA-GUESTS"
+  ],
+  "said": "the case of the test: V2-AREA-GUESTS and the join's switches named in PCBX_TRY",
+  "figures": {
+   "steps": [
+    {
+     "step": "the lists",
+     "said": "9 blocks, 2 sheets, 0 areas",
+     "seconds": 6.1
+    },
+    {
+     "step": "area J4_conn",
+     "parts": "2 parts: C11, J4   (1 of them fixed: they keep their place)",
+     "said_first": "1 OTHER PART STANDS IN THE AREA J4_conn (2 pads on its ground) - not among the parts you named: R9",
+     "placed": "area J4_conn: 1 part placed inside it - KiCad's check finds no new error",
+     "proof": "area J4_conn: PROVEN - its 3 nets: 1 stays inside (Net-(J4-Pin_2)), 2 leave it by an exit on its edge (GND, current analog reading; 2 of 2 exits reached) - every one is laid inside the area; KiCad's check finds no new error; sound as a giant IC: every pad on its ground is answered for",
+     "in_the_list": "PROVEN, accepted (1 of 1 on the working board)",
+     "accepted": [
+      "J4_conn"
+     ],
+     "seconds": 74.4
+    },
+    {
+     "step": "area J3_conn",
+     "parts": "4 parts: J3, R1, R2, R3   (1 of them fixed: they keep their place)",
+     "said_first": "1 OTHER PART STANDS IN THE AREA J3_conn (2 pads on its ground) - not among the parts you named: R4",
+     "placed": "area J3_conn: 3 parts placed inside it - KiCad's check finds no new error",
+     "proof": "area J3_conn: PROVEN - its 5 nets: 2 stay inside (Net-(J3-Pin_1), Net-(J3-Pin_2)), 3 leave it by an exit on its edge (3V3, Net-(U4-A), Net-(U11-A); 3 of 3 exits reached) - every one is laid inside the area; KiCad's check finds no new error; sound as a giant IC: every pad on its ground is answered for",
+     "in_the_list": "PROVEN, accepted (2 of 2 on the working board)",
+     "accepted": [
+      "J4_conn",
+      "J3_conn"
+     ],
+     "seconds": 79.0
+    },
+    {
+     "step": "the join",
+     "verdict": "OPEN: the board-level job left connections or pins open.",
+     "said": "4 of 96 connections are open and 1 pins of the giant ICs are not met (/p+, 3V3, Motor out, Net-(U8-LO)) - open_nets.csv in the run folder has a row for every open connection, `exits` says why a pin is not met",
+     "state": "open",
+     "areas": [
+      {
+       "id": "J4_conn",
+       "giant": true,
+       "pins": 2,
+       "pins_reached": 2,
+       "unchanged": true
+      },
+      {
+       "id": "J3_conn",
+       "giant": true,
+       "pins": 3,
+       "pins_reached": 2,
+       "unchanged": true
+      }
+     ],
+     "seconds": 117.9
+    }
+   ],
+   "seconds": 277.3,
+   "minutes": 4.6,
+   "project_changed": [],
+   "project_new": [
+    "FOC drive v2.1.pcbx_areas.json"
+   ]
+  }
+ },
+ "with_the_kept_switches_alone": {
+  "PCBX_TRY": [],
+  "said": "PCBX_TRY empty: what the same clicks show in an owner's KiCad while those switches are not kept",
+  "figures": {
+   "steps": [
+    {
+     "step": "the lists",
+     "said": "9 blocks, 2 sheets, 0 areas",
+     "seconds": 6.2
+    },
+    {
+     "step": "area J4_conn",
+     "parts": "2 parts: C11, J4   (1 of them fixed: they keep their place)",
+     "said_first": "1 OTHER PART STANDS IN THE AREA J4_conn (2 pads on its ground) - not among the parts you named: R9",
+     "placed": "area J4_conn: 1 part placed inside it - KiCad's check finds no new error",
+     "proof": "area J4_conn: PROVEN FOR ITS OWN PARTS, NOT SOUND as a giant IC: 1 guest pad shut in (R9.1) - its 2 nets: 2 leave it by an exit on its edge (GND, Net-(J4-Pin_2); 2 of 2 exits reached) - every one is laid inside the area; KiCad's check finds no new error",
+     "in_the_list": "PROVEN FOR ITS OWN PARTS, NOT ACCEPTED: NOT SOUND as a giant IC: 1 guest pad shut in (R9.1)",
+     "accepted": [],
+     "seconds": 77.3
+    },
+    {
+     "step": "area J3_conn",
+     "parts": "4 parts: J3, R1, R2, R3   (1 of them fixed: they keep their place)",
+     "said_first": "1 OTHER PART STANDS IN THE AREA J3_conn (2 pads on its ground) - not among the parts you named: R4",
+     "placed": "area J3_conn: 3 parts placed inside it - KiCad's check finds no new error",
+     "proof": "area J3_conn: PROVEN - its 5 nets: 2 stay inside (Net-(J3-Pin_1), Net-(J3-Pin_2)), 3 leave it by an exit on its edge (3V3, Net-(U4-A), Net-(U11-A); 3 of 3 exits reached) - every one is laid inside the area; KiCad's check finds no new error; sound as a giant IC: every pad on its ground is answered for",
+     "in_the_list": "PROVEN, accepted (1 of 1 on the working board)",
+     "accepted": [
+      "J3_conn"
+     ],
+     "seconds": 78.2
+    },
+    {
+     "step": "the join",
+     "verdict": "pcbx could not join the areas: `area join` is a change of v2 behind the switch V2-AREA-JOIN: it is neither kept nor tried (PCBX_TRY=V2-AREA-JOIN)",
+     "said": "`area join` is a change of v2 behind the switch V2-AREA-JOIN: it is neither kept nor tried (PCBX_TRY=V2-AREA-JOIN)",
+     "state": "",
+     "areas": [],
+     "seconds": 1.4
+    }
+   ],
+   "seconds": 163.2,
+   "minutes": 2.7,
+   "project_changed": [],
+   "project_new": [
+    "FOC drive v2.1.pcbx_areas.json"
+   ]
+  }
+ }
+}

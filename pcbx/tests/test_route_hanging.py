@@ -249,6 +249,144 @@ class TheSweepBeforeKiCad(unittest.TestCase):
         self.assertEqual(len(self.laid.router.laid), 3)
         self.run.deviation.assert_not_called()
 
+    def test_a_way_out_nobody_took_stays_while_the_router_works_and_goes_at_the_last_settle(self):
+        """B-309: copper another stage brought that is a WAY OUT of a pin (`ways_out` of pcbx.route.run.lay: a bundle
+        escape, the fan-out before the router) is left while the router still works - the nets that will take it are
+        not laid yet - and is swept at the last settle where nobody took it. The last settle looks at the same copper
+        once more: the early look left the way out where it was."""
+        way_out = set(self.neck)
+        state = {"brought": set(way_out), "ways_out": set(way_out)}
+        self.assertEqual(self.sweep(True, state), 0)                          # the early settle: it stays
+        self.assertEqual(len(self.laid.router.laid), 3)
+        state["last"] = True
+        self.assertEqual(self.sweep(True, state), 1)                          # the same copper, looked at again: it goes
+        self.assertEqual([item.uuid for item in self.laid.router.laid], self.route)
+        self.assertEqual(state["swept"], [{"round": 0, "items": 1, "nets": {"A": 1}}])
+        self.assertEqual(len(self.laid.router.groups("A")), 1)                # no connection is lost by it
+        self.assertEqual(self.sweep(True, state), 0)                          # ... and not looked at a third time
+        self.asked.assert_not_called()
+
+    def test_a_way_out_goes_at_the_last_settle_whatever_the_sweeps_own_switch_says(self):
+        """B-309: L-732 is the switch of the ROUTER's own hanging copper. A way out nobody took is swept at the last
+        settle without it - the stage that laid it asks for that - and the router's own stub stays, as before."""
+        more = self.laid.track((16.0, 12.0), (16.0, 13.0))                    # the router's own: ends on nothing
+        way_out = set(self.neck)
+        state = {"brought": set(way_out), "ways_out": set(way_out)}
+        self.assertEqual(self.sweep(False, state), 0)                         # the router still works: nothing goes
+        state["last"] = True
+        self.assertEqual(self.sweep(False, state), 1)
+        left = {item.uuid for item in self.laid.router.laid}
+        self.assertTrue(way_out.isdisjoint(left))
+        self.assertTrue(set(more) <= left)
+        self.assertEqual(state["swept"], [{"round": 0, "items": 1, "nets": {"A": 1}}])
+        self.assertEqual(len(self.laid.router.groups("A")), 1)
+
+    def test_at_the_last_settle_a_blocks_copper_is_still_never_swept(self):
+        """B-309: `last` frees only what `ways_out` names."""
+        self.assertEqual(self.sweep(True, {"brought": set(self.neck), "ways_out": set(), "last": True}), 0)
+        self.assertEqual(self.sweep(True, {"brought": set(self.neck), "last": True}), 0)
+        self.assertEqual(len(self.laid.router.laid), 3)
+        self.run.deviation.assert_not_called()
+
+    def test_a_checkpoint_does_not_stand_while_a_way_out_hangs_that_nobody_took(self):
+        """B-309: `_ways_out_left` - what makes `lay` settle a board once more that the judge has accepted with the way
+        out still on it. A way out that is used, a block's copper and a run without ways out do not ask for it."""
+        router, board = self.laid.router, self.laid.board
+        neck, route = set(self.neck), set(self.route)
+        self.assertTrue(route_run._ways_out_left(router, board, {"brought": set(neck), "ways_out": set(neck)}))
+        self.assertFalse(route_run._ways_out_left(router, board, {"brought": set(neck), "ways_out": set()}))
+        self.assertFalse(route_run._ways_out_left(router, board, {"brought": set(neck)}))
+        self.assertFalse(route_run._ways_out_left(router, board, {}))
+        # copper that joins the two pads is used: named a way out, it does not hang - and the block's neck beside it
+        # is skipped as ever
+        self.assertFalse(route_run._ways_out_left(router, board, {"brought": neck | route, "ways_out": set(route)}))
+
+    def test_before_a_judgement_that_is_not_the_last_the_unused_ways_out_are_set_aside_and_laid_again_after_it(self):
+        """B-309: a project that calls via_dangling an error would have every unused way out taken off at the early
+        settle. They are set aside for that judgement - off the board, out of the router, vias first - and laid again
+        after it as ways out under new uuids; a way out a net took, a block's copper and the router's own stay."""
+        router, board = self.laid.router, self.laid.board
+        stub = self.laid.track((16.0, 12.0), (16.0, 14.0))                    # a way out of P2: its stub ...
+        via = self.laid.via((16.0, 14.0))                                     # ... and its via, which nobody took
+        way_out = set(stub) | {via}
+        block = set(self.neck)                                                # (a block's copper that hangs: not a way out)
+        state = {"brought": way_out | block | set(self.route), "ways_out": way_out | set(self.route)}
+        aside = route_run._ways_out_aside(self.run, router, board, state)
+        self.assertEqual([row["kind"] for row in aside], ["via", "track"])
+        self.assertEqual({row["was"] for row in aside}, way_out)
+        self.assertEqual({item.uuid for item in list(board.tracks) + list(board.vias)}, set(self.route) | block)
+        self.assertEqual({item.uuid for item in router.laid}, set(self.route) | block)
+        self.assertEqual((state["brought"], state["ways_out"]), (block | set(self.route), set(self.route)))
+        self.assertIn("set aside for this judgement", self.run.log.call_args.args[0])
+        self.assertEqual(route_run._ways_out_back(self.run, router, board, state, aside), 2)
+        again = {item.uuid for item in list(board.tracks) + list(board.vias)} - set(self.route) - block
+        self.assertEqual(len(again), 2)
+        self.assertTrue(again.isdisjoint(way_out))                            # laid anew: uuids of this laying
+        self.assertEqual((state["brought"], state["ways_out"]), (block | set(self.route) | again, set(self.route) | again))
+        self.assertEqual([(via.net, via.x, via.y, via.size, via.drill) for via in board.vias], [("A", 16.0, 14.0, 0.6, 0.3)])
+        self.assertEqual({item.uuid for item in router.laid}, set(self.route) | block | again)
+        self.assertEqual(route_run._ways_out_unused(router, board, state), again)     # they hang as before: nobody took them yet
+        self.assertIn("laid again for the nets still to come", self.run.log.call_args.args[0])
+        # at the last settle nothing is set aside: the sweep takes what nobody took; and without ways out nothing happens
+        self.assertEqual(route_run._ways_out_aside(self.run, router, board, dict(state, last=True)), [])
+        self.assertEqual(route_run._ways_out_aside(self.run, router, board, {"brought": set(block)}), [])
+        self.assertEqual(route_run._ways_out_back(self.run, router, board, state, []), 0)
+
+    def test_a_way_out_whose_place_was_taken_meanwhile_is_left_out_and_said(self):
+        """B-309: the settle's mend may lay copper where a way out stood: what fits no more by the exact check is not
+        laid again - the pin escapes as it would have without it."""
+        laid = Laid(self, [("P1", 12, 12, "A"), ("P2", 16, 12, "A"), ("P3", 12, 16, "B"), ("P4", 16, 16, "B")], "hanging_back")
+        router, board, run = laid.router, laid.board, mock.Mock()
+        stub = laid.track((16.0, 12.0), (16.0, 14.0))
+        via = laid.via((16.0, 14.0))
+        state = {"brought": set(stub) | {via}, "ways_out": set(stub) | {via}}
+        aside = route_run._ways_out_aside(run, router, board, state)
+        self.assertEqual(len(aside), 2)
+        across = laid.track((14.0, 14.0), (18.0, 14.0), net="B")              # copper of another net where the via stood
+        self.assertEqual(route_run._ways_out_back(run, router, board, state, aside), 0)
+        self.assertEqual({item.uuid for item in list(board.tracks) + list(board.vias)}, set(across))
+        self.assertEqual((state["brought"], state["ways_out"]), (set(), set()))
+        self.assertIn("2 fit no more", run.log.call_args.args[0])
+        self.assertIn("shorting_items against track of B", run.log.call_args.args[0])     # B-309R: the check's own words
+
+    def test_a_way_out_comes_back_whole_or_not_at_all(self):
+        """B-309R: copper laid since crosses the STUB alone - the via is not laid back without it (it would be of no use:
+        CHECKER-2's NT1.1 on public_motormonster)."""
+        laid = Laid(self, [("P1", 12, 12, "A"), ("P2", 16, 12, "A"), ("P3", 12, 16, "B"), ("P4", 16, 16, "B")], "hanging_whole")
+        router, board, run = laid.router, laid.board, mock.Mock()
+        stub = laid.track((16.0, 12.0), (16.0, 15.0))
+        via = laid.via((16.0, 15.0))
+        state = {"brought": set(stub) | {via}, "ways_out": set(stub) | {via}}
+        aside = route_run._ways_out_aside(run, router, board, state)
+        self.assertEqual(len({row["way"] for row in aside}), 1)               # one way out: its via and its stub
+        across = laid.track((14.0, 13.5), (18.0, 13.5), net="B")              # across the stub, 1.5 mm off the via
+        self.assertEqual(route_run._ways_out_back(run, router, board, state, aside), 0)
+        self.assertEqual({item.uuid for item in list(board.tracks) + list(board.vias)}, set(across))
+        self.assertIn("2 fit no more", run.log.call_args.args[0])
+
+    def test_a_way_out_comes_back_as_it_stood_where_nothing_was_laid_since(self):
+        """B-309R: what the exact check names of the things that were there BEFORE the way out was set aside does not
+        keep it from coming back: it is the caller's copper as he laid it (brought copper is never asked the check),
+        and the judge's to name."""
+        laid = Laid(self, [("P1", 12, 12, "A"), ("P2", 16, 12, "A"), ("P3", 16.5, 14, "B"), ("P4", 12, 16, "B")], "hanging_stood")
+        router, board, run = laid.router, laid.board, mock.Mock()
+        stub = laid.track((16.0, 12.0), (16.0, 14.0))                         # ends 0.2 mm from the copper of P3: no clearance
+        via = laid.via((16.0, 14.0))                                          # ... and its via stands on that pad's edge
+        self.assertTrue(router._problems([{"kind": "via", "net": "A", "at": (16.0, 14.0), "size": 0.6, "drill": 0.3,
+                                           "layers": ("F.Cu", "B.Cu")}]))    # the check would refuse it today
+        way_out = set(stub) | {via}
+        state = {"brought": set(way_out), "ways_out": set(way_out)}
+        aside = route_run._ways_out_aside(run, router, board, state)
+        self.assertEqual(len(aside), 2)
+        elsewhere = laid.track((12.0, 16.0), (14.0, 16.0), net="B")           # copper laid since - not in its way
+        self.assertEqual(route_run._ways_out_back(run, router, board, state, aside), 2)
+        again = {item.uuid for item in list(board.tracks) + list(board.vias)} - set(elsewhere)
+        self.assertEqual(len(again), 2)
+        self.assertEqual([(item.x, item.y) for item in board.vias], [(16.0, 14.0)])
+        self.assertEqual(state["ways_out"], again)
+        self.assertIn("came back as they stood", run.log.call_args.args[0])
+        self.assertNotIn("fit no more", run.log.call_args.args[0])
+
 
 if __name__ == "__main__":
     unittest.main()

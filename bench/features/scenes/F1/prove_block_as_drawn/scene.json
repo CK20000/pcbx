@@ -1,0 +1,117 @@
+{
+ "schema": 1,
+ "id": "prove_block_as_drawn",
+ "feature": "F1",
+ "source": {"from": "pcbx/tests/fixtures/c", "board": null, "whose": "pcbx's own", "licence": null, "changed": {"place_loop.kicad_pcb": "the fixture's board with the buck block placed in its box", "place_loop.pcbx_areas.json": "the scene's own: the area it asks"}},
+ "what": "area prove: the buck block that `area place` set into its box of 24 x 22 mm is proven as it was drawn - its two inner nets routed inside the box, VIN and GND ended on their pins on its edge, no copper of the proof outside, no part moved, no new DRC error",
+ "expect": "pass",
+ "input": "in/place_loop.kicad_pro",
+ "switch": "V2-AREA,V2-AREA-PLACE,V2-AREA-PROVE,V2-ROUTE-CONFINED,V2-NUDGE",
+ "command": [
+  "area",
+  "prove",
+  "{project}",
+  "--id",
+  "buck",
+  "--areas",
+  "{in}/place_loop.pcbx_areas.json",
+  "--out",
+  "{out}"
+ ],
+ "exit_codes": [
+  0
+ ],
+ "result": "{out}/place_loop.kicad_pcb",
+ "time_limit_s": 600,
+ "measures": [
+  {
+   "kind": "one_document"
+  },
+  {
+   "kind": "f1_proof",
+   "area": {
+    "polygon": [
+     [
+      132.0,
+      104.0
+     ],
+     [
+      156.0,
+      104.0
+     ],
+     [
+      156.0,
+      126.0
+     ],
+     [
+      132.0,
+      126.0
+     ]
+    ],
+    "layers": [
+     "F.Cu",
+     "B.Cu"
+    ],
+    "sides": [
+     "F",
+     "B"
+    ]
+   },
+   "parts": [
+    "C6",
+    "C7",
+    "L1",
+    "U2"
+   ],
+   "polygon_key": "result.polygon",
+   "pins_file": "{stdout}",
+   "pins_key": "result.pins"
+  },
+  {
+   "kind": "f1_area_growth",
+   "area": {
+    "polygon": [
+     [
+      132.0,
+      104.0
+     ],
+     [
+      156.0,
+      104.0
+     ],
+     [
+      156.0,
+      126.0
+     ],
+     [
+      132.0,
+      126.0
+     ]
+    ],
+    "layers": [
+     "F.Cu",
+     "B.Cu"
+    ],
+    "sides": [
+     "F",
+     "B"
+    ]
+   },
+   "parts": [
+    "C6",
+    "C7",
+    "L1",
+    "U2"
+   ],
+   "polygon_key": "result.polygon",
+   "growth_key": "result.growth"
+  },
+  {
+   "kind": "parts_kept",
+   "may_move": []
+  },
+  {
+   "kind": "new_errors"
+  }
+ ]
+}

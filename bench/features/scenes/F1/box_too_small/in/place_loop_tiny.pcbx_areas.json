@@ -1,0 +1,63 @@
+{
+ "schema": 1,
+ "board": "place_loop",
+ "areas": [
+  {
+   "schema": 1,
+   "id": "tiny",
+   "name": "",
+   "polygon": [
+    [
+     140,
+     110
+    ],
+    [
+     141.2,
+     110
+    ],
+    [
+     141.2,
+     111.2
+    ],
+    [
+     140,
+     111.2
+    ]
+   ],
+   "holes": [],
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "sides": [
+    "F",
+    "B"
+   ],
+   "parts": [
+    "C6",
+    "C7",
+    "L1",
+    "U2"
+   ],
+   "selection": {
+    "blocks": [
+     "U2_buck"
+    ],
+    "sheets": [],
+    "refs": [],
+    "symbols": [],
+    "component_classes": []
+   },
+   "source": {
+    "kind": "json"
+   },
+   "reservations": {
+    "channels": [],
+    "via_sites": []
+   },
+   "pins": [],
+   "proof": null,
+   "locked": false
+  }
+ ]
+}

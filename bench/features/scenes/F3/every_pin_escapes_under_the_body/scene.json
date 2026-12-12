@@ -1,0 +1,47 @@
+{
+ "schema": 1,
+ "id": "every_pin_escapes_under_the_body",
+ "feature": "F3",
+ "what": "EVERY PIN ESCAPED: 100 %. The same board and part, `pcbx fanout run --ref U3 --scope all`: all 20 pins of the SOIC-20W (each has a net that has another pad) get their stub and their via under the body - one via row a side fits at 1.27 mm pitch. Measured on KiCad's joined copper: 20 of 20 pins reach a via, every one of those vias stands inside the hull of the part's pads, the ground and the +5V pin stand on their planes by their vias, no part moved, no new DRC error.",
+ "expect": "pass",
+ "input": "../supply_pins_reach_their_planes/in/video.kicad_pro",
+ "switch": "V2-FANOUT-INWARD",
+ "command": [
+  "fanout",
+  "run",
+  "{project}",
+  "--ref",
+  "U3",
+  "--out",
+  "{out}",
+  "--scope",
+  "all"
+ ],
+ "exit_codes": [
+  0
+ ],
+ "result": "{out}/candidate/video.kicad_pcb",
+ "time_limit_s": 1500,
+ "measures": [
+  {
+   "kind": "one_document"
+  },
+  {
+   "kind": "f3_fanout",
+   "ref": "U3",
+   "plane_layers": {
+    "GND": "In1.Cu",
+    "+5V": "In2.Cu"
+   },
+   "inward": true,
+   "escape_target": 1.0
+  },
+  {
+   "kind": "parts_kept",
+   "may_move": []
+  },
+  {
+   "kind": "new_errors"
+  }
+ ]
+}

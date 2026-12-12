@@ -1,0 +1,4 @@
+<!-- readme_holdout.md - the COORDINATOR's part (README, under the results). SECOND WRITING 12-12 05:35, from the CHECKER's
+holdout.md (the four figures typed from results/holdout/runs/final/summary.json: no key exists for them). -->
+
+**The holdout.** Two boards nobody had opened - librevna (a vector network analyser) and bitaxe_ultra - were run once, on the released head. bitaxe_ultra: 87.54 % of the connections routed from the designer's placement, 83.04 % from an empty board. librevna: 58.96 % from the designer's placement; from an empty board the placer put none of its parts on the board (1.43 %). No hard rule was broken on any of the four rows. v1.0.0 was not run beside them - against v1.0.0 the holdout is NOT MEASURED; the designers' own layouts of the two boards were judged beside, and the PC was not alone during the run (`REPORT.md` section 4). (v1's two holdout boards are rows of the benchmark now.)

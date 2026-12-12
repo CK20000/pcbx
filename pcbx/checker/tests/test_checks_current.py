@@ -113,6 +113,62 @@ class RequiredWidth(unittest.TestCase):
         self.assertAlmostEqual(cc.required_width(context, "+5V", "F.Cu", 2.0)[0], expected, places=9)
         self.assertLess(expected, width_for(2.0))
 
+    def test_k_037_an_engines_own_call_is_granted_no_more_area_than_the_judged_board_has(self):
+        # B-333 lets a run name the area of its width planes (`layers`: what its rules sized with). The gate takes THE
+        # SMALLER of that figure and the ground copper it measures on the judged board (Context.coverage)
+        classes = {"schema": 1, "nets": {net: {"class": name} for net, name in G4_NETS.items()}, "ground_nets": ["GND"],
+                   "supply_nets": ["+3V3", "+5V"]}
+
+        def call(planes):
+            return Context(G4, board=Board.load(G4), classes=classes, currents={"nets": {}}, planes=planes,
+                           drc={"unconnected_by_net": {}})
+
+        measured = call(["In1.Cu"]).coverage()["In1.Cu"]["ground_mm2"]           # the generated board's own plane: 2494 mm2
+        self.assertTrue(2000.0 < measured < 2700.0, measured)
+        named = {"plane_layers": ["In1.Cu"], "frees": False, "width_planes": ["In1.Cu"],
+                 "layers": {"In1.Cu": {"ground_mm2": 25.0 * 645.16}}}             # 25 in2 named - the board has 3.9 in2
+        context = call(named)
+        plane, distance, area = cc.plane_of(context, "F.Cu")
+        self.assertEqual((plane, distance), ("In1.Cu", 0.32))
+        self.assertAlmostEqual(area, measured / 645.16, places=9)                # what the board has, not what was named
+        width, inputs = cc.required_width(context, "+5V", "F.Cu", 2.0)
+        self.assertAlmostEqual(width, width_for(2.0), places=9)                  # below 20 in2: no factor of the area
+        self.assertEqual(inputs["plane_area_in2"], round(measured / 645.16, 4))
+        # named LESS than the board has: the named figure stands - a call never gets more than it asked for
+        less = dict(named, layers={"In1.Cu": {"ground_mm2": 1000.0}})
+        self.assertAlmostEqual(cc.plane_of(call(less), "F.Cu")[2], 1000.0 / 645.16, places=9)
+        # a plane layer WITHOUT ground on the judged board: no area at all (the factor of the distance alone)
+        bare = bench(planes=named)                                               # the board without its routing and fills
+        self.assertEqual(bare.coverage()["In1.Cu"]["ground_mm2"], 0.0)
+        self.assertEqual(cc.plane_of(bare, "F.Cu"), ("In1.Cu", 0.32, None))
+        self.assertAlmostEqual(cc.required_width(bare, "+5V", "F.Cu", 2.0)[0], width_for(2.0), places=9)
+        # THE BENCHMARK'S JUDGE (planes.json: no `frees: False`) is not asked - its area was measured where it was made:
+        # no verdict of the judge moves by this
+        judge_side = {"plane_layers": ["In1.Cu"], "layers": {"In1.Cu": {"ground_mm2": 25.0 * 645.16}}}
+        self.assertAlmostEqual(cc.plane_of(call(judge_side), "F.Cu")[2], 25.0)
+        self.assertAlmostEqual(cc.plane_of(bench(planes=judge_side), "F.Cu")[2], 25.0)
+        # a stand-in that cannot measure (no `coverage`): the named area as it is
+        import types
+        stand_in = types.SimpleNamespace(board=context.board, layers=context.layers, planes=named, plane_layers=["In1.Cu"],
+                                         width_planes=["In1.Cu"])
+        self.assertAlmostEqual(cc.plane_of(stand_in, "F.Cu")[2], 25.0)
+        # THE THREE FIGURES (what the verdict of an engine's own call says per width plane): named, measured, granted
+        self.assertEqual(cc.plane_area(context, "In1.Cu"), (25.0 * 645.16, measured, measured))
+        self.assertEqual(cc.plane_area(call(less), "In1.Cu"), (1000.0, measured, 1000.0))
+        self.assertEqual(cc.plane_area(bare, "In1.Cu"), (25.0 * 645.16, 0.0, 0.0))
+        self.assertEqual(cc.plane_area(call(judge_side), "In1.Cu"), (25.0 * 645.16, None, 25.0 * 645.16))
+        self.assertEqual(cc.plane_area(stand_in, "In1.Cu"), (25.0 * 645.16, None, 25.0 * 645.16))
+        self.assertEqual(cc.plane_area(context, "In4.Cu"), (None, None, None))           # no area named for it: none
+        # A LAYER NAMED WITH AN AREA THAT IS NO WIDTH PLANE GETS NONE: In4.Cu lies beside B.Cu and has an area in
+        # `layers` - the widths on B.Cu count on In1.Cu, the only layer the rules sized with, and with no width plane
+        # named at all no area counts anywhere
+        beside = {"In1.Cu": {"ground_mm2": 25.0 * 645.16}, "In4.Cu": {"ground_mm2": 25.0 * 645.16}}
+        two = call(dict(named, plane_layers=["In1.Cu", "In4.Cu"], layers=beside))
+        self.assertEqual(cc.plane_of(two, "B.Cu")[0], "In1.Cu")
+        nothing_sized = call(dict(named, plane_layers=["In1.Cu", "In4.Cu"], layers=beside, width_planes=[]))
+        for layer in ("F.Cu", "In2.Cu", "B.Cu"):
+            self.assertEqual(cc.plane_of(nothing_sized, layer), (None, None, None), layer)
+
     def test_no_current_asks_for_the_projects_own_minimum(self):
         context = bench()
         width, inputs = cc.required_width(context, "+5V", "F.Cu", 0.0)

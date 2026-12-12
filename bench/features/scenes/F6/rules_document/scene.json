@@ -1,0 +1,27 @@
+{
+ "schema": 1,
+ "id": "rules_document",
+ "feature": "F6",
+ "source": {"from": "bench/boards/synth_led_2layer/route", "board": "boards/synth_led_2layer", "whose": "the owner's own: a synthetic fixture of his earlier project", "licence": null, "changed": {}},
+ "what": "pcbx rules on a small board: one JSON document on stdout, exit code 0",
+ "expect": "pass",
+ "input": "in/synth_led_2layer.kicad_pcb",
+ "switch": "V2-JSON-STDOUT",
+ "command": [
+  "rules",
+  "{board}",
+  "--out",
+  "{out}",
+  "--no-images"
+ ],
+ "exit_codes": [
+  0
+ ],
+ "result": "",
+ "time_limit_s": 300,
+ "measures": [
+  {
+   "kind": "one_document"
+  }
+ ]
+}

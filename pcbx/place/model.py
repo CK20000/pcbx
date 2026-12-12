@@ -18,6 +18,8 @@ ACCEPTANCE.md section 2 for the benchmark): a part is never moved by the placer 
 
     locked      locked in the board file
     profile     named under `fixed` in <project>/<stem>.pcbx.yaml or knowledge/boards/<stem>.yaml
+    outline     (switch V2-OUTLINE-FP, task C-001) its drawings on Edge.Cuts are pieces of the board's edge: the
+                outline would open behind it, wherever it lies (pcbx.board.Board.outline_carriers)
     and, for a part that already has a place ON the board:
     connector   reference J, P, CN, CON, USB (or a footprint of a Connector / TerminalBlock library)
     switch      reference SW, BT, RV: what a hand or a panel has to reach
@@ -64,7 +66,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
-from .. import geom
+from .. import geom, improve
 from ..board import Board, BoardError, Footprint
 
 Pt = Tuple[float, float]
@@ -611,6 +613,8 @@ class Model:
         self._scene_parts_key = None
         self._scene_copper_key = None
         self.thermal = None                        # set below: the thermal reliefs, where a starved one is an error
+        # the footprints that carry a piece of the board's edge keep their place (V2-OUTLINE-FP, task C-001)
+        self._outline_carriers = ({id(fp) for fp in board.outline_carriers()} if improve.on("V2-OUTLINE-FP") else set())
         self._read_parts()
         # rule areas that a CUSTOM rule of the project closes to footprints or pads (H743: 'Grommet occupancy')
         self.custom_keepouts = self._custom_keepouts()
@@ -784,6 +788,8 @@ class Model:
             reasons.append("duplicate reference")
         if fp.ref in self._profile_fixed:
             reasons.append("profile")
+        if id(fp) in self._outline_carriers:
+            reasons.append("outline")
         if part.on_board:
             if kind != "part":
                 reasons.append(kind)

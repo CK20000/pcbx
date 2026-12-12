@@ -1,0 +1,28 @@
+{
+ "name": "cynthion",
+ "what": "benchmark input of pcbx, derived from an open hardware design of somebody else: data beside the tool, no part of pcbx; the licence below is the design's own and holds for these files",
+ "origin": {
+  "project": "Cynthion - a USB test instrument",
+  "author": "Great Scott Gadgets (the licence's copyright line; the commit's author: Michael Ossmann)",
+  "link": "https://github.com/greatscottgadgets/cynthion-hardware",
+  "commit": "babfb2332e1cb94ea850381e27483d200ad8a1c9",
+  "link_at_the_commit": "https://github.com/greatscottgadgets/cynthion-hardware/tree/babfb2332e1cb94ea850381e27483d200ad8a1c9"
+ },
+ "licence": {
+  "licence": "CERN-OHL-P v2",
+  "files": [
+   "LICENSE"
+  ],
+  "said_in": [
+   "LICENSE, first lines: Copyright (c) 2019-2024 Great Scott Gadgets <info@greatscottgadgets.com> / CERN Open Hardware Licence Version 2 - Permissive"
+  ],
+  "note": null
+ },
+ "changed": {
+  "place": "as the route input, and every movable part taken off the board (front side, 0 degrees, in rows to the right of the outline, unlocked); fixed parts keep their place and are locked; zones that cover less than 60 % of the board outline are removed, board-wide planes and all rule areas stay",
+  "route": "the designer's placement, with every track, via and teardrop removed and the zone fills dropped; zones and rule areas stay as the designer drew them"
+ },
+ "changed_by": "tools/make_benchmark.py of pcbx, from the copy in boards/ (not in the repository)",
+ "read": "2026-12-06 - CHECKER-V of the pcbx swarm (task K-520, the owner's order of 2026-12-06 11:23); boards/cynthion/SOURCE.json has the whole record",
+ "second_reading": null
+}

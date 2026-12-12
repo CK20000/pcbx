@@ -1,0 +1,10 @@
+pcbx from a fresh clone - commit 23ea8af6b3 (1854 tracked files), 2026-12-12T11:07:17+05:30, 2.3 minutes
+1. THE CLONE's BYTES (git's core.autocrlf: true; .gitattributes: yes): 1854 files as in the working folder, 0 with other line ends, 0 with other content; of the benchmark's 573 pinned stage inputs 569 have the pinned bytes, 0 other bytes, 4 are not in the clone (4 of them of v1's two holdout boards, out of git on purpose) - 4 of 75 rows touched
+2. THE ENVIRONMENT (Python 3.12.0): installed from the network (the README's `pip install -r requirements.txt`) [the network: exit 0 in 27.5 s]; pcbx's root: the clone itself (as cloned it was D:\vector\ES2: boards/holdout_hashes.json was laid in)
+3. `python -m pcbx route bench/boards/synth_led_2layer/route/synth_led_2layer.kicad_pcb --out out_route --time-limit 300 --no-images`: exit 0 in 44.2 s, {'connections_total': 9, 'connections_open': 0, 'gate': "{'ok': True, 'breaks': []}", 'board': True}
+4. `python -m pcbx area blocks bench/boards/public_rp2040_minimal/place/RP2040_minimal.kicad_pcb`: exit 0 in 17.9 s, {'footprints': 34, 'blocks': 8, 'sheets': 1}
+5. `python -m pcbx params bench/boards/public_rp2040_minimal/place/RP2040_minimal.kicad_pro --short`: exit 0 in 3.0 s, {'parameters': 1686, 'problems': 0}
+6. `run_tests.py --quick`: NOT RUN
+7. NOT GREEN IN THE CLONE: NOT RUN
+8. NOT TRACKED AND NAMED BY TRACKED CODE: bench/boards/sensor_board (1 files); bench/boards/tinytapeout_rp2040 (1 files); boards (120 files); docs/TASK_BRIEF.md (1 files); pcbx/ext/fastroute/fastroute.exe (1 files); results/auto (1 files); results/baseline (5 files); results/judge (4 files); results/runs (3 files); results/verify (2 files); sources (16 files); vendor (4 files)
+9. WHAT NEEDS THE NETWORK: `pip install -r requirements.txt` (vendor/wheels is not tracked); nothing else was asked of it

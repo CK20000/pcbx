@@ -30,7 +30,10 @@ The arguments are those of a backend's `run()`; `time_limit_s` is the limit of t
 -> the winner's `run()` result (ok, routed_nets, failed_nets, seconds, notes, new_items, stripped_nets, adoption,
    ...) with "backend": its name (None when nothing was improved), "seconds": the whole call, and
    "tried": [{"backend", "ok", "open_before", "open_after", "vias", "stripped_items", "seconds", "time_limit_s",
-              "why"}] - one entry per backend of the order, in order, also for those that were not started.
+              "why"}] - one entry per backend of the order, in order, also for those that were not started. A backend
+          whose program CRASHED (no session file with an error exit, a process that left no result, one that
+          raised - B-335) carries `crashed: {exit, last, what}` in its entry, and the result names them all in
+          `failed: [{name, exit, last}]` (the key is there only when one failed); `best` goes on to the next.
    `ok` is False only when `out_path` could not be written.
 
 One line per backend goes to `log_path` (open before / after, vias, seconds, why it lost); each backend's own log
@@ -98,8 +101,12 @@ def _in_process(job: dict, limit_s: float, work: Path) -> dict:
                   if outcome["timed_out"] else
                   f"its process left no result (exit {outcome['exit_code']}): "
                   + " | ".join(_common.tail(work / "worker.out.txt", 2, 160)))
-        return {"ok": False, "ended": True, "seconds": outcome["seconds"], "notes": [reason], "routed_nets": [],
-                "failed_nets": []}
+        ended = {"ok": False, "ended": True, "seconds": outcome["seconds"], "notes": [reason], "routed_nets": [],
+                 "failed_nets": []}
+        if not outcome["timed_out"]:                         # B-335: the process went by itself and left nothing - a crash
+            ended["crashed"] = {"exit": outcome["exit_code"], "last": (_common.tail(work / "worker.out.txt", 1, 200) or [""])[-1],
+                                "what": "its process left no result"}
+        return ended
     return json.loads(result_path.read_text(encoding="utf-8"))
 
 
@@ -253,8 +260,16 @@ def best(board_path, out_path, nets, protected, rules, layer_plan, time_limit_s,
             try:
                 answer = runner(job, budget, stage)
             except Exception as error:                       # a broken backend must not take the others down
-                answer = {"ok": False, "notes": [f"{type(error).__name__}: {str(error)[:200]}"]}
+                answer = {"ok": False, "notes": [f"{type(error).__name__}: {str(error)[:200]}"],
+                          "crashed": {"exit": None, "last": f"{type(error).__name__}: {str(error)[:200]}", "what": "it raised"}}
             row["seconds"] = round(time.time() - turn_started, 1)
+            if answer.get("traceback") and not answer.get("crashed"):       # (the worker caught what the backend raised)
+                answer["crashed"] = {"exit": None, "last": str((answer.get("notes") or ["it raised"])[0])[:200],
+                                     "what": "it raised in its process"}
+            if answer.get("crashed"):                        # B-335: said loudly - `failed` of the result, the log's own line
+                row["crashed"] = dict(answer["crashed"])
+                log(f"{name}: FAILED ({row['crashed'].get('what')}, exit {row['crashed'].get('exit')}) - "
+                    f"{str(row['crashed'].get('last'))[:200]}")
             opens_before, opens_after, stripped, vias = None, None, 0, 0
             if answer.get("adoption"):
                 opens_before = (answer["adoption"].get("opens") or [None, None])[0]
@@ -315,6 +330,10 @@ def best(board_path, out_path, nets, protected, rules, layer_plan, time_limit_s,
                          f"backend(s) tried: open {open_before} -> {_score(winner)[0]}")
             log(f"winner: {winner['backend']}, open {open_before} -> {_score(winner)[0]}")
         result["tried"] = tried
+        failed = [{"name": row["backend"], "exit": row["crashed"].get("exit"), "last": str(row["crashed"].get("last") or "")[:200]}
+                  for row in tried if row.get("crashed")]
+        if failed:                                           # B-335: the backends whose program CRASHED, for the run's
+            result["failed"] = failed                        # own `backend_failed` (the key is there only then)
         result["ok"] = True
         return result
     except (_common.BackendError, OSError, ValueError) as error:

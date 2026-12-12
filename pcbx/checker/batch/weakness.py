@@ -35,7 +35,8 @@ PART_NAMES = {"routed": "R - routed % (x placed % in a place row)", "drc": "D - 
 NEAR_LIMIT = 0.98            # a run that used 98 % of its limit "ran to its limit"
 WORST_ITEMS = 10
 NOT_CHECKED = "no check.json"     # the name under which a result that was not checked loses all of E and C
-MEMORY_ROW_MB = 3072         # a row whose process tree is above this is listed (D-148); the runner's own limit wins
+MEMORY_ROW_MB = 3072         # a row whose process tree is above this is listed in the report - nothing else
+#                              follows from it (pcbx v2: no memory rule); the limit of a v1 run wins
 
 
 def _add(counts: dict, key, amount=1) -> None:
@@ -507,12 +508,16 @@ def markdown(data: dict) -> str:
     if not memory.get("measured"):
         lines += ["Not measured in this run.", ""]
     else:
+        if memory.get("free_limit_mb") is not None:           # a run of v1: its runner could end a row for memory
+            rule = (f"(DECISIONS D-148). Only such a row is ended, and only when the PC's free memory has been below "
+                    f"{fmt(memory.get('free_limit_mb'))} MB for {fmt(memory.get('short_s'))} s (task K-216).")
+        else:                                                  # pcbx v2 (K-006): measured for the report, never acted on
+            rule = ("- a threshold of this report alone: the runner starts, delays and ends nothing because of memory "
+                    "(pcbx v2: no memory rule).")
         lines += [f"The process tree of every step of a row - the row's python, its KiCad jobs, an external router - "
                   f"was measured every {fmt(memory.get('sample_s'))} s (working set, added up); the peak of "
                   f"{memory['rows_measured']} rows is in their row.json (`peak_memory_mb`). A row is listed when its "
-                  f"peak is above {memory['row_limit_mb']} MB (DECISIONS D-148). Only such a row is ended, and only "
-                  f"when the PC's free memory has been below {fmt(memory.get('free_limit_mb'))} MB for "
-                  f"{fmt(memory.get('short_s'))} s (task K-216). Least free memory of the PC seen during the run: "
+                  f"peak is above {memory['row_limit_mb']} MB {rule} Least free memory of the PC seen during the run: "
                   f"{fmt(memory.get('free_min_mb'), 0)} MB.", ""]
         if memory["above"] or memory["ended"]:
             listed = {entry["row"]: entry for entry in memory["above"] + memory["ended"]}

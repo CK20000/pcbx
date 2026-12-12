@@ -214,11 +214,17 @@ def route(name: str, settings: dict, build_command: Callable[[dict], List[str]],
                 pass
         if not outcome["started"]:
             notes.append(f"the router could not be started: {outcome['error']}")
+            result["crashed"] = {"exit": None, "last": str(outcome["error"])[:200], "what": "could not be started"}      # (B-335)
             return result
         if not ses.is_file() or ses.stat().st_size == 0:
             notes.append(f"the router wrote no session file (exit {outcome['exit_code']}"
                          + (", ended at the hard limit" if outcome["timed_out"] else "") + "); last output: "
                          + " | ".join(_common.tail(output, 3, 160)))
+            if not outcome["timed_out"] and outcome["exit_code"] not in (0, None):
+                # B-335: a program that ends by itself with an error and without a session has CRASHED - said as that,
+                # so that `best` and the run can name it loudly (a run cut by the clock is the clock's, not a crash)
+                result["crashed"] = {"exit": outcome["exit_code"], "last": (_common.tail(output, 1, 200) or [""])[-1],
+                                     "what": "no session file"}
             return result
         if outcome["timed_out"]:
             notes.append("the router was ended at the hard limit; the session it had written before is used")

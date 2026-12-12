@@ -1,0 +1,81 @@
+{
+ "what": "pcbx from a fresh clone (tools/fresh_clone.py, task C-753)",
+ "made": "2026-12-12T11:06:14+05:30",
+ "asked": {
+  "commit": "v2.0.0",
+  "network": true,
+  "tests": false
+ },
+ "minutes": 0.6,
+ "clone": {
+  "folder": "D:\\vector\\ES2\\tmp\\fc_repo_v200",
+  "commit": "007307b61fa119d578d791dcc9aa9b7720749659",
+  "subject": "pcbx v2.0.0: areas, power regions, fan-out inward, length tuning, part nudges, calculated values, the plugin's dialogs",
+  "core.autocrlf": "true",
+  "gitattributes": true,
+  "tracked_files": 1856,
+  "against_the_working_folder": {
+   "the_same_bytes": 1856,
+   "only_the_line_ends_differ": 0,
+   "other_content": 0,
+   "not_in_the_working_folder": 0,
+   "line_ends_by_folder_and_kind": {},
+   "line_ends_examples": [],
+   "other_content_files": [],
+   "not_in_the_working_folder_files": []
+  },
+  "pinned_inputs": {
+   "pinned_files": 573,
+   "the_pinned_bytes": 569,
+   "other_bytes": 0,
+   "not_in_the_clone": 4,
+   "not_in_the_clone_on_purpose": 4,
+   "rows": 75,
+   "rows_not_as_pinned": [
+    "sensor_board.place",
+    "sensor_board.route",
+    "tinytapeout_rp2040.place",
+    "tinytapeout_rp2040.route"
+   ],
+   "other_bytes_files": [],
+   "not_in_the_clone_files": [
+    "bench/boards/sensor_board/route/sensor_board.kicad_pcb",
+    "bench/boards/sensor_board/place/sensor_board.kicad_pcb",
+    "bench/boards/tinytapeout_rp2040/route/tinytapeout-demo.kicad_pcb",
+    "bench/boards/tinytapeout_rp2040/place/tinytapeout-demo.kicad_pcb"
+   ]
+  },
+  "removed": true
+ },
+ "not_tracked": [],
+ "environment": {
+  "python": "3.12.0",
+  "tried": [
+   {
+    "from": "the network (the README's `pip install -r requirements.txt`)",
+    "exit": 0,
+    "seconds": 24.2,
+    "last_lines": [
+     "Using cached zstandard-0.25.0-cp312-cp312-win_amd64.whl (506 kB)",
+     "Installing collected packages: zstandard, typing-extensions, sniffio, rpds-py, pyyaml, pycparser, protobuf, pillow, numpy, llvmlite, attrs, shapely, scipy, referencing, numba, cffi, pynng, jsonschema-specifications, jsonschema, kicad-python",
+     "Successfully installed attrs-26.1.0 cffi-2.1.1 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 kicad-python-0.9.2 llvmlite-0.50.0 numba-0.68.1 numpy-2.5.5 pillow-13.0.0 protobuf-5.29.6 pycparser-3.12 pynng-0.9.0 pyyaml-6.0.4 referencing-0.37.0 rpds-py-2026.9.1 scipy-1.18.1 shapely-2.2.0 sniffio"
+    ]
+   }
+  ],
+  "venv": {
+   "exit": 0,
+   "seconds": 4.9,
+   "said": ""
+  },
+  "python_exe": "D:\\vector\\ES2\\tmp\\fc_repo_v200\\.venv\\Scripts\\python.exe",
+  "installed_from": "the network (the README's `pip install -r requirements.txt`)",
+  "packages": 20
+ },
+ "root": {
+  "as_cloned": "D:\\vector\\ES2",
+  "laid": null,
+  "root": "D:\\vector\\ES2",
+  "is_the_clone": false,
+  "problem": "the clone is not its own root: pcbx.ROOT is D:\\vector\\ES2 - nothing is run in it (pcbx takes the first parent with knowledge/ and boards/; boards/holdout_hashes.json is not in the working folder to lay in)"
+ }
+}

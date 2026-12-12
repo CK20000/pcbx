@@ -1,0 +1,1083 @@
+{
+ "schema": 1,
+ "time": "2026-12-12T05:25:29+05:30",
+ "label": "FINAL holdout evaluation",
+ "note": "holdout, run once; full benchmark; jobs 2; engine 32f3e3762e55 (snapshot)",
+ "total_score": 55.895,
+ "human_total_score": 77.912,
+ "stage_scores": {
+  "route": 64.194,
+  "place": 47.597
+ },
+ "rows_scored": 4,
+ "rows_total": 4,
+ "rows": [
+  {
+   "row": "holdout_librevna.route",
+   "board": "holdout_librevna",
+   "stage": "route",
+   "tier": 3,
+   "score": 48.496,
+   "missing": false,
+   "routed_pct": 58.96,
+   "placed_pct": 100.0,
+   "unconnected": 570,
+   "drc_errors": 4,
+   "vias": 582,
+   "eng_score": 52.63,
+   "critical": "126/496",
+   "time_s": 1470.4,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 16,
+     "total": 46,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 16,
+     "total": 46,
+     "applicable": true
+    },
+    "E3": {
+     "passed": 47,
+     "total": 349,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 34,
+     "total": 113,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 2,
+     "total": 4,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 43,
+     "total": 51,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 37,
+     "total": 43,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E13": {
+     "passed": 5,
+     "total": 18,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 1,
+     "total": 36,
+     "applicable": true
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 63,
+     "total": 667,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 8,
+     "total": 8,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 6,
+     "total": 6,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 80.772,
+    "routed_pct": 100.0,
+    "drc_errors": 686,
+    "vias": 2932,
+    "eng_score": 81.17
+   }
+  },
+  {
+   "row": "holdout_librevna.place",
+   "board": "holdout_librevna",
+   "stage": "place",
+   "tier": 3,
+   "score": 18.891,
+   "missing": false,
+   "routed_pct": 1.43,
+   "placed_pct": 0.0,
+   "unconnected": 1379,
+   "drc_errors": 0,
+   "vias": 0,
+   "eng_score": 16.1,
+   "critical": "33/492",
+   "time_s": 2990.4,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 1,
+     "total": 46,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 1,
+     "total": 46,
+     "applicable": true
+    },
+    "E3": {
+     "passed": 31,
+     "total": 349,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 0,
+     "total": 113,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 4,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 0,
+     "total": 51,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 1,
+     "total": 3,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 45,
+     "applicable": true
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 31,
+     "total": 667,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 8,
+     "total": 8,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 6,
+     "total": 6,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 80.77,
+    "routed_pct": 100.0,
+    "drc_errors": 749,
+    "vias": 2932,
+    "eng_score": 81.17
+   }
+  },
+  {
+   "row": "holdout_bitaxe_ultra.route",
+   "board": "holdout_bitaxe_ultra",
+   "stage": "route",
+   "tier": 3,
+   "score": 79.891,
+   "missing": false,
+   "routed_pct": 87.54,
+   "placed_pct": 100.0,
+   "unconnected": 36,
+   "drc_errors": 0,
+   "vias": 176,
+   "eng_score": 56.24,
+   "critical": "50/91",
+   "time_s": 302.3,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 8,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 8,
+     "applicable": true
+    },
+    "E3": {
+     "passed": 28,
+     "total": 46,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 4,
+     "total": 20,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 7,
+     "total": 14,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 1,
+     "total": 2,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 13,
+     "total": 13,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 51,
+     "total": 51,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 13,
+     "total": 15,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 8,
+     "applicable": true
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 53,
+     "total": 92,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 1,
+     "applicable": true
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 6,
+     "total": 6,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 75.054,
+    "routed_pct": 100.0,
+    "drc_errors": 250,
+    "vias": 201,
+    "eng_score": 61.51
+   }
+  },
+  {
+   "row": "holdout_bitaxe_ultra.place",
+   "board": "holdout_bitaxe_ultra",
+   "stage": "place",
+   "tier": 3,
+   "score": 76.304,
+   "missing": false,
+   "routed_pct": 83.04,
+   "placed_pct": 100.0,
+   "unconnected": 49,
+   "drc_errors": 0,
+   "vias": 182,
+   "eng_score": 56.17,
+   "critical": "40/91",
+   "time_s": 2508.4,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 8,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 8,
+     "applicable": true
+    },
+    "E3": {
+     "passed": 23,
+     "total": 46,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 15,
+     "total": 20,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 10,
+     "total": 14,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 3,
+     "total": 3,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 1,
+     "total": 2,
+     "applicable": true
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 6,
+     "total": 13,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 15,
+     "total": 20,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E14": {
+     "passed": 0,
+     "total": 8,
+     "applicable": true
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 38,
+     "total": 92,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 1,
+     "total": 1,
+     "applicable": true
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 6,
+     "total": 6,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 75.054,
+    "routed_pct": 100.0,
+    "drc_errors": 250,
+    "vias": 201,
+    "eng_score": 61.51
+   }
+  }
+ ],
+ "boards": [
+  {
+   "row": "holdout_librevna.route",
+   "board": "holdout_librevna",
+   "stage": "route",
+   "tier": 3,
+   "score": 48.496,
+   "missing": false,
+   "routed_pct": 58.96,
+   "placed_pct": 100.0,
+   "unconnected": 570,
+   "drc_errors": 4,
+   "vias": 582,
+   "eng_score": 52.63,
+   "critical": "126/496",
+   "time_s": 1470.4,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 16,
+     "total": 46,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 16,
+     "total": 46,
+     "applicable": true
+    },
+    "E3": {
+     "passed": 47,
+     "total": 349,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 34,
+     "total": 113,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 2,
+     "total": 4,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 43,
+     "total": 51,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 37,
+     "total": 43,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E13": {
+     "passed": 5,
+     "total": 18,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 1,
+     "total": 36,
+     "applicable": true
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 63,
+     "total": 667,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 8,
+     "total": 8,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 6,
+     "total": 6,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 80.772,
+    "routed_pct": 100.0,
+    "drc_errors": 686,
+    "vias": 2932,
+    "eng_score": 81.17
+   }
+  },
+  {
+   "row": "holdout_librevna.place",
+   "board": "holdout_librevna",
+   "stage": "place",
+   "tier": 3,
+   "score": 18.891,
+   "missing": false,
+   "routed_pct": 1.43,
+   "placed_pct": 0.0,
+   "unconnected": 1379,
+   "drc_errors": 0,
+   "vias": 0,
+   "eng_score": 16.1,
+   "critical": "33/492",
+   "time_s": 2990.4,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 1,
+     "total": 46,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 1,
+     "total": 46,
+     "applicable": true
+    },
+    "E3": {
+     "passed": 31,
+     "total": 349,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 0,
+     "total": 113,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E6": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E7": {
+     "passed": 0,
+     "total": 4,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 0,
+     "total": 51,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 1,
+     "total": 3,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 45,
+     "applicable": true
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 31,
+     "total": 667,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 8,
+     "total": 8,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 6,
+     "total": 6,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 80.77,
+    "routed_pct": 100.0,
+    "drc_errors": 749,
+    "vias": 2932,
+    "eng_score": 81.17
+   }
+  },
+  {
+   "row": "holdout_bitaxe_ultra.route",
+   "board": "holdout_bitaxe_ultra",
+   "stage": "route",
+   "tier": 3,
+   "score": 79.891,
+   "missing": false,
+   "routed_pct": 87.54,
+   "placed_pct": 100.0,
+   "unconnected": 36,
+   "drc_errors": 0,
+   "vias": 176,
+   "eng_score": 56.24,
+   "critical": "50/91",
+   "time_s": 302.3,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 8,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 8,
+     "applicable": true
+    },
+    "E3": {
+     "passed": 28,
+     "total": 46,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 4,
+     "total": 20,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 7,
+     "total": 14,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 1,
+     "total": 2,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 13,
+     "total": 13,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 51,
+     "total": 51,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 13,
+     "total": 15,
+     "applicable": true
+    },
+    "E14": {
+     "passed": 0,
+     "total": 8,
+     "applicable": true
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 53,
+     "total": 92,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 0,
+     "total": 1,
+     "applicable": true
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 6,
+     "total": 6,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 75.054,
+    "routed_pct": 100.0,
+    "drc_errors": 250,
+    "vias": 201,
+    "eng_score": 61.51
+   }
+  },
+  {
+   "row": "holdout_bitaxe_ultra.place",
+   "board": "holdout_bitaxe_ultra",
+   "stage": "place",
+   "tier": 3,
+   "score": 76.304,
+   "missing": false,
+   "routed_pct": 83.04,
+   "placed_pct": 100.0,
+   "unconnected": 49,
+   "drc_errors": 0,
+   "vias": 182,
+   "eng_score": 56.17,
+   "critical": "40/91",
+   "time_s": 2508.4,
+   "invalid": [],
+   "hard_rule_breaks": 0,
+   "over_time": false,
+   "per_check": {
+    "E1": {
+     "passed": 0,
+     "total": 8,
+     "applicable": true
+    },
+    "E2": {
+     "passed": 0,
+     "total": 8,
+     "applicable": true
+    },
+    "E3": {
+     "passed": 23,
+     "total": 46,
+     "applicable": true
+    },
+    "E4": {
+     "passed": 15,
+     "total": 20,
+     "applicable": true
+    },
+    "E5": {
+     "passed": 10,
+     "total": 14,
+     "applicable": true
+    },
+    "E6": {
+     "passed": 3,
+     "total": 3,
+     "applicable": true
+    },
+    "E7": {
+     "passed": 2,
+     "total": 2,
+     "applicable": true
+    },
+    "E8": {
+     "passed": 1,
+     "total": 2,
+     "applicable": true
+    },
+    "E9": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E10": {
+     "passed": 6,
+     "total": 13,
+     "applicable": true
+    },
+    "E11": {
+     "passed": 15,
+     "total": 20,
+     "applicable": true
+    },
+    "E12": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E13": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E14": {
+     "passed": 0,
+     "total": 8,
+     "applicable": true
+    },
+    "E15": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    },
+    "E16": {
+     "passed": 38,
+     "total": 92,
+     "applicable": true
+    },
+    "E17": {
+     "passed": 1,
+     "total": 1,
+     "applicable": true
+    },
+    "E18": {
+     "passed": 0,
+     "total": 0,
+     "applicable": false
+    },
+    "E19": {
+     "passed": 6,
+     "total": 6,
+     "applicable": true
+    },
+    "E20": {
+     "passed": 4,
+     "total": 4,
+     "applicable": true
+    }
+   },
+   "human": {
+    "score": 75.054,
+    "routed_pct": 100.0,
+    "drc_errors": 250,
+    "vias": 201,
+    "eng_score": 61.51
+   }
+  }
+ ],
+ "run": {
+  "run_id": "final",
+  "kind": "run",
+  "jobs": 2,
+  "backend": null,
+  "seed": null,
+  "dry_run": false,
+  "try": null,
+  "snapshot": true,
+  "one_state": true,
+  "parts_changed": [],
+  "fingerprint": {
+   "engine": {
+    "sha256": "32f3e3762e550c24da28e364c03ddb94db277eb51d6e02cea33ca823be081149",
+    "files": 393
+   },
+   "judge": {
+    "sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765",
+    "files": 15
+   },
+   "knowledge": {
+    "sha256": "515f2737fa1a5adbae195802291fe4db08f092885051a52c7a52a7a7a9631035",
+    "files": 181
+   },
+   "judge_inputs": {
+    "sha256": "a98584cbe2973ad5af30a7e1a75702045a24f0747a663112dd8bec8992744d72",
+    "files": 12
+   }
+  },
+  "baseline": "669cf95dff72",
+  "baseline_stale": 0,
+  "seconds": 4878.2,
+  "role": "CHECKER",
+  "caps": {},
+  "memory": {
+   "peak_memory_mb": 1605.4,
+   "peak_row": "holdout_librevna.place",
+   "free_min_mb": 745.2,
+   "measured": true
+  }
+ }
+}

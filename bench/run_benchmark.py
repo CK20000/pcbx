@@ -1,5 +1,5 @@
 """
-bench/run_benchmark.py - the benchmark runner of CHECKER-B (swarm/INTERFACES.md section 5.9).
+bench/run_benchmark.py - the benchmark runner of the CHECKER (pcbx v2; made in v1 by CHECKER-B, INTERFACES 5.9).
 
     python bench/run_benchmark.py baseline [--rows a,b] [--force] [--jobs N] [--live]
         the human original of every row, judged by the frozen bench/score.py:  results/baseline/<row>/score.json
@@ -11,11 +11,15 @@ bench/run_benchmark.py - the benchmark runner of CHECKER-B (swarm/INTERFACES.md 
         the human original of every board judged AS A RUN from the frozen route input of the board by the hard-rule
         gate that judges pcbx (ACCEPTANCE_NOTES N-023d): results/baseline/<row>/gate.json for every row of the
         board, gate_check.json beside the route row. The stored references and their scores are not touched.
-    python bench/run_benchmark.py run --label TEXT [--run-id ID] [--rows a,b] [--stage route|place] [--tier N]
-                                      [--quick] [--backend NAME] [--kind run|baseline|kept|reverted] [--jobs N]
-                                      [--dry-run] [--keep-work] [--resume] [--live] [--try L-7xx] [--no-rebaseline]
+    python bench/run_benchmark.py run --label TEXT [--run-id ID] [--rows a,b] [--set NAME] [--stage route|place]
+                                      [--tier N] [--quick] [--backend NAME] [--kind run|baseline|kept|reverted]
+                                      [--jobs N] [--dry-run] [--keep-work] [--resume] [--live] [--try V2-NAME]
+                                      [--no-rebaseline] [--engine DIR]
         one benchmark run: results/runs/<run_id>/<row>/{out/, score.json, log.txt} and summary.json;
-        a FULL run (all 39 rows) also writes results/latest.json and a line in results/history.jsonl
+        a FULL run (every row of both manifests) also writes results/latest.json and a line in results/history.jsonl.
+        THE ROWS (pcbx v2, K-001): v1's 39 rows of bench/manifest.json and, behind them, the rows of
+        bench/manifest_v2.json (v1's two holdout boards, seen now, and the new boards). `--set NAME` takes the rows
+        of a set of bench/sets.json: REGRESSION, NEW, FEATURE, QUICK
     python bench/run_benchmark.py queue [--jobs N] [--resume]
         take the oldest request of swarm/BENCH_QUEUE.json, run it (run id = BQ id), bench-finish, compare with the
         last full run that was not reverted, and send the numbers to the coordinator and to who asked.
@@ -28,8 +32,8 @@ bench/run_benchmark.py - the benchmark runner of CHECKER-B (swarm/INTERFACES.md 
     python bench/run_benchmark.py clean [--dry-run]       disk: keep the folders of the best and the latest run per row
     python bench/run_benchmark.py status                  runs, scores, queue, disk use
     python bench/run_benchmark.py --final-holdout --go "the coordinator's words"
-        FINAL EVALUATION, once: the two holdout boards (task K-701). Refuses unless the coordinator has written
-        swarm/HOLDOUT_GO.txt and K-701 is claimed by CHECKER-B; refuses to run a second time
+        FINAL EVALUATION, once: the two holdout boards (task K-105). Refuses unless the coordinator has written
+        swarm/HOLDOUT_GO.txt and K-105 is claimed by the CHECKER; refuses to run a second time
         (bench/results/holdout_final.json); can be started only from this command line, never by an import.
         In ONE state (a snapshot that alone carries the release): tools/make_benchmark.py --holdout, then the judge
         inputs of each board by CHECKER-V's one command (python -m pcbx.checker.judge make <human original> --name
@@ -56,32 +60,34 @@ A row whose run wrote no board has no score.json and counts 0.
 What a run records beside the scores (run.json): `jobs` (rows run side by side - the time limits are wall clock,
 so two runs are comparable only with the same value), and a fingerprint (SHA-256 over the files) of the engine
 (pcbx/ without pcbx/checker/), of the judge (pcbx/checker/), of knowledge/ and of the judge inputs (results/judge/)
-at the start and at the end. While a run or a baseline is going the heartbeat of CHECKER-B is refreshed every
-5 minutes.
+at the start and at the end. While a run or a baseline is going a runner's beat of the CHECKER is sent every
+5 minutes (`tools/swarm.py heartbeat CHECKER <text> --runner`: it never makes a silent chat look alive), and a run
+prints `PROGRESS <done>/<total> rows` after every row (the job's log; `swarm.py jobs` and the dashboard read it).
 
 One run judges ONE state of the engine and of the judge (INTERFACES 5.9): at its start pcbx/ (without __pycache__,
 _runs, tests), knowledge/, bench/reference_calc.py, bench/frozen/ and boards/holdout_hashes.json are copied to
-tmp/checker-b/engine_<run>/ and every `python -m pcbx route | all | check` of the run is started with that folder
+work/CHECKER/bench/engine_<run>/ and every `python -m pcbx route | all | check` of the run is started with that folder
 as its working directory, so pcbx.ROOT is the snapshot and what the other chats write meanwhile cannot reach the
 run. The snapshot must compile and import before the first row starts; it is deleted when the run ends.
 `--live` runs from the working tree instead (then files that changed while the run was going are listed and the
-summary says NOT ONE STATE). A request of the improvement loop (label `L-7xx: ...`) runs with PCBX_TRY=L-7xx;
-the queue takes it only when every loop request before it has the coordinator's verdict. After a run the weakness
+summary says NOT ONE STATE). `--engine DIR` takes the snapshot from DIR instead of the tree: a frozen copy of an
+engine with its judge and its knowledge (DIR/pcbx, DIR/knowledge, DIR/bench/frozen ...) - v1.0.0 as tagged, for the
+floor and for the floor of rows built later (swarm/DECISIONS.md D-009). The rows, their inputs, the judge inputs and
+the results stay those of the tree; run.json says which engine ran (`state.engine_source`). A change is tried with `--try V2-NAME` (PCBX_TRY, the switch of pcbx.improve; several
+with commas); a request of the queue whose label begins with a switch (`V2-NAME: ...`, v1: `L-7xx: ...`) runs with it. After a run the weakness
 report results/runs/<run>/weakness.md (+ .json) is written by `python -m pcbx.checker.batch weakness`.
 
-Memory (task K-216; DECISIONS D-148, D-150). While the rows of a run are going, one thread measures every 2 s the
-process tree of every step of every row (the row's python, its KiCad jobs, an external router: working sets added
-up) and the free physical memory of the PC. row.json gets `peak_memory_mb` and `peak_memory_step`; run.json the
-block `memory` (peak, rows above 3072 MB, least free memory, rows ended, episodes `short_outside`); summary.json
-`run.memory`; weakness.md its section 11. EMERGENCY STOP: when the PC has had less than 1024 MB free for 10 s
-(both ASSUMED), the row with the largest tree is ended IF that tree is above 3072 MB - `"ended": "memory"` with
-the numbers in row.json, no score: it counts like any row without a result. When no row is above 3072 MB nothing
-is ended; run.json then says that the PC was short by something outside the run, and the note of the summary says
-that the times were measured under that. Nothing else bounds a row.
+Memory is MEASURED AND NEVER ACTED ON (pcbx v2: the owner's order "no memory rules at all", swarm/DECISIONS.md
+D-004, task K-006). While the rows of a run are going, one thread measures every 2 s the process tree of every step
+of every row (the row's python, its KiCad jobs, an external router: working sets added up) and the free physical
+memory of the PC. row.json gets `peak_memory_mb` and `peak_memory_step`; run.json the block `memory` (the peak and
+its row, the peak of every row, the least free memory seen); summary.json `run.memory`; weakness.md its section 11.
+These are numbers for the report. The runner starts, delays and ends NOTHING because of memory: there is no gate,
+no cap, no limit and no emergency stop (the stop of v1's task K-216 is gone, with its three limits). A row is
+bounded by its time limit alone.
 A row's tree is the step's process and what it STARTED: Windows lists a program whose starter has ended below
 whichever new process is given the starter's id, so a process counts as below another only when it was created at
-or after it, and a step is named by its id and its creation time (tree_processes). The verdict of a row that was
-ended names the largest processes of its tree (`memory.processes`: name and MB, at most six).
+or after it, and a step is named by its id and its creation time (tree_processes).
 
 The runner never changes a frozen file and never reads anything under boards/_holdout outside the final evaluation.
 """
@@ -108,35 +114,39 @@ from typing import Dict, List, Optional, Tuple
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 PYTHON = sys.executable
-ROLE = "CHECKER-B"               # the role that runs benchmarks: its heartbeat, its claim of K-701, its messages
+ROLE = "CHECKER"                 # the role that runs benchmarks: its heartbeat, its claim of the final task, its messages
+FINAL_TASK = "K-105"             # the final evaluation on the holdout runs only while the CHECKER has claimed this task
 RESULTS = ROOT / "results"
 RUNS = RESULTS / "runs"
 BASELINE = RESULTS / "baseline"
 JUDGE = RESULTS / "judge"
 LATEST = RESULTS / "latest.json"
 HISTORY = RESULTS / "history.jsonl"
-MANIFEST = HERE / "manifest.json"
+MANIFEST = HERE / "manifest.json"                              # v1's 39 rows (the engine's tests walk this file)
+MANIFEST_V2 = HERE / "manifest_v2.json"                        # the rows pcbx v2 adds behind them (K-001)
+SETS = HERE / "sets.json"                                      # {REGRESSION, NEW, FEATURE, QUICK: [row ids], HOLDOUT: text}
 LOCK = RUNS / "RUNNING.json"
-TASKS = ROOT / "swarm" / "TASKS.json"                          # read only (who has claimed K-701)
+TASKS = ROOT / "swarm" / "TASKS.json"                          # read only (who has claimed FINAL_TASK)
 QUEUE = ROOT / "swarm" / "BENCH_QUEUE.json"                    # read only; changed through tools/swarm.py alone
-SCRATCH = ROOT / "tmp" / "checker-b"
+SCRATCH = ROOT / "work" / "CHECKER" / "bench"                  # snapshots of runs, the list of started processes
+ENGINE_SOURCE = ROOT             # where the snapshot of a run is copied from: the tree, or (`--engine DIR`) a frozen copy
+#                                  of an engine with its judge and its knowledge - v1.0.0 as tagged, for the floor (D-009)
 HOLDOUT_MARKER = HERE / "results" / "holdout_final.json"       # HOLDOUT.md "Guard in the code"
 HOLDOUT_MANIFEST = HERE / "holdout" / "manifest.json"
-HOLDOUT_GO = ROOT / "swarm" / "HOLDOUT_GO.txt"                 # written by the coordinator alone, once, when K-701
+HOLDOUT_GO = ROOT / "swarm" / "HOLDOUT_GO.txt"                 # written by the coordinator alone, once, when K-105
 #                                                               is released (decision D-080, HOLDOUT_LOG.md)
 HOLDOUT_RESULTS = RESULTS / "holdout"
 GRACE_S = 60                     # the process is ended at the time limit + 60 s (INTERFACES 5.9)
-HEARTBEAT_S = 300                # the heartbeat of CHECKER-B while a run is going (rule: at least every 10 minutes)
+HEARTBEAT_S = 300                # the runner's beat while a run is going (rule: at least every 10 minutes)
 LOG_TAIL = 4000                  # characters of a tool's output kept in log.txt per step
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+NO_INPUT = subprocess.DEVNULL    # the stdin of everything the runner starts: closed (without it v1's engine can hang
+#                                  for ever on an inherited handle - seen on day 0 of v2; swarm rule 2.5)
 NEW_GROUP = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
 KINDS = ("run", "baseline", "kept", "reverted")
-# memory of a row (task K-216; DECISIONS D-148, D-150): the process tree of every step of a row is measured, and one
-# row may be ended when the PC runs out of memory - so that one row cannot take a judged run and the other chats with it
-MEMORY_SAMPLE_S = 2.0            # seconds between two measurements (the accept text asks for 5 s or less)
-MEMORY_ROW_MB = 3072             # only a row whose process tree is above this may be ended (D-148)
-MEMORY_FREE_MB = 1024            # the PC is short of memory when its free physical memory is below this (ASSUMED, D-150)
-MEMORY_SHORT_S = 10.0            # ... for this long, before a row is ended (ASSUMED, D-150)
+# memory of a row: the process tree of every step of a row is MEASURED for the report. Nothing is started, delayed or
+# ended because of it (v2: no memory rule at all - swarm/DECISIONS.md D-004, task K-006); there is no limit here
+MEMORY_SAMPLE_S = 2.0            # seconds between two measurements
 # what a fingerprint covers: source and data files by content, anything else (programs of pcbx/ext) by its size
 FINGERPRINT_TEXT = {".py", ".yaml", ".yml", ".json", ".toml", ".cfg", ".ini", ".txt", ".md", ".dru", ".csv"}
 FINGERPRINT_SKIP = {"__pycache__", "_runs", "tests", "fixtures"}
@@ -147,10 +157,12 @@ SNAPSHOT_SKIP = ("__pycache__", "_runs", "tests", "*.pyc")
 SNAPSHOT_TRIES = 3               # a snapshot that does not import: wait, copy again - three times, then the run fails
 SNAPSHOT_WAIT_S = 60
 SNAPSHOT_COPIES = 5              # a tree that changed while it was copied is copied again at once, up to five times
-LOOP_LABEL = re.compile(r"^\s*(L-\d+)\s*:")      # a request of the improvement loop: "L-703: what it tries"
-TRY_SET = re.compile(r"L-\d+(?:,L-\d+)*")        # --try: one loop id, or the kept SET of a batch for its confirmation
-#                                                   run (D-245: the rows two kept changes move are run once with both)
-TRY_ENV = "PCBX_TRY"             # pcbx.improve: the one change a loop run tries on top of the kept state
+SWITCH = r"(?:V2-[A-Z0-9][A-Z0-9-]{1,30}|L-\d+)"   # a switch as pcbx.improve and the swarm tool take it: v2's
+#                                                   `V2-NAME` (capitals, digits, hyphens), v1's loop id `L-7xx`
+LOOP_LABEL = re.compile(r"^\s*(" + SWITCH + r")\s*:")      # a request that tries a change: "V2-OUTLINE: what it tries"
+TRY_SET = re.compile(SWITCH + r"(?:," + SWITCH + r")*")    # --try: one switch, or several with commas (no blanks) for
+#                                                   a run with a set of changes switched on together
+TRY_ENV = "PCBX_TRY"             # pcbx.improve: the change(s) a run tries on top of the kept state
 PIDS_ENV = "PCBX_PIDS_FILE"      # the owner's rule of 2026-12-02 09:13: every process a chat starts is written down -
                                  # the file this variable names gets one line per process (pcbx.kicad.note_pid writes
                                  # the KiCad and router children of the engine and the judge, the runner its own steps)
@@ -295,7 +307,8 @@ def tree_files(folder: Path, exclude: Tuple[str, ...] = (), base: Optional[Path]
 
 def fingerprint_parts(root: Optional[Path] = None, judge: Optional[Path] = None) -> Dict[str, Dict[str, str]]:
     """The files behind a benchmark number, per part: the engine, the judge, the knowledge base, the judge inputs.
-    `root`: the folder the run is executed from - the working tree (default) or a snapshot of it. The judge inputs
+    `root`: the folder the run is executed from - the engine's source (default: the working tree, or the frozen
+    engine of `--engine`) or a snapshot of it. The judge inputs
     are never in a snapshot: they reach the run as absolute paths - those of results/judge, or of `judge` (the
     final evaluation has its own folder, results/holdout/judge).
     The judge is what judges ONE board: pcbx/checker without pcbx/checker/batch. The batch helpers (CHECKER-B's:
@@ -303,7 +316,7 @@ def fingerprint_parts(root: Optional[Path] = None, judge: Optional[Path] = None)
     judge nothing themselves - an edit there must not make every human reference stale and every earlier run be
     judged again (seen 2026-12-01: the 39 references and the 21 gate verdicts of one afternoon carried two
     fingerprints although only batch/weakness.py had been edited between them)."""
-    root = ROOT if root is None else Path(root)
+    root = ENGINE_SOURCE if root is None else Path(root)        # the tree - or the frozen engine of `--engine`
     return {"engine": tree_files(root / "pcbx", exclude=("checker",), base=root),
             "judge": tree_files(root / "pcbx" / "checker", exclude=("batch",), base=root),
             "knowledge": tree_files(root / "knowledge", base=root),
@@ -369,20 +382,20 @@ def copy_snapshot(target: Path, final: bool = False) -> None:
     """What a run may read through pcbx.ROOT, copied to `target` (INTERFACES 5.9). External programs in pcbx/ext
     are copied with the rest: a program replaced during the run cannot reach it either.
 
-    `final` (the final evaluation, task K-701, and nothing else): the coordinator's release swarm/HOLDOUT_GO.txt is
+    `final` (the final evaluation, task K-105, and nothing else): the coordinator's release swarm/HOLDOUT_GO.txt is
     copied too, because pcbx.holdout looks for it at pcbx.ROOT/swarm/. It is copied when it exists; it is never
     created here, and no other snapshot ever carries it."""
     target = Path(target)
     if target.exists():
         remove_tree(target)
     ignore = shutil.ignore_patterns(*SNAPSHOT_SKIP)
-    for name in SNAPSHOT_TREES:
-        if (ROOT / name).is_dir():
-            shutil.copytree(ROOT / name, target / name, ignore=ignore)
+    for name in SNAPSHOT_TREES:                              # from the tree, or from the frozen engine of `--engine`
+        if (ENGINE_SOURCE / name).is_dir():
+            shutil.copytree(ENGINE_SOURCE / name, target / name, ignore=ignore)
     for name in SNAPSHOT_FILES:
-        if (ROOT / name).is_file():
+        if (ENGINE_SOURCE / name).is_file():
             (target / name).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT / name, target / name)
+            shutil.copyfile(ENGINE_SOURCE / name, target / name)
     (target / "boards").mkdir(parents=True, exist_ok=True)      # pcbx.ROOT: the first parent with knowledge/ and boards/
     if final and HOLDOUT_GO.is_file():
         (target / "swarm").mkdir(parents=True, exist_ok=True)
@@ -392,8 +405,9 @@ def copy_snapshot(target: Path, final: bool = False) -> None:
 def snapshot_problem(target: Path, env: dict) -> Optional[str]:
     """Why a snapshot cannot be used - or None."""
     try:
-        done = subprocess.run([PYTHON, "-c", _SNAPSHOT_CHECK], cwd=str(target), capture_output=True, text=True, env=env,
-                              timeout=600, creationflags=NO_WINDOW, encoding="utf-8", errors="replace")
+        done = subprocess.run([PYTHON, "-c", _SNAPSHOT_CHECK], cwd=str(target), stdin=NO_INPUT, capture_output=True,
+                              text=True, env=env, timeout=600, creationflags=NO_WINDOW, encoding="utf-8",
+                              errors="replace")
     except (OSError, subprocess.TimeoutExpired) as error:
         return f"the import check could not run: {type(error).__name__}: {error}"
     output = ((done.stdout or "") + (done.stderr or "")).strip()
@@ -416,7 +430,7 @@ def make_snapshot(target: Path, env: dict, final: bool = False) -> dict:
     for attempt in range(1, SNAPSHOT_TRIES + 1):
         stable = False
         for _copy in range(SNAPSHOT_COPIES):
-            before = fingerprint_parts()
+            before = fingerprint_parts(ENGINE_SOURCE)
             copy_snapshot(target, final)
             copies += 1
             parts = fingerprint_parts(target)
@@ -437,15 +451,27 @@ def make_snapshot(target: Path, env: dict, final: bool = False) -> dict:
     raise SnapshotError(f"no usable snapshot of pcbx/ after {SNAPSHOT_TRIES} tries: {problem}")
 
 
+def scorer_print() -> str:
+    """The first 12 digits of the SHA-256 of bench/score.py as it stands: the scorer is the tree's own file, never
+    a snapshot's (it is started as `python bench/score.py`), so run.json says which one judged the run (K-007: the
+    rows at KiCad's list cap are counted by another means since then; bench/floor.py reads it)."""
+    try:
+        return sha256_of(HERE / "score.py")[:12]
+    except OSError:
+        return ""
+
+
 @contextlib.contextmanager
 def engine_state(bench: "Bench", name: str, snapshot: bool = True):
     """Everything inside runs ONE state of the engine and of the judge: `python -m pcbx ...` is started in a
     snapshot (bench.engine_root) that is deleted afterwards. Yields (what was made, the files of that state per
     part). `snapshot=False`: the working tree, as it is and as it changes."""
     if not snapshot:
+        if ENGINE_SOURCE != ROOT:
+            raise SystemExit("--engine DIR is executed from a snapshot of DIR: it does not go with --live")
         parts = fingerprint_parts(judge=bench.judge)
         bench.judging = short_fingerprint(fingerprint(parts))
-        yield {"snapshot": False, "root": "."}, parts
+        yield {"snapshot": False, "root": ".", "scorer": scorer_print()}, parts
         return
     target = SCRATCH / ("engine_" + re.sub(r"[^A-Za-z0-9_.-]", "_", name))
     made = make_snapshot(target, bench.env, final=bench.final)
@@ -455,7 +481,8 @@ def engine_state(bench: "Bench", name: str, snapshot: bool = True):
     write_json(target / "OWNER.json", {"pid": os.getpid(), "run": name, "time": now()})     # `clean` leaves it alone
     bench.engine_root = target
     try:
-        yield dict(made, snapshot=True, root=relative(target)), parts
+        yield dict(made, snapshot=True, root=relative(target), scorer=scorer_print(),
+                   engine_source="." if ENGINE_SOURCE == ROOT else relative(ENGINE_SOURCE)), parts
     finally:
         bench.engine_root = ROOT
         shutil.rmtree(target, ignore_errors=True)
@@ -478,8 +505,9 @@ def end_line(log: Path, facts: dict) -> None:
 
 
 class Beat:
-    """The heartbeat of CHECKER-B while a long job runs: at once, then every HEARTBEAT_S seconds, in a thread of its
-    own - a single row may run for two hours, and 30 minutes of silence put the claimed tasks back to todo.
+    """The runner's beat of the CHECKER while a long job runs: at once, then every HEARTBEAT_S seconds, in a thread of
+    its own - a single row may run for two hours. It is sent with `--runner`: the dashboard shows it beside the
+    chat's own heartbeat, and it never makes a silent chat look alive.
     The text begins with the id of what the job works for (TASK, else `prefix`): `BQ-003: ...`, `K-301: ...`."""
 
     def __init__(self, text, enabled: bool = True, prefix: str = ""):
@@ -535,7 +563,7 @@ class Bench:
         # changing the command line of INTERFACES 5.9
         self.env["PYTHONFAULTHANDLER"] = "1"
         # every step of a row, and through it the engine and the judge, names the file the processes it starts are
-        # written into: the one the caller named (tools/job.py sets it for a job), else CHECKER-B's own
+        # written into: the one the caller named (PCBX_PIDS_FILE), else the runner's own in its scratch folder
         self.env[PIDS_ENV] = os.environ.get(PIDS_ENV) or str(SCRATCH / "pids.txt")
         for key in (TRY_ENV, "PCBX_IMPROVEMENTS_FILE"):        # a loop run sets PCBX_TRY itself (benchmark(try_id=...));
             self.env.pop(key, None)                             # nothing of the caller's shell leaks into a run
@@ -547,10 +575,27 @@ class Bench:
                 self.env.pop(key, None)
 
     def rows(self) -> List[dict]:
+        """Every row of the benchmark: v1's manifest and, behind its rows, bench/manifest_v2.json - the order
+        bench/score.py reads them in. The final evaluation has its one manifest."""
         data = read_json(self.manifest_path)
         if not data:
             raise SystemExit(f"no benchmark manifest {relative(self.manifest_path)}")
-        return data["rows"]
+        rows = list(data["rows"])
+        if not self.final:
+            rows += (read_json(MANIFEST_V2) or {}).get("rows", [])
+        return rows
+
+    def row_set(self, name: str) -> List[dict]:
+        """The rows of a set of bench/sets.json, in the SET's OWN ORDER (K-003): a run starts its rows in the order
+        it is given them, and the quick set is written longest first so that four rows side by side end together.
+        A set written in the manifests' order runs in it."""
+        sets = read_json(SETS) or {}
+        wanted = sets.get(name)
+        if not isinstance(wanted, list) or not wanted:
+            known = ", ".join(sorted(key for key, value in sets.items() if isinstance(value, list) and value))
+            raise SystemExit(f"no set {name!r} with rows in {relative(SETS)} (sets with rows: {known or 'none'})")
+        by_id = {row["id"]: row for row in self.select(rows=",".join(wanted))}      # an unknown row is an error there
+        return [by_id[row_id] for row_id in dict.fromkeys(wanted)]
 
     def select(self, rows: Optional[str] = None, stage: Optional[str] = None, tier: Optional[int] = None,
                boards: Optional[List[str]] = None) -> List[dict]:
@@ -893,21 +938,18 @@ def tree_memory_mb(pid: int, table: Optional[Dict[int, Tuple[int, str]]] = None,
 
 
 class RowMemory:
-    """What the memory watch learnt about one row: the largest process tree of any of its steps, and whether a
-    step was ended because the PC ran out of memory."""
+    """What the memory watch learnt about one row: the largest process tree of any of its steps. A number for the
+    report - nothing is done with it (v2: no memory rule)."""
 
     def __init__(self, row_id: str):
         self.row = row_id
         self.peak_mb: Optional[float] = None
         self.peak_step: Optional[str] = None
-        self.ended: Optional[dict] = None
 
     def note(self, title: str, info: dict) -> None:
         peak = info.get("peak_mb")
         if peak is not None and (self.peak_mb is None or peak > self.peak_mb):
             self.peak_mb, self.peak_step = peak, title
-        if info.get("ended") and self.ended is None:
-            self.ended = dict(info["ended"], step=title)
 
 
 _ROW = threading.local()                 # the row whose steps the current thread is running (run_row sets it)
@@ -926,38 +968,29 @@ def row_memory(row_id: str):
 
 
 class MemoryWatch:
-    """One thread per run (task K-216). Every MEMORY_SAMPLE_S seconds it measures the process tree of every step
-    that is running for a row of the run - the row's python, its KiCad jobs, an external router - and the free
-    physical memory of the PC.
+    """One thread per run. Every MEMORY_SAMPLE_S seconds it measures the process tree of every step that is running
+    for a row of the run - the row's python, its KiCad jobs, an external router - and the free physical memory of
+    the PC.
 
-    OBSERVATION: the peak of every row goes to row.json (`peak_memory_mb`, `peak_memory_step`) and run.json.
-    EMERGENCY STOP: when the PC's free memory has been below MEMORY_FREE_MB for MEMORY_SHORT_S seconds, the row
-    with the largest tree is ended IF that tree is above MEMORY_ROW_MB (`ended: memory`; no result, the frozen
-    score counts it like any row without one); the PC then gets MEMORY_SHORT_S seconds again. When no row is above
-    MEMORY_ROW_MB nothing is ended: the memory is taken by something outside the run, and run.json says so
-    (`memory.short_outside`) - the times of such a run are reported with that, like a load.
-    The limits are module constants; nothing else bounds a row.
+    IT MEASURES AND DOES NOTHING ELSE (pcbx v2, task K-006; the owner's order: no memory gate, no cap, no low-memory
+    end). The peak of every row goes to row.json (`peak_memory_mb`, `peak_memory_step`) and to run.json; the least
+    free memory of the PC seen during the run goes to run.json. Whatever the readings say, no step is ended, delayed
+    or refused: the watch has no limit, holds no handle of a step and has no way to end one.
 
     WHAT COUNTS AS A ROW'S TREE: the step's process and what it started (tree_processes) - the process is named by
     its id AND its creation time, taken when the step is registered, so that neither a program that only carries
-    an old parent id nor a later owner of the id is ever counted to a row or ended for it.
+    an old parent id nor a later owner of the id is ever counted to a row.
     THE READINGS come from four functions of this module - process_table(), tree_processes(), free_memory_mb(),
-    process_created() - and from `clock`; a test hands the watch its readings by replacing them (bench/tests)."""
-
-    clock = staticmethod(time.time)          # seconds; the watch asks nothing else for the time
+    process_created(); a test hands the watch its readings by replacing them (bench/tests)."""
 
     def __init__(self):
         self.lock = threading.Lock()
         self.steps: Dict[int, dict] = {}
         self.rows: Dict[str, dict] = {}
-        self.ended: List[dict] = []
-        self.short_outside: List[dict] = []
         self.free_min_mb: Optional[float] = None
         self.samples = 0
         self.started = now()
         self._next_key = 0
-        self._short_since: Optional[float] = None
-        self._episode: Optional[dict] = None
         self._stop = threading.Event()
         self._thread: Optional[threading.Thread] = None
 
@@ -984,27 +1017,14 @@ class MemoryWatch:
             except Exception:                                # a measurement that fails must never end a run
                 pass
 
-    def end_tree(self, pid: int) -> None:
-        """End a step of this run with everything it started: through the job object the step was put into when
-        the runner started it (start_in_job), else the step alone through the handle the runner holds. A step is
-        known by what `register` was given; no process is looked up, and what the runner did not start is never
-        ended (D-209)."""
-        with self.lock:
-            step = next((entry for entry in self.steps.values() if entry["pid"] == int(pid)), None)
-        if step is None or step.get("process") is None:
-            return
-        end_child(step["process"], step.get("job"))
-
-    def register(self, row_id: str, title: str, pid: int, process: Optional[subprocess.Popen] = None,
-                 job: Optional[int] = None) -> int:
-        """A step of a row has been started. `process` and `job` are what start_in_job returned: the handles the
-        step is ended through when the PC runs out of memory (end_tree)."""
+    def register(self, row_id: str, title: str, pid: int) -> int:
+        """A step of a row has been started: its process tree is measured from now on. The watch is given the id of
+        the step and nothing it could end the step through."""
         created = process_created(pid)       # the caller still holds the process: the id is the step's own
         with self.lock:
             self._next_key += 1
             self.steps[self._next_key] = {"row": row_id, "title": title, "pid": int(pid), "created": created,
-                                          "peak_mb": None, "now_mb": 0.0, "processes": [], "ended": None,
-                                          "process": process, "job": job}
+                                          "peak_mb": None, "now_mb": 0.0}
             return self._next_key
 
     def unregister(self, key: int) -> dict:
@@ -1014,80 +1034,35 @@ class MemoryWatch:
             row = self.rows.setdefault(step.get("row", "?"), {"peak_mb": None, "step": None})
             if step.get("peak_mb") is not None and (row["peak_mb"] is None or step["peak_mb"] > row["peak_mb"]):
                 row.update(peak_mb=step["peak_mb"], step=step.get("title"))
-        return {"peak_mb": step.get("peak_mb"), "ended": step.get("ended")}
+        return {"peak_mb": step.get("peak_mb")}
 
     def sample(self) -> None:
-        """One measurement, and the emergency stop when it is due."""
+        """One measurement: the tree of every step that is running, and the free memory of the PC. Nothing follows
+        from either number."""
         table = process_table()
         free = free_memory_mb()
         with self.lock:
             steps = list(self.steps.values())
         for step in steps:
-            if step["ended"]:
-                continue
             processes = tree_processes(step["pid"], table, step["created"])
             size = round(sum(entry["mb"] for entry in processes), 1)
             with self.lock:
-                step["now_mb"], step["processes"] = size, processes
+                step["now_mb"] = size
                 if step["peak_mb"] is None or size > step["peak_mb"]:
                     step["peak_mb"] = size
         self.samples += 1
-        if free is None:
-            return
-        if self.free_min_mb is None or free < self.free_min_mb:
+        if free is not None and (self.free_min_mb is None or free < self.free_min_mb):
             self.free_min_mb = round(free, 1)
-        if free >= MEMORY_FREE_MB:
-            self._short_since = None
-            if self._episode is not None:
-                self._episode["to"] = now()
-                self._episode = None
-            return
-        clock = self.clock()
-        if self._short_since is None:
-            self._short_since = clock
-        if clock - self._short_since < MEMORY_SHORT_S:
-            return
-        with self.lock:                                      # a step that ended during the measurement is not judged
-            running = [step for step in self.steps.values() if not step["ended"]]
-        largest = max(running, key=lambda step: step["now_mb"], default=None)
-        if largest is not None and largest["now_mb"] > MEMORY_ROW_MB:
-            held = sorted(largest["processes"], key=lambda entry: -entry["mb"])[:6]
-            verdict = {"what": "memory", "time": now(), "tree_mb": largest["now_mb"], "free_mb": round(free, 1),
-                       "row_limit_mb": MEMORY_ROW_MB, "free_limit_mb": MEMORY_FREE_MB,
-                       "short_for_s": round(clock - self._short_since, 1),
-                       "processes": [{"name": entry["name"], "mb": entry["mb"]} for entry in held],
-                       "processes_in_tree": len(largest["processes"])}
-            with self.lock:
-                largest["ended"] = verdict
-            self.ended.append(dict(verdict, row=largest["row"], step=largest["title"]))
-            if largest["created"] is None or process_created(largest["pid"]) == largest["created"]:
-                self.end_tree(largest["pid"])                # still the step's own process, not a later owner of the id
-            self._short_since = None                         # the PC gets its seconds again before the next row
-            return
-        if self._episode is None:                            # short, and no row of this run is the cause
-            self._episode = {"from": now(), "to": None, "free_min_mb": round(free, 1),
-                             "largest_row": largest["row"] if largest else None,
-                             "largest_row_mb": largest["now_mb"] if largest else None}
-            self.short_outside.append(self._episode)
-        else:
-            self._episode["free_min_mb"] = min(self._episode["free_min_mb"], round(free, 1))
-            if largest is not None and (self._episode["largest_row_mb"] is None
-                                        or largest["now_mb"] > self._episode["largest_row_mb"]):
-                self._episode.update(largest_row=largest["row"], largest_row_mb=largest["now_mb"])
 
     def summary(self) -> dict:
-        """The block `memory` of run.json."""
+        """The block `memory` of run.json: what was measured. There is no limit in it, because nothing is acted on."""
         with self.lock:
             peaks = {row: entry["peak_mb"] for row, entry in sorted(self.rows.items()) if entry["peak_mb"] is not None}
-        if self._episode is not None and self._episode.get("to") is None:
-            self._episode["to"] = now()
-        return {"sample_s": MEMORY_SAMPLE_S, "samples": self.samples, "row_limit_mb": MEMORY_ROW_MB,
-                "free_limit_mb": MEMORY_FREE_MB, "short_s": MEMORY_SHORT_S,
-                "peak_memory_mb": max(peaks.values()) if peaks else None,
-                "rows_above_limit": sorted(row for row, peak in peaks.items() if peak > MEMORY_ROW_MB),
-                "free_min_mb": self.free_min_mb, "rows_ended": list(self.ended),
-                "short_outside": [dict(episode) for episode in self.short_outside],
-                "measured": os.name == "nt" and MEMORY_SAMPLE_S > 0}
+        top = max(peaks, key=lambda row: peaks[row]) if peaks else None
+        return {"sample_s": MEMORY_SAMPLE_S, "samples": self.samples,
+                "peak_memory_mb": peaks[top] if top is not None else None, "peak_row": top, "rows_peak_mb": peaks,
+                "free_min_mb": self.free_min_mb, "measured": os.name == "nt" and MEMORY_SAMPLE_S > 0,
+                "acts": "none: measured for the report only - no gate, no cap, no limit, no emergency stop"}
 
 
 def run_logged(command: List[str], log_path: Path, title: str, timeout: Optional[float], env: dict,
@@ -1096,8 +1071,8 @@ def run_logged(command: List[str], log_path: Path, title: str, timeout: Optional
     a file beside the log and its tail into the log.
     Returns (exit code or None when ended, wall-clock seconds, ended at the time limit). When the command is ended
     at its limit, `facts["alive_at_limit"]` gets the names of the processes that were still running below it.
-    Inside `row_memory(row)` of a run with a memory watch the process tree of the command is measured; when the
-    watch ends it because the PC ran out of memory, the row's `RowMemory.ended` says so (task K-216)."""
+    Inside `row_memory(row)` of a run with a memory watch the process tree of the command is measured (for the
+    report: nothing is ended because of it). The command's stdin is closed."""
     log_path.parent.mkdir(parents=True, exist_ok=True)
     output_path = log_path.with_name(log_path.stem + f".{title.split()[0]}.out")
     folder = Path(cwd) if cwd is not None else ROOT
@@ -1106,10 +1081,10 @@ def run_logged(command: List[str], log_path: Path, title: str, timeout: Optional
     alive: List[str] = []
     watch, of_row, memory = MEMORY, getattr(_ROW, "current", None), {}
     with open(output_path, "w", encoding="utf-8", errors="replace") as output:
-        process, job = start_in_job(command, cwd=str(folder), stdout=output, stderr=subprocess.STDOUT, env=env,
-                                    creationflags=NO_WINDOW | NEW_GROUP)
+        process, job = start_in_job(command, cwd=str(folder), stdin=NO_INPUT, stdout=output,
+                                    stderr=subprocess.STDOUT, env=env, creationflags=NO_WINDOW | NEW_GROUP)
         note_pid(process.pid, f"{of_row.row}: {title}" if of_row is not None else title, command, env)
-        key = (watch.register(of_row.row, title, process.pid, process=process, job=job)
+        key = (watch.register(of_row.row, title, process.pid)
                if watch is not None and of_row is not None else None)
         try:
             code: Optional[int] = process.wait(timeout=timeout)
@@ -1130,7 +1105,6 @@ def run_logged(command: List[str], log_path: Path, title: str, timeout: Optional
         text = output_path.read_text(encoding="utf-8", errors="replace")
     except OSError:
         text = ""
-    ended_memory = memory.get("ended")
     with open(log_path, "a", encoding="utf-8") as log:
         log.write(f"--- {now()} {title}" + (f"  (in {relative(folder)})" if folder != ROOT else "") + "\n"
                   f"$ {' '.join(relative(part) if os.sep in part else part for part in command)}\n")
@@ -1139,13 +1113,6 @@ def run_logged(command: List[str], log_path: Path, title: str, timeout: Optional
                   + (f"; still running below it: {', '.join(alive) or 'nothing'}" if timed_out else "")
                   + (f"; process tree at most {memory['peak_mb']:.0f} MB" if memory.get("peak_mb") is not None else "")
                   + "\n")
-        if ended_memory:
-            held = ", ".join(f"{entry['name']} {entry['mb']:.0f} MB" for entry in ended_memory.get("processes") or [])
-            log.write(f"--- ENDED: memory - the PC had {ended_memory['free_mb']:.0f} MB free for "
-                      f"{ended_memory['short_for_s']:.0f} s (limit {ended_memory['free_limit_mb']} MB) and this step's "
-                      f"process tree held {ended_memory['tree_mb']:.0f} MB (limit {ended_memory['row_limit_mb']} MB)"
-                      + (f"; the largest of its {ended_memory.get('processes_in_tree')} processes: {held}" if held else "")
-                      + "\n")
     try:
         output_path.unlink()
     except OSError:
@@ -1342,6 +1309,13 @@ def engine_facts(out_dir: Path) -> dict:
                                                                (gate.get("breaks") or [])][:10]}
         elif gate is not None:
             engine["gate"] = str(gate)[:60]
+        failed = run.get("backend_failed")
+        if isinstance(failed, list) and failed:
+            # K-039 (B-335): a backend whose PROGRAM CRASHED - the row was measured without it. The key stands only
+            # where one crashed; compare_runs names such a row in its cautions
+            engine["backend_failed"] = [{"name": str((entry or {}).get("name")), "exit": (entry or {}).get("exit"),
+                                         "last": str((entry or {}).get("last") or "")[:200]}
+                                        for entry in failed[:8] if isinstance(entry, dict)]
         facts["engine"] = engine
     open_nets = csv_counts(Path(out_dir) / "open_nets.csv", ("blocker_class", "class"), names="net")
     if open_nets is not None:
@@ -1350,6 +1324,18 @@ def engine_facts(out_dir: Path) -> dict:
     if deviations is not None:
         facts["deviations"] = deviations
     return facts
+
+
+def rows_without_a_backend(folder: Path, rows: List[dict]) -> Dict[str, List[str]]:
+    """K-039 (B-335): the rows of a run folder that were MEASURED WITHOUT A BACKEND whose program crashed - run.json's
+    `backend_failed`, as row.json keeps it (`engine_facts`) - {row id: [the backends' names]}; {} where none did."""
+    found: Dict[str, List[str]] = {}
+    for row in rows:
+        failed = ((read_json(Path(folder) / row["id"] / "row.json") or {}).get("engine") or {}).get("backend_failed") or []
+        names = sorted({str(entry.get("name")) for entry in failed if isinstance(entry, dict)})
+        if names:
+            found[row["id"]] = names
+    return found
 
 
 def score_command(row: dict, board: Path, check: Optional[Path], seconds: Optional[float], out: Path, human: bool) -> List[str]:
@@ -1372,7 +1358,8 @@ def cap_of_score(score: Optional[dict]) -> Optional[dict]:
     counts.update(score.get("drc_errors_by_type") or {})
     kinds = sorted(kind for kind, count in counts.items() if isinstance(count, (int, float))
                    and count >= (CAP_CLEARANCE if kind == "clearance" else CAP_TYPE))
-    full = isinstance(score.get("unconnected"), (int, float)) and score["unconnected"] >= CAP_OPEN
+    full = (isinstance(score.get("unconnected"), (int, float)) and score["unconnected"] >= CAP_OPEN
+            and score.get("unconnected_listed") is None)      # a row counted by KiCad's connectivity has no cap (K-007)
     if not full and not kinds:
         return None
     return {"unconnected_full": full, "open_true": None, "errors_at_cap": kinds}
@@ -1395,8 +1382,8 @@ def cap_facts(bench: Bench, score_path: Path, log: Optional[Path] = None) -> Opt
                 run_logged(command, log, "open connections counted by KiCad's connectivity (the DRC list is full; "
                            "not scored)", 1800, bench.env, cwd=bench.engine_root)
             else:
-                subprocess.run(command, cwd=str(bench.engine_root), env=bench.env, capture_output=True, timeout=1800,
-                               creationflags=NO_WINDOW)
+                subprocess.run(command, cwd=str(bench.engine_root), env=bench.env, stdin=NO_INPUT, capture_output=True,
+                               timeout=1800, creationflags=NO_WINDOW)
             kept = read_json(kept_path) or {}
         cap["open_true"] = kept.get("open")
     return cap
@@ -1430,9 +1417,8 @@ def cap_text(row_id: str, cap: dict) -> str:
 def run_row(bench: Bench, run_dir: Path, row: dict, backend: Optional[str] = None, dry_run: bool = False,
             keep_work: bool = False, seed: Optional[int] = None) -> dict:
     """Steps 1 to 4 for one row. Returns a small record (the numbers are in score.json). The process tree of every
-    step is measured by the memory watch of the run (task K-216): `peak_memory_mb` in the record; a row that the
-    watch ended because the PC ran out of memory has `"ended": "memory"`, no score, and counts like a row without
-    a result."""
+    step is measured by the memory watch of the run: `peak_memory_mb` and `peak_memory_step` in the record - numbers
+    for the report; no row is ended, delayed or refused because of memory."""
     with row_memory(row["id"]) as memory:
         return _run_row(bench, run_dir, row, memory, backend, dry_run, keep_work, seed)
 
@@ -1479,28 +1465,21 @@ def _run_row(bench: Bench, run_dir: Path, row: dict, memory: RowMemory, backend:
                 record["refused"] = " ".join(refused.read_text(encoding="utf-8", errors="replace").split())[:300]
             except OSError:
                 record["refused"] = "REFUSED.md could not be read"
-    record["board"] = result_board.is_file() and memory.ended is None
+    record["board"] = result_board.is_file()
     if record["board"]:
         check_path = run_check(bench, row, result_board, out_dir, input_board, log)
         record["check"] = check_path is not None
         score_path = row_dir / "score.json"
-        code = None
-        if memory.ended is None:                              # a check that was ended for memory judges nothing
-            command = score_command(row, result_board, check_path, record["seconds"], score_path, human=False)
-            code, _seconds, _ended = run_logged(command, log, "score", 3600, bench.env)
-        record["scored"] = code == 0 and score_path.is_file() and memory.ended is None
+        command = score_command(row, result_board, check_path, record["seconds"], score_path, human=False)
+        code, _seconds, _ended = run_logged(command, log, "score", 3600, bench.env)
+        record["scored"] = code == 0 and score_path.is_file()
         if not record["scored"] and score_path.exists():
             remove_file(score_path)
         if record["scored"]:
             cap = cap_facts(bench, score_path, log)       # KiCad's lists are cut off: say so, count the open ones
             if cap:
                 record["cap"] = cap
-    if memory.ended is not None:                              # the emergency stop of the memory watch (K-216)
-        record.update(ended="memory", memory=memory.ended, board=False, scored=False)
-        with open(log, "a", encoding="utf-8") as handle:
-            handle.write(f"--- ended: memory (step '{memory.ended.get('step')}'): no result is judged, the row has "
-                         "no score.json and counts 0\n")
-    elif not record["board"]:
+    else:
         with open(log, "a", encoding="utf-8") as handle:
             handle.write("--- no result board: the row has no score.json and counts 0\n")
     record["peak_memory_mb"] = None if memory.peak_mb is None else round(memory.peak_mb, 1)
@@ -1510,7 +1489,7 @@ def _run_row(bench: Bench, run_dir: Path, row: dict, memory: RowMemory, backend:
         shutil.rmtree(out_dir / "work", ignore_errors=True)  # scratch of the run (INTERFACES 5.6)
         shutil.rmtree(out_dir / "check_work", ignore_errors=True)
     end_line(log, {"row": row["id"], "run": run_dir.name, "exit": record.get("exit_code"), "scored": bool(record.get("scored")),
-                   "ended": record.get("ended") or ("at its limit" if record.get("ended_at_limit") else None),
+                   "ended": "at its limit" if record.get("ended_at_limit") else None,
                    "fingerprint": getattr(bench, "judging", {})})
     write_json(row_dir / "row.json", record)                 # the row's end record: the LAST file it writes
     return record
@@ -1561,7 +1540,8 @@ def total(bench: Bench, run_dir: Path, label: str, note: str, latest: bool) -> O
                "--note", note, "--out", str(summary_path)]
     if latest:
         command += ["--latest", str(LATEST)]
-    done = subprocess.run(command, cwd=str(ROOT), capture_output=True, text=True, env=bench.env, creationflags=NO_WINDOW)
+    done = subprocess.run(command, cwd=str(ROOT), stdin=NO_INPUT, capture_output=True, text=True, env=bench.env,
+                          creationflags=NO_WINDOW)
     print((done.stdout or done.stderr).strip()[-400:])
     return read_json(summary_path)
 
@@ -1614,8 +1594,8 @@ def benchmark(bench: Bench, rows: List[dict], run_id: str, label: str, kind: str
 
     `resume`: rows of an interrupted run that already have their row.json are kept as they are (scored or not);
     only the others are run. `snapshot`: the run executes a copy of pcbx/ and knowledge/ taken now (the command line
-    and the queue always ask for it; False = the working tree as it changes). `try_id`: the change of the
-    improvement loop this run tries (PCBX_TRY). `rebaseline`: human references that were judged by another checker
+    and the queue always ask for it; False = the working tree as it changes). `try_id`: the switch (or the
+    switches, with commas) of pcbx.improve this run tries (PCBX_TRY). `rebaseline`: human references that were judged by another checker
     or with other judge inputs than this run uses are judged again first (ACCEPTANCE 5); without it they are only
     counted and named. `baseline_first`: the human reference of EVERY row is judged first, in the state of the run
     (the final evaluation: reference and result of a holdout board are judged by the same checker). `inside`:
@@ -1654,9 +1634,11 @@ def benchmark(bench: Bench, rows: List[dict], run_id: str, label: str, kind: str
             write_json(run_dir / "run.json", info)
             print(f"benchmark {run_id}: {len(rows)} rows, jobs {jobs}" + (", dry run" if dry_run else "")
                   + (f", {TRY_ENV}={try_id}" if try_id else "")
+                  + (f", the frozen engine {relative(ENGINE_SOURCE)}" if ENGINE_SOURCE != ROOT else "")
                   + (f", snapshot {state['root']} ({state['files']} files, {state['megabytes']} MB)" if snapshot
                      else ", the working tree (no snapshot)")
                   + (f", resumed: {len(records)} rows kept, {len(todo)} to run" if resume else ""), flush=True)
+            print(f"PROGRESS {len(records)}/{len(rows)} rows", flush=True)      # the job's log: the dashboard reads it
             if prepare is not None:
                 info["prepared"] = prepare(bench, rows, run_dir, heartbeat)
                 parts_start = dict(parts_start, judge_inputs=tree_files(bench.judge))    # as the rows will see them
@@ -1715,21 +1697,22 @@ def benchmark(bench: Bench, rows: List[dict], run_id: str, label: str, kind: str
                         f"score {score.get('score'):7.3f}  routed {score.get('routed_pct')} %  "
                         f"DRC {score.get('drc_errors')}  vias {score.get('vias')}  {record.get('seconds')} s"
                         if record.get("scored")
-                        else f"NO SCORE ({record.get('error') or ('ended: memory' if record.get('ended') == 'memory' else 'exit ' + str(record.get('exit_code')))})"),
+                        else f"NO SCORE ({record.get('error') or 'exit ' + str(record.get('exit_code'))})"),
                         flush=True)
-            memory = watch.summary()                          # task K-216: what the rows held, and who was ended
-            earlier_memory = earlier.get("memory") if isinstance(earlier.get("memory"), dict) else None
-            if earlier_memory:                                # a resumed run keeps what its first part saw
-                memory["rows_ended"] = list(earlier_memory.get("rows_ended") or []) + memory["rows_ended"]
-                memory["short_outside"] = list(earlier_memory.get("short_outside") or []) + memory["short_outside"]
-            peaks = [record.get("peak_memory_mb") for record in records.values() if record.get("peak_memory_mb") is not None]
-            memory["peak_memory_mb"] = max(peaks) if peaks else None
-            memory["rows_above_limit"] = sorted(row_id for row_id, record in records.items()
-                                                if (record.get("peak_memory_mb") or 0) > MEMORY_ROW_MB)
+                    print(f"PROGRESS {len(records)}/{len(rows)} rows", flush=True)
+            memory = watch.summary()                          # what the rows held: measured, never acted on (K-006)
+            peaks = {row_id: record["peak_memory_mb"] for row_id, record in sorted(records.items())
+                     if record.get("peak_memory_mb") is not None}          # of every row, also those a resumed run kept
+            top = max(peaks, key=lambda row_id: peaks[row_id]) if peaks else None
+            memory.update(peak_memory_mb=peaks[top] if top is not None else None, peak_row=top, rows_peak_mb=peaks)
+            earlier_memory = earlier.get("memory") if isinstance(earlier.get("memory"), dict) else {}
+            least = [value for value in (memory["free_min_mb"], earlier_memory.get("free_min_mb"))
+                     if isinstance(value, (int, float))]              # a resumed run keeps what its first part saw
+            memory["free_min_mb"] = min(least) if least else None
             info["memory"] = memory
             # what was executed: the snapshot cannot change (only the judge inputs, which arrive as paths, can);
             # the working tree can, and then the run did not measure one state
-            tree_now = fingerprint_parts(judge=bench.judge)
+            tree_now = fingerprint_parts(ENGINE_SOURCE, judge=bench.judge)      # the tree - or the frozen engine
             parts_end = dict(parts_start, judge_inputs=tree_now["judge_inputs"]) if snapshot else tree_now
             changed = fingerprint_changes(parts_start, parts_end)
             first, last = info["fingerprint_start"], fingerprint(parts_end)
@@ -1739,7 +1722,9 @@ def benchmark(bench: Bench, rows: List[dict], run_id: str, label: str, kind: str
             scope = "full benchmark" if full else f"{len(rows)} of {len(bench.rows())} rows - not a full benchmark"
             flags = ([f"jobs {jobs}"] + ([f"backend {backend}"] if backend else []) + (["dry run"] if dry_run else [])
                      + ([f"{TRY_ENV}={try_id}"] if try_id else [])
-                     + [f"engine {last['engine']['sha256'][:12]} ({'snapshot' if snapshot else 'working tree'})"])
+                     + [f"engine {last['engine']['sha256'][:12]} ("
+                        + ("working tree" if not snapshot else "snapshot" if ENGINE_SOURCE == ROOT
+                           else f"snapshot of the frozen engine {relative(ENGINE_SOURCE)}") + ")"])
             if moved:
                 flags.append("NOT ONE STATE: " + ", ".join(moved) + " changed while the run was going")
             if stale:
@@ -1747,13 +1732,6 @@ def benchmark(bench: Bench, rows: List[dict], run_id: str, label: str, kind: str
                              f"another checker or with other judge inputs")
             if touched:
                 flags.append(f"HR-OUT-01 finding: {len(touched)} rows touched their input folder")
-            ended_for_memory = sorted(row_id for row_id, record in records.items() if record.get("ended") == "memory")
-            if ended_for_memory:
-                flags.append(f"ENDED FOR MEMORY: {', '.join(ended_for_memory)} (the PC ran out of memory; no result)")
-            if memory["short_outside"]:
-                flags.append(f"PC SHORT OF MEMORY {len(memory['short_outside'])} time(s) by something outside the run "
-                             f"(least {min(episode['free_min_mb'] for episode in memory['short_outside']):.0f} MB free): "
-                             "its times are measured under that")
             summary = total(bench, run_dir, label, "; ".join(([note] if note else []) + [scope] + flags)[:600],
                             latest=full and not bench.final)
             if summary is None:
@@ -1764,9 +1742,7 @@ def benchmark(bench: Bench, rows: List[dict], run_id: str, label: str, kind: str
                               "dry_run": dry_run, "try": try_id, "snapshot": bool(snapshot), "one_state": not moved,
                               "parts_changed": moved, "fingerprint": last, "baseline": info["baseline"],
                               "baseline_stale": len(stale), "seconds": seconds, "role": ROLE, "caps": caps,
-                              "memory": {"peak_memory_mb": memory["peak_memory_mb"],
-                                         "rows_above_limit": memory["rows_above_limit"],
-                                         "rows_ended": ended_for_memory, "short_outside": len(memory["short_outside"]),
+                              "memory": {"peak_memory_mb": memory["peak_memory_mb"], "peak_row": memory["peak_row"],
                                          "free_min_mb": memory["free_min_mb"], "measured": memory["measured"]}}
             write_json(run_dir / "summary.json", summary)      # the frozen script's summary plus the key "run"
             if full and not bench.final:
@@ -1805,12 +1781,16 @@ def benchmark(bench: Bench, rows: List[dict], run_id: str, label: str, kind: str
 def write_weakness(bench: Bench, run_dir: Path) -> Optional[str]:
     """results/runs/<run>/weakness.md and weakness.json: where the score of the run is lost. Made by
     `python -m pcbx.checker.batch weakness` in a process of its own, from the state the run executed. Returns None,
-    or why it could not be written - a run never fails because of its report (it can be made again by hand)."""
-    command = [PYTHON, "-m", "pcbx.checker.batch", "weakness", str(run_dir), "--manifest", str(bench.manifest_path),
+    or why it could not be written - a run never fails because of its report (it can be made again by hand).
+    The report is told every row of the benchmark in ONE file, <run>/rows.json: v1's manifest names only its 39
+    rows, and the batch code of a frozen engine (v1.0.0's) knows no second manifest."""
+    rows_file = run_dir / "rows.json"
+    write_json(rows_file, {"schema": 1, "what": "every row of the benchmark when this run was made", "rows": bench.rows()})
+    command = [PYTHON, "-m", "pcbx.checker.batch", "weakness", str(run_dir), "--manifest", str(rows_file),
                "--baseline", str(bench.baseline), "--score-py", str(HERE / "score.py")]
     try:
-        done = subprocess.run(command, cwd=str(bench.engine_root), capture_output=True, text=True, env=bench.env,
-                              timeout=900, creationflags=NO_WINDOW, encoding="utf-8", errors="replace")
+        done = subprocess.run(command, cwd=str(bench.engine_root), stdin=NO_INPUT, capture_output=True, text=True,
+                              env=bench.env, timeout=900, creationflags=NO_WINDOW, encoding="utf-8", errors="replace")
     except (OSError, subprocess.TimeoutExpired) as error:
         return f"not written: {type(error).__name__}: {str(error)[:200]}"
     if done.returncode != 0 or not (run_dir / "weakness.md").is_file():
@@ -2161,18 +2141,37 @@ def run_scores() -> Dict[str, List[dict]]:
     return found
 
 
+def floor_runs() -> set:
+    """The runs results/floor.json is made of (K-003): the floor's own runs, the repeats behind its bands, every
+    row's `from_run`. Their boards are what every later run is compared with and judged again from (a new scorer, a
+    new judge print): `clean` never takes them."""
+    floor = read_json(RESULTS / "floor.json") or {}
+    names = set()
+    for key in ("runs", "repeats"):
+        for entry in floor.get(key) or []:
+            names.add(entry.get("run") if isinstance(entry, dict) else entry)
+    names.add(floor.get("run"))
+    for row in (floor.get("rows") or {}).values():
+        if isinstance(row, dict):
+            names.add(row.get("from_run"))
+            names.update((row.get("band") or {}).get("runs") or [])
+    return {str(name) for name in names if name}
+
+
 def clean(dry_run: bool = False) -> int:
-    """Keep the run folders (out/) of the best and the latest run per row and of the run that is in force (the
-    BEFORE of the next comparison); delete the others' outputs. score.json, log.txt, row.json and the summaries
-    are always kept (docs/TASK_BRIEF.md "Disk"). Snapshots of runs that are over are removed from the scratch."""
+    """Keep the run folders (out/) of the best and the latest run per row, of the run that is in force (the
+    BEFORE of the next comparison) and of every run the floor is made of (results/floor.json, `floor_runs`); delete
+    the others' outputs. score.json, log.txt, row.json and the summaries are always kept (docs/TASK_BRIEF.md
+    "Disk"). Snapshots of runs that are over are removed from the scratch."""
     freed = 0
     current = (read_json(LOCK) or {}).get("run_id")
     force = in_force()
+    floor = floor_runs()
     for row_id, entries in sorted(run_scores().items()):
         latest = max(entries, key=lambda e: e["time"])
         best = max(entries, key=lambda e: (e["score"], e["time"]))
         for entry in entries:
-            if entry is latest or entry is best or entry["run"] in (current, force):
+            if entry is latest or entry is best or entry["run"] in (current, force) or entry["run"] in floor:
                 continue
             for name in ("out", "in"):
                 folder = entry["dir"] / name
@@ -2183,8 +2182,8 @@ def clean(dry_run: bool = False) -> int:
     # rows of a run without a score: nothing to compare, the output is of no use once the run is over
     if RUNS.is_dir():
         for row_dir in RUNS.glob("*/*"):
-            if (row_dir.is_dir() and row_dir.parent.name != current and not (row_dir / "score.json").exists()
-                    and (row_dir / "row.json").exists()):
+            if (row_dir.is_dir() and row_dir.parent.name != current and row_dir.parent.name not in floor
+                    and not (row_dir / "score.json").exists() and (row_dir / "row.json").exists()):
                 for name in ("out", "in"):
                     folder = row_dir / name
                     if folder.is_dir():
@@ -2243,8 +2242,10 @@ def status() -> int:
 
 # --------------------------------------------------------------------------------------------- queue
 def _swarm(*arguments: str) -> str:
-    done = subprocess.run([PYTHON, str(ROOT / "tools" / "swarm.py"), *arguments], cwd=str(ROOT), capture_output=True,
-                          text=True, creationflags=NO_WINDOW)
+    """One call of the swarm tool (pcbx v2: tools/swarm.py serves `heartbeat ROLE text --runner`, `send TO FROM text`,
+    `bench-next`, `bench-finish ID done|failed result [--score X]`). Hidden, stdin closed. -> what it printed."""
+    done = subprocess.run([PYTHON, str(ROOT / "tools" / "swarm.py"), *arguments], cwd=str(ROOT), stdin=NO_INPUT,
+                          capture_output=True, text=True, creationflags=NO_WINDOW)
     return (done.stdout or "").strip()
 
 
@@ -2262,7 +2263,7 @@ def loop_id(request_or_label) -> Optional[str]:
 
 def loop_verdicts() -> Dict[str, Optional[str]]:
     """{loop task: "kept" | "reverted" | "withdrawn" | None (no verdict yet)} - the coordinator's verdicts, read
-    from swarm/TASKS.json (read only; `python tools/swarm.py loop` shows the same)."""
+    from swarm/TASKS.json (read only). These are v1's loop tasks; pcbx v2 has none - then nobody waits for one."""
     return {str(task.get("id")): (task.get("verdict") or {}).get("result")
             for task in (read_json(TASKS) or {}).get("tasks", []) if str(task.get("id", "")).startswith("L-")}
 
@@ -2375,7 +2376,7 @@ def rejudge(bench: Bench, source: str, parts: Dict[str, Dict[str, str]], jobs: i
     summary = total(bench, target_dir, label, f"the boards of run {source}, judged again {now()}", latest=False)
     stamps = (read_json(bench.baseline / "baseline.json") or {}).get("rows", {})
     write_json(target_dir / "run.json", {
-        "run_id": target_dir.name, "rejudged_from": source, "label": label, "jobs": old.get("jobs"),
+        "run_id": target_dir.name, "rejudged_from": source, "scorer": scorer_print(), "label": label, "jobs": old.get("jobs"),
         "backend": old.get("backend"), "dry_run": old.get("dry_run"), "try": old.get("try"), "state": old.get("state"),
         "rows": [row["id"] for row in rows], "seconds": old.get("seconds"), "fingerprint_end": fingerprint(parts),
         "baseline": fingerprint({"baseline": {
@@ -2416,7 +2417,7 @@ def compare_runs(before: Path, run_id: str, bench: Optional[Bench] = None,
             cautions.append(f"BEFORE could not be judged again with the judge of AFTER ({len(lost)} rows: "
                             f"{', '.join(lost[:4])})")
     done = subprocess.run([PYTHON, str(HERE / "score.py"), "compare", str(before), str(after)], cwd=str(ROOT),
-                          capture_output=True, text=True, creationflags=NO_WINDOW)
+                          stdin=NO_INPUT, capture_output=True, text=True, creationflags=NO_WINDOW)
     if old.get("dry_run"):
         cautions.append("BEFORE is a dry run (stripped inputs, no engine)")
     for key in ("jobs", "backend"):
@@ -2462,9 +2463,22 @@ def compare_runs(before: Path, run_id: str, bench: Optional[Bench] = None,
         kinds = sorted(set(first.get("errors_at_cap") or []) | set(second.get("errors_at_cap") or []))
         if kinds:
             cautions.append(f"{row_id}: error counts at the cap of KiCad's list ({', '.join(kinds)}) mean 'at least'")
+    # K-039 (B-335): a row that was measured WITHOUT a backend whose program crashed is named - the engine fell to its
+    # next router there, and the row's figures are not those of a healthy run (read from the RUNS' own rows: what an
+    # engine reported does not change when BEFORE is judged again)
+    failed_before = rows_without_a_backend(original.parent, every)
+    failed_after = rows_without_a_backend(after.parent, every)
+    for row_id in sorted(set(failed_before) | set(failed_after)):
+        where = ("both runs" if row_id in failed_before and row_id in failed_after
+                 else "BEFORE" if row_id in failed_before else "AFTER")
+        names = sorted(set(failed_before.get(row_id, [])) | set(failed_after.get(row_id, [])))
+        cautions.append(f"{row_id}: measured WITHOUT {', '.join(names)} in {where} - the backend's program crashed "
+                        f"(run.json `backend_failed`); the row's figures are not those of a healthy run")
     document = {"before": relative(before), "before_run": original.parent.name, "after": relative(after),
                 "after_run": run_id, "result": read_json_text(done.stdout), "cautions": cautions,
                 "before_judged_again": judged_again, "at_cap": {"before": caps_before, "after": caps_after}}
+    if failed_before or failed_after:                         # (the key stands only where a backend crashed)
+        document["backend_failed"] = {"before": failed_before, "after": failed_after}
     write_json(RUNS / run_id / "compare.json", document)
     return document
 
@@ -2493,17 +2507,10 @@ def run_report(run_id: str, request: dict, summary: dict, rows: List[dict], full
     for row in lines:
         record = records.get(row["row"], {})
         if row.get("missing"):
-            if record.get("ended") == "memory":
-                numbers = record.get("memory") or {}
-                held = ", ".join(f"{entry.get('name')} {float(entry.get('mb') or 0):.0f} MB"
-                                 for entry in (numbers.get("processes") or [])[:3])
-                why = (f"ended: memory - tree {float(numbers.get('tree_mb') or 0):.0f} MB while the PC had "
-                       f"{float(numbers.get('free_mb') or 0):.0f} MB free" + (f" ({held})" if held else ""))
-            else:
-                why = record.get("error") or (f"refused by the gate: {record['refused'][:80]}" if record.get("refused") else
-                                              ("ended at the limit + 60 s" if record.get("ended_at_limit") else
-                                               f"exit {record.get('exit_code')}, " + ("no board" if not record.get("board")
-                                                                                     else "not scored")))
+            why = record.get("error") or (f"refused by the gate: {record['refused'][:80]}" if record.get("refused") else
+                                          ("ended at the limit + 60 s" if record.get("ended_at_limit") else
+                                           f"exit {record.get('exit_code')}, " + ("no board" if not record.get("board")
+                                                                                 else "not scored")))
             problems.append(f"{row['row']} NO SCORE ({why})")
         elif row.get("invalid"):
             problems.append(f"{row['row']} INVALID ({str(row['invalid'][0])[:80]})")
@@ -2518,16 +2525,8 @@ def run_report(run_id: str, request: dict, summary: dict, rows: List[dict], full
         text += (f" Hit the time limit ({len(at_limit)}): " + ", ".join(at_limit[:6])
                  + (" ..." if len(at_limit) > 6 else "") + ".")
     memory = run.get("memory") if isinstance(run.get("memory"), dict) else {}
-    if memory.get("rows_above_limit") or memory.get("short_outside"):          # task K-216: said with the numbers
-        above = [row_id for row_id in memory.get("rows_above_limit") or [] if row_id in chosen]
-        if above:
-            text += (f" Memory above {memory.get('row_limit_mb')} MB ({len(above)}): "
-                     + ", ".join(f"{row_id} {float(records.get(row_id, {}).get('peak_memory_mb') or 0):.0f} MB"
-                                 for row_id in above[:5]) + (" ..." if len(above) > 5 else "") + ".")
-        if memory.get("short_outside"):
-            text += (f" The PC was short of memory {len(memory['short_outside'])} time(s) by something OUTSIDE the "
-                     f"run (least {min(float(episode.get('free_min_mb') or 0) for episode in memory['short_outside']):.0f}"
-                     " MB free): the times of this run were measured under that.")
+    if memory.get("peak_memory_mb") is not None:                # measured for the report; nothing was acted on (K-006)
+        text += f" Peak memory of a row {float(memory['peak_memory_mb']):.0f} MB ({memory.get('peak_row')})."
     change = run.get("try")
     if change:
         told = [record for row_id, record in records.items() if row_id in chosen
@@ -2583,7 +2582,7 @@ def queue(jobs: int = 1, resume: bool = False) -> int:
         blocker = waiting_for_verdict(upcoming)
         if blocker:                                   # not taken: it must start from the state that is in force
             print(f"benchmark queue: {upcoming.get('id')} ({loop_id(upcoming)}) waits for the coordinator's verdict "
-                  f"on {blocker} (python tools/swarm.py loop)")
+                  f"on {blocker}")
             return 0
     request = json.loads(_swarm("bench-next") or "null")
     if not request:
@@ -2650,10 +2649,11 @@ def read_json_text(text: str):
 
 
 # --------------------------------------------------------------------------------------------- final evaluation
-def k701_claimed() -> bool:
-    """Task K-701 is claimed, now, by CHECKER-B (swarm/TASKS.json, read when asked)."""
+def final_task_claimed() -> bool:
+    """The task of the final evaluation (FINAL_TASK) is claimed, now, by the CHECKER (swarm/TASKS.json, read when
+    asked)."""
     tasks = (read_json(TASKS) or {}).get("tasks", [])
-    return any(task.get("id") == "K-701" and task.get("status") == "claimed" and task.get("owner") == ROLE
+    return any(task.get("id") == FINAL_TASK and task.get("status") == "claimed" and task.get("owner") == ROLE
                for task in tasks)
 
 
@@ -2662,7 +2662,7 @@ def final_refusal(go: str, marker: Optional[Path] = None, claimed: Optional[bool
     """Why the final evaluation may NOT start now - or None. It starts nothing and writes nothing.
 
     In this order: it ran already (marker file); the coordinator has not released it (swarm/HOLDOUT_GO.txt, which
-    only the coordinator writes - decision D-080); no `--go` words; task K-701 is not claimed by CHECKER-B.
+    only the coordinator writes); no `--go` words; the task FINAL_TASK is not claimed by the CHECKER.
     `marker`, `claimed` and `go_file` exist for the tests; by default the real files are read, at call time."""
     marker = HOLDOUT_MARKER if marker is None else Path(marker)     # looked up now, not when the module was loaded
     go_file = HOLDOUT_GO if go_file is None else Path(go_file)
@@ -2671,20 +2671,20 @@ def final_refusal(go: str, marker: Optional[Path] = None, claimed: Optional[bool
                 f"{(read_json(marker) or {}).get('started')}). It runs once.")
     if not go_file.is_file():
         return (f"the final evaluation is not released: {relative(go_file)} does not exist. Only the coordinator "
-                f"writes that file, once, when task K-701 is released.")
+                f"writes that file, once, when task {FINAL_TASK} is released.")
     if not go or not go.strip():
         return 'the final evaluation needs the coordinator\'s go: --go "the words of the inbox message"'
-    if not (k701_claimed() if claimed is None else claimed):
-        return f"the final evaluation runs only while task K-701 is claimed by {ROLE} (swarm/TASKS.json)"
+    if not (final_task_claimed() if claimed is None else claimed):
+        return f"the final evaluation runs only while task {FINAL_TASK} is claimed by {ROLE} (swarm/TASKS.json)"
     return None
 
 
 def final_holdout(go: str, jobs: int = 1) -> int:
-    """The final evaluation on the two holdout boards. ONCE. (ACCEPTANCE.md section 8 "Holdout", task K-701.)
+    """The final evaluation on the two holdout boards. ONCE. (HOLDOUT.md; v2's task K-105, v1's K-701.)
 
     It can be started only from the command line of this script (`python bench/run_benchmark.py --final-holdout
     --go "..."`): a process that merely imported this module - a test, a notebook - is refused whatever else
-    holds. (On 2026-12-01 a test with a patched K-701 check started it by accident; see HOLDOUT_LOG.md.)"""
+    holds. (On 2026-12-01, in v1, a test with a patched task check started it by accident.)"""
     reason = final_refusal(go)
     if reason is None and not _STARTED_AS_SCRIPT:
         reason = ("the final evaluation is started only from the command line of bench/run_benchmark.py, "
@@ -2700,7 +2700,7 @@ def _real_holdout_paths() -> Dict[str, Path]:
     return {"HOLDOUT_MARKER": HERE / "results" / "holdout_final.json",
             "HOLDOUT_MANIFEST": HERE / "holdout" / "manifest.json",
             "HOLDOUT_GO": ROOT / "swarm" / "HOLDOUT_GO.txt", "HOLDOUT_RESULTS": ROOT / "results" / "holdout",
-            "SCRATCH": ROOT / "tmp" / "checker-b", "RUNS": ROOT / "results" / "runs"}
+            "SCRATCH": ROOT / "work" / "CHECKER" / "bench", "RUNS": ROOT / "results" / "runs"}
 
 
 def rehearsal_refusal() -> Optional[str]:
@@ -2732,7 +2732,7 @@ def _final_build_inputs(bench: Bench) -> Tuple[bool, str]:
     """`tools/make_benchmark.py --holdout`: the stage inputs of the two holdout boards and their manifest.
     Returns (built, the last lines the tool printed)."""
     done = subprocess.run([PYTHON, str(ROOT / "tools" / "make_benchmark.py"), "--holdout"], cwd=str(ROOT), env=bench.env,
-                          capture_output=True, text=True, creationflags=NO_WINDOW)
+                          stdin=NO_INPUT, capture_output=True, text=True, creationflags=NO_WINDOW)
     said = ((done.stdout or "")[-1500:] + " " + (done.stderr or "")[-600:]).strip()
     return done.returncode == 0 and bench.manifest_path.is_file(), said
 
@@ -2746,7 +2746,7 @@ def _final_execute(go: str, jobs: int) -> int:
     of each board are made by CHECKER-V's one command from the human original (`make_judge_inputs` ->
     results/holdout/judge/<board>/; nobody looks at them), (2) the human originals are judged, (3) the rows run.
     A board whose judge inputs could not be made keeps its rows: they are scored without a check.json and the
-    marker says so. Every heartbeat names K-701.
+    marker says so. Every heartbeat names the task (FINAL_TASK).
 
     A process that merely imported this module gets here only as a rehearsal (`rehearsal_refusal`)."""
     global TASK
@@ -2754,7 +2754,7 @@ def _final_execute(go: str, jobs: int) -> int:
         reason = rehearsal_refusal()
         if reason is not None:
             raise RuntimeError("the final evaluation is not rehearsed here: " + reason)
-    saved_task, TASK = TASK, (TASK or "K-701")
+    saved_task, TASK = TASK, (TASK or FINAL_TASK)
     try:
         marker = HOLDOUT_MARKER
         write_json(marker, {"started": now(), "go": go.strip(), "pid": os.getpid(), "finished": None, "result": None})
@@ -2836,6 +2836,8 @@ def _main(argv=None) -> int:
     p.add_argument("--label", required=True)
     p.add_argument("--run-id")
     p.add_argument("--rows")
+    p.add_argument("--set", dest="row_set", metavar="NAME",
+                   help="the rows of a set of bench/sets.json: REGRESSION, NEW, FEATURE, QUICK")
     p.add_argument("--stage", choices=("route", "place"))
     p.add_argument("--tier", type=int, choices=(1, 2, 3))
     p.add_argument("--quick", action="store_true", help="the tier 1 rows (decides nothing)")
@@ -2848,9 +2850,9 @@ def _main(argv=None) -> int:
     p.add_argument("--keep-work", action="store_true")
     p.add_argument("--resume", action="store_true", help="continue the interrupted run --run-id: judged rows are kept")
     p.add_argument("--live", action="store_true", help="run the working tree, not a snapshot of it (not one state)")
-    p.add_argument("--try", dest="try_id", metavar="L-7xx",
-                   help="a change of the improvement loop (PCBX_TRY); several ids with commas between them, no "
-                        "blanks, for the confirmation run of a kept set (L-722,L-701)")
+    p.add_argument("--try", dest="try_id", metavar="V2-NAME",
+                   help="the switch of a change that is tried (PCBX_TRY, pcbx.improve): V2-NAME, or v1's L-7xx; "
+                        "several with commas between them, no blanks (V2-AREA,V2-NUDGE)")
     p.add_argument("--no-rebaseline", action="store_true",
                    help="do not judge stale human references again first (they are only counted)")
     p = sub.add_parser("queue")
@@ -2867,11 +2869,25 @@ def _main(argv=None) -> int:
     p.add_argument("--dry-run", action="store_true")
     sub.add_parser("status")
     for name in ("baseline", "verify-baseline", "human-gate", "run", "rejudge"):   # a long job names its claimed task
-        sub.choices[name].add_argument("--task", default="", metavar="K-301",
+        sub.choices[name].add_argument("--task", default="", metavar="K-002",
                                        help="the claimed task this job works for: its heartbeats begin with this id")
+        sub.choices[name].add_argument("--engine", default="", metavar="DIR",
+                                       help="execute a snapshot of the frozen engine in DIR (DIR/pcbx, DIR/knowledge ...) "
+                                            "instead of the tree: v1.0.0 as tagged, for the floor")
     args = parser.parse_args(argv)
-    global TASK
+    global TASK, ENGINE_SOURCE
     TASK = getattr(args, "task", "") or ""
+    ENGINE_SOURCE = ROOT
+    if getattr(args, "engine", ""):
+        chosen = Path(args.engine).resolve()
+        if not (chosen / "pcbx" / "__init__.py").is_file() or not (chosen / "knowledge").is_dir():
+            print(f"--engine {args.engine}: no engine there (it needs pcbx/__init__.py and knowledge/)")
+            return 2
+        if getattr(args, "live", False):
+            print("--engine DIR is executed from a snapshot of DIR: it does not go with --live")
+            return 2
+        ENGINE_SOURCE = chosen
+        END_FACTS["engine_source"] = relative(chosen)
     if args.command in JUDGING_COMMANDS:
         END_FACTS["command"] = args.command
         if TASK:
@@ -2887,7 +2903,13 @@ def _main(argv=None) -> int:
         return human_gate(bench, bench.select(rows=args.rows), jobs=args.jobs, snapshot=not args.live)
     if args.command == "run":
         bench = Bench()
+        if args.row_set and args.rows:
+            print("--set NAME and --rows a,b exclude each other")
+            return 2
         rows = bench.select(rows=args.rows, stage=args.stage, tier=1 if args.quick else args.tier)
+        if args.row_set:
+            chosen = {row["id"] for row in rows}                         # what --stage / --tier left
+            rows = [row for row in bench.row_set(args.row_set) if row["id"] in chosen]      # in the set's own order
         if not rows:
             print("no row selected")
             return 2
@@ -2895,8 +2917,8 @@ def _main(argv=None) -> int:
             print("--resume needs --run-id (the run to continue)")
             return 2
         if args.try_id and not TRY_SET.fullmatch(args.try_id):
-            print("--try takes the id of a loop task, like L-703 - or several with commas between them and no blanks "
-                  "(L-722,L-701) for the confirmation run of a kept set")
+            print("--try takes the switch of a change, like V2-AREA (v1: L-703) - or several with commas between "
+                  "them and no blanks (V2-AREA,V2-NUDGE)")
             return 2
         run_id = args.run_id or datetime.now().strftime("%Y%m%d_%H%M%S")
         summary = benchmark(bench, rows, run_id, args.label, kind=args.kind, backend=args.backend, jobs=args.jobs,

@@ -148,6 +148,40 @@ class ImproveSwitches(unittest.TestCase):
             self.improve.on("via cost 25")
         self.assertEqual(self.improve.problems(), [])
 
+    def test_a_change_of_v2_is_switched_by_its_name(self):
+        """Task C-006: a change of v2 has a name for its switch - V2-<NAME> in capitals, digits and dashes, the form
+        tools/swarm.py asks of `done --switch` - beside the loop tasks' L-<n>. Every other word is still no switch."""
+        self.write("kept: [L-701, V2-OUTLINE-FP]\nreverted: [V2-TRIED-1]\noverrides: {}\n")
+        self.assertTrue(self.improve.on("V2-OUTLINE-FP"))                     # kept: on
+        self.assertFalse(self.improve.on("V2-TRIED-1"))                       # reverted: off
+        self.assertFalse(self.improve.on("V2-AREA-PROOF"))                    # named nowhere: off, and no error
+        self.assertEqual(self.improve.problems(), [])                         # a V2 name in the file is no form error
+        os.environ[self.improve.ENV_TRY] = "V2-AREA-PROOF, L-703"
+        self.assertTrue(self.improve.on("V2-AREA-PROOF"))                     # tried: on
+        self.assertTrue(self.improve.on("L-703"))
+        self.assertEqual(self.improve.active(), {"kept": ["L-701", "V2-OUTLINE-FP"], "trying": ["V2-AREA-PROOF", "L-703"]})
+        for name in ("V2-OUTLINE-FP", "V2-TRIED-1", "V2-AREA-PROOF"):
+            self.assertIn(name, self.improve.used())
+        for word in ("V2-", "V2-A", "V2-x1", "v2-outline-fp", "V2_OUTLINE", "V3-OUTLINE", "V2-OUTLINE FP", "V2--",
+                     "L-", "X-701", "V2-" + "A" * 32, " V2-OUTLINE-FP", "OUTLINE-FP", ""):
+            with self.subTest(word=word), self.assertRaises(self.improve.ImprovementError):
+                self.improve.on(word)
+        self.assertTrue(self.improve.ID_FORM.match("V2-" + "A" * 31))          # the longest name the swarm tool takes
+        self.write("kept: [V2-OUTLINE-FP, v2-lower]\nreverted: []\noverrides:\n  V2-OUTLINE-FP:\n    preferences: {}\n"
+                   "  V2 bad:\n    preferences: {}\n")
+        self.assertEqual(self.improve.problems(), ["improvements.yaml kept: 'v2-lower' is not a loop task id",
+                                                   "improvements.yaml overrides: 'V2 bad' is not a loop task id"])
+
+    def test_an_override_of_a_v2_change_acts_only_while_it_is_on(self):
+        """... and the overrides of knowledge/improvements.yaml reach pcbx.knowledge for a V2 name as for L-<n>."""
+        self.write("kept: []\nreverted: []\noverrides:\n  V2-STITCH-RADIUS:\n    preferences:\n"
+                   "      routing.stitch_via_radius_mm: 1.5\n")
+        self.assertEqual(self.knowledge.load(refresh=True).pref["routing"]["stitch_via_radius_mm"], 1.0)   # off
+        os.environ[self.improve.ENV_TRY] = "V2-STITCH-RADIUS"
+        self.assertEqual(self.knowledge.load().pref["routing"]["stitch_via_radius_mm"], 1.5)               # tried
+        os.environ.pop(self.improve.ENV_TRY)
+        self.assertEqual(self.knowledge.load().pref["routing"]["stitch_via_radius_mm"], 1.0)
+
     def test_no_file_means_nothing_is_on_and_the_knowledge_is_untouched(self):
         self.file.unlink(missing_ok=True)
         self.improve.reload()

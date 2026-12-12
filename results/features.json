@@ -1,0 +1,4544 @@
+{
+ "schema": 1,
+ "written": "2026-12-12T04:01:47+05:30",
+ "run": "fin3_features",
+ "engine": "D:\\vector\\ES2\\work\\CHECKER\\v_fin3",
+ "scenes_run": 37,
+ "partial": false,
+ "scenes_from": "bench/features/scenes",
+ "features": {
+  "F1": {
+   "state": "pass",
+   "scenes": 9,
+   "negative_scenes": 4,
+   "enough_scenes": true,
+   "not_as_expected": [],
+   "results": [
+    {
+     "id": "box_too_small",
+     "feature": "F1",
+     "what": "NEGATIVE: the same four parts are asked into a box of 1.2 x 1.2 mm - no part fits; the command says so (exit 1) and the measure must find the parts outside the area",
+     "expect": "fail",
+     "switch": "V2-AREA,V2-AREA-PLACE",
+     "state": "fail",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "parts_inside_area",
+       "value": "0/4",
+       "allowed": "all",
+       "state": "fail",
+       "why": "not inside: C6, C7, L1, U2",
+       "details": {
+        "outside": [
+         {
+          "ref": "C6",
+          "outside_mm2": 1.6471,
+          "side": "F",
+          "at": [
+           170.0,
+           126.0
+          ]
+         },
+         {
+          "ref": "C7",
+          "outside_mm2": 1.6471,
+          "side": "F",
+          "at": [
+           170.0,
+           129.0
+          ]
+         },
+         {
+          "ref": "L1",
+          "outside_mm2": 13.7241,
+          "side": "F",
+          "at": [
+           170.0,
+           122.0
+          ]
+         },
+         {
+          "ref": "U2",
+          "outside_mm2": 13.8651,
+          "side": "F",
+          "at": [
+           186.0,
+           114.0
+          ]
+         }
+        ]
+       },
+       "kind": "f1_parts_inside"
+      },
+      {
+       "name": "other_parts_unmoved",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": []
+       },
+       "kind": "parts_kept"
+      }
+     ],
+     "exit_code": 1,
+     "seconds": 4.3,
+     "why": "failing: parts_inside_area",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\box_too_small"
+    },
+    {
+     "id": "place_block_in_box",
+     "feature": "F1",
+     "what": "area place: the four parts of a buck block, off the board in the input, are placed inside a box of 24 x 22 mm; no other part moves and KiCad's DRC has no error the input does not have",
+     "expect": "pass",
+     "switch": "V2-AREA,V2-AREA-PLACE",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "parts_inside_area",
+       "value": "4/4",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "outside": []
+       },
+       "kind": "f1_parts_inside"
+      },
+      {
+       "name": "other_parts_unmoved",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": [
+         {
+          "ref": "U2",
+          "mm": 50.249378,
+          "from": [
+           186.0,
+           114.0
+          ],
+          "to": [
+           136.0,
+           119.0
+          ],
+          "rot": [
+           0.0,
+           0.0
+          ],
+          "turn": 0.0,
+          "side": [
+           "F",
+           "F"
+          ],
+          "locked": false,
+          "edge_cuts": 0,
+          "pads": 5,
+          "half_turn": false
+         },
+         {
+          "ref": "C6",
+          "mm": 37.854986,
+          "from": [
+           170.0,
+           126.0
+          ],
+          "to": [
+           133.0,
+           118.0
+          ],
+          "rot": [
+           0.0,
+           90.0
+          ],
+          "turn": 90.0,
+          "side": [
+           "F",
+           "F"
+          ],
+          "locked": false,
+          "edge_cuts": 0,
+          "pads": 2,
+          "half_turn": false
+         },
+         {
+          "ref": "L1",
+          "mm": 30.374743,
+          "from": [
+           170.0,
+           122.0
+          ],
+          "to": [
+           139.75,
+           119.25
+          ],
+          "rot": [
+           0.0,
+           -90.0
+          ],
+          "turn": 90.0,
+          "side": [
+           "F",
+           "F"
+          ],
+          "locked": false,
+          "edge_cuts": 0,
+          "pads": 2,
+          "half_turn": false
+         },
+         {
+          "ref": "C7",
+          "mm": 33.24154,
+          "from": [
+           170.0,
+           129.0
+          ],
+          "to": [
+           138.0,
+           120.0
+          ],
+          "rot": [
+           0.0,
+           180.0
+          ],
+          "turn": 180.0,
+          "side": [
+           "F",
+           "B"
+          ],
+          "locked": false,
+          "edge_cuts": 0,
+          "pads": 2,
+          "half_turn": false
+         }
+        ]
+       },
+       "kind": "parts_kept"
+      },
+      {
+       "name": "drc_new_errors",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "before": {},
+        "after": {},
+        "new": {},
+        "input_judged": true,
+        "exits_dangling": 0,
+        "exits": [],
+        "not_compared": {},
+        "capped": []
+       },
+       "kind": "new_errors"
+      }
+     ],
+     "exit_code": 0,
+     "seconds": 9.0,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\place_block_in_box"
+    },
+    {
+     "id": "place_mcu_block_real_board",
+     "feature": "F1",
+     "what": "area place on a real board (public_rp2040_minimal, unplaced): the 18 parts of the MCU block are placed inside a box of 21.7 x 29.7 mm; no other part moves and KiCad's DRC has no error the input does not have",
+     "expect": "pass",
+     "switch": "V2-AREA,V2-AREA-PLACE",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "parts_inside_area",
+       "value": "18/18",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "outside": []
+       },
+       "kind": "f1_parts_inside"
+      },
+      {
+       "name": "other_parts_unmoved",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": [
+         {
+          "ref": "C17",
+          "mm": 47.328225,
+          "from": [
+           137.7,
+           119.78
+          ],
+          "to": [
+           99.75,
+           91.5
+          ],
+          "rot": [
+           0.0,
+           0.0
+          ],
+          "turn": 0.0,
+          "side": [
+           "F",
+           "B"
+          ],
+          "locked": false,
+          "edge_cuts": 0,
+          "pads": 2,
+          "half_turn": false
+         },
+         {
+          "ref": "C9",
+          "mm": 32.158951,
+          "from": [
+           136.91,
+           95.9
+          ],
+          "to": [
+           105.5,
+           89.0
+          ],
+          "rot": [
+           0.0,
+           0.0
+          ],
+          "turn": 0.0,
+          "side": [
+           "F",
+           "B"
+          ],
+          "locked": false,
+          "edge_cuts": 0,
+          "pads": 2,
+          "half_turn": false
+         },
+         {
+          "ref": "C11",
+          "mm": 33.533352,
+          "from": [
+           136.91,
+           101.74
+          ],
+          "to": [
+           103.75,
+           96.75
+          ],
+          "rot": [
+           0.0,
+           0.0
+          ],
+          "turn": 0.0,
+          "side": [
+           "F",
+           "B"
+          ],
+          "locked": false,
+          "edge_cuts": 0,
+          "pads": 2,
+          "half_turn": false
+         },
+         {
+          "ref": "C16",
+          "mm": 45.752636,
+          "from": [
+           136.91,
+           116.34
+          ],
+          "to": [
+           99.5,
+           90.0
+          ],
+          "rot": [
+           0.0,
+           0.0
+          ],
+          "turn": 0.0,
+          "side": [
+           "F",
+           "B"
+          ],
+          "locked": false,
+          "edge_cuts": 0,
+          "pads": 2,
+          "half_turn": false
+         },
+         {
+          "ref": "C14",
+          "mm": 45.530606,
+          "from": [
+           136.91,
+           110.5
+          ],
+          "to": [
+           93.35,
+           97.25
+          ],
+          "rot": [
+           0.0,
+           90.0
+          ],
+          "turn": 90.0,
+          "side": [
+           "F",
+           "F"
+          ],
+          "locked": false,
+          "edge_cuts": 0,
+          "pads": 2,
+          "half_turn": false
+         },
+         {
+          "ref": "C10",
+          "mm": 32.143747,
+          "from": [
+           136.91,
+           98.82
+          ],
+          "to": [
+           106.0,
+           90.0
+          ],
+          "rot": [
+           0.0,
+           0.0
+          ],
+          "turn": 0.0,
+          "side": [
+           "F",
+           "B"
+          ],
+          "locked": false,
+          "edge_cuts": 0,
+          "pads": 2,
+          "half_turn": false
+         },
+         {
+          "ref": "C7",
+          "mm": 33.891064,
+          "from": [
+           136.91,
+           90.06
+          ],
+          "to": [
+           103.5,
+           95.75
+          ],
+          "rot": [
+           0.0,
+           0.0
+          ],
+          "turn": 0.0,
+          "side": [
+           "F",
+           "B"
+          ],
+          "locked": false,
+          "edge_cuts": 0,
+          "pads": 2,
+          "half_turn": false
+         },
+         {
+          "ref": "C6",
+          "mm": 31.364434,
+          "from": [
+           136.91,
+           87.14
+          ],
+          "to": [
+           106.25,
+           93.75
+          ],
+          "rot": [
+           0.0,
+           0.0
+          ],
+          "turn": 0.0,
+          "side": [
+           "F",
+           "B"
+          ],
+          "locked": false,
+          "edge_cuts": 0,
+          "pads": 2,
+          "half_turn": false
+         },
+         {
+          "ref": "R3",
+          "mm": 53.129504,
+          "from": [
+           136.91,
+           129.06
+          ],
+          "to": [
+           103.5,
+           87.75
+          ],
+          "rot": [
+           0.0,
+           0.0
+          ],
+          "turn": 0.0,
+          "side": [
+           "F",
+           "F"
+          ],
+          "locked": false,
+          "edge_cuts": 0,
+          "pads": 2,
+          "half_turn": false
+         },
+         {
+          "ref": "C12",
+          "mm": 36.898018,
+          "from": [
+           136.91,
+           104.66
+          ],
+          "to": [
+           103.5,
+           89.0
+          ],
+          "rot": [
+           0.0,
+           90.0
+          ],
+          "turn": 90.0,
+          "side": [
+           "F",
+           "B"
+          ],
+          "locked": false,
+          "edge_cuts": 0,
+          "pads": 2,
+          "half_turn": false
+         },
+         {
+          "ref": "C8",
+          "mm": 33.252609,
+          "from": [
+           136.91,
+           92.98
+          ],
+          "to": [
+           103.75,
+           90.5
+          ],
+          "rot": [
+           0.0,
+           0.0
+          ],
+          "turn": 0.0,
+          "side": [
+           "F",
+           "B"
+          ],
+          "locked": false,
+          "edge_cuts": 0,
+          "pads": 2,
+          "half_turn": false
+         },
+         {
+          "ref": "U3",
+          "mm": 42.69666,
+          "from": [
+           145.52,
+           96.88
+          ],
+          "to": [
+           103.0,
+           93.0
+          ],
+          "rot": [
+           0.0,
+           0.0
+          ],
+          "turn": 0.0,
+          "side": [
+           "F",
+           "F"
+          ],
+          "locked": false,
+          "edge_cuts": 0,
+          "pads": 70,
+          "half_turn": false
+         },
+         {
+          "ref": "C15",
+          "mm": 33.387011,
+          "from": [
+           136.91,
+           113.42
+          ],
+          "to": [
+           106.0,
+           100.8
+          ],
+          "rot": [
+           0.0,
+           0.0
+          ],
+          "turn": 0.0,
+          "side": [
+           "F",
+           "F"
+          ],
+          "locked": false,
+          "edge_cuts": 0,
+          "pads": 2,
+          "half_turn": false
+         },
+         {
+          "ref": "R4",
+          "mm": 40.668418,
+          "from": [
+           142.31,
+           70.46
+          ],
+          "to": [
+           105.5,
+           87.75
+          ],
+          "rot": [
+           0.0,
+           180.0
+          ],
+          "turn": 180.0,
+          "side": [
+           "F",
+           "F"
+          ],
+          "locked": false,
+          "edge_cuts": 0,
+          "pads": 2,
+          "half_turn": false
+         },
+         {
+          "ref": "C13",
+          "mm": 35.306048,
+          "from": [
+           136.91,
+           107.58
+          ],
+          "to": [
+           103.0,
+           97.75
+          ],
+          "rot": [
+           0.0,
+           180.0
+          ],
+          "turn": 180.0,
+          "side": [
+           "F",
+           "B"
+          ],
+          "locked": false,
+          "edge_cuts": 0,
+          "pads": 2,
+          "half_turn": false
+         },
+         {
+          "ref": "C5",
+          "mm": 38.604779,
+          "from": [
+           136.91,
+           84.22
+          ],
+          "to": [
+           99.5,
+           93.75
+          ],
+          "rot": [
+           0.0,
+           0.0
+          ],
+          "turn": 0.0,
+          "side": [
+           "F",
+           "B"
+          ],
+          "locked": false,
+          "edge_cuts": 0,
+          "pads": 2,
+          "half_turn": false
+         },
+         {
+          "ref": "R5",
+          "mm": 53.437562,
+          "from": [
+           142.31,
+           73.38
+          ],
+          "to": [
+           94.5,
+           97.25
+          ],
+          "rot": [
+           0.0,
+           -90.0
+          ],
+          "turn": 90.0,
+          "side": [
+           "F",
+           "F"
+          ],
+          "locked": false,
+          "edge_cuts": 0,
+          "pads": 2,
+          "half_turn": false
+         },
+         {
+          "ref": "Y1",
+          "mm": 50.528507,
+          "from": [
+           148.2,
+           105.6
+          ],
+          "to": [
+           97.9,
+           100.8
+          ],
+          "rot": [
+           0.0,
+           180.0
+          ],
+          "turn": 180.0,
+          "side": [
+           "F",
+           "F"
+          ],
+          "locked": false,
+          "edge_cuts": 0,
+          "pads": 2,
+          "half_turn": false
+         }
+        ]
+       },
+       "kind": "parts_kept"
+      },
+      {
+       "name": "drc_new_errors",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "before": {
+         "copper_edge_clearance": 2,
+         "footprint_type_mismatch": 2,
+         "lib_footprint_mismatch": 4,
+         "lib_footprint_issues": 1,
+         "silk_over_copper": 1,
+         "silk_overlap": 1
+        },
+        "after": {
+         "copper_edge_clearance": 2,
+         "footprint_type_mismatch": 2,
+         "lib_footprint_mismatch": 4,
+         "lib_footprint_issues": 1,
+         "silk_overlap": 1
+        },
+        "new": {},
+        "input_judged": true,
+        "exits_dangling": 0,
+        "exits": [],
+        "not_compared": {},
+        "capped": []
+       },
+       "kind": "new_errors"
+      }
+     ],
+     "exit_code": 0,
+     "seconds": 83.9,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\place_mcu_block_real_board"
+    },
+    {
+     "id": "prove_area_grows_by_a_track",
+     "feature": "F1",
+     "what": "area prove: an area whose neck is 1.1 mm high round the capacitor C7 is too small by a track - no part can give way, the area grows at the side of the cut over free ground (the scene allows it) and is proven there; the result names the drawn polygon and the grown one, no part moved",
+     "expect": "pass",
+     "switch": "V2-AREA,V2-AREA-PLACE,V2-AREA-PROVE,V2-ROUTE-CONFINED,V2-NUDGE",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "internal_connections_closed",
+       "value": "2/2",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "open": []
+       },
+       "kind": "f1_proof"
+      },
+      {
+       "name": "exits_reached",
+       "value": "0/0",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "missed": [],
+        "by_plane_or_region": [],
+        "pins_given": true
+       },
+       "kind": "f1_proof"
+      },
+      {
+       "name": "copper_inside_area",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "stray": [],
+        "local_nets": 3
+       },
+       "kind": "f1_proof"
+      },
+      {
+       "name": "area_as_given",
+       "value": 3.0,
+       "allowed": "it may grow (the scene says so)",
+       "state": "pass",
+       "why": "the area's polygon is not the one that was drawn: 3.000 mm2 added, 0.000 mm2 taken away",
+       "details": {
+        "moved": true,
+        "may_grow": true
+       },
+       "kind": "f1_area_growth"
+      },
+      {
+       "name": "area_growth",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "added_mm2": 3.0,
+        "foreign_parts": [],
+        "said": {
+         "stands": true,
+         "steps": [
+          {
+           "step": 1,
+           "sides": [
+            {
+             "side": [
+              [
+               120.0,
+               119.45
+              ],
+              [
+               130.0,
+               119.45
+              ]
+             ],
+             "near": [
+              124.4,
+              119.5
+             ],
+             "by_mm": 0.3,
+             "for": [
+              "/SENSE"
+             ]
+            }
+           ],
+           "around_mm": 0.0,
+           "why": "1 side of the area narrows a cut: each moves out by what its cut lacks",
+           "area_mm2": [
+            1688.0,
+            1691.0
+           ],
+           "added_mm2": 3.0,
+           "failing_before": 1,
+           "failing_after": 0,
+           "kept": true,
+           "said": "grown - the side at (124.4, 119.5) out by 0.3 mm, + 3 mm2: nothing is open"
+          }
+         ],
+         "added_mm2": 3.0,
+         "said": "nothing is open on grown ground - the side at (124.4, 119.5) out by 0.3 mm: + 3 mm2 in 1 step; the polygon of the proof is the area from here on"
+        }
+       },
+       "kind": "f1_area_growth"
+      },
+      {
+       "name": "other_parts_unmoved",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": []
+       },
+       "kind": "parts_kept"
+      },
+      {
+       "name": "drc_new_errors",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "before": {},
+        "after": {},
+        "new": {},
+        "input_judged": true,
+        "exits_dangling": 0,
+        "exits": [],
+        "not_compared": {},
+        "capped": []
+       },
+       "kind": "new_errors"
+      }
+     ],
+     "exit_code": 0,
+     "seconds": 21.8,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\prove_area_grows_by_a_track"
+    },
+    {
+     "id": "prove_block_as_drawn",
+     "feature": "F1",
+     "what": "area prove: the buck block that `area place` set into its box of 24 x 22 mm is proven as it was drawn - its two inner nets routed inside the box, VIN and GND ended on their pins on its edge, no copper of the proof outside, no part moved, no new DRC error",
+     "expect": "pass",
+     "switch": "V2-AREA,V2-AREA-PLACE,V2-AREA-PROVE,V2-ROUTE-CONFINED,V2-NUDGE",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "internal_connections_closed",
+       "value": "6/6",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "open": []
+       },
+       "kind": "f1_proof"
+      },
+      {
+       "name": "exits_reached",
+       "value": "2/2",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "missed": [],
+        "by_plane_or_region": [],
+        "pins_given": true
+       },
+       "kind": "f1_proof"
+      },
+      {
+       "name": "copper_inside_area",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "stray": [],
+        "local_nets": 3
+       },
+       "kind": "f1_proof"
+      },
+      {
+       "name": "area_as_given",
+       "value": 0.0,
+       "allowed": "0 mm2 added",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": false,
+        "may_grow": false
+       },
+       "kind": "f1_area_growth"
+      },
+      {
+       "name": "area_growth",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "added_mm2": 0.0,
+        "said": {
+         "stands": false,
+         "steps": [],
+         "added_mm2": 0.0,
+         "said": "not needed: nothing is open on the ground it was given"
+        }
+       },
+       "kind": "f1_area_growth"
+      },
+      {
+       "name": "other_parts_unmoved",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": []
+       },
+       "kind": "parts_kept"
+      },
+      {
+       "name": "drc_new_errors",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "before": {},
+        "after": {},
+        "new": {},
+        "input_judged": true,
+        "exits_dangling": 0,
+        "exits": [],
+        "not_compared": {},
+        "capped": []
+       },
+       "kind": "new_errors"
+      }
+     ],
+     "exit_code": 0,
+     "seconds": 8.9,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\prove_block_as_drawn"
+    },
+    {
+     "id": "prove_nudge_decides",
+     "feature": "F1",
+     "what": "area prove: beside the capacitor C7 in the board's neck 0.48 mm are free where the track of /SENSE needs 0.60 - the proof moves C7 by what is missing (the nudge, F5) and the area is proven as it was drawn; only C7 moved",
+     "expect": "pass",
+     "switch": "V2-AREA,V2-AREA-PLACE,V2-AREA-PROVE,V2-ROUTE-CONFINED,V2-NUDGE",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "internal_connections_closed",
+       "value": "2/2",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "open": []
+       },
+       "kind": "f1_proof"
+      },
+      {
+       "name": "exits_reached",
+       "value": "0/0",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "missed": [],
+        "by_plane_or_region": [],
+        "pins_given": true
+       },
+       "kind": "f1_proof"
+      },
+      {
+       "name": "copper_inside_area",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "stray": [],
+        "local_nets": 3
+       },
+       "kind": "f1_proof"
+      },
+      {
+       "name": "area_as_given",
+       "value": 0.0,
+       "allowed": "0 mm2 added",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": false,
+        "may_grow": false
+       },
+       "kind": "f1_area_growth"
+      },
+      {
+       "name": "area_growth",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "added_mm2": 0.0,
+        "said": {
+         "stands": false,
+         "steps": [],
+         "added_mm2": 0.0,
+         "said": "not needed: nothing is open on the ground it was given"
+        }
+       },
+       "kind": "f1_area_growth"
+      },
+      {
+       "name": "other_parts_unmoved",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": [
+         {
+          "ref": "C7",
+          "mm": 0.1,
+          "from": [
+           125.0,
+           120.0
+          ],
+          "to": [
+           125.0,
+           120.1
+          ],
+          "rot": [
+           0.0,
+           0.0
+          ],
+          "turn": 0.0,
+          "side": [
+           "F",
+           "F"
+          ],
+          "locked": false,
+          "edge_cuts": 0,
+          "pads": 2,
+          "half_turn": false
+         }
+        ]
+       },
+       "kind": "parts_kept"
+      },
+      {
+       "name": "drc_new_errors",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "before": {},
+        "after": {},
+        "new": {},
+        "input_judged": true,
+        "exits_dangling": 0,
+        "exits": [],
+        "not_compared": {},
+        "capped": []
+       },
+       "kind": "new_errors"
+      },
+      {
+       "name": "moves_within_limit",
+       "value": 0.1,
+       "allowed": "<= 1.0 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": 1,
+        "half_turns": 0,
+        "average_mm": 0.1
+       },
+       "kind": "f5_moves"
+      },
+      {
+       "name": "fixed_parts_unmoved",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "f5_moves"
+      },
+      {
+       "name": "path_gained",
+       "value": 1,
+       "allowed": "> 0",
+       "state": "pass",
+       "why": "open connections of /SENSE 1 -> 0; of the board 2 -> 0",
+       "details": {
+        "moves": 1
+       },
+       "kind": "f5_moves"
+      },
+      {
+       "name": "drc_new_errors",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "before": {},
+        "after": {},
+        "new": {},
+        "input_judged": true,
+        "exits_dangling": 0,
+        "exits": [],
+        "not_compared": {},
+        "capped": []
+       },
+       "kind": "f5_moves"
+      }
+     ],
+     "exit_code": 0,
+     "seconds": 12.1,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\prove_nudge_decides"
+    },
+    {
+     "id": "prove_small_area_no_free_ground",
+     "feature": "F1",
+     "what": "NEGATIVE - area prove: the same area with two other areas of the file along its neck: there is no free ground at the cut, growing every side gains nothing and is taken back - NOT proven, exit 1, the polygon is the drawn one",
+     "expect": "fail",
+     "switch": "V2-AREA,V2-AREA-PLACE,V2-AREA-PROVE,V2-ROUTE-CONFINED,V2-NUDGE",
+     "state": "fail",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "internal_connections_closed",
+       "value": "1/2",
+       "allowed": "all",
+       "state": "fail",
+       "why": "open inside the area: /SENSE (2 pieces)",
+       "details": {
+        "open": [
+         {
+          "net": "/SENSE",
+          "pads": 2,
+          "pieces": 2
+         }
+        ]
+       },
+       "kind": "f1_proof"
+      },
+      {
+       "name": "exits_reached",
+       "value": "0/0",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "missed": [],
+        "by_plane_or_region": [],
+        "pins_given": true
+       },
+       "kind": "f1_proof"
+      },
+      {
+       "name": "copper_inside_area",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "stray": [],
+        "local_nets": 3
+       },
+       "kind": "f1_proof"
+      },
+      {
+       "name": "area_as_given",
+       "value": 0.0,
+       "allowed": "0 mm2 added",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": false,
+        "may_grow": false
+       },
+       "kind": "f1_area_growth"
+      },
+      {
+       "name": "area_growth",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "added_mm2": 0.0,
+        "said": {
+         "stands": false,
+         "steps": [
+          {
+           "step": 1,
+           "sides": [
+            {
+             "side": [
+              [
+               120.0,
+               119.45
+              ],
+              [
+               130.0,
+               119.45
+              ]
+             ],
+             "near": [
+              124.4,
+              119.5
+             ],
+             "by_mm": 0.3,
+             "for": [
+              "/SENSE"
+             ]
+            }
+           ],
+           "around_mm": 0.0,
+           "why": "1 side of the area narrows a cut: each moves out by what its cut lacks",
+           "area_mm2": null,
+           "added_mm2": 0.0,
+           "failing_before": 1,
+           "failing_after": null,
+           "kept": false,
+           "said": "not grown - the side at (124.4, 119.5) out by 0.3 mm was asked for (1 side of the area narrows a cut: each moves out by what its cut lacks), and there is no free ground: the board's outline, another area or a part that is not the area's stands there"
+          },
+          {
+           "step": 2,
+           "sides": [],
+           "around_mm": 0.3,
+           "why": "every side moves out by the largest lack - a way round what blocks may open",
+           "area_mm2": [
+            1688.0,
+            1754.66
+           ],
+           "added_mm2": 66.66,
+           "failing_before": 1,
+           "failing_after": 1,
+           "kept": false,
+           "said": "grown - every side out by 0.3 mm, + 66.66 mm2: 1 failing where 1 were - taken back"
+          }
+         ],
+         "added_mm2": 0.0,
+         "said": "growing was tried in 1 step and did not prove the area: it stays on the ground it was given"
+        }
+       },
+       "kind": "f1_area_growth"
+      },
+      {
+       "name": "other_parts_unmoved",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": []
+       },
+       "kind": "parts_kept"
+      },
+      {
+       "name": "drc_new_errors",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "before": {},
+        "after": {},
+        "new": {},
+        "input_judged": true,
+        "exits_dangling": 0,
+        "exits": [],
+        "not_compared": {},
+        "capped": []
+       },
+       "kind": "new_errors"
+      }
+     ],
+     "exit_code": 1,
+     "seconds": 11.0,
+     "why": "failing: internal_connections_closed",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\prove_small_area_no_free_ground"
+    },
+    {
+     "id": "prove_small_area_without_growing",
+     "feature": "F1",
+     "what": "NEGATIVE - area prove --no-grow: the same area, kept as it was drawn, is NOT proven: /SENSE stays open inside it, the command ends 1 and names the connection with its cut; the polygon is the drawn one, nothing moved",
+     "expect": "fail",
+     "switch": "V2-AREA,V2-AREA-PLACE,V2-AREA-PROVE,V2-ROUTE-CONFINED,V2-NUDGE",
+     "state": "fail",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "internal_connections_closed",
+       "value": "1/2",
+       "allowed": "all",
+       "state": "fail",
+       "why": "open inside the area: /SENSE (2 pieces)",
+       "details": {
+        "open": [
+         {
+          "net": "/SENSE",
+          "pads": 2,
+          "pieces": 2
+         }
+        ]
+       },
+       "kind": "f1_proof"
+      },
+      {
+       "name": "exits_reached",
+       "value": "0/0",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "missed": [],
+        "by_plane_or_region": [],
+        "pins_given": true
+       },
+       "kind": "f1_proof"
+      },
+      {
+       "name": "copper_inside_area",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "stray": [],
+        "local_nets": 3
+       },
+       "kind": "f1_proof"
+      },
+      {
+       "name": "area_as_given",
+       "value": 0.0,
+       "allowed": "0 mm2 added",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": false,
+        "may_grow": false
+       },
+       "kind": "f1_area_growth"
+      },
+      {
+       "name": "area_growth",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "added_mm2": 0.0,
+        "said": {
+         "stands": false,
+         "steps": [],
+         "added_mm2": 0.0,
+         "said": "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+        }
+       },
+       "kind": "f1_area_growth"
+      },
+      {
+       "name": "other_parts_unmoved",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": []
+       },
+       "kind": "parts_kept"
+      },
+      {
+       "name": "drc_new_errors",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "before": {},
+        "after": {},
+        "new": {},
+        "input_judged": true,
+        "exits_dangling": 0,
+        "exits": [],
+        "not_compared": {},
+        "capped": []
+       },
+       "kind": "new_errors"
+      }
+     ],
+     "exit_code": 1,
+     "seconds": 8.0,
+     "why": "failing: internal_connections_closed",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\prove_small_area_without_growing"
+    },
+    {
+     "id": "prove_too_small_on_purpose",
+     "feature": "F1",
+     "what": "NEGATIVE - area prove: the board's own neck is 1.9 mm high - beside the capacitors no track passes, no part can give way (the board edge) and growing gains nothing: NOT proven, exit 1, every failing net named - /SENSE and GND stay open inside the area (internal_connections_closed fails: the measure this scene is about) and VIN does not reach its exit on the edge (exits_reached fails with it, 7 of 8); nothing moved, the polygon is the drawn one",
+     "expect": "fail",
+     "switch": "V2-AREA,V2-AREA-PLACE,V2-AREA-PROVE,V2-ROUTE-CONFINED,V2-NUDGE",
+     "state": "fail",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "internal_connections_closed",
+       "value": "2/5",
+       "allowed": "all",
+       "state": "fail",
+       "why": "open inside the area: /SENSE (2 pieces), GND (3 pieces)",
+       "details": {
+        "open": [
+         {
+          "net": "/SENSE",
+          "pads": 2,
+          "pieces": 2
+         },
+         {
+          "net": "GND",
+          "pads": 4,
+          "pieces": 3
+         }
+        ]
+       },
+       "kind": "f1_proof"
+      },
+      {
+       "name": "exits_reached",
+       "value": "7/8",
+       "allowed": "all",
+       "state": "fail",
+       "why": "not at the edge: VIN",
+       "details": {
+        "missed": [
+         {
+          "net": "VIN",
+          "why": "no track of the net ends on the pin at [106.5, 118.6746] on B.Cu"
+         }
+        ],
+        "by_plane_or_region": [],
+        "pins_given": true
+       },
+       "kind": "f1_proof"
+      },
+      {
+       "name": "copper_inside_area",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "stray": [],
+        "local_nets": 1
+       },
+       "kind": "f1_proof"
+      },
+      {
+       "name": "area_as_given",
+       "value": 0.0,
+       "allowed": "0 mm2 added",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": false,
+        "may_grow": false
+       },
+       "kind": "f1_area_growth"
+      },
+      {
+       "name": "area_growth",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "added_mm2": 0.0,
+        "said": {
+         "stands": false,
+         "steps": [
+          {
+           "step": 1,
+           "sides": [],
+           "around_mm": 0.35,
+           "why": "no cut lies at the area's edge: every side moves out by the largest lack - a way round what blocks may open",
+           "area_mm2": [
+            2067.0,
+            2124.89
+           ],
+           "added_mm2": 57.89,
+           "failing_before": 4,
+           "failing_after": 4,
+           "kept": false,
+           "said": "grown - every side out by 0.35 mm, + 57.89 mm2: 4 failing where 4 were - taken back"
+          }
+         ],
+         "added_mm2": 0.0,
+         "said": "growing was tried in 1 step and did not prove the area: it stays on the ground it was given"
+        }
+       },
+       "kind": "f1_area_growth"
+      },
+      {
+       "name": "other_parts_unmoved",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": []
+       },
+       "kind": "parts_kept"
+      },
+      {
+       "name": "drc_new_errors",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "before": {},
+        "after": {},
+        "new": {},
+        "input_judged": true,
+        "exits_dangling": 0,
+        "exits": [],
+        "not_compared": {},
+        "capped": []
+       },
+       "kind": "new_errors"
+      }
+     ],
+     "exit_code": 1,
+     "seconds": 40.6,
+     "why": "failing: exits_reached, internal_connections_closed",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\prove_too_small_on_purpose"
+    }
+   ]
+  },
+  "F2": {
+   "state": "pass",
+   "scenes": 6,
+   "negative_scenes": 2,
+   "enough_scenes": true,
+   "not_as_expected": [],
+   "results": [
+    {
+     "id": "a_zone_of_the_board_stands",
+     "feature": "F2",
+     "what": "A zone pcbx did not draw is never given up (B-316). The input of `no_plane_over_a_zone_of_the_board`: RoyalBlue54L-Feather with its designer's ground zone on In3.Cu, the layer `pcbx power layers` gives VDD as a plane. `pcbx power build` lays nothing over it: on KiCad's fill of the result the ground's fill on In3.Cu is ONE piece with every ground via and through-hole pad under it and no neck below the zone's least thickness (0.127 mm) - as it came -, every via of VDD is NAMED in `uncovered` (the rail is said as not served: the command ends `open`), KiCad's DRC finds no error the input does not have, and the command prints one document. This scene FORCES what the negative scene beside it can only report.",
+     "expect": "pass",
+     "switch": "V2-POWER-REGIONS",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "region_under_every_via GND@In3.Cu",
+       "value": "107/107",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "bare": [],
+        "islands": 1
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "one_piece GND@In3.Cu",
+       "value": 1,
+       "allowed": 1,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "f2_regions"
+      },
+      {
+       "name": "no_neck_below_width GND@In3.Cu",
+       "value": 0.19,
+       "allowed": ">= 0.127 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "ok": true,
+        "narrowest_mm": 0.19,
+        "needed_mm": 0.127,
+        "searched_to_mm": 0.2,
+        "ends_asked": 107,
+        "ends_not_named": 0
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "every_bare_via_is_reported",
+       "value": "13/13",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "bare": 13,
+        "not_reported": [],
+        "reported_but_covered": []
+       },
+       "kind": "f2_uncovered_named"
+      },
+      {
+       "name": "drc_new_errors",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "before": {
+         "clearance": 13,
+         "courtyards_overlap": 11,
+         "copper_edge_clearance": 28,
+         "drill_out_of_range": 183
+        },
+        "after": {
+         "clearance": 13,
+         "courtyards_overlap": 11,
+         "copper_edge_clearance": 28,
+         "drill_out_of_range": 183
+        },
+        "new": {},
+        "input_judged": true,
+        "exits_dangling": 0,
+        "exits": [],
+        "not_compared": {},
+        "capped": []
+       },
+       "kind": "new_errors"
+      },
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      }
+     ],
+     "exit_code": 1,
+     "seconds": 41.2,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\a_zone_of_the_board_stands"
+    },
+    {
+     "id": "no_plane_over_a_zone_of_the_board",
+     "feature": "F2",
+     "what": "NEGATIVE: a plane that would lie over a zone of the board. The RoyalBlue54L-Feather input of `plane_under_every_via` WITH its designer's ground zone still on In3.Cu - the layer `pcbx power layers` gives VDD as a plane. Asked is what must not be done: VDD under a plane's copper on In3.Cu. A zone pcbx did not draw is never given up (B-316): `pcbx power build` lays NO plane there - the measure `region_under_every_via VDD@In3.Cu` must say FAIL (0 of 13) -, every via of VDD is NAMED in `uncovered` as not served (`every_bare_via_is_reported` passes), the command ends `open`, and the ground's own fill on In3.Cu stands as it came: every ground via under it, one piece, no neck below its least thickness (the three measures of GND@In3.Cu pass), no new DRC error. A region manager that drew the plane would pass the first measure, take the ground's copper, and not end as this scene expects.",
+     "expect": "fail",
+     "switch": "V2-POWER-REGIONS",
+     "state": "fail",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "region_under_every_via VDD@In3.Cu",
+       "value": "0/13",
+       "allowed": "all",
+       "state": "fail",
+       "why": "not under the rail's copper: via [160.21, 109.14], via [170.21, 111.13], via [160.26, 100.87], via [151.14, 105.21], via [128.49, 98.633], via [158.06, 103.42], via [127.103416, 101.355058], via [170.21, 112.07]",
+       "details": {
+        "bare": [
+         "via [160.21, 109.14]",
+         "via [170.21, 111.13]",
+         "via [160.26, 100.87]",
+         "via [151.14, 105.21]",
+         "via [128.49, 98.633]",
+         "via [158.06, 103.42]",
+         "via [127.103416, 101.355058]",
+         "via [170.21, 112.07]",
+         "via [162.62, 102.73]",
+         "via [128.043416, 101.355058]",
+         "via [162.62, 101.83]",
+         "pad J1.2",
+         "pad J1.2"
+        ],
+        "islands": 0
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "one_piece VDD@In3.Cu",
+       "value": 0,
+       "allowed": 1,
+       "state": "fail",
+       "why": "0 islands of VDD on In3.Cu",
+       "details": null,
+       "kind": "f2_regions"
+      },
+      {
+       "name": "no_neck_below_width VDD@In3.Cu",
+       "value": null,
+       "allowed": ">= 0.1 mm",
+       "state": "could_not_run",
+       "why": "the region is not one piece under every via",
+       "details": null,
+       "kind": "f2_regions"
+      },
+      {
+       "name": "region_under_every_via GND@In3.Cu",
+       "value": "107/107",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "bare": [],
+        "islands": 1
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "one_piece GND@In3.Cu",
+       "value": 1,
+       "allowed": 1,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "f2_regions"
+      },
+      {
+       "name": "no_neck_below_width GND@In3.Cu",
+       "value": 0.19,
+       "allowed": ">= 0.127 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "ok": true,
+        "narrowest_mm": 0.19,
+        "needed_mm": 0.127,
+        "searched_to_mm": 0.2,
+        "ends_asked": 107,
+        "ends_not_named": 0
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "every_bare_via_is_reported",
+       "value": "13/13",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "bare": 13,
+        "not_reported": [],
+        "reported_but_covered": []
+       },
+       "kind": "f2_uncovered_named"
+      },
+      {
+       "name": "drc_new_errors",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "before": {
+         "clearance": 13,
+         "courtyards_overlap": 11,
+         "copper_edge_clearance": 28,
+         "drill_out_of_range": 183
+        },
+        "after": {
+         "clearance": 13,
+         "courtyards_overlap": 11,
+         "copper_edge_clearance": 28,
+         "drill_out_of_range": 183
+        },
+        "new": {},
+        "input_judged": true,
+        "exits_dangling": 0,
+        "exits": [],
+        "not_compared": {},
+        "capped": []
+       },
+       "kind": "new_errors"
+      },
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      }
+     ],
+     "exit_code": 1,
+     "seconds": 40.0,
+     "why": "could not run: no_neck_below_width VDD@In3.Cu; failing: one_piece VDD@In3.Cu, region_under_every_via VDD@In3.Cu",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\no_plane_over_a_zone_of_the_board"
+    },
+    {
+     "id": "plane_under_every_via",
+     "feature": "F2",
+     "what": "A supply net that is the only rail of its layer becomes a PLANE. RoyalBlue54L-Feather (eight copper layers), the designer's own VDD zone taken off its inner layers, his ground zone taken off In3.Cu (the layer the plan gives VDD: a zone pcbx did not draw is never given up, B-316 - with it there no plane is laid, which is the scene no_plane_over_a_zone_of_the_board) and his vias left where they stand: `pcbx power build` lays VDD on In3.Cu - every via of VDD lies under the plane's copper as KiCad fills it, the fill is one piece with no neck below the zone's least thickness, a via left bare would be named, KiCad's DRC finds no error the input does not have, and the command prints one document.",
+     "expect": "pass",
+     "switch": "V2-POWER-REGIONS",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "region_under_every_via VDD@In3.Cu",
+       "value": "13/13",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "bare": [],
+        "islands": 1
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "one_piece VDD@In3.Cu",
+       "value": 1,
+       "allowed": 1,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "f2_regions"
+      },
+      {
+       "name": "no_neck_below_width VDD@In3.Cu",
+       "value": 0.4,
+       "allowed": ">= 0.1 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "ok": true,
+        "narrowest_mm": 0.4,
+        "needed_mm": 0.1,
+        "searched_to_mm": 0.4,
+        "at_least": true,
+        "ends_asked": 13,
+        "ends_not_named": 0
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "every_bare_via_is_reported",
+       "value": "0/0",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "bare": 0,
+        "not_reported": [],
+        "reported_but_covered": []
+       },
+       "kind": "f2_uncovered_named"
+      },
+      {
+       "name": "drc_new_errors",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "before": {
+         "clearance": 13,
+         "courtyards_overlap": 11,
+         "copper_edge_clearance": 28,
+         "drill_out_of_range": 183
+        },
+        "after": {
+         "clearance": 13,
+         "courtyards_overlap": 11,
+         "copper_edge_clearance": 28,
+         "drill_out_of_range": 183
+        },
+        "new": {},
+        "input_judged": true,
+        "exits_dangling": 0,
+        "exits": [],
+        "not_compared": {},
+        "capped": []
+       },
+       "kind": "new_errors"
+      },
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      }
+     ],
+     "exit_code": 0,
+     "seconds": 40.7,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\plane_under_every_via"
+    },
+    {
+     "id": "region_follows_a_moved_via",
+     "feature": "F2",
+     "what": "A region FOLLOWS its vias - and takes its copper from no via that had it. The owner's H743_FC with pcbx's own regions on In3.Cu (what `power build` made of the input of regions_share_a_layer: seven rails share the layer), and then a via of /5V_BEC moved by 1 mm to free ground - from 163.5, 116.0 to 164.466, 116.259, with a link track on F.Cu so that its copper still hangs together - and a via of /3V3_MCU moved likewise (to 157.849, 91.638): both stand bare beside their regions. `pcbx power follow` re-shapes the regions. Asked of EVERY rail of the layer, on KiCad's own fill: every via the input has under its rail's copper lies under it after the follow, and the two moved vias too - all vias of /5V_BEC (18), /5V_SYS (15), /Power/10V_RAW (7), /VBAT_PAD (20) and /Power/5V_AUX (2); of /3V3_MCU the 27 the input covers and the moved one, of /10V_VTX the 5 the input covers (`must_cover`: one via of each no region could reach when the regions were built - it is bare in the input and must be NAMED, not covered); each region one piece with no neck below the zone's least thickness; every via left bare is named in `uncovered`; KiCad's DRC finds no error the input does not have. (Exit code 1 is taken, as for the build: the command says `open` for the vias it names.)",
+     "expect": "pass",
+     "switch": "V2-POWER-REGIONS",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "region_under_every_via /5V_BEC@In3.Cu",
+       "value": "18/18",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "bare": [],
+        "islands": 1
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "one_piece /5V_BEC@In3.Cu",
+       "value": 1,
+       "allowed": 1,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "f2_regions"
+      },
+      {
+       "name": "no_neck_below_width /5V_BEC@In3.Cu",
+       "value": 0.3,
+       "allowed": ">= 0.2 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "ok": true,
+        "narrowest_mm": 0.3,
+        "needed_mm": 0.2,
+        "searched_to_mm": 0.31,
+        "ends_asked": 18,
+        "ends_not_named": 0
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "region_under_every_via /5V_SYS@In3.Cu",
+       "value": "15/15",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "bare": [],
+        "islands": 1
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "one_piece /5V_SYS@In3.Cu",
+       "value": 1,
+       "allowed": 1,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "f2_regions"
+      },
+      {
+       "name": "no_neck_below_width /5V_SYS@In3.Cu",
+       "value": 0.24,
+       "allowed": ">= 0.2 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "ok": true,
+        "narrowest_mm": 0.24,
+        "needed_mm": 0.2,
+        "searched_to_mm": 0.25,
+        "ends_asked": 15,
+        "ends_not_named": 0
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "region_under_every_via /Power/10V_RAW@In3.Cu",
+       "value": "7/7",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "bare": [],
+        "islands": 1
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "one_piece /Power/10V_RAW@In3.Cu",
+       "value": 1,
+       "allowed": 1,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "f2_regions"
+      },
+      {
+       "name": "no_neck_below_width /Power/10V_RAW@In3.Cu",
+       "value": 0.37,
+       "allowed": ">= 0.2 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "ok": true,
+        "narrowest_mm": 0.37,
+        "needed_mm": 0.2,
+        "searched_to_mm": 0.38,
+        "ends_asked": 7,
+        "ends_not_named": 0
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "region_under_every_via /VBAT_PAD@In3.Cu",
+       "value": "20/20",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "bare": [],
+        "islands": 1
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "one_piece /VBAT_PAD@In3.Cu",
+       "value": 1,
+       "allowed": 1,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "f2_regions"
+      },
+      {
+       "name": "no_neck_below_width /VBAT_PAD@In3.Cu",
+       "value": 0.5,
+       "allowed": ">= 0.2 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "ok": true,
+        "narrowest_mm": 0.5,
+        "needed_mm": 0.2,
+        "searched_to_mm": 0.5,
+        "ends_asked": 20,
+        "ends_not_named": 0
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "region_under_every_via /Power/5V_AUX@In3.Cu",
+       "value": "2/2",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "bare": [],
+        "islands": 1
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "one_piece /Power/5V_AUX@In3.Cu",
+       "value": 1,
+       "allowed": 1,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "f2_regions"
+      },
+      {
+       "name": "no_neck_below_width /Power/5V_AUX@In3.Cu",
+       "value": 0.14,
+       "allowed": ">= 0.1 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "ok": true,
+        "narrowest_mm": 0.14,
+        "needed_mm": 0.1,
+        "searched_to_mm": 0.14,
+        "ends_asked": 2,
+        "ends_not_named": 0
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "region_under_every_via /3V3_MCU@In3.Cu",
+       "value": "28/28",
+       "allowed": "all named",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "bare": [
+         "via [147.7, 119.45]"
+        ],
+        "bare_not_named": 1,
+        "all_ends": 29,
+        "islands": 1
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "one_piece /3V3_MCU@In3.Cu",
+       "value": 1,
+       "allowed": 1,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "f2_regions"
+      },
+      {
+       "name": "no_neck_below_width /3V3_MCU@In3.Cu",
+       "value": 0.29,
+       "allowed": ">= 0.2 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "ok": true,
+        "narrowest_mm": 0.29,
+        "needed_mm": 0.2,
+        "searched_to_mm": 0.3,
+        "ends_asked": 28,
+        "ends_not_named": 1
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "region_under_every_via /10V_VTX@In3.Cu",
+       "value": "5/5",
+       "allowed": "all named",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "bare": [
+         "via [132.0, 114.975]"
+        ],
+        "bare_not_named": 1,
+        "all_ends": 6,
+        "islands": 1
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "one_piece /10V_VTX@In3.Cu",
+       "value": 1,
+       "allowed": 1,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "f2_regions"
+      },
+      {
+       "name": "no_neck_below_width /10V_VTX@In3.Cu",
+       "value": 0.79,
+       "allowed": ">= 0.2 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "ok": true,
+        "narrowest_mm": 0.79,
+        "needed_mm": 0.2,
+        "searched_to_mm": 0.79,
+        "ends_asked": 5,
+        "ends_not_named": 1
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "every_bare_via_is_reported",
+       "value": "2/2",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "bare": 2,
+        "not_reported": [],
+        "reported_but_covered": []
+       },
+       "kind": "f2_uncovered_named"
+      },
+      {
+       "name": "drc_new_errors",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "before": {},
+        "after": {},
+        "new": {},
+        "input_judged": true,
+        "exits_dangling": 0,
+        "exits": [],
+        "not_compared": {},
+        "capped": []
+       },
+       "kind": "new_errors"
+      },
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      }
+     ],
+     "exit_code": 1,
+     "seconds": 75.5,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\region_follows_a_moved_via"
+    },
+    {
+     "id": "regions_share_a_layer",
+     "feature": "F2",
+     "what": "Several rails share ONE layer as regions. The owner's H743_FC (eight copper layers), the designer's zones of the supply rails taken off the inner layers and his vias left where they stand: `pcbx power build` shapes a region per rail on In3.Cu from the rail's vias. Measured on KiCad's own fill for the four rails whose every via can be reached (/5V_BEC 18 vias, /VBAT_PAD 20, /5V_SYS 15, /Power/10V_RAW 7): each via lies under its rail's copper, each region is one piece with no neck below the zone's least thickness; the two vias of the other rails that no region can reach are named in `uncovered`; KiCad's DRC finds no error the input does not have. (Exit code 1 is taken: the command says `open` for the two vias it names and for necks - the necks against their currents are F2-3's own scenes.)",
+     "expect": "pass",
+     "switch": "V2-POWER-REGIONS",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "region_under_every_via /5V_BEC@In3.Cu",
+       "value": "18/18",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "bare": [],
+        "islands": 1
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "one_piece /5V_BEC@In3.Cu",
+       "value": 1,
+       "allowed": 1,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "f2_regions"
+      },
+      {
+       "name": "no_neck_below_width /5V_BEC@In3.Cu",
+       "value": 0.3,
+       "allowed": ">= 0.2 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "ok": true,
+        "narrowest_mm": 0.3,
+        "needed_mm": 0.2,
+        "searched_to_mm": 0.31,
+        "ends_asked": 18,
+        "ends_not_named": 0
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "region_under_every_via /VBAT_PAD@In3.Cu",
+       "value": "20/20",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "bare": [],
+        "islands": 1
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "one_piece /VBAT_PAD@In3.Cu",
+       "value": 1,
+       "allowed": 1,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "f2_regions"
+      },
+      {
+       "name": "no_neck_below_width /VBAT_PAD@In3.Cu",
+       "value": 0.5,
+       "allowed": ">= 0.2 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "ok": true,
+        "narrowest_mm": 0.5,
+        "needed_mm": 0.2,
+        "searched_to_mm": 0.5,
+        "ends_asked": 20,
+        "ends_not_named": 0
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "region_under_every_via /5V_SYS@In3.Cu",
+       "value": "15/15",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "bare": [],
+        "islands": 1
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "one_piece /5V_SYS@In3.Cu",
+       "value": 1,
+       "allowed": 1,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "f2_regions"
+      },
+      {
+       "name": "no_neck_below_width /5V_SYS@In3.Cu",
+       "value": 0.24,
+       "allowed": ">= 0.2 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "ok": true,
+        "narrowest_mm": 0.24,
+        "needed_mm": 0.2,
+        "searched_to_mm": 0.25,
+        "ends_asked": 15,
+        "ends_not_named": 0
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "region_under_every_via /Power/10V_RAW@In3.Cu",
+       "value": "7/7",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "bare": [],
+        "islands": 1
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "one_piece /Power/10V_RAW@In3.Cu",
+       "value": 1,
+       "allowed": 1,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "f2_regions"
+      },
+      {
+       "name": "no_neck_below_width /Power/10V_RAW@In3.Cu",
+       "value": 0.37,
+       "allowed": ">= 0.2 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "ok": true,
+        "narrowest_mm": 0.37,
+        "needed_mm": 0.2,
+        "searched_to_mm": 0.38,
+        "ends_asked": 7,
+        "ends_not_named": 0
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "every_bare_via_is_reported",
+       "value": "2/2",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "bare": 2,
+        "not_reported": [],
+        "reported_but_covered": []
+       },
+       "kind": "f2_uncovered_named"
+      },
+      {
+       "name": "drc_new_errors",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "before": {},
+        "after": {},
+        "new": {},
+        "input_judged": true,
+        "exits_dangling": 0,
+        "exits": [],
+        "not_compared": {},
+        "capped": []
+       },
+       "kind": "new_errors"
+      },
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      }
+     ],
+     "exit_code": 1,
+     "seconds": 103.1,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\regions_share_a_layer"
+    },
+    {
+     "id": "via_no_region_can_reach",
+     "feature": "F2",
+     "what": "NEGATIVE: a via no region can reach. The same H743_FC input; asked is what cannot be done - EVERY via of /10V_VTX and of /3V3_MCU under its rail's copper on In3.Cu. One via of each (at 132, 114.975 and at 147.7, 119.45) is hemmed by copper and holes of other nets: the measure `region_under_every_via` must say FAIL for both rails (5 of 6, 28 of 29), and the feature must have NAMED both vias in `uncovered` (the measure `every_bare_via_is_reported` passes): a region manager that hid them would fail here twice.",
+     "expect": "fail",
+     "switch": "V2-POWER-REGIONS",
+     "state": "fail",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "region_under_every_via /10V_VTX@In3.Cu",
+       "value": "5/6",
+       "allowed": "all",
+       "state": "fail",
+       "why": "not under the rail's copper: via [132.0, 114.975]",
+       "details": {
+        "bare": [
+         "via [132.0, 114.975]"
+        ],
+        "islands": 1
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "one_piece /10V_VTX@In3.Cu",
+       "value": 1,
+       "allowed": 1,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "f2_regions"
+      },
+      {
+       "name": "no_neck_below_width /10V_VTX@In3.Cu",
+       "value": null,
+       "allowed": ">= 0.2 mm",
+       "state": "could_not_run",
+       "why": "the region is not one piece under every via",
+       "details": null,
+       "kind": "f2_regions"
+      },
+      {
+       "name": "region_under_every_via /3V3_MCU@In3.Cu",
+       "value": "28/29",
+       "allowed": "all",
+       "state": "fail",
+       "why": "not under the rail's copper: via [147.7, 119.45]",
+       "details": {
+        "bare": [
+         "via [147.7, 119.45]"
+        ],
+        "islands": 1
+       },
+       "kind": "f2_regions"
+      },
+      {
+       "name": "one_piece /3V3_MCU@In3.Cu",
+       "value": 1,
+       "allowed": 1,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "f2_regions"
+      },
+      {
+       "name": "no_neck_below_width /3V3_MCU@In3.Cu",
+       "value": null,
+       "allowed": ">= 0.2 mm",
+       "state": "could_not_run",
+       "why": "the region is not one piece under every via",
+       "details": null,
+       "kind": "f2_regions"
+      },
+      {
+       "name": "every_bare_via_is_reported",
+       "value": "2/2",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "bare": 2,
+        "not_reported": [],
+        "reported_but_covered": []
+       },
+       "kind": "f2_uncovered_named"
+      },
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      }
+     ],
+     "exit_code": 1,
+     "seconds": 99.5,
+     "why": "could not run: no_neck_below_width /10V_VTX@In3.Cu, no_neck_below_width /3V3_MCU@In3.Cu; failing: region_under_every_via /10V_VTX@In3.Cu, region_under_every_via /3V3_MCU@In3.Cu",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\via_no_region_can_reach"
+    }
+   ]
+  },
+  "F3": {
+   "state": "pass",
+   "scenes": 3,
+   "negative_scenes": 1,
+   "enough_scenes": true,
+   "not_as_expected": [],
+   "results": [
+    {
+     "id": "every_pin_escapes_under_the_body",
+     "feature": "F3",
+     "what": "EVERY PIN ESCAPED: 100 %. The same board and part, `pcbx fanout run --ref U3 --scope all`: all 20 pins of the SOIC-20W (each has a net that has another pad) get their stub and their via under the body - one via row a side fits at 1.27 mm pitch. Measured on KiCad's joined copper: 20 of 20 pins reach a via, every one of those vias stands inside the hull of the part's pads, the ground and the +5V pin stand on their planes by their vias, no part moved, no new DRC error.",
+     "expect": "pass",
+     "switch": "V2-FANOUT-INWARD",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "pins_escaped",
+       "value": "20/20",
+       "allowed": ">= 100%",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "held": []
+       },
+       "kind": "f3_fanout"
+      },
+      {
+       "name": "escapes_inward",
+       "value": "20/20",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "f3_fanout"
+      },
+      {
+       "name": "supply_reaches_its_plane",
+       "value": "2/2",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "missing": [],
+        "cut_off": []
+       },
+       "kind": "f3_fanout"
+      },
+      {
+       "name": "other_parts_unmoved",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": []
+       },
+       "kind": "parts_kept"
+      },
+      {
+       "name": "drc_new_errors",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "before": {},
+        "after": {},
+        "new": {},
+        "input_judged": true,
+        "exits_dangling": 0,
+        "exits": [],
+        "not_compared": {},
+        "capped": []
+       },
+       "kind": "new_errors"
+      }
+     ],
+     "exit_code": 0,
+     "seconds": 236.0,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\every_pin_escapes_under_the_body"
+    },
+    {
+     "id": "no_room_under_a_fine_pitch_part",
+     "feature": "F3",
+     "what": "NEGATIVE: A FULL INWARD FAN-OUT THAT DOES NOT FIT. U22 of the same board is a TQFP-100 at 0.5 mm pitch: a 0.2 mm stub does not pass between its neighbours' vias - 0.7 mm would be needed for the board's smallest via of 0.8 mm (the decision table says `outward` for it). `pcbx fanout run --ref U22 --scope all` asks for EVERY pin (86 have a net with another pad) and must say so: every signal pin `unserved` with that reason (67 of them: they fall to v1's escape outward), exit code 0 - and the measure pins_escaped FAILS, which is what this scene expects: the inward fan-out invents nothing for a package it has no room under. The 19 ground and +5V pins are not what this scene is about: since B-308 they are tried one by one and 18 get a via under the body (escapes_inward passes for them; U22.100 gets none - a track of GND stands in its way - so supply_reaches_its_plane fails with 18 of 19); before B-308 none of them did (0 of 86, supply_reaches_its_plane 0 of 19, escapes_inward cannot run). `expect_failing` names pins_escaped, the one measure the scene is about. No part moved, no new DRC error.",
+     "expect": "fail",
+     "switch": "V2-FANOUT-INWARD",
+     "state": "fail",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "pins_escaped",
+       "value": "18/86",
+       "allowed": ">= 100%",
+       "state": "fail",
+       "why": "no way out yet: U22.100, U22.13, U22.17, U22.18, U22.19, U22.2, U22.20, U22.21, U22.28, U22.29, U22.31, U22.32",
+       "details": {
+        "held": [
+         "U22.100",
+         "U22.13",
+         "U22.17",
+         "U22.18",
+         "U22.19",
+         "U22.2",
+         "U22.20",
+         "U22.21",
+         "U22.28",
+         "U22.29",
+         "U22.31",
+         "U22.32",
+         "U22.33",
+         "U22.34",
+         "U22.35",
+         "U22.36",
+         "U22.39",
+         "U22.40",
+         "U22.41",
+         "U22.42",
+         "U22.43",
+         "U22.44",
+         "U22.45",
+         "U22.46",
+         "U22.47",
+         "U22.48",
+         "U22.50",
+         "U22.52",
+         "U22.53",
+         "U22.54",
+         "U22.55",
+         "U22.56",
+         "U22.57",
+         "U22.58",
+         "U22.59",
+         "U22.60",
+         "U22.61",
+         "U22.62",
+         "U22.67",
+         "U22.68",
+         "U22.69",
+         "U22.7",
+         "U22.70",
+         "U22.71",
+         "U22.72",
+         "U22.74",
+         "U22.78",
+         "U22.79",
+         "U22.8",
+         "U22.80",
+         "U22.81",
+         "U22.82",
+         "U22.83",
+         "U22.84",
+         "U22.85",
+         "U22.86",
+         "U22.87",
+         "U22.9",
+         "U22.90",
+         "U22.91",
+         "U22.92",
+         "U22.93",
+         "U22.94",
+         "U22.95",
+         "U22.96",
+         "U22.97",
+         "U22.98",
+         "U22.99"
+        ]
+       },
+       "kind": "f3_fanout"
+      },
+      {
+       "name": "escapes_inward",
+       "value": "20/20",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "f3_fanout"
+      },
+      {
+       "name": "supply_reaches_its_plane",
+       "value": "18/19",
+       "allowed": "all",
+       "state": "fail",
+       "why": "not on their plane: U22.100",
+       "details": {
+        "missing": [
+         "U22.100"
+        ],
+        "cut_off": []
+       },
+       "kind": "f3_fanout"
+      },
+      {
+       "name": "other_parts_unmoved",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": []
+       },
+       "kind": "parts_kept"
+      },
+      {
+       "name": "drc_new_errors",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "before": {},
+        "after": {},
+        "new": {},
+        "input_judged": true,
+        "exits_dangling": 0,
+        "exits": [],
+        "not_compared": {},
+        "capped": []
+       },
+       "kind": "new_errors"
+      }
+     ],
+     "exit_code": 0,
+     "seconds": 312.6,
+     "why": "failing: pins_escaped, supply_reaches_its_plane",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\no_room_under_a_fine_pitch_part"
+    },
+    {
+     "id": "supply_pins_reach_their_planes",
+     "feature": "F3",
+     "what": "THE INWARD FAN-OUT REACHING A PLANE (F3-2). video_4layer as its designer placed it, every track and via taken off (the benchmark's route input): four copper layers, a ground plane on In1.Cu and a +5V plane on In2.Cu. `pcbx fanout run --ref U3` (the default scope: the supply and ground pins) fans out the bus driver U3, a SOIC-20W whose two rows leave 7.25 mm free under the body where one row of 0.889 mm vias a side needs 2.18 mm (the decision table's own figures): pin 10 (GND) and pin 20 (+5V) each get a stub from the pad inward and a via UNDER THE BODY. Measured on the result as KiCad fills and joins it: both pins reach a via, every via that hangs on a pad of U3 stands inside the hull of its pads, each via touches its net's plane on its layer, no part moved, KiCad's DRC has no error the input does not have.",
+     "expect": "pass",
+     "switch": "V2-FANOUT-INWARD",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "pins_escaped",
+       "value": "2/2",
+       "allowed": ">= 100%",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "held": []
+       },
+       "kind": "f3_fanout"
+      },
+      {
+       "name": "escapes_inward",
+       "value": "2/2",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "f3_fanout"
+      },
+      {
+       "name": "supply_reaches_its_plane",
+       "value": "2/2",
+       "allowed": "all",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "missing": [],
+        "cut_off": []
+       },
+       "kind": "f3_fanout"
+      },
+      {
+       "name": "other_parts_unmoved",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": []
+       },
+       "kind": "parts_kept"
+      },
+      {
+       "name": "drc_new_errors",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "before": {},
+        "after": {},
+        "new": {},
+        "input_judged": true,
+        "exits_dangling": 0,
+        "exits": [],
+        "not_compared": {},
+        "capped": []
+       },
+       "kind": "new_errors"
+      }
+     ],
+     "exit_code": 0,
+     "seconds": 226.9,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\supply_pins_reach_their_planes"
+    }
+   ]
+  },
+  "F4": {
+   "state": "pass",
+   "scenes": 5,
+   "negative_scenes": 1,
+   "enough_scenes": true,
+   "not_as_expected": [],
+   "results": [
+    {
+     "id": "lengths_are_kicads_own",
+     "feature": "F4",
+     "what": "A LENGTH pcbx SAYS IS THE LENGTH KiCad COUNTS. `pcbx tune length` on the same routed StickHub prints the length of every net; for the sixteen nets of its eight USB pairs the scene holds pcbx's figure against the length KiCad's DRC prints for the same net under the scene's own probe rule: equal within 0.001 mm, every one (tracks, the vias' height, what lies inside a pad). The board is not changed: the result that is measured is the input's own copy, and the eight pairs stand inside 3 mm on it.",
+     "expect": "pass",
+     "switch": "V2-LENGTH-TUNE",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "within_tolerance usb_up",
+       "value": 0.0971,
+       "allowed": "skew <= 3.0 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "lengths_mm": {
+         "/D+": 21.8425,
+         "/D-": 21.7454
+        },
+        "kicad_violations": 0
+       },
+       "kind": "f4_lengths"
+      },
+      {
+       "name": "within_tolerance usb_1",
+       "value": 0.0086,
+       "allowed": "skew <= 3.0 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "lengths_mm": {
+         "/U1D+": 10.4908,
+         "/U1D-": 10.4822
+        },
+        "kicad_violations": 0
+       },
+       "kind": "f4_lengths"
+      },
+      {
+       "name": "within_tolerance usb_2",
+       "value": 1.1331,
+       "allowed": "skew <= 3.0 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "lengths_mm": {
+         "/U2D+": 8.5872,
+         "/U2D-": 7.4541
+        },
+        "kicad_violations": 0
+       },
+       "kind": "f4_lengths"
+      },
+      {
+       "name": "within_tolerance usb_3",
+       "value": 0.0339,
+       "allowed": "skew <= 3.0 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "lengths_mm": {
+         "/U3D+": 16.1486,
+         "/U3D-": 16.1147
+        },
+        "kicad_violations": 0
+       },
+       "kind": "f4_lengths"
+      },
+      {
+       "name": "within_tolerance usb_4",
+       "value": 0.0014,
+       "allowed": "skew <= 3.0 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "lengths_mm": {
+         "/U4D+": 22.1721,
+         "/U4D-": 22.1707
+        },
+        "kicad_violations": 0
+       },
+       "kind": "f4_lengths"
+      },
+      {
+       "name": "within_tolerance usb_5",
+       "value": 0.0199,
+       "allowed": "skew <= 3.0 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "lengths_mm": {
+         "/U5D+": 11.4409,
+         "/U5D-": 11.4608
+        },
+        "kicad_violations": 0
+       },
+       "kind": "f4_lengths"
+      },
+      {
+       "name": "within_tolerance usb_6",
+       "value": 0.017,
+       "allowed": "skew <= 3.0 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "lengths_mm": {
+         "/U6D+": 17.0578,
+         "/U6D-": 17.0748
+        },
+        "kicad_violations": 0
+       },
+       "kind": "f4_lengths"
+      },
+      {
+       "name": "within_tolerance usb_7",
+       "value": 0.0671,
+       "allowed": "skew <= 3.0 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "lengths_mm": {
+         "/U7D+": 13.9078,
+         "/U7D-": 13.9749
+        },
+        "kicad_violations": 0
+       },
+       "kind": "f4_lengths"
+      },
+      {
+       "name": "pcbx_length_equals_kicad",
+       "value": 7.4e-05,
+       "allowed": "<= 0.001 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "nets": 16,
+        "left_out_not_a_length": []
+       },
+       "kind": "f4_lengths"
+      }
+     ],
+     "exit_code": 0,
+     "seconds": 1.5,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\lengths_are_kicads_own"
+    },
+    {
+     "id": "no_room_for_a_quad_spi_net",
+     "feature": "F4",
+     "what": "NEGATIVE - A BUS WHOSE CLOCK HAS NO ROOM KEEPS WHAT IT HAD. The same board and command: the Quad-SPI bus of the flash U24 (a clock, a select and four data lines, found by the pins of the part). EACH SIGNAL MAY BE 8.94 mm FROM ITS CLOCK, either way (50 ps between each signal and the clock, AMD UG583 'QSPI', at 5.5891 ps/mm): the clock /QSCK is the `base` of the group, and the select /~{QCS}, which is not timed against the clock, is `left_out` (K-035). As its designer routed it the clock runs 4.10 mm, /QD0 4.96, /QD3 3.36, /QD2 13.29 and /QD1 17.50 mm by KiCad's own count: /QD1 is 13.40 mm from its clock and /QD2 9.19 mm - 4.46 and 0.25 mm more than the bus may have (the select runs 23.41 mm and is judged by nothing). THE CLOCK COMES FIRST and has no room on its short stretches between the flash and the controller, so the group says `kept`, nothing of the bus is bent, exit code 1. THE MEASURE MUST SAY FAIL: by KiCad's own count /QD1 and /QD2 are still more than 8.94 mm from /QSCK on the published board.",
+     "expect": "fail",
+     "switch": "V2-LENGTH-TUNE",
+     "state": "fail",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "within_tolerance qspi",
+       "value": 13.4013,
+       "allowed": "each net within 8.94 mm of /QSCK",
+       "state": "fail",
+       "why": "/QD1 +13.4013 mm, /QD2 +9.1923 mm from /QSCK (4.0983 mm) by KiCad's own lengths",
+       "details": {
+        "lengths_mm": {
+         "/QD0": 4.9566,
+         "/QD1": 17.4996,
+         "/QD2": 13.2906,
+         "/QD3": 3.3572,
+         "/QSCK": 4.0983
+        },
+        "kicad_violations": 0,
+        "left_out_mm": {
+         "/~{QCS}": 23.4078
+        },
+        "base": "/QSCK",
+        "from_base_mm": {
+         "/QD0": 0.8583,
+         "/QD1": 13.4013,
+         "/QD2": 9.1923,
+         "/QD3": -0.7411
+        },
+        "outside": [
+         "/QD1",
+         "/QD2"
+        ]
+       },
+       "kind": "f4_lengths"
+      }
+     ],
+     "exit_code": 1,
+     "seconds": 56.4,
+     "why": "failing: within_tolerance qspi",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\no_room_for_a_quad_spi_net"
+    },
+    {
+     "id": "pairs_as_designed_stand_inside",
+     "feature": "F4",
+     "what": "A LENGTH GROUP INSIDE ITS TOLERANCE, MEASURED BY KiCad. `pcbx tune run` on the designer's routed StickHub (a seven-port USB 2.0 hub: the upstream pair /D+ /D- and seven downstream pairs /UnD+ /UnD-): every pair stands inside its tolerance as designed, so nothing is bent - and the board that is published says so by KiCad's own count: under the scene's own skew rule for each pair KiCad's DRC names no skew violation, the widest pair (/U2D+ /U2D-) differs by 1.13 mm. THE 3 mm ARE pcbx's FIGURE FOR A USB 2.0 PAIR ON THIS BOARD (`pcbx tune groups`): 25 ps - Intel's High Speed USB Platform Design Guidelines rev 1.0, section 5.1: a pair mismatch of at most 150 mil - are 4.47 mm at the board's 5.5891 ps/mm on F.Cu, and knowledge/preferences.yaml routing.usb caps a USB pair at 3 mm. No part moved, no new DRC error, one document, exit 0.",
+     "expect": "pass",
+     "switch": "V2-LENGTH-TUNE",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "within_tolerance usb_up",
+       "value": 0.0971,
+       "allowed": "skew <= 3.0 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "lengths_mm": {
+         "/D+": 21.8425,
+         "/D-": 21.7454
+        },
+        "kicad_violations": 0
+       },
+       "kind": "f4_lengths"
+      },
+      {
+       "name": "within_tolerance usb_1",
+       "value": 0.0086,
+       "allowed": "skew <= 3.0 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "lengths_mm": {
+         "/U1D+": 10.4908,
+         "/U1D-": 10.4822
+        },
+        "kicad_violations": 0
+       },
+       "kind": "f4_lengths"
+      },
+      {
+       "name": "within_tolerance usb_2",
+       "value": 1.1331,
+       "allowed": "skew <= 3.0 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "lengths_mm": {
+         "/U2D+": 8.5872,
+         "/U2D-": 7.4541
+        },
+        "kicad_violations": 0
+       },
+       "kind": "f4_lengths"
+      },
+      {
+       "name": "within_tolerance usb_3",
+       "value": 0.0339,
+       "allowed": "skew <= 3.0 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "lengths_mm": {
+         "/U3D+": 16.1486,
+         "/U3D-": 16.1147
+        },
+        "kicad_violations": 0
+       },
+       "kind": "f4_lengths"
+      },
+      {
+       "name": "within_tolerance usb_4",
+       "value": 0.0014,
+       "allowed": "skew <= 3.0 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "lengths_mm": {
+         "/U4D+": 22.1721,
+         "/U4D-": 22.1707
+        },
+        "kicad_violations": 0
+       },
+       "kind": "f4_lengths"
+      },
+      {
+       "name": "within_tolerance usb_5",
+       "value": 0.0199,
+       "allowed": "skew <= 3.0 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "lengths_mm": {
+         "/U5D+": 11.4409,
+         "/U5D-": 11.4608
+        },
+        "kicad_violations": 0
+       },
+       "kind": "f4_lengths"
+      },
+      {
+       "name": "within_tolerance usb_6",
+       "value": 0.017,
+       "allowed": "skew <= 3.0 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "lengths_mm": {
+         "/U6D+": 17.0578,
+         "/U6D-": 17.0748
+        },
+        "kicad_violations": 0
+       },
+       "kind": "f4_lengths"
+      },
+      {
+       "name": "within_tolerance usb_7",
+       "value": 0.0671,
+       "allowed": "skew <= 3.0 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "lengths_mm": {
+         "/U7D+": 13.9078,
+         "/U7D-": 13.9749
+        },
+        "kicad_violations": 0
+       },
+       "kind": "f4_lengths"
+      },
+      {
+       "name": "other_parts_unmoved",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": []
+       },
+       "kind": "parts_kept"
+      },
+      {
+       "name": "drc_new_errors",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "before": {},
+        "after": {},
+        "new": {},
+        "input_judged": true,
+        "exits_dangling": 0,
+        "exits": [],
+        "not_compared": {},
+        "capped": []
+       },
+       "kind": "new_errors"
+      }
+     ],
+     "exit_code": 0,
+     "seconds": 8.6,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\pairs_as_designed_stand_inside"
+    },
+    {
+     "id": "superspeed_pairs_get_their_bumps",
+     "feature": "F4",
+     "what": "MEANDERS ARE LAID AND THE GROUP STANDS INSIDE. `pcbx tune run` on the designer's routed system76_launch (a keyboard with a USB 3 hub): its four SuperSpeed pairs to the USB-C sockets are routed 0.22 to 0.43 mm apart in length, where pcbx's figure for a USB 3.x SuperSpeed pair on this board is 0.15 mm (0.85 ps - an intra-pair skew of at most 5 mil, TI SPRAAR7 appendix A and TI SLLU149 - at the board's 5.5891 ps/mm on F.Cu). The two RX pairs are each ONE leg from the hub to the socket and have the whole 0.15 mm; the two TX pairs are each a leg of a lane cut by its capacitors - a share of 0.07 mm a leg (B-415) - and a leg is held to THE SUM OVER ITS LANE (B-418): the leg before the capacitors and the leg behind them together inside the lane's 0.15 mm. The shorter line of each pair gets low bumps without legs, away from the other line (one to four of them), and the board that is published has all four pairs inside 0.15 mm BY KiCad's OWN COUNT under the scene's own skew rules: 0.119, 0.075, 0.075 and 0.074 mm by pcbx's lengths (each TX pair above its share and in order - the other leg of its lane takes 0.000 and 0.002 mm). No part moved, no new DRC error, one document. THE EXIT CODE IS 1: the same run leaves the board's Quad-SPI bus as it was - its clock has no room, and two of its data lines stay more than the tolerance above it - the negative scene `no_room_for_a_quad_spi_net` is that.",
+     "expect": "pass",
+     "switch": "V2-LENGTH-TUNE",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "within_tolerance ss_rx1",
+       "value": 0.1191,
+       "allowed": "skew <= 0.15 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "lengths_mm": {
+         "/USB/CL_RX1+": 24.1114,
+         "/USB/CL_RX1-": 23.9923
+        },
+        "kicad_violations": 0
+       },
+       "kind": "f4_lengths"
+      },
+      {
+       "name": "within_tolerance ss_rx2",
+       "value": 0.075,
+       "allowed": "skew <= 0.15 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "lengths_mm": {
+         "/USB/CL_RX2+": 13.7944,
+         "/USB/CL_RX2-": 13.8694
+        },
+        "kicad_violations": 0
+       },
+       "kind": "f4_lengths"
+      },
+      {
+       "name": "within_tolerance ss_tx1",
+       "value": 0.075,
+       "allowed": "skew <= 0.15 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "lengths_mm": {
+         "/USB/CL_TX1+": 18.9548,
+         "/USB/CL_TX1-": 18.8798
+        },
+        "kicad_violations": 0
+       },
+       "kind": "f4_lengths"
+      },
+      {
+       "name": "within_tolerance ss_tx2",
+       "value": 0.0739,
+       "allowed": "skew <= 0.15 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "lengths_mm": {
+         "/USB/CL_TX2D+": 10.5981,
+         "/USB/CL_TX2D-": 10.5242
+        },
+        "kicad_violations": 0
+       },
+       "kind": "f4_lengths"
+      },
+      {
+       "name": "other_parts_unmoved",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": []
+       },
+       "kind": "parts_kept"
+      },
+      {
+       "name": "drc_new_errors",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "before": {
+         "footprint_type_mismatch": 5
+        },
+        "after": {
+         "footprint_type_mismatch": 5
+        },
+        "new": {},
+        "input_judged": true,
+        "exits_dangling": 0,
+        "exits": [],
+        "not_compared": {},
+        "capped": []
+       },
+       "kind": "new_errors"
+      }
+     ],
+     "exit_code": 1,
+     "seconds": 48.4,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\superspeed_pairs_get_their_bumps"
+    },
+    {
+     "id": "the_route_tunes_a_superspeed_pair",
+     "feature": "F4",
+     "what": "THE STEP INSIDE `pcbx route` (switch V2-MEANDERS). A board of the scene's own, 30 x 20 mm, four copper layers with a ground plane on In1.Cu: two parts 18 mm apart and two USB 3 SuperSpeed pairs between them (/USB3_SSTX_P / _N, /USB3_SSRX_P / _N) - at the second part one pad of each pair stands 0.9 mm farther out, so the router's own copper comes out about 0.9 mm apart in length where pcbx's figure for a SuperSpeed pair on this stack-up is 0.15 mm (0.85 ps, TI SPRAAR7 appendix A / TI SLLU149, at 5.5891 ps/mm on F.Cu). `pcbx route` lays the four nets, the step lengthens the shorter line of each pair by low bumps BEFORE the judge is asked, and the board that is published has both pairs inside 0.15 mm BY KiCad's OWN COUNT under the scene's own skew rules. No part moved, no new DRC error, one document.",
+     "expect": "pass",
+     "switch": "V2-LENGTH-TUNE,V2-MEANDERS",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "within_tolerance sstx",
+       "value": 0.075,
+       "allowed": "skew <= 0.15 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "lengths_mm": {
+         "/USB3_SSTX_P": 18.475,
+         "/USB3_SSTX_N": 18.55
+        },
+        "kicad_violations": 0
+       },
+       "kind": "f4_lengths"
+      },
+      {
+       "name": "within_tolerance ssrx",
+       "value": 0.075,
+       "allowed": "skew <= 0.15 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "lengths_mm": {
+         "/USB3_SSRX_P": 18.55,
+         "/USB3_SSRX_N": 18.475
+        },
+        "kicad_violations": 0
+       },
+       "kind": "f4_lengths"
+      },
+      {
+       "name": "other_parts_unmoved",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": []
+       },
+       "kind": "parts_kept"
+      },
+      {
+       "name": "drc_new_errors",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "before": {},
+        "after": {},
+        "new": {},
+        "input_judged": true,
+        "exits_dangling": 0,
+        "exits": [],
+        "not_compared": {},
+        "capped": []
+       },
+       "kind": "new_errors"
+      }
+     ],
+     "exit_code": 0,
+     "seconds": 7.6,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\the_route_tunes_a_superspeed_pair"
+    }
+   ]
+  },
+  "F5": {
+   "state": "pass",
+   "scenes": 3,
+   "negative_scenes": 1,
+   "enough_scenes": true,
+   "not_as_expected": [],
+   "results": [
+    {
+     "id": "neck_too_narrow_for_a_nudge",
+     "feature": "F5",
+     "what": "NEGATIVE: no move can open this path. The board of nudge_opens_a_path with a neck of 1.90 mm: beside C7 so little is free that no legal move of a two-pad part gives the track of /SENSE its room. `pcbx nudge open --net /SENSE` must say so - exit code 1 (`open`), the connection named with its cut - and must leave every part where it stands: KiCad counts as many open connections of /SENSE as before (the measure path_gained FAILS, which is what this scene expects), nothing moved, no new DRC error.",
+     "expect": "fail",
+     "switch": "V2-NUDGE,V2-ROUTE-CONFINED",
+     "state": "fail",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "moves_within_limit",
+       "value": 0.0,
+       "allowed": "<= 1.0 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": 0,
+        "half_turns": 0,
+        "average_mm": 0.0
+       },
+       "kind": "f5_moves"
+      },
+      {
+       "name": "fixed_parts_unmoved",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "f5_moves"
+      },
+      {
+       "name": "path_gained",
+       "value": 0,
+       "allowed": "> 0",
+       "state": "fail",
+       "why": "open connections of /SENSE 1 -> 1; of the board 33 -> 33",
+       "details": {
+        "moves": 0
+       },
+       "kind": "f5_moves"
+      },
+      {
+       "name": "drc_new_errors",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "before": {},
+        "after": {},
+        "new": {},
+        "input_judged": true,
+        "exits_dangling": 0,
+        "exits": [],
+        "not_compared": {},
+        "capped": []
+       },
+       "kind": "f5_moves"
+      },
+      {
+       "name": "other_parts_unmoved",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": []
+       },
+       "kind": "parts_kept"
+      }
+     ],
+     "exit_code": 1,
+     "seconds": 7.0,
+     "why": "failing: path_gained",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\neck_too_narrow_for_a_nudge"
+    },
+    {
+     "id": "nudge_is_the_smallest_move",
+     "feature": "F5",
+     "what": "THE SMALLEST MOVE, AND NO FARTHER. The board of nudge_opens_a_path with the capacitor C7 0.05 mm lower (at 125.0, 120.05): between its pads and the upper edge of the neck 0.85 mm are free, and the track of /SENSE needs 0.9 mm there (0.2 mm wide, 0.2 mm from the pad, 0.5 mm from the board's edge - the registry's route.track_width, route.clearance and fab.copper_to_edge for this board): 0.05 mm are missing. `pcbx nudge open --net /SENSE` gives exactly that - C7 moves by one step of the placer's grid (nudge.step, 0.05 mm) - and routes the net. The limit this scene holds the move to is the lack rounded up to that grid, 0.05 mm, not the owner's 1 mm: a nudge that moves the part farther than the path needs fails here. KiCad counts fewer open connections of /SENSE, no other part moved, no new DRC error.",
+     "expect": "pass",
+     "switch": "V2-NUDGE,V2-ROUTE-CONFINED",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "moves_within_limit",
+       "value": 0.05,
+       "allowed": "<= 0.05 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": 1,
+        "half_turns": 0,
+        "average_mm": 0.05
+       },
+       "kind": "f5_moves"
+      },
+      {
+       "name": "fixed_parts_unmoved",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "f5_moves"
+      },
+      {
+       "name": "path_gained",
+       "value": 1,
+       "allowed": "> 0",
+       "state": "pass",
+       "why": "open connections of /SENSE 1 -> 0; of the board 33 -> 32",
+       "details": {
+        "moves": 1
+       },
+       "kind": "f5_moves"
+      },
+      {
+       "name": "drc_new_errors",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "before": {},
+        "after": {},
+        "new": {},
+        "input_judged": true,
+        "exits_dangling": 0,
+        "exits": [],
+        "not_compared": {},
+        "capped": []
+       },
+       "kind": "f5_moves"
+      },
+      {
+       "name": "other_parts_unmoved",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": [
+         {
+          "ref": "C7",
+          "mm": 0.05,
+          "from": [
+           125.0,
+           120.05
+          ],
+          "to": [
+           125.0,
+           120.1
+          ],
+          "rot": [
+           0.0,
+           0.0
+          ],
+          "turn": 0.0,
+          "side": [
+           "F",
+           "F"
+          ],
+          "locked": false,
+          "edge_cuts": 0,
+          "pads": 2,
+          "half_turn": false
+         }
+        ]
+       },
+       "kind": "parts_kept"
+      }
+     ],
+     "exit_code": 0,
+     "seconds": 9.5,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\nudge_is_the_smallest_move"
+    },
+    {
+     "id": "nudge_opens_a_path",
+     "feature": "F5",
+     "what": "PATH FIRST, SPACE SECOND. A board of two halves joined by a neck 2.22 mm high: U1 stands on the left half, R1 on the right one, and the one connection of the net /SENSE (U1.7 - R1.1) has to pass the neck, where the capacitor C7 stands on the front (C6 on the back). Beside C7 less is free than the track of /SENSE with its clearances needs, so the router leaves the connection open. `pcbx nudge open --net /SENSE` moves C7 by what is missing and routes the net: KiCad counts fewer open connections of /SENSE than on the input, C7 moved no farther than the owner's limit for a two-pad part (1.0 mm: the registry's nudge.passive_max, knowledge/preferences.yaml placement.nudges.passive_move_max_mm) and was neither turned nor flipped, no other part moved, and KiCad's DRC names no error the input does not have.",
+     "expect": "pass",
+     "switch": "V2-NUDGE,V2-ROUTE-CONFINED",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "moves_within_limit",
+       "value": 0.1,
+       "allowed": "<= 1.0 mm",
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": 1,
+        "half_turns": 0,
+        "average_mm": 0.1
+       },
+       "kind": "f5_moves"
+      },
+      {
+       "name": "fixed_parts_unmoved",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "f5_moves"
+      },
+      {
+       "name": "path_gained",
+       "value": 1,
+       "allowed": "> 0",
+       "state": "pass",
+       "why": "open connections of /SENSE 1 -> 0; of the board 33 -> 32",
+       "details": {
+        "moves": 1
+       },
+       "kind": "f5_moves"
+      },
+      {
+       "name": "drc_new_errors",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "before": {},
+        "after": {},
+        "new": {},
+        "input_judged": true,
+        "exits_dangling": 0,
+        "exits": [],
+        "not_compared": {},
+        "capped": []
+       },
+       "kind": "f5_moves"
+      },
+      {
+       "name": "other_parts_unmoved",
+       "value": 0,
+       "allowed": 0,
+       "state": "pass",
+       "why": "",
+       "details": {
+        "moved": [
+         {
+          "ref": "C7",
+          "mm": 0.1,
+          "from": [
+           125.0,
+           120.0
+          ],
+          "to": [
+           125.0,
+           120.1
+          ],
+          "rot": [
+           0.0,
+           0.0
+          ],
+          "turn": 0.0,
+          "side": [
+           "F",
+           "F"
+          ],
+          "locked": false,
+          "edge_cuts": 0,
+          "pads": 2,
+          "half_turn": false
+         }
+        ]
+       },
+       "kind": "parts_kept"
+      }
+     ],
+     "exit_code": 0,
+     "seconds": 9.6,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\nudge_opens_a_path"
+    }
+   ]
+  },
+  "F6": {
+   "state": "pass",
+   "scenes": 11,
+   "negative_scenes": 1,
+   "enough_scenes": true,
+   "not_as_expected": [],
+   "results": [
+    {
+     "id": "all_document",
+     "feature": "F6",
+     "what": "pcbx all on a small board that is not placed: one JSON document (done, open, or refused by the gate)",
+     "expect": "pass",
+     "switch": "V2-JSON-STDOUT",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      }
+     ],
+     "exit_code": 0,
+     "seconds": 12.6,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\all_document"
+    },
+    {
+     "id": "area_blocks_document",
+     "feature": "F6",
+     "what": "a command of a v2 group (area blocks): one JSON document",
+     "expect": "pass",
+     "switch": "V2-JSON-STDOUT",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      }
+     ],
+     "exit_code": 0,
+     "seconds": 2.3,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\area_blocks_document"
+    },
+    {
+     "id": "check_document",
+     "feature": "F6",
+     "what": "pcbx check on the designer's routed board: one JSON document with the counts (exit code 0 or 1)",
+     "expect": "pass",
+     "switch": "V2-JSON-STDOUT",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      }
+     ],
+     "exit_code": 1,
+     "seconds": 2.9,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\check_document"
+    },
+    {
+     "id": "missing_file_document",
+     "feature": "F6",
+     "what": "a project file that is not there: the failure is one JSON document too (exit code 2)",
+     "expect": "pass",
+     "switch": "V2-JSON-STDOUT",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      }
+     ],
+     "exit_code": 2,
+     "seconds": 1.2,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\missing_file_document"
+    },
+    {
+     "id": "no_outline_document",
+     "feature": "F6",
+     "what": "pcbx place on a board without any outline: nothing is placed (exit code 5), said in one JSON document",
+     "expect": "pass",
+     "switch": "V2-JSON-STDOUT",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      }
+     ],
+     "exit_code": 5,
+     "seconds": 1.6,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\no_outline_document"
+    },
+    {
+     "id": "params_document",
+     "feature": "F6",
+     "what": "pcbx params on a small board: every value with its reason in one JSON document, and the check finds nothing",
+     "expect": "pass",
+     "switch": "V2-PARAMS",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      }
+     ],
+     "exit_code": 0,
+     "seconds": 2.6,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\params_document"
+    },
+    {
+     "id": "place_document",
+     "feature": "F6",
+     "what": "pcbx place on a small board that is not placed: one JSON document (done, open, or refused by the gate)",
+     "expect": "pass",
+     "switch": "V2-JSON-STDOUT",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      }
+     ],
+     "exit_code": 0,
+     "seconds": 12.5,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\place_document"
+    },
+    {
+     "id": "route_document",
+     "feature": "F6",
+     "what": "pcbx route on a small board: one JSON document, also where connections stay open (exit code 1)",
+     "expect": "pass",
+     "switch": "V2-JSON-STDOUT",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      }
+     ],
+     "exit_code": 0,
+     "seconds": 9.4,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\route_document"
+    },
+    {
+     "id": "rules_document",
+     "feature": "F6",
+     "what": "pcbx rules on a small board: one JSON document on stdout, exit code 0",
+     "expect": "pass",
+     "switch": "V2-JSON-STDOUT",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      }
+     ],
+     "exit_code": 0,
+     "seconds": 4.3,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\rules_document"
+    },
+    {
+     "id": "usage_document",
+     "feature": "F6",
+     "what": "a command line that cannot be read (no project named): one JSON document, exit code 2",
+     "expect": "pass",
+     "switch": "V2-JSON-STDOUT",
+     "state": "pass",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      },
+      {
+       "name": "exit_code_is_the_documents",
+       "value": true,
+       "allowed": true,
+       "state": "pass",
+       "why": "",
+       "details": null,
+       "kind": "one_document"
+      }
+     ],
+     "exit_code": 2,
+     "seconds": 0.5,
+     "why": "",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\usage_document"
+    },
+    {
+     "id": "version_is_no_document",
+     "feature": "F6",
+     "what": "NEGATIVE: `pcbx --version` prints its text as ever - that is no JSON document, and the measure must say so",
+     "expect": "fail",
+     "switch": "V2-JSON-STDOUT",
+     "state": "fail",
+     "as_expected": true,
+     "measures": [
+      {
+       "name": "one_json_document",
+       "value": false,
+       "allowed": true,
+       "state": "fail",
+       "why": "stdout is not one JSON document: Expecting value: line 1 column 1 (char 0); it begins 'pcbx 2.0.0'",
+       "details": null,
+       "kind": "one_document"
+      }
+     ],
+     "exit_code": 0,
+     "seconds": 0.5,
+     "why": "failing: one_json_document",
+     "run_folder": "D:\\vector\\ES2\\work\\CHECKER\\features\\runs\\fin3_features\\version_is_no_document"
+    }
+   ]
+  }
+ },
+ "ok": true
+}

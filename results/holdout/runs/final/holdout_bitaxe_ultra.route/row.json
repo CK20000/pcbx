@@ -1,0 +1,162 @@
+{
+ "row": "holdout_bitaxe_ultra.route",
+ "exit_code": 1,
+ "seconds": 302.3,
+ "ended_at_limit": false,
+ "board": true,
+ "check": true,
+ "scored": true,
+ "time_limit_s": 1800,
+ "over_limit": false,
+ "engine": {
+  "command": "route",
+  "backend": "own",
+  "seed": 0,
+  "seconds": 300.0,
+  "exit_code": 1,
+  "connections_total": 289,
+  "connections_open": 36,
+  "deviations": 36,
+  "improvements": {
+   "kept": [
+    "L-722",
+    "L-725",
+    "L-734",
+    "L-742",
+    "L-726",
+    "L-736",
+    "L-751",
+    "L-702",
+    "V2-AREA",
+    "V2-ROUTE-CONFINED",
+    "V2-AREA-PLACE",
+    "V2-OUTLINE-FP",
+    "V2-JSON-STDOUT",
+    "V2-PARAMS",
+    "V2-POWER-REGIONS",
+    "V2-LENGTH-TUNE",
+    "V2-PLACE-FIXED-ORDER",
+    "V2-NUDGE",
+    "V2-AREA-PROVE",
+    "V2-FANOUT-INWARD",
+    "V2-ISLAND-VIA",
+    "V2-TROUTING-WORKERS",
+    "V2-CRYSTAL-KEEPOUT",
+    "V2-PAIR-CLEARANCE-IN-FORCE",
+    "V2-ROUTE-CLOSURE",
+    "V2-AREA-RIPUP",
+    "V2-ROUTE-DEADLINE",
+    "V2-GATE-PLANE-AREA",
+    "V2-NO-MEMORY-BOUND",
+    "V2-AREA-JOIN",
+    "V2-PLACE-NEVER-NO-BOARD",
+    "V2-ROUTE-SPOKES-AT-CHECKPOINT",
+    "V2-WIDTH-PLANES",
+    "V2-POUR-STITCH",
+    "V2-L728",
+    "V2-HANGING-VIA-ASK",
+    "V2-L752",
+    "V2-AREA-SIDE-BY-NET"
+   ],
+   "trying": [],
+   "used": [
+    "V2-ROUTE-DEADLINE",
+    "V2-NO-MEMORY-BOUND",
+    "V2-WIDTH-PLANES",
+    "V2-PAIR-CLEARANCE-IN-FORCE",
+    "V2-FANOUT-FIRST",
+    "L-762",
+    "L-726",
+    "V2-ROUTE-PAIR-LEGS",
+    "V2-GUARD-WIDTH",
+    "L-756",
+    "L-732",
+    "L-761",
+    "V2-ROUTE-GROUP-RIPUP",
+    "V2-POUR-STITCH",
+    "L-742"
+   ]
+  },
+  "versions": {
+   "pcbx": "2.0.0",
+   "kicad": "9.0.6"
+  },
+  "nets_open": 19,
+  "gate": {
+   "ok": true,
+   "breaks": []
+  }
+ },
+ "open_nets": {
+  "rows": 36,
+  "by_blocker_class": {
+   "end_boxed_in": 20,
+   "reference_missing": 11,
+   "ends_free_no_path": 1,
+   "short_of_room": 4
+  },
+  "by_class": {
+   "high_current": 2,
+   "clock_crystal": 14,
+   "slow_digital": 10,
+   "high_speed": 2,
+   "analog": 2,
+   "gate_drive": 2,
+   "diff_pair": 4
+  },
+  "names": [
+   "/5V",
+   "/5V",
+   "/BM1366/1V8",
+   "/BM1366/1V8",
+   "/BM1366/1V8",
+   "/BM1366/1V8",
+   "/BM1366/1V8",
+   "/BM1366/1V8",
+   "/BM1366/1V8",
+   "/BM1366/1V8",
+   "/BM1366/1V8",
+   "/BM1366/1V8",
+   "/BM1366/1V8",
+   "/BM1366/ADDR1",
+   "/BM1366/BO",
+   "/BM1366/CI",
+   "/BM1366/CLKI",
+   "/BM1366/CLKO",
+   "/BM1366/CO",
+   "/BM1366/INV_CLKO",
+   "/BM1366/NRSTO",
+   "/BM1366/PIN_MODE",
+   "/BM1366/RO",
+   "/BM1366/RO",
+   "/BM1366/RST_N",
+   "/BM1366/RST_N",
+   "/ESP32/XIN32",
+   "/ESP32/XOUT32",
+   "/Power/OUT0",
+   "/Power/OUT0",
+   "Net-(Q2-G)",
+   "Net-(Q2-G)",
+   "Net-(U12-GPIO19{slash}U1RTS{slash}ADC2_CH8{slash}CLK_OUT2{slash}USB_D-)",
+   "Net-(U12-GPIO19{slash}U1RTS{slash}ADC2_CH8{slash}CLK_OUT2{slash}USB_D-)",
+   "Net-(U12-GPIO20{slash}U1CTS{slash}ADC2_CH9{slash}CLK_OUT1{slash}USB_D+)",
+   "Net-(U12-GPIO20{slash}U1CTS{slash}ADC2_CH9{slash}CLK_OUT1{slash}USB_D+)"
+  ]
+ },
+ "deviations": {
+  "rows": 36,
+  "by_kind": {
+   "neck": 35,
+   "other": 1
+  },
+  "by_stage": {
+   "route": 36
+  },
+  "by_recovery_step": {
+   "neck_down": 35,
+   "leave_open_and_log": 1
+  }
+ },
+ "peak_memory_mb": 1215.0,
+ "peak_memory_step": "pcbx route"
+}

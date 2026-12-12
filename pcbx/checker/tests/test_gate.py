@@ -207,6 +207,54 @@ class NoRegress(unittest.TestCase):
         worse = gate_module.judge(state(errors={"clearance": 499}, capped=cut), state(errors={"clearance": 12}))
         self.assertEqual(broken(worse), ["HR-OUT-03"])
 
+    def test_k_027_a_count_kicad_does_not_repeat_is_not_held_against_a_run_where_the_input_has_it_already(self):
+        # buspirate5: six checks of ONE saved board count `invalid_outline` 8, 8, 9, 8, 8, 9 (its outline is malformed)
+        before = state(errors={"invalid_outline": 8, "clearance": 2})
+        after = state(errors={"invalid_outline": 9, "clearance": 2})
+        self.assertTrue(gate_module.edge_drawings(before.board))                         # the board has drawings there
+        verdict = gate_module.judge(after, before)
+        self.assertTrue(verdict["ok"], verdict["breaks"])
+        self.assertEqual(status(verdict)["HR-OUT-03"], "pass")
+        self.assertEqual(verdict["drc"]["errors_added"], {})
+        self.assertEqual(verdict["drc"]["errors_not_compared"], {"invalid_outline": [8, 9]})
+        said = detail(verdict, "HR-OUT-03")
+        self.assertIn("not compared", said)
+        self.assertIn("invalid_outline 8 -> 9 - the drawings on Edge.Cuts are the input's", said)
+        # a count that fell is named the same way; a count that is the same is not named at all
+        fewer = gate_module.judge(before, after)
+        self.assertEqual(fewer["drc"]["errors_not_compared"], {"invalid_outline": [9, 8]})
+        same = gate_module.judge(state(errors={"invalid_outline": 8, "clearance": 2}), before)
+        self.assertEqual(same["drc"]["errors_not_compared"], {})
+        self.assertNotIn("not compared", detail(same, "HR-OUT-03"))
+        # every other type is compared beside it, as ever - and the detail still names what was left out
+        worse = gate_module.judge(state(errors={"invalid_outline": 9, "clearance": 3}), before)
+        self.assertEqual(broken(worse), ["HR-OUT-03"])
+        self.assertEqual(worse["drc"]["errors_added"], {"clearance": [2, 3]})
+        self.assertIn("invalid_outline 8 -> 9", detail(worse, "HR-OUT-03"))
+
+    def test_k_027_from_a_sound_outline_to_a_malformed_one_is_a_break_and_a_moved_drawing_is_said(self):
+        def cut_out(board):                              # a part that draws on Edge.Cuts stands elsewhere now
+            board.edge_lines.append([(120.0, 100.0), (125.0, 100.0)])
+        # the input has NO such error: none repeats, and one in the result is one more
+        verdict = gate_module.judge(state(cut_out, errors={"invalid_outline": 1}), state(errors={}))
+        self.assertEqual(broken(verdict), ["HR-OUT-03"])
+        self.assertEqual(verdict["drc"]["errors_added"], {"invalid_outline": [0, 1]})
+        self.assertEqual(verdict["drc"]["errors_not_compared"], {})
+        self.assertNotIn("not compared", detail(verdict, "HR-OUT-03"))
+        # the input has it already and a drawing moved: not compared either - and the reader is told to look
+        moved = gate_module.judge(state(cut_out, errors={"invalid_outline": 9}), state(errors={"invalid_outline": 8}))
+        self.assertTrue(moved["ok"], moved["breaks"])
+        self.assertIn("1 drawing(s) on Edge.Cuts are NOT the input's", detail(moved, "HR-OUT-03"))
+
+    def test_k_027_the_drawings_on_edge_cuts_are_read_to_the_nanometre_in_any_order(self):
+        before, after = state(), state()
+        after.board.edge_lines.reverse()                                           # another order in the file
+        after.board.edge_lines[0] = [(x + 2e-8, y - 2e-8) for x, y in after.board.edge_lines[0]]      # float dust
+        self.assertEqual(gate_module.edge_drawings(before.board), gate_module.edge_drawings(after.board))
+        after.board.edge_lines[0] = [(x + 2e-6, y) for x, y in after.board.edge_lines[0]]              # two nanometres
+        self.assertNotEqual(gate_module.edge_drawings(before.board), gate_module.edge_drawings(after.board))
+        self.assertIsNone(gate_module.edge_drawings(gate_module._Numbers({}).board))        # no board model: not known
+
     def test_n_018_where_kicads_list_is_cut_off_the_opens_are_counted_from_the_copper(self):
         # KiCad lists 499 unconnected items in both states and names /AIN1 in neither; the copper shows that the
         # run took the track of /AIN1 away
@@ -1567,6 +1615,98 @@ class NewCopper(unittest.TestCase):
         self.assertEqual(status(repaired)["HR-PWR-01"], "pass")
 
 
+# ============================================================================================ finding by finding
+class WhatEachFindingBlames(unittest.TestCase):
+    """K-024 (the ask of the area's proof, D-063): a break says FINDING BY FINDING what it blames - `rows`, in the order
+    of `items` - where `nets` / `uuids` / `parts` say it for the break as a whole. HR-PWR-01 names which of its three
+    kinds a finding is, and a via count carries its numbers: a reader need not parse the sentence. No sentence, no
+    verdict and no other key of a break changes with it."""
+
+    AMPS = {"+5V": {"amps": 2.0, "pads": {"C1.1": 0.0}}}
+    PATH = [(106.0, 88.0), (122.3, 88.0), (122.3, 93.0)]                                # J1.1 -> U1.3
+
+    def entry(self, verdict: dict, rule: str) -> dict:
+        return next(entry for entry in verdict["breaks"] if entry["rule"] == rule)
+
+    def test_every_row_is_one_finding_with_the_nets_and_the_copper_it_blames(self):
+        after = state(via("/NRST", (150.0, 107.0), 0.3, 0.15), via("/BOOT0", (145.0, 112.0), 0.3, 0.15))
+        entry = self.entry(gate_module.judge(after, state()), "HR-MFG-01")
+        self.assertEqual((entry["findings"], len(entry["rows"])), (2, 2))
+        self.assertEqual([row["text"] for row in entry["rows"]], entry["items"])         # the same findings, the same order
+        laid = {item.net: str(item.uuid) for item in after.board.vias}
+        self.assertEqual({row["nets"][0]: row["uuids"] for row in entry["rows"]}, {net: [item] for net, item in laid.items()})
+        for row in entry["rows"]:
+            self.assertEqual(tuple(row), gate_module.ROW_KEYS)                           # nothing beside the six keys
+            self.assertEqual((row["kind"], row["parts"], row["squeezed"]), (None, [], []))   # one kind of finding: none named
+            self.assertIn(f"{row['nets'][0]} at ", row["text"])
+        # the break as a whole says what it said before
+        self.assertEqual((entry["nets"], entry["uuids"]), (["/BOOT0", "/NRST"], sorted(laid.values())))
+        json.dumps(entry)                                                                # plain data: it goes into check.json
+
+    def test_a_track_too_narrow_for_its_current_is_a_row_of_kind_track(self):
+        after = state(track("+5V", self.PATH, 0.3), currents=self.AMPS)
+        entry = self.entry(gate_module.judge(after, state(currents=self.AMPS)), "HR-PWR-01")
+        laid = {str(item.uuid) for item in after.board.tracks}
+        self.assertEqual(len(entry["rows"]), entry["findings"])
+        for row in entry["rows"]:
+            self.assertEqual(tuple(row), gate_module.ROW_KEYS)                           # a track piece carries no numbers
+            self.assertEqual((row["kind"], row["nets"], row["squeezed"]), ("track", ["+5V"], []))
+            self.assertEqual(len(row["uuids"]), 1)
+            self.assertIn(row["uuids"][0], laid)
+            self.assertIn("0.300 mm for 2 A", row["text"])
+        self.assertEqual(sorted(row["uuids"][0] for row in entry["rows"]), entry["uuids"])
+
+    def test_a_via_count_is_a_row_of_kind_vias_with_its_numbers(self):
+        steps = [track("+5V", [(106.0, 88.0), (110.0, 88.0)], 1.0),
+                 track("+5V", [(110.0, 88.0), (118.0, 88.0)], 1.0, layer="B.Cu"),
+                 track("+5V", [(118.0, 88.0), (122.3, 88.0), (122.3, 93.0)], 1.0),
+                 via("+5V", (118.0, 88.0), 0.6, 0.3), via("+5V", (118.0, 89.0), 0.6, 0.3),
+                 track("+5V", [(118.0, 88.0), (118.0, 89.0)], 1.0),
+                 track("+5V", [(118.0, 88.0), (118.0, 89.0)], 1.0, layer="B.Cu"),
+                 via("+5V", (110.0, 88.0), 0.6, 0.3)]                                    # ONE via where 2 A need two
+        after = state(*steps, currents=self.AMPS)
+        entry = self.entry(gate_module.judge(after, state(currents=self.AMPS)), "HR-PWR-01")
+        self.assertEqual((entry["findings"], len(entry["rows"])), (1, 1))
+        row = entry["rows"][0]
+        self.assertEqual(row["text"], entry["items"][0])
+        self.assertIn("1 via(s) of 0.3 mm drill for 2 A (the only way), 2 needed", row["text"])    # the sentence, as it was
+        alone = [str(item.uuid) for item in after.board.vias if (item.x, item.y) == (110.0, 88.0)]
+        self.assertEqual((row["kind"], row["nets"], row["uuids"], row["parts"], row["squeezed"]), ("vias", ["+5V"], alone, [], []))
+        self.assertEqual({key: row[key] for key in row if key not in gate_module.ROW_KEYS},
+                         {"at": [110.0, 88.0], "vias": 1, "drill": 0.3, "amps": 2.0, "needs": 2, "why": "the only way"})
+        self.assertEqual(tuple(row)[:6], gate_module.ROW_KEYS)
+        json.dumps(row)
+
+    def test_a_squeezed_neck_is_a_row_of_kind_neck_that_blames_the_other_nets_copper(self):
+        plant = ANeckOfAnInputZoneSqueezedByOtherNets()
+        with Work() as work:
+            verdict, after = plant.judged(work, plant.WIDE, plant.NOTCHED, plant.SQUEEZE)
+            entry = self.entry(verdict, "HR-PWR-01")
+            self.assertEqual(len(entry["rows"]), 1)
+            row = entry["rows"][0]
+            ground = [str(item.uuid) for item in after.board.tracks if item.net == "GND"]
+            self.assertEqual((row["kind"], row["nets"], row["uuids"], row["squeezed"]), ("neck", ["GND"], ground, ["+5V"]))
+            self.assertEqual((row["text"], tuple(row)), (entry["items"][0], gate_module.ROW_KEYS))
+            self.assertEqual((entry["nets"], entry["uuids"], entry["squeezed"]), (row["nets"], row["uuids"], row["squeezed"]))
+
+    def test_the_rows_are_cut_where_the_items_are_cut_and_a_plain_text_is_a_row_too(self):
+        after = state(via("/NRST", (150.0, 107.0), 0.3, 0.15), via("/BOOT0", (145.0, 112.0), 0.3, 0.15))
+        with mock.patch.object(gate_module, "ITEMS_MAX", 1):
+            entry = self.entry(gate_module.judge(after, state()), "HR-MFG-01")
+        self.assertEqual((entry["findings"], len(entry["items"]), len(entry["rows"]), entry["items_capped"]), (2, 1, 1, True))
+        self.assertEqual(entry["rows"][0]["text"], entry["items"][0])
+        self.assertEqual(len(entry["nets"]), 2)                                          # the break still names both
+        # a finding that is a plain text (not made with _f) blames nothing and is a row all the same
+        judged = gate_module._State.__new__(gate_module._State)
+        judged.status, judged.breaks = {}, []
+        judged.fail("HR-X", ["a plain sentence", gate_module._f("one with a net", net="GND", parts=["U1"])], "finding(s)")
+        self.assertEqual(judged.breaks[0]["rows"], [
+            {"text": "a plain sentence", "kind": None, "nets": [], "uuids": [], "parts": [], "squeezed": []},
+            {"text": "one with a net", "kind": None, "nets": ["GND"], "uuids": [], "parts": ["U1"], "squeezed": []}])
+        with self.assertRaises(ValueError):                                              # numbers never hide a key of the row
+            gate_module._f("x", net="GND", numbers={"nets": 3})
+
+
 # ============================================================================================ a via in a tab
 TAB, TAB_AT, TAB_SIZE = "U1.2", (120.0, 93.0), (3.2, 4.0)
 TAB_POUR = zone_text("+3V3", "F.Cu", rect(118.4, 90.0, 121.6, 96.0), "pour_3v3_at_the_tab")
@@ -1975,6 +2115,43 @@ class WithoutThePlanesOfTheJudge(unittest.TestCase):
         self.assertEqual(checks_place.crystal_layers(judges, crystal), ["F.Cu"])
         self.assertEqual(checks_place.crystal_layers(engines, crystal), list(engines.layers))
         self.assertEqual(checks_place.crystal_layers(sized, crystal), list(sized.layers))
+
+    def test_k_037_the_verdict_says_the_area_named_measured_and_granted_for_each_width_plane(self):
+        """K-037 (B-333's other half): an engine's own call may name the AREA of a width plane (`layers`: what its rules
+        sized with). The gate grants the smaller of that and the ground copper the judged board has on the layer, and
+        the verdict says the three figures; a layer named with an area that is no width plane is named as that."""
+        named = {"plane_layers": ["In1.Cu"], "frees": False, "width_planes": ["In1.Cu"],
+                 "layers": {"In1.Cu": {"ground_mm2": 30000.0}, "In4.Cu": {"ground_mm2": 30000.0}}}
+
+        def planes_said(planes, ground_mm2):
+            after, before = self.context(classes=self.FAST, planes=planes), self.context(classes=self.FAST, planes=planes)
+
+            def coverage(context):
+                return {layer: {"ground_share_of_allowed": 0.9 if layer == "In1.Cu" else 0.0,
+                                "ground_share_of_outline": 0.9 if layer == "In1.Cu" else 0.0, "signal_track_share": 0.0,
+                                "ground_mm2": ground_mm2 if layer == "In1.Cu" else 0.0, "plane": layer == "In1.Cu"}
+                        for layer in context.layers}
+            with mock.patch.object(gate_module, "_has_fill", return_value=True), \
+                    mock.patch.object(Context, "coverage", autospec=True, side_effect=coverage):
+                verdict = gate_module.judge(after, before)
+                return verdict["ground_planes"], checks_current.plane_of(after, "F.Cu")[2]
+
+        cut, area = planes_said(named, 12000.0)                      # the board has less ground than the call named
+        self.assertEqual(cut["width_plane_areas"],
+                         {"In1.Cu": {"named_mm2": 30000.0, "measured_mm2": 12000.0, "granted_mm2": 12000.0}})
+        self.assertEqual(cut["areas_of_no_width_plane"], ["In4.Cu"])
+        self.assertAlmostEqual(area, 12000.0 / 645.16, places=9)     # ... and the widths are asked with what is granted
+        whole, area = planes_said(named, 31000.0)                    # more ground than named: the named figure stands
+        self.assertEqual(whole["width_plane_areas"],
+                         {"In1.Cu": {"named_mm2": 30000.0, "measured_mm2": 31000.0, "granted_mm2": 30000.0}})
+        self.assertAlmostEqual(area, 30000.0 / 645.16, places=9)
+        # NOTHING NAMED, NOTHING SAID: a call without `layers` has the keys it always had, and no area
+        plain, area = planes_said({"plane_layers": ["In1.Cu"], "frees": False, "width_planes": ["In1.Cu"]}, 12000.0)
+        self.assertEqual((sorted(key for key in plain if "area" in key), area), ([], None))
+        # the benchmark's judge (its own planes.json) is no such call: its area is what planes.json holds
+        judges, area = planes_said({"plane_layers": ["In1.Cu"], "layers": {"In1.Cu": {"ground_mm2": 30000.0}}}, 12000.0)
+        self.assertEqual((sorted(key for key in judges if "area" in key), judges["source"]), ([], "the judge inputs"))
+        self.assertAlmostEqual(area, 30000.0 / 645.16, places=9)
 
 
 # ============================================================================================ a plane the result has

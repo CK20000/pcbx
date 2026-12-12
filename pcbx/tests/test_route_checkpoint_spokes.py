@@ -88,6 +88,7 @@ class TheCheckpointThatIsPublishedCarriesItsSpokes(unittest.TestCase):
         self.run.judge.return_value = verdict(True, 1)
         self.router = mock.Mock()
         self.router.rules_json = {"nets": {}}
+        self.router.closure = None                                          # as pcbx.route.core.Router has it where no area is closed (B-307: `_of_the_closure` asks it)
         self.state = {"asked": 3, "planes": {"plane_layers": ["In1.Cu"]}}
         self.early = {"verdict": verdict(True, 2), "target": str(TMP / "result_2" / "b.kicad_pcb"), "declared": ["GND @ In2.Cu"],
                       "new_items": {"tracks": ["t1", "t2"], "vias": ["v1"], "zones": []}, "judgement": 3, "items": 3}   # the checkpoint
@@ -283,6 +284,7 @@ class WithARealRunAndAJudgeThatWritesItsFiles(unittest.TestCase):
         self.run = Run("route", project, self.out, {"seed": 0})
         self.router = mock.Mock()
         self.router.rules_json = {"nets": {}}
+        self.router.closure = None                                          # as pcbx.route.core.Router has it where no area is closed (B-307: `_of_the_closure` asks it)
         self.router._problems.return_value = []
         self.board = mock.Mock(name="the run's own board")
         found = {"how": "to a pad", "to": "C14.2",

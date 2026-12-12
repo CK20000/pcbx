@@ -44,15 +44,29 @@ class Frozen(unittest.TestCase):
 
     def test_manifest_covers_the_boards_of_the_task(self):
         rows = score.manifest()["rows"]
-        boards = {r["board"] for r in rows}
+        v1_rows = json.loads((ROOT / "bench" / "manifest.json").read_text(encoding="utf-8"))["rows"]
+        self.assertEqual([r["id"] for r in rows[:len(v1_rows)]], [r["id"] for r in v1_rows])      # v1's rows first
+        boards = {r["board"] for r in v1_rows}
         for needed in ("h743_fc", "esc_rev1", "automation", "public_motormonster", "public_devobordo",
                        "public_rp2040_minimal", "video_4layer", "foc_g431"):
             self.assertIn(needed, boards)
-        self.assertEqual(sum(1 for r in rows if r["stage"] == "route"), 21)
-        self.assertEqual(sum(1 for r in rows if r["stage"] == "place"), 18)
-        held = json.loads((ROOT / "boards" / "holdout.json").read_text(encoding="utf-8"))["picked"]
-        for name in held:
-            self.assertFalse(any(name.split("/")[-1] in b for b in boards), "a holdout board is in the benchmark")
+        self.assertEqual(sum(1 for r in v1_rows if r["stage"] == "route"), 21)
+        self.assertEqual(sum(1 for r in v1_rows if r["stage"] == "place"), 18)
+        # pcbx v2 (K-001): behind them the rows of bench/manifest_v2.json - v1's two holdout boards, seen now, and the
+        # new boards; a route and a place row each
+        added = rows[len(v1_rows):]
+        for needed in ("sensor_board", "tinytapeout_rp2040", "aioc", "buspirate5", "corne_cherry", "cynthion",
+                       "hackrf_one", "libresolar_bms_c1", "lumenpnp_mobo", "system76_launch"):
+            self.assertEqual(sorted(r["stage"] for r in added if r["board"] == needed), ["place", "route"], needed)
+        self.assertEqual(len({r["id"] for r in rows}), len(rows))                                  # no row twice
+        # no holdout board is in the benchmark: no file of a row carries a hash of the guard's list (the record of
+        # the draw, boards/holdout.json, is read by nobody before the final evaluation - this test included)
+        held = set(json.loads((ROOT / "boards" / "holdout_hashes.json").read_text(encoding="utf-8"))["sha256"])
+        self.assertTrue(held)
+        for r in rows:
+            carried = {r["input_sha256"], r["reference_sha256"]} | {item["sha256"] for item in r["files"]}
+            self.assertFalse(carried & held, f"{r['id']}: a holdout board is in the benchmark")
+            self.assertFalse(any(name in r["id"] for name in ("librevna", "bitaxe")), r["id"])
         for r in rows:
             self.assertGreater(r["connections_total"], 0)
             self.assertGreaterEqual(r["connections_total"], r["unconnected_filled"])
@@ -139,6 +153,67 @@ class Formula(unittest.TestCase):
         self.assertFalse(score.acceptance({"rows": place[:2] + [row("c", "place", placed_pct=97.0)]})["place"]["pass"])
 
 
+class RowsAtTheCap(unittest.TestCase):
+    """pcbx v2, K-007: KiCad's DRC report lists at most 499 unconnected items. A NEW row whose unrouted input fills
+    that list carries `connections_true`, and the judge counts both sides by KiCad's connectivity; the formula
+    routed = 1 - open / total is the same. v1's rows never carry the key: their floor is v1's count."""
+
+    CHECK = {"present": True, "engineering_score": 80.0, "critical_passed": 9, "critical_total": 10}
+    INTEGRITY = {"problems": [], "unplaced_parts": 0, "movable_parts": 10, "parts": 12}
+
+    def test_the_judges_own_total_is_the_denominator_where_the_judge_counted_by_connectivity(self):
+        bench_row = {"stage": "route", "connections_total": 499}
+        listed = {"unconnected": 499, "drc_errors": 0, "vias": 20, "integrity": self.INTEGRITY}       # the list, full on both sides
+        self.assertEqual(score.board_score(bench_row, listed, self.CHECK, 20)["routed_pct"], 0.0)   # 1500 needed, 300 open: 0 %
+        counted = dict(listed, unconnected=300, connections_total=1500, unconnected_listed=300)     # KiCad's connectivity
+        result = score.board_score(bench_row, counted, self.CHECK, 20)
+        self.assertEqual(result["routed_pct"], 80.0)
+        self.assertAlmostEqual(result["score"], 100 * (0.50 * 0.8 + 0.15 + 0.20 * 0.8 + 0.10 * 0.9 + 0.05 * 0.8), places=3)
+        v1_row = {"stage": "route", "connections_total": 100}                                        # a row of v1: as ever
+        self.assertEqual(score.board_score(v1_row, dict(listed, unconnected=25), self.CHECK, 20)["routed_pct"], 75.0)
+
+    def test_only_the_new_rows_at_the_cap_carry_the_true_count_and_no_row_of_v1(self):
+        v1_rows = json.loads((ROOT / "bench" / "manifest.json").read_text(encoding="utf-8"))["rows"]
+        self.assertFalse([r["id"] for r in v1_rows if "connections_true" in r])                      # v1's floor is v1's count
+        boards = {b["name"]: b["group"] for b in json.loads((ROOT / "bench" / "boards_v2.json").read_text(encoding="utf-8"))["boards"]}
+        for r in json.loads((ROOT / "bench" / "manifest_v2.json").read_text(encoding="utf-8"))["rows"]:
+            at_cap = r["connections_total"] >= score.CAP_OPEN
+            if boards[r["board"]] == "new" and at_cap:
+                self.assertGreaterEqual(r.get("connections_true", 0), score.CAP_OPEN, r["id"])      # the list was full: at least 499
+            else:
+                self.assertNotIn("connections_true", r, r["id"])                                      # v1's holdout rows, small boards
+
+
+class TheClockOfNewRows(unittest.TestCase):
+    """pcbx v2, swarm/DECISIONS.md D-028 (with K-007): a row of a NEW board runs under route 1800 s, place 3600 s at
+    most - half of tier 3's clock - so that a full run fits a night. The rows whose floor v1 measured keep theirs."""
+
+    CLOCK = {"route": 1800, "place": 3600}
+    TIERS = {1: {"route": 600, "place": 1200}, 2: {"route": 1800, "place": 3600}, 3: {"route": 3600, "place": 7200}}
+
+    def test_the_manifests_carry_the_clocks(self):
+        for r in json.loads((ROOT / "bench" / "manifest.json").read_text(encoding="utf-8"))["rows"]:
+            self.assertEqual(r["time_limit_s"], self.TIERS[r["tier"]][r["stage"]], r["id"])           # v1's rows: their tier's
+        boards = {b["name"]: b["group"] for b in json.loads((ROOT / "bench" / "boards_v2.json").read_text(encoding="utf-8"))["boards"]}
+        for r in json.loads((ROOT / "bench" / "manifest_v2.json").read_text(encoding="utf-8"))["rows"]:
+            tier_clock = self.TIERS[r["tier"]][r["stage"]]
+            if boards[r["board"]] == "new":
+                self.assertEqual(r["time_limit_s"], min(tier_clock, self.CLOCK[r["stage"]]), r["id"])
+                self.assertEqual(r.get("time_limit_tier_s", r["time_limit_s"]), tier_clock, r["id"])  # what the tier alone gives
+            else:
+                self.assertEqual(r["time_limit_s"], tier_clock, r["id"])                              # v1's holdout boards
+                self.assertNotIn("time_limit_tier_s", r, r["id"])
+
+    def test_the_tool_gives_a_new_row_its_clock_when_it_builds_it(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import make_benchmark as tool
+        self.assertEqual((tool.NEW_CLOCK, tool.TIERS), (self.CLOCK, self.TIERS))
+        self.assertEqual([tool.time_limit({"group": "new"}, 3, stage) for stage in ("route", "place")], [1800, 3600])
+        self.assertEqual([tool.time_limit({"group": "new"}, 1, stage) for stage in ("route", "place")], [600, 1200])
+        self.assertEqual([tool.time_limit({"group": "regression"}, 3, stage) for stage in ("route", "place")], [3600, 7200])
+        self.assertEqual(tool.time_limit({"group": "public"}, 3, "place"), 7200)                       # v1's registry groups
+
+
 class ReferenceCalculations(unittest.TestCase):
     def test_numbers_of_the_sources(self):
         self.assertAlmostEqual(rc.ipc2152_area_mil2(10.0, 20.0), 513.1, delta=0.2)          # smps.us example
@@ -152,7 +227,7 @@ class ReferenceCalculations(unittest.TestCase):
         self.assertAlmostEqual(rc.spacing_mm(600.0, "inner"), 0.25 + 100 * 0.0025)
 
     def test_table_printed_in_acceptance(self):
-        text = (ROOT / "ACCEPTANCE.md").read_text(encoding="utf-8")
+        text = (ROOT / "docs" / "ACCEPTANCE.md").read_text(encoding="utf-8")       # its place in the v2 tree
         table = rc.reference_table()
         for case in table["widths"]:
             self.assertIn(f"**{case['width_mm']:.4f}**", text, case["id"])
@@ -202,6 +277,24 @@ class JudgeWithKiCad(unittest.TestCase):
             shutil.rmtree(work, ignore_errors=True)
         self.assertEqual(tampered["score"], 0.0)
         self.assertIn("fixed part", tampered["invalid"][0])
+
+    def test_a_row_with_connections_true_is_counted_by_kicads_connectivity_on_both_sides(self):
+        """K-007 on a real board: the same row judged as v1 does and - told a true total - by KiCad's connectivity.
+        The human original has nothing open either way; on the stripped input the list and the connectivity each
+        give their own count, and the judge keeps the list's beside it."""
+        v1_row = score.find_row(self.ROW)
+        total = score.open_connections(ROOT / v1_row["input"], fill=False)                           # no cap, zones unfilled
+        self.assertGreater(total, 0)
+        told = dict(v1_row, connections_true=total)
+        human = score.judge(told, ROOT / v1_row["reference"])
+        self.assertEqual((human["unconnected"], human["unconnected_listed"], human["connections_total"]), (0, 0, total))
+        stripped = score.judge(told, ROOT / v1_row["input"])
+        self.assertEqual(stripped["unconnected_listed"], v1_row["unconnected_filled"])               # what the list shows
+        self.assertEqual(stripped["unconnected"], score.open_connections(ROOT / v1_row["input"], fill=True))
+        self.assertLessEqual(stripped["unconnected"], total)                                         # planes join some
+        as_v1 = score.judge(v1_row, ROOT / v1_row["input"])                                          # without the key: v1's way
+        self.assertEqual((as_v1["unconnected"], as_v1["connections_total"], as_v1["unconnected_listed"]),
+                         (v1_row["unconnected_filled"], v1_row["connections_total"], None))
 
 
 if __name__ == "__main__":

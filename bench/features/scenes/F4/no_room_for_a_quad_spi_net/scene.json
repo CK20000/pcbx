@@ -1,0 +1,51 @@
+{
+ "schema": 1,
+ "id": "no_room_for_a_quad_spi_net",
+ "feature": "F4",
+ "what": "NEGATIVE - A BUS WHOSE CLOCK HAS NO ROOM KEEPS WHAT IT HAD. The same board and command: the Quad-SPI bus of the flash U24 (a clock, a select and four data lines, found by the pins of the part). EACH SIGNAL MAY BE 8.94 mm FROM ITS CLOCK, either way (50 ps between each signal and the clock, AMD UG583 'QSPI', at 5.5891 ps/mm): the clock /QSCK is the `base` of the group, and the select /~{QCS}, which is not timed against the clock, is `left_out` (K-035). As its designer routed it the clock runs 4.10 mm, /QD0 4.96, /QD3 3.36, /QD2 13.29 and /QD1 17.50 mm by KiCad's own count: /QD1 is 13.40 mm from its clock and /QD2 9.19 mm - 4.46 and 0.25 mm more than the bus may have (the select runs 23.41 mm and is judged by nothing). THE CLOCK COMES FIRST and has no room on its short stretches between the flash and the controller, so the group says `kept`, nothing of the bus is bent, exit code 1. THE MEASURE MUST SAY FAIL: by KiCad's own count /QD1 and /QD2 are still more than 8.94 mm from /QSCK on the published board.",
+ "expect": "fail",
+ "expect_failing": [
+  "within_tolerance qspi"
+ ],
+ "input": "../superspeed_pairs_get_their_bumps/in/launch.kicad_pro",
+ "switch": "V2-LENGTH-TUNE",
+ "command": [
+  "tune",
+  "run",
+  "{project}",
+  "--out",
+  "{out}"
+ ],
+ "exit_codes": [
+  1
+ ],
+ "result": "{out}/candidate/launch.kicad_pcb",
+ "time_limit_s": 2400,
+ "measures": [
+  {
+   "kind": "one_document"
+  },
+  {
+   "kind": "f4_lengths",
+   "groups": [
+    {
+     "id": "qspi",
+     "kind": "group_skew",
+     "nets": [
+      "/QD0",
+      "/QD1",
+      "/QD2",
+      "/QD3",
+      "/QSCK"
+     ],
+     "base": "/QSCK",
+     "compared": "base",
+     "left_out": [
+      "/~{QCS}"
+     ],
+     "tolerance_mm": 8.94
+    }
+   ]
+  }
+ ]
+}

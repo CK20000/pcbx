@@ -61,6 +61,16 @@ What is tested (the part against everything else on the board as the model has i
                              without this place (pcbx.place.thermal: KiCad's own rule
                              from distances, with a band of "unsure")
 
+    crystal          yes     ONLY behind the switch V2-CRYSTAL-KEEPOUT (pcbx.place.crystal,      (none: HR-SI-06 is a hard
+                             task A-115, D-059): a pad of a net that is neither the          rule of the judge, KiCad's
+                             crystal's own nor ground would stand - by its ANCHOR, the       DRC knows nothing of it)
+                             point a track ends on - inside a crystal's courtyard grown by
+                             the rule's 0.2 mm, on either side of the board: no track of
+                             its net could be laid to it there. Both ways round: a part at
+                             a standing crystal, a crystal over standing pads. Asked of a
+                             model that was marked for it (the area's commands, the nudge);
+                             of a full run's own model only behind V2-CRYSTAL-KEEPOUT-RUN
+
 `Reason.drc` names the finding KiCad's DRC would count as an ERROR for it under the project's own severities, or
 is '' when KiCad would stay silent (ignored or warning-only finding, assumed courtyard). The model blocks either
 way: a part on top of another part is wrong whether or not the project asks KiCad to say so.
@@ -93,6 +103,7 @@ from shapely.ops import unary_union
 
 from .model import (COURTYARD_SHRINK_MM, KIND_IDS, SILK_MASK_MARGIN_MM, SILK_TEXT_MARGIN_MM, Group, Model, PlaceError,
                     Scene, Shape, norm_angle)
+from . import crystal as crystal_module
 from . import planes
 
 TOL = 0.001                 # mm: a distance within 1 um of its limit meets the limit
@@ -100,7 +111,8 @@ TYPE_THERMAL = "starved_thermal"
 SAME_PLACE_MM = 1e-9              # B-500R: a place asked IS the place where the part stands (floating point only)
 AREA_EPS = 1e-6             # mm2: two shapes that share less area than this only touch
 KINDS = ("", "outside", "courtyard", "body", "copper", "hole_copper", "hole_hole", "hole_courtyard", "keepout", "silk",
-         "library", "thermal")
+         "library", "thermal", "area",     # "area" (v2, task A-102) stands behind v1's: the codes of v1's kinds are unchanged
+         "crystal")                        # ... and so does "crystal" (v2, task A-115)
 KIND_CODE = {name: code for code, name in enumerate(KINDS)}
 SIDE_NAME = {"F": "front", "B": "back"}
 
@@ -297,6 +309,66 @@ def _test_outside(model: Model, shape: Shape, xs, ys, margin: float, hits: _Hits
                     hits.add("outside", [index], drc=finding, item=f"{what} {pad.name}", other="board edge",
                              values=[-off], limits=limit,
                              text=f"{what} {pad.name} lies outside the board outline ({off:.3f} mm2 of it)")
+
+
+def _test_area(model: Model, shape: Shape, xs, ys, hits: _Hits) -> None:
+    """v2 (task A-102, F1-2): a part that was selected for an AREA stands inside the area - its courtyards as drawn,
+    its pad copper and its holes, all of it. `model.keep_in` is {part key: polygon}; pcbx.area.place sets it (behind
+    its switch) and nobody else does: without it nothing is tested here and v1's answers stand as they were.
+    The area is the owner's wish, not a rule of KiCad: no DRC finding is claimed. No `margin`: the room an area keeps
+    to its parts is taken off the polygon by the caller."""
+    keep_in = getattr(model, "keep_in", None)
+    area = keep_in.get(shape.ref) if keep_in else None
+    if area is None:
+        return
+    if area.is_empty:                                     # kept in NOTHING: the part has no place in this run at all
+        hits.add("area", np.arange(xs.size), item="part", other="its area",
+                 text=f"{shape.ref} has no place in its area: nothing of the area is left for it")
+        return
+    solid = [geometry for geometry in list(shape.courts_full.values()) + [shape.copper, shape.holes]
+             if geometry is not None and not geometry.is_empty]
+    if not solid:
+        return
+    body = unary_union(solid) if len(solid) > 1 else solid[0]
+    bx0, by0, bx1, by1 = body.bounds
+    ax0, ay0, ax1, ay1 = area.bounds
+    # the cheap tests first (CASE-014): a place whose box leaves the box of the area is outside for certain; a place
+    # whose box the area covers is inside for certain; only what is left - a place at a slanted or notched edge of
+    # the area - is asked with the part's own outline. The answer is the exact one in every case.
+    maybe = (xs + bx0 >= ax0 - TOL) & (ys + by0 >= ay0 - TOL) & (xs + bx1 <= ax1 + TOL) & (ys + by1 <= ay1 + TOL)
+    bad = ~maybe
+    if maybe.any():
+        inside = shapely.covers(area, shapely.box(xs[maybe] + bx0, ys[maybe] + by0, xs[maybe] + bx1, ys[maybe] + by1))
+        unsure = np.nonzero(maybe)[0][~inside]
+        if unsure.size:
+            bad[unsure] = ~shapely.covers(area, _moved(body, xs[unsure], ys[unsure]))
+    cand = np.nonzero(bad)[0]
+    if not cand.size:
+        return
+    if not hits.detail:
+        hits.add("area", cand)
+        return
+    for index in cand:
+        placed = _moved(body, xs[index:index + 1], ys[index:index + 1])[0]
+        off = float(placed.difference(area).area)
+        hits.add("area", [index], item="part", other="its area", values=[off], limits=0.0,
+                 text=f"{shape.ref} leaves its area ({off:.3f} mm2 of its courtyard, pads and holes lie outside)")
+
+
+def _test_crystal(model: Model, shape: Shape, xs, ys, hits: _Hits) -> None:
+    """v2 (task A-115, D-059), behind the switch V2-CRYSTAL-KEEPOUT: HR-SI-06 as a rule of the placement - no pad of a
+    foreign net with its anchor inside the keep-out of a crystal (pcbx.place.crystal says which pads, which layers and
+    why the anchor, and whose models it judges: the area's commands' and the nudge's - a full run's own model only
+    behind V2-CRYSTAL-KEEPOUT-RUN). With the switch off, for a model that is not judged and on a board without a
+    crystal, nothing is tested here and every answer stands as it was. No `margin`: the rule's own growth of the
+    courtyard is its room. No finding of KiCad's is claimed."""
+    rule = crystal_module.rule_of(model)
+    if rule is None or not len(xs):
+        return
+    for cand, pad, net, crystal in rule.refused(model, shape, xs, ys, every=hits.detail):
+        hits.add(crystal_module.KIND, cand, item=f"pad {pad}", other=f"crystal {crystal}",
+                 text=f"pad {pad} of {net} would stand inside the keep-out of the crystal {crystal} (its courtyard grown "
+                      f"by {rule.growth:g} mm): no track of {net} may be laid to it there ({crystal_module.RULE})")
 
 
 def _test_courtyards(model: Model, scene: Scene, shape: Shape, xs, ys, margin: float, hits: _Hits) -> None:
@@ -848,11 +920,13 @@ def _run(model: Model, ref: str, xs, ys, rot, side, margin: float, detail: bool)
         if not detail:
             return part, shape, xs, ys, hits
     tests = (lambda x, y: _test_outside(model, shape, x, y, margin, hits),
+             lambda x, y: _test_area(model, shape, x, y, hits),              # v2: nothing unless model.keep_in is set
              lambda x, y: _test_courtyards(model, scene, shape, x, y, margin, hits),
              lambda x, y: _test_keepouts(model, scene, shape, x, y, margin, hits),
              lambda x, y: _test_silk(model, scene, shape, x, y, margin, hits),
              lambda x, y: _test_copper(model, scene, shape, x, y, margin, hits),
              lambda x, y: _test_holes(model, scene, shape, x, y, margin, hits),
+             lambda x, y: _test_crystal(model, shape, x, y, hits),            # v2: nothing unless V2-CRYSTAL-KEEPOUT is on
              lambda x, y: _test_planes(model, shape, x, y, hits),                     # only the places still legal
              lambda x, y: _test_thermal(model, scene, shape, x, y, margin, hits, stands))    # the last: the dearest per place
     for test in tests:

@@ -1,0 +1,240 @@
+{
+ "schema": 1,
+ "id": "region_follows_a_moved_via",
+ "feature": "F2",
+ "source": {"from": "boards/h743_fc", "board": "boards/h743_fc", "whose": "the owner's own design", "licence": null, "changed": {"H743_FC.kicad_pcb": "the board of `regions_share_a_layer` after `pcbx power build` (pcbx's seven regions on In3.Cu), then two vias moved, each with a link track (F2/README.md)"}},
+ "what": "A region FOLLOWS its vias - and takes its copper from no via that had it. The owner's H743_FC with pcbx's own regions on In3.Cu (what `power build` made of the input of regions_share_a_layer: seven rails share the layer), and then a via of /5V_BEC moved by 1 mm to free ground - from 163.5, 116.0 to 164.466, 116.259, with a link track on F.Cu so that its copper still hangs together - and a via of /3V3_MCU moved likewise (to 157.849, 91.638): both stand bare beside their regions. `pcbx power follow` re-shapes the regions. Asked of EVERY rail of the layer, on KiCad's own fill: every via the input has under its rail's copper lies under it after the follow, and the two moved vias too - all vias of /5V_BEC (18), /5V_SYS (15), /Power/10V_RAW (7), /VBAT_PAD (20) and /Power/5V_AUX (2); of /3V3_MCU the 27 the input covers and the moved one, of /10V_VTX the 5 the input covers (`must_cover`: one via of each no region could reach when the regions were built - it is bare in the input and must be NAMED, not covered); each region one piece with no neck below the zone's least thickness; every via left bare is named in `uncovered`; KiCad's DRC finds no error the input does not have. (Exit code 1 is taken, as for the build: the command says `open` for the vias it names.)",
+ "expect": "pass",
+ "input": "in/H743_FC.kicad_pro",
+ "switch": "V2-POWER-REGIONS",
+ "command": [
+  "power",
+  "follow",
+  "{project}",
+  "--out",
+  "{out}"
+ ],
+ "exit_codes": [
+  0,
+  1
+ ],
+ "result": "{out}/candidate/H743_FC.kicad_pcb",
+ "time_limit_s": 1500,
+ "measures": [
+  {
+   "kind": "f2_regions",
+   "rails": [
+    {
+     "net": "/5V_BEC",
+     "layer": "In3.Cu",
+     "width_mm": 0.2
+    },
+    {
+     "net": "/5V_SYS",
+     "layer": "In3.Cu",
+     "width_mm": 0.2
+    },
+    {
+     "net": "/Power/10V_RAW",
+     "layer": "In3.Cu",
+     "width_mm": 0.2
+    },
+    {
+     "net": "/VBAT_PAD",
+     "layer": "In3.Cu",
+     "width_mm": 0.2
+    },
+    {
+     "net": "/Power/5V_AUX",
+     "layer": "In3.Cu",
+     "width_mm": 0.1
+    },
+    {
+     "net": "/3V3_MCU",
+     "layer": "In3.Cu",
+     "width_mm": 0.2,
+     "must_cover": [
+      [
+       149.675,
+       95.745
+      ],
+      [
+       140.98,
+       110.785
+      ],
+      [
+       160.735,
+       104.695
+      ],
+      [
+       134.025,
+       108.175
+      ],
+      [
+       136.65,
+       92.885
+      ],
+      [
+       148.295,
+       107.33
+      ],
+      [
+       147.7,
+       97.11
+      ],
+      [
+       152.4,
+       118.114115
+      ],
+      [
+       141.775,
+       107.66
+      ],
+      [
+       142.3,
+       103.4
+      ],
+      [
+       137.297687,
+       91.709576
+      ],
+      [
+       144.475,
+       107.825
+      ],
+      [
+       133.895,
+       109.08
+      ],
+      [
+       152.4,
+       117.624615
+      ],
+      [
+       149.76,
+       94.875
+      ],
+      [
+       157.85,
+       111.575
+      ],
+      [
+       141.55,
+       108.275
+      ],
+      [
+       156.475,
+       114.918569
+      ],
+      [
+       134.109898,
+       114.87967
+      ],
+      [
+       134.55,
+       115.05
+      ],
+      [
+       138.32731,
+       117.355
+      ],
+      [
+       146.8635,
+       90.5415
+      ],
+      [
+       143.725,
+       101.925
+      ],
+      [
+       139.775,
+       117.375
+      ],
+      [
+       137.905,
+       107.225
+      ],
+      [
+       138.48,
+       108.185
+      ],
+      [
+       144.875,
+       101.025
+      ],
+      [
+       157.849,
+       91.638
+      ]
+     ]
+    },
+    {
+     "net": "/10V_VTX",
+     "layer": "In3.Cu",
+     "width_mm": 0.2,
+     "must_cover": [
+      [
+       134.5,
+       112.25
+      ],
+      [
+       139.0,
+       110.6
+      ],
+      [
+       156.7,
+       101.0
+      ],
+      [
+       138.55,
+       110.7
+      ],
+      [
+       157.3,
+       101.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "f2_uncovered_named",
+   "rails": [
+    {
+     "net": "/10V_VTX",
+     "layer": "In3.Cu"
+    },
+    {
+     "net": "/3V3_MCU",
+     "layer": "In3.Cu"
+    },
+    {
+     "net": "/5V_BEC",
+     "layer": "In3.Cu"
+    },
+    {
+     "net": "/5V_SYS",
+     "layer": "In3.Cu"
+    },
+    {
+     "net": "/Power/10V_RAW",
+     "layer": "In3.Cu"
+    },
+    {
+     "net": "/Power/5V_AUX",
+     "layer": "In3.Cu"
+    },
+    {
+     "net": "/VBAT_PAD",
+     "layer": "In3.Cu"
+    }
+   ]
+  },
+  {
+   "kind": "new_errors"
+  },
+  {
+   "kind": "one_document"
+  }
+ ]
+}

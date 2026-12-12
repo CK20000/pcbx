@@ -6,6 +6,15 @@ What the button does, and what it never does:
   * It asks what to run (check, rules, route, place or all - and for the last three how long), then starts the
     pcbx engine of the ES folder as a SEPARATE process on the board file as it was last SAVED
     (pcbx_kicad.launcher). KiCad stays usable while the engine works.
+  * HOW LONG (task C-757): the box that asks for the time limit of `route`, `place` and `all` PRESELECTS the limit this
+    board needs and says why in one sentence - estimated from the board's connections and parts by the benchmark's own
+    measured rows (pcbx_kicad.time_limit). Its four choices stay. Where nothing can be estimated the box is as it
+    always was: 20 minutes, no sentence.
+  * Before `rules`, `route`, `place` and `all` it shows THE VALUES OF THIS BOARD (pcbx_kicad.values_window, task
+    C-602): every value pcbx calculated for the saved board with its reason, pcbx's own numbers, and what stands in
+    pcbx for each option of KiCadRoutingTools' dialog. Nothing has to be typed; a value of yours is written to
+    <stem>.pcbx.yaml beside the project by the engine itself, never by this plugin. "Run ..." starts the command,
+    "Close" starts nothing.
   * When the engine has ended, a window shows the verdict, what pcbx printed and the beginning of the report,
     and can open the run folder. The result of every command is a COPY in that folder - your board file is
     never written. A run that was ended with Stop is called 'stopped by you', not 'done': it leaves no result -
@@ -24,54 +33,193 @@ What the button does, and what it never does:
     Python (pcbx.plugin.outline) draw ONE rectangle on Edge.Cuts into a COPY of the project; then the same
     command is started again on that copy, by the same call as the button's. Cancel draws nothing and starts
     nothing. Neither the open board nor your board file gets the outline: the result is a file to open.
-  * This file itself never changes the open board: of KiCad's API it calls GetBoard() and GetFileName() and
-    nothing else. Footprints are never changed through the live editor (hard rule HR-TOOL-03; CASE-021: on
-    KiCad 9.0.6 that moved 205 footprints into one group and dropped properties).
+  * "Area" (the last choice; pcbx_kicad.areas_window, task C-603): an area of the board - a rule area named
+    pcbx:<id> you drew, or a box you type - and the parts that shall stand in it: the blocks and sheets you tick,
+    or the parts you PICKED ON THE SCHEMATIC. KiCad selects their footprints on the board (its cross-probing); the
+    button reads WHICH footprints are selected and hands their symbol paths to the dialog. pcbx places exactly
+    these parts inside the area and proves that they can be routed there - on copies, in run folders of their own.
+    The dialog is not modal: KiCad stays usable while pcbx works.
+  * "Lengths" (the choice before "Area"; pcbx_kicad.lengths_window, task C-737): the nets whose lengths must agree -
+    the lines of a pair, a bus against its clock, the lanes of a port - as pcbx finds them on the saved board, each
+    group with its tolerance and the reason; their rules written into a COPY of the project, and the shorter nets
+    lengthened by meanders on a COPY of the board, with the verdict first. No value is edited there, nothing of the
+    open board is read: the dialog gets the board's file name and asks pcbx. It is not modal either.
+  * "Power" and "Fan-out" (pcbx_kicad.power_window, pcbx_kicad.fan_out_window, task C-741): the supply rails of the
+    saved board with how pcbx would carry each and why, their regions built or re-shaped on a COPY; and the ICs
+    with the verdict whether their pins can have their vias under the body, the fan-out laid on a COPY. Each is a
+    dialog over the engine's own commands (`pcbx power`, `pcbx fanout`), not modal; nothing of the open board is
+    read for them.
+  * This file itself never changes the open board: of KiCad's API it calls GetBoard() and GetFileName() and - for
+    the area dialog - READS which footprints are selected and their symbol paths (GetFootprints(), IsSelected(),
+    GetPath()), and - for the time limit - hands the board to pcbx_kicad.time_limit.size_of, which COUNTS its pads'
+    nets, its footprints and its copper layers (GetPads(), GetNetCode(), GetFootprints(), GetCopperLayerCount());
+    nothing is set. Footprints are never changed through the live editor (hard rule HR-TOOL-03;
+    CASE-021: on KiCad 9.0.6 that moved 205 footprints into one group and dropped properties).
 
 KiCad cannot tell a plugin whether the board has unsaved changes, so the first window says which file is used and
 when it was last saved.
+
+EVERY CONTROL HAS A wx NAME (D-047, task C-723: for who drives the windows from outside, as the GUI pass in an open
+KiCad does): the run window is `pcbx.run` (RUN_NAME) and a control of it `pcbx.run.<its attribute>` - panel, status,
+text, folder_button, report_button, push_button, stop_button, close_button, outline_text, outline_button; the box
+that asks for the outline's size is `pcbx.outline` (OUTLINE_NAME) with `pcbx.outline.<its attribute>` - intro, bound,
+width_label, width_field, height_label, height_field, message, draw_button, cancel_button. `wx.FindWindowByName(name,
+window)` finds each inside its window; `named()` of the window gives them all. Two run windows that are open at once
+both carry `pcbx.run`: their titles tell them apart ('pcbx route', 'pcbx place'). The first two boxes - what to
+run, how long - are wx's own choice boxes with the title 'pcbx'; the area dialog's names: pcbx_kicad.areas_window.
 """
 import datetime
 import os
+import textwrap
 
 import pcbnew
 import wx
 
-from . import launcher
+from . import areas_window, fan_out_window, launcher, lengths_window, power_window, time_limit, values_window
 
 TITLE = "pcbx"
 POLL_MS = 500
 EDGE = 8                 # px between the window's edge and the status line, the text box and the row of buttons
+VALUES_FIRST = ("rules", "route", "place", "all")       # the commands that work with pcbx's values: their dialog comes first
+AREA = "area"            # the last choice of the first box: no run of the launcher - the area dialog (task C-603)
+AREA_LABEL = "Area: mark an area of the board, tick its blocks or pick its parts, place and prove them (on a COPY)"
+LENGTHS = "lengths"      # the choice before `Area`: no run of the launcher either - the lengths dialog (task C-737)
+LENGTHS_LABEL = "Lengths: the nets whose lengths must agree, each tolerance with its reason; their rules and their tuning (on a COPY)"
+POWER = "power"          # the supply rails and their regions (task C-741): `pcbx power layers | build | follow`
+POWER_LABEL = "Power: the supply rails, how each is carried and why; build their regions or follow the vias (on a COPY)"
+FANOUT = "fanout"        # the inward fan-out of the ICs (task C-741): `pcbx fanout table | run`
+FANOUT_LABEL = "Fan-out: which ICs can have their vias under the body and why; pin, stub and via (on a COPY)"
+# the choices that open a dialog of their own, in the box's order - `Area` stays the last
+DIALOGS = {POWER: POWER_LABEL, FANOUT: FANOUT_LABEL, LENGTHS: LENGTHS_LABEL, AREA: AREA_LABEL}
+RUN_NAME = "pcbx.run"            # the run window's wx name; a control's is RUN_NAME + "." + its attribute (D-047, C-723)
+RUN_CONTROLS = ("panel", "status", "text", "folder_button", "report_button", "push_button", "stop_button", "close_button",
+                "outline_text", "outline_button")
+OUTLINE_NAME = "pcbx.outline"    # ... and the box that asks for the outline's size
+OUTLINE_CONTROLS = ("intro", "bound", "width_label", "width_field", "height_label", "height_field", "message", "draw_button",
+                    "cancel_button")
 
 
 class PcbxAction(pcbnew.ActionPlugin):
     def defaults(self):
-        self.name = "pcbx: check / rules / route / place on the saved board"
+        self.name = "pcbx: the pcbx page (health check, place, route, tools)"
         self.category = "pcbx"
-        self.description = ("Runs the pcbx engine (expert-system placer + router) on the SAVED board file in a "
-                            "process of its own and shows the report. The open board is never changed.")
+        self.description = ("Opens the pcbx page for the SAVED board: what pcbx sees on it, its runs with their live "
+                            "progress, the results as pictures and the tools. The open board is never changed.")
         self.show_toolbar_button = True
         self.icon_file_name = os.path.join(os.path.dirname(__file__), "icon.png")
 
     def Run(self):
-        board_path = pcbnew.GetBoard().GetFileName()
+        board = pcbnew.GetBoard()
+        board_path = board.GetFileName()
         parent = _editor_window()
         if not board_path or not os.path.isfile(board_path):
             wx.MessageBox("This board has no file yet. Save it first: pcbx works on the saved file.", TITLE,
                           wx.OK | wx.ICON_INFORMATION, parent)
             return
+        # order no. 49: the button opens the pcbx page (pcbx_kicad.window); the classic dialogs stay one menu entry away
+        if os.environ.get("PCBX_CLASSIC") != "1":
+            try:
+                from . import window
+                window.open_page(parent, board_path)
+                return
+            except Exception as error:
+                wx.MessageBox(f"The pcbx page could not be opened ({type(error).__name__}: {error}). The classic dialogs "
+                              f"follow.", TITLE, wx.OK | wx.ICON_WARNING, parent)
+        self.run_classic(board, board_path, parent)
+
+    def run_classic(self, board, board_path, parent):
         action = _ask_action(parent, board_path)
         if action is None:
             return
+        if action == AREA:
+            _show_areas(parent, board_path, _picked(board))
+            return
+        if action == LENGTHS:
+            _show_lengths(parent, board_path)
+            return
+        if action in (POWER, FANOUT):
+            _show_dialog(parent, board_path, power_window.PowerDialog if action == POWER else fan_out_window.FanOutDialog)
+            return
         time_limit = None
         if action in launcher.TIMED:
-            asked = _ask_time(parent, action)
+            asked = _ask_time(parent, action, _size_of(board))        # (C-757: a READ of the open board)
             if asked is None:
                 return
             time_limit = asked[0]
+        if action in VALUES_FIRST and not _show_values(parent, board_path, action):
+            return
         job = _start(parent, action, board_path, time_limit)
         if job is not None:
             RunWindow(parent, job).Show()
+
+
+class PcbxClassicAction(PcbxAction):
+    """The dialogs of v2.0.0 (check / rules / route / place / all, area, lengths, power, fan-out) - one entry of KiCad's
+    Tools > External Plugins menu, no toolbar button (the button opens the page)."""
+
+    def defaults(self):
+        super().defaults()
+        self.name = "pcbx: classic dialogs (area, lengths, power, fan-out)"
+        self.show_toolbar_button = False
+
+    def Run(self):
+        board = pcbnew.GetBoard()
+        board_path = board.GetFileName()
+        parent = _editor_window()
+        if not board_path or not os.path.isfile(board_path):
+            wx.MessageBox("This board has no file yet. Save it first: pcbx works on the saved file.", TITLE,
+                          wx.OK | wx.ICON_INFORMATION, parent)
+            return
+        self.run_classic(board, board_path, parent)
+
+
+def _show_values(parent, board_path, action):
+    """The values of this board, before the run (task C-602) -> did the owner press 'Run ...'? The dialog asks pcbx
+    itself and is there at once; closing it ends a question that is still in flight."""
+    dialog = values_window.ValuesDialog(parent, board_path, action)
+    try:
+        return dialog.ShowModal() == wx.ID_OK
+    finally:
+        dialog.give_up()
+        dialog.Destroy()
+
+
+def _picked(board):
+    """The symbol paths of the footprints that are SELECTED in the open board - the parts picked on the schematic
+    (KiCad selects their footprints: cross-probing) or on the board itself -> ['/sheet-uuid/.../symbol-uuid', ...],
+    [] where none is selected. A READ of the open board: nothing is set (HR-TOOL-03). A footprint the schematic does
+    not know has no path and is left out: pcbx names a part by its symbol."""
+    try:
+        paths = [footprint.GetPath().AsString() for footprint in board.GetFootprints() if footprint.IsSelected()]
+    except Exception:                                   # a KiCad that answers otherwise: nothing is picked
+        return []
+    return [path for path in paths if path]
+
+
+def _show_areas(parent, board_path, picked):
+    """The area dialog (task C-603) -> the dialog. NOT modal: KiCad stays usable while pcbx places and proves; the
+    dialog ends a question in flight and destroys itself when it is closed."""
+    dialog = areas_window.AreasDialog(parent, board_path, picked=picked)
+    dialog.Show()
+    return dialog
+
+
+def _show_lengths(parent, board_path):
+    """The lengths dialog (task C-737) -> the dialog. NOT modal: KiCad stays usable while pcbx reads, writes the rules
+    and tunes; the dialog ends a question in flight and destroys itself when it is closed. Nothing of the open board
+    is read for it: pcbx works on the saved file."""
+    dialog = lengths_window.LengthsDialog(parent, board_path)
+    dialog.Show()
+    return dialog
+
+
+def _show_dialog(parent, board_path, dialog_class):
+    """A dialog over one group of pcbx's commands (task C-741: the power regions, the fan-out) -> the dialog. NOT
+    modal: KiCad stays usable while pcbx works; the dialog ends a question in flight and destroys itself when it is
+    closed. Nothing of the open board is read for it: pcbx works on the saved file."""
+    dialog = dialog_class(parent, board_path)
+    dialog.Show()
+    return dialog
 
 
 def _start(parent, action, board_path, time_limit, **more):
@@ -131,10 +279,10 @@ def _editor_window():
 def _ask_action(parent, board_path):
     """Which command? -> a key of launcher.ACTIONS | None. The text names the file and when it was saved."""
     saved = datetime.datetime.fromtimestamp(os.path.getmtime(board_path)).strftime("%Y-%m-%d %H:%M:%S")
-    names = [name for name in launcher.ORDER if name in launcher.ACTIONS]
+    names = [name for name in launcher.ORDER if name in launcher.ACTIONS] + list(DIALOGS)
     message = ("pcbx runs on the SAVED file - changes you have not saved are not seen:\n\n"
                + board_path + "\n(last saved " + saved + ")\n\nWhat shall it do?")
-    dialog = wx.SingleChoiceDialog(parent, message, TITLE, [launcher.ACTIONS[name] for name in names])
+    dialog = wx.SingleChoiceDialog(parent, message, TITLE, [launcher.ACTIONS.get(name) or DIALOGS[name] for name in names])
     try:
         if dialog.ShowModal() != wx.ID_OK:
             return None
@@ -143,12 +291,36 @@ def _ask_action(parent, board_path):
         dialog.Destroy()
 
 
-def _ask_time(parent, action):
-    """How long may it work? -> (seconds or None for no limit,) | None when the question was closed."""
+SENTENCE_WIDTH = 92      # characters a line of the estimate's sentence has in the box (wx wraps no line of a choice box)
+
+
+def _size_of(board):
+    """What the time limit's estimate reads of the open board -> {connections, parts, layers} | None. A READ: its
+    pads' nets, its footprints and its copper layers are counted, nothing is set (HR-TOOL-03). (A function of its
+    own because `time_limit` inside Run() is the seconds the owner chose, not the module.)"""
+    return time_limit.size_of(board)
+
+
+def _needed_time(action, size):
+    """The time limit a board of `size` needs for `action` (task C-757) -> the estimate of pcbx_kicad.time_limit, or
+    None where there is no size or nothing to read it against."""
+    try:
+        return time_limit.estimate(action, size, limits=launcher.TIME_LIMITS)
+    except Exception:                                   # an estimate never stands between the owner and his run
+        return None
+
+
+def _ask_time(parent, action, size=None):
+    """How long may it work? -> (seconds or None for no limit,) | None when the question was closed. `size`: what
+    pcbx_kicad.time_limit.size_of read of the open board (Run hands it over). The box PRESELECTS the limit a board of
+    this size needs and says why in one sentence (task C-757); the other choices stay. Without a size, and where
+    nothing can be estimated, the box is as it always was: 20 minutes, no sentence."""
     labels = [label for _seconds, label in launcher.TIME_LIMITS]
+    needed = _needed_time(action, size)
+    why = textwrap.fill(needed["sentence"], SENTENCE_WIDTH) + "\n\n" if needed else ""
     dialog = wx.SingleChoiceDialog(parent, "pcbx " + action + " stops cleanly at the time limit and writes the best "
-                                   "state it reached.\n\nHow long may it work?", TITLE, labels)
-    dialog.SetSelection(1)
+                                   "state it reached.\n\n" + why + "How long may it work?", TITLE, labels)
+    dialog.SetSelection(needed["index"] if needed else 1)
     try:
         if dialog.ShowModal() != wx.ID_OK:
             return None
@@ -189,6 +361,9 @@ class RunWindow(wx.Frame):
         self.outline_button = wx.Button(panel, label=launcher.OUTLINE_BUTTON)
         self.outline_text.Hide()
         self.outline_button.Hide()
+        self.SetName(RUN_NAME)
+        for name, control in self.named().items():        # D-047: who drives the window finds each control by its name
+            control.SetName(name)
         offer = wx.BoxSizer(wx.HORIZONTAL)
         offer.Add(self.outline_text, 1, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
         offer.Add(self.outline_button, 0, wx.ALIGN_CENTER_VERTICAL)
@@ -217,6 +392,10 @@ class RunWindow(wx.Frame):
         self.timer = wx.Timer(self)
         self.Bind(wx.EVT_TIMER, self.on_timer, self.timer)
         self.timer.Start(POLL_MS)
+
+    def named(self):
+        """Every control of the window under its wx name (D-047) -> {name: control}: `pcbx.run.<attribute>`."""
+        return {RUN_NAME + "." + name: getattr(self, name) for name in RUN_CONTROLS}
 
     def say(self, sentence):
         """Show `sentence` in the status line - all of it. It is kept as ONE sentence in self.sentence; the line's
@@ -414,6 +593,9 @@ class OutlineDialog(wx.Dialog):
         self.message = wx.StaticText(self, label=self.sentence)
         self.draw_button = wx.Button(self, wx.ID_OK, "Draw it and run " + job.action + " again")
         self.cancel_button = wx.Button(self, wx.ID_CANCEL, "Cancel")
+        self.SetName(OUTLINE_NAME)
+        for name, control in self.named().items():        # D-047: who drives the box finds each control by its name
+            control.SetName(name)
         for control in (self.width_field, self.height_field, self.draw_button):
             control.Enable(can_draw)
         self.field_row = wx.BoxSizer(wx.HORIZONTAL)
@@ -438,6 +620,10 @@ class OutlineDialog(wx.Dialog):
         if can_draw:
             self.draw_button.SetDefault()
         self.lay_out()
+
+    def named(self):
+        """Every control of the box under its wx name (D-047) -> {name: control}: `pcbx.outline.<attribute>`."""
+        return {OUTLINE_NAME + "." + name: getattr(self, name) for name in OUTLINE_CONTROLS}
 
     def text_room(self):
         """The width the box gives its texts: ROOM px, more where the row of its fields or of its buttons needs more

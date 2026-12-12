@@ -1,0 +1,539 @@
+{
+ "ok": true,
+ "command": "floor compare",
+ "run": "fin2",
+ "runs": [
+  "fin2"
+ ],
+ "label": "FINAL's pass, job 1 (each run's own judgement): the five regression rows that read below in FINAL and catsniffer.place, the head beside v1.0.0 at one clock",
+ "set": "part",
+ "engine": "D:\\vector\\ES2\\work\\CHECKER\\v_fin2",
+ "try": null,
+ "jobs": 7,
+ "judge": "4fdf86d135e4, 7e9967c114b1",
+ "scorer": null,
+ "rejudged_from": null,
+ "read": "each run's own judgement",
+ "floor": {
+  "engine": "v1.0.0",
+  "run": "floor_a",
+  "jobs": 4,
+  "judge": "7e9967c114b1",
+  "references": {
+   "v1.0.0 of the same night": 6
+  }
+ },
+ "rows_compared": 6,
+ "above": [
+  "h743_fc.place",
+  "h743_fc.route",
+  "esc_rev1.place"
+ ],
+ "same": 3,
+ "below_floor": [],
+ "not_compared": [],
+ "score_fell": [],
+ "cautions": [
+  "the sides were not read by ONE judge: v1 ['7e9967c114b1']; v2 ['4fdf86d135e4'] - read the frozen judge's second reading (--rejudged)"
+ ],
+ "verdict": "NOT SAID",
+ "means": {
+  "rows_with_both": 6,
+  "routed_pct_reference": 73.87,
+  "routed_pct_v2": 75.78,
+  "fully_routed_reference": 0,
+  "fully_routed_v2": 0
+ },
+ "feature_scenes": {
+  "run": "fin2_features",
+  "scenes": "all",
+  "ended": "2026-12-11T22:20:50+05:30",
+  "exit": 0,
+  "read_from": "results/features.json",
+  "file_run": "fin2_features",
+  "ok": true,
+  "scenes_run": 37,
+  "features": {
+   "F1": {
+    "state": "pass",
+    "scenes": 9,
+    "negative_scenes": 4,
+    "not_as_expected": []
+   },
+   "F2": {
+    "state": "pass",
+    "scenes": 6,
+    "negative_scenes": 2,
+    "not_as_expected": []
+   },
+   "F3": {
+    "state": "pass",
+    "scenes": 3,
+    "negative_scenes": 1,
+    "not_as_expected": []
+   },
+   "F4": {
+    "state": "pass",
+    "scenes": 5,
+    "negative_scenes": 1,
+    "not_as_expected": []
+   },
+   "F5": {
+    "state": "pass",
+    "scenes": 3,
+    "negative_scenes": 1,
+    "not_as_expected": []
+   },
+   "F6": {
+    "state": "pass",
+    "scenes": 11,
+    "negative_scenes": 1,
+    "not_as_expected": []
+   }
+  }
+ },
+ "not_again": {
+  "rows": [],
+  "lists": [],
+  "why": "measured only on the frozen tree, five more switches on"
+ },
+ "second_pass": null,
+ "floor_again": {
+  "folder": null,
+  "judge": null,
+  "rows_held_against_it": 0
+ },
+ "floor_rows_read_otherwise": [],
+ "written": "2026-12-12T02:11:17+05:30",
+ "rows": [
+  {
+   "row": "h743_fc.place",
+   "state": "above",
+   "by": "routed_pct",
+   "why": "routed_pct 73.59 -> 75.4 (band 0.0); NAMED, no verdict: the score rose (score 67.531 -> 69.377 (band 0.0))",
+   "floor": {
+    "routed_pct": 73.59,
+    "placed_pct": 96.13,
+    "unconnected": 131,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 67.531,
+    "time_s": 4323.6,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 75.4,
+    "placed_pct": 96.13,
+    "unconnected": 122,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 69.377,
+    "time_s": 4743.4,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [
+    "routed_pct"
+   ],
+   "score": "rose",
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin2_v2_h743_fc_place",
+     "read_from": "fin2_v2_h743_fc_place",
+     "finished": true,
+     "seconds": 4743.4,
+     "time_limit_s": 7200,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "ce3abe92fa2866bd172a80d2efefa248cb7d079ba85351f60aa2f62714c783e7",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin2_v1_h743_fc_place",
+     "read_from": "fin2_v1_h743_fc_place",
+     "finished": true,
+     "seconds": 4323.6,
+     "time_limit_s": 7200,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "0af2a215091c8851b473bb05b1d49f1f8f9e9dac3956e5f7b5da0269645f02fb",
+     "judge_sha256": "7e9967c114b148ada5c4b7adee781b71f4c2adef56273444ce2f749e5b3ade73"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "above",
+    "by": "routed_pct",
+    "why": "routed_pct 73.59 -> 75.4 (band 0.0); NAMED, no verdict: the score rose (score 67.531 -> 69.377 (band 0.0))"
+   },
+   "run_id": "fin2_v2_h743_fc_place",
+   "reference_run_id": "fin2_v1_h743_fc_place",
+   "from": "fin2"
+  },
+  {
+   "row": "h743_fc.route",
+   "state": "above",
+   "by": "routed_pct",
+   "why": "routed_pct 77.22 -> 77.82 (band 0.0); NAMED, no verdict: the score rose (score 77.507 -> 78.349 (band 0.0))",
+   "floor": {
+    "routed_pct": 77.22,
+    "placed_pct": 100.0,
+    "unconnected": 113,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 77.507,
+    "time_s": 2717.1,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 77.82,
+    "placed_pct": 100.0,
+    "unconnected": 110,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 78.349,
+    "time_s": 2482.9,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [
+    "routed_pct"
+   ],
+   "score": "rose",
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin2_v2_h743_fc_route",
+     "read_from": "fin2_v2_h743_fc_route",
+     "finished": true,
+     "seconds": 2482.9,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "2cadfa1eb5f5d491904210dd4951dd65ece2b0ac51706e7c02e41962d84a5606",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin2_v1_h743_fc_route",
+     "read_from": "fin2_v1_h743_fc_route",
+     "finished": true,
+     "seconds": 2717.1,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "c446588cb366b0450434653d4fc3746df8600c163ca9ed38320a5330aa26e102",
+     "judge_sha256": "7e9967c114b148ada5c4b7adee781b71f4c2adef56273444ce2f749e5b3ade73"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "above",
+    "by": "routed_pct",
+    "why": "routed_pct 77.22 -> 77.82 (band 0.0); NAMED, no verdict: the score rose (score 77.507 -> 78.349 (band 0.0))"
+   },
+   "run_id": "fin2_v2_h743_fc_route",
+   "reference_run_id": "fin2_v1_h743_fc_route",
+   "from": "fin2"
+  },
+  {
+   "row": "stickhub.route",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 82.74,
+    "placed_pct": 100.0,
+    "unconnected": 39,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 74.888,
+    "time_s": 1211.3,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 82.74,
+    "placed_pct": 100.0,
+    "unconnected": 39,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 74.888,
+    "time_s": 1204.4,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin2_v2_stickhub_route",
+     "read_from": "fin2_v2_stickhub_route",
+     "finished": true,
+     "seconds": 1204.4,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "9e232ce7ebcee94908a2a4e01adb13df90d9863302d68c60006750f29c9b02ac",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin2_v1_stickhub_route",
+     "read_from": "fin2_v1_stickhub_route",
+     "finished": true,
+     "seconds": 1211.3,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "9e232ce7ebcee94908a2a4e01adb13df90d9863302d68c60006750f29c9b02ac",
+     "judge_sha256": "7e9967c114b148ada5c4b7adee781b71f4c2adef56273444ce2f749e5b3ade73"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band"
+   },
+   "run_id": "fin2_v2_stickhub_route",
+   "reference_run_id": "fin2_v1_stickhub_route",
+   "from": "fin2"
+  },
+  {
+   "row": "catsniffer.place",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 77.42,
+    "placed_pct": 100.0,
+    "unconnected": 56,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 72.976,
+    "time_s": 1892.1,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 77.42,
+    "placed_pct": 100.0,
+    "unconnected": 56,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 72.976,
+    "time_s": 1938.4,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "B",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin2_noesc_catsniffer_place",
+     "read_from": "fin2_noesc_catsniffer_place",
+     "finished": true,
+     "seconds": 1938.4,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "b09eda74e64563d73451d796c20a0341b1fc06d9b09e309c889a7db59124d493",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin2_v1_catsniffer_place",
+     "read_from": "fin2_v1_catsniffer_place",
+     "finished": true,
+     "seconds": 1892.1,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "f3d8b542324cd6257749fdff22d1331abaeba345cc038a3e126f038124bf7632",
+     "judge_sha256": "7e9967c114b148ada5c4b7adee781b71f4c2adef56273444ce2f749e5b3ade73"
+    }
+   },
+   "run_id": "fin2_noesc_catsniffer_place",
+   "reference_run_id": "fin2_v1_catsniffer_place",
+   "from": "fin2"
+  },
+  {
+   "row": "esc_rev1.place",
+   "state": "above",
+   "by": "hard_breaks",
+   "why": "hard_breaks 1 -> 0; drc_errors 6 -> 0; routed_pct 58.2 -> 67.21 (band 0.0); NAMED, no verdict: the score rose (score 50.108 -> 70.845 (band 0.0))",
+   "floor": {
+    "routed_pct": 58.2,
+    "placed_pct": 100.0,
+    "unconnected": 102,
+    "drc_errors": 6,
+    "hard_breaks": 1,
+    "score": 50.108,
+    "time_s": 2686.9,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 67.21,
+    "placed_pct": 100.0,
+    "unconnected": 80,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 70.845,
+    "time_s": 2410.9,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [
+    "hard_breaks",
+    "drc_errors",
+    "routed_pct"
+   ],
+   "score": "rose",
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin2_v2_esc_rev1_place",
+     "read_from": "fin2_v2_esc_rev1_place",
+     "finished": true,
+     "seconds": 2410.9,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "2b193681e898bc58a97847c98a292cb29c0e85571a2e07f155c2859f975eb0dd",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin2_v1_esc_rev1_place",
+     "read_from": "fin2_v1_esc_rev1_place",
+     "finished": true,
+     "seconds": 2686.9,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "db8c6618f8a1ee33ed69ad63a13a395ae508d4383f6c5dfdc28b0be7d0917c1d",
+     "judge_sha256": "7e9967c114b148ada5c4b7adee781b71f4c2adef56273444ce2f749e5b3ade73"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "above",
+    "by": "drc_errors",
+    "why": "drc_errors 1 -> 0; routed_pct 52.87 -> 67.21 (band 0.0); placed_pct 99.0 -> 100.0; NAMED, no verdict: the score rose (score 50.561 -> 70.845 (band 0.0))"
+   },
+   "run_id": "fin2_v2_esc_rev1_place",
+   "reference_run_id": "fin2_v1_esc_rev1_place",
+   "from": "fin2"
+  },
+  {
+   "row": "corne_cherry.route",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 74.07,
+    "placed_pct": 100.0,
+    "unconnected": 125,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 68.893,
+    "time_s": 1639.8,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 74.07,
+    "placed_pct": 100.0,
+    "unconnected": 125,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 68.893,
+    "time_s": 1129.1,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin2_v2_corne_cherry_route",
+     "read_from": "fin2_v2_corne_cherry_route",
+     "finished": true,
+     "seconds": 1129.1,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "715503978f671ada3c453478ebbd6a007b491a4475ff8588ee0ce0516896f794",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin2_v1_corne_cherry_route",
+     "read_from": "fin2_v1_corne_cherry_route",
+     "finished": true,
+     "seconds": 1639.8,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "715503978f671ada3c453478ebbd6a007b491a4475ff8588ee0ce0516896f794",
+     "judge_sha256": "7e9967c114b148ada5c4b7adee781b71f4c2adef56273444ce2f749e5b3ade73"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band"
+   },
+   "run_id": "fin2_v2_corne_cherry_route",
+   "reference_run_id": "fin2_v1_corne_cherry_route",
+   "from": "fin2"
+  }
+ ]
+}

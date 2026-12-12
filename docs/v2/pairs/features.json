@@ -1,0 +1,26 @@
+[
+ {
+  "file": "features_f2_regions_h743",
+  "caption": "F2 - the supply rails of the owner's H743 share In3.Cu: each region is a tree over its rail's vias, as wide as the current behind each branch asks (the scene regions_share_a_layer; KiCad's DRC with no new error)",
+  "before": "bench/features/scenes/F2/regions_share_a_layer/in/H743_FC.kicad_pcb",
+  "after": "results/report_pairs/builder_b/f2_h743_regions.kicad_pcb"
+ },
+ {
+  "file": "features_f2_margin_h743",
+  "caption": "F2 - a region's margin as a zone of its own: /5V_BEC, /VBAT_PAD and /Power/10V_RAW have a neck narrower than their current asks and grow by 160.8, 52.3 and 26.8 mm2; the lean regions are not touched, KiCad's DRC has no new error",
+  "before": "results/report_pairs/builder_b/f2_h743_regions.kicad_pcb",
+  "after": "results/report_pairs/builder_b/f2_h743_margins.kicad_pcb"
+ },
+ {
+  "file": "features_f1_joined_pw_foc",
+  "caption": "F1 - pw_foc_drive.route through the areas, by day (12-10, bench/area_row.py with V2-AREA-JOIN, V2-ROUTE-CLOSURE, V2-AREA-GUESTS and V2-FANOUT-FIRST tried): J4_conn and J3_conn proven and locked, 5 of 5 of their pins met, 94 of 96 connections closed - 97.92 % routed, 2 open (v1's floor: 95.83 %, 4 open), KiCad's DRC with 0 errors",
+  "before": "bench/boards/pw_foc_drive/route/FOC drive v2.1.kicad_pcb",
+  "after": "results/report_pairs/builder_a/f1_pw_foc_joined.kicad_pcb"
+ },
+ {
+  "file": "features_f5_nudge_opens_a_path",
+  "caption": "F5 - a nudge opens a path (the scene nudge_opens_a_path, the kept switches alone): the router names the cut, the smallest legal move of the part that bounds it is 0.1 mm, and the open connection is routed; KiCad's DRC names no new error",
+  "before": "bench/features/scenes/F5/nudge_opens_a_path/in/nudge_blocked.kicad_pcb",
+  "after": "results/report_pairs/builder_a/f5_nudge_opened.kicad_pcb"
+ }
+]

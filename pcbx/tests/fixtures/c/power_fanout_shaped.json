@@ -1,0 +1,961 @@
+{
+ "about": "Documents IN THE SHAPE the engine's own documents have (pcbx.power.layer_choice, pcbx.power.regions, pcbx.power.necks, pcbx.fanout.decide, pcbx.fanout.inward, the two cli modules) - made by hand for task C-741, NOT printed by a run: the branches of the plugin's two models are held on them line for line (`lines`). BUILT, FOLLOWED and FOLLOW_KEPT were shaped AGAIN on 12-10 after the commands' real documents were read (power_fanout_documents.json beside this file, make_power_fanout_documents.py): a document of `follow` has its own keys (follow, followed, extended, rebuilt, stood) and no rail in `rails` that kept its region; `judge.necks.regions[].said` is empty for a region in order and names neither rail nor layer in a neck's sentence; `below` / `not_one_piece` name a region as net@layer.",
+ "documents": {
+  "PLAN": {
+   "copper_layers": [
+    "F.Cu",
+    "In1.Cu",
+    "In2.Cu",
+    "B.Cu"
+   ],
+   "power_layers": [
+    "In2.Cu"
+   ],
+   "region_order": [
+    "+3V3",
+    "+5V"
+   ],
+   "layers": [
+    {
+     "name": "F.Cu",
+     "role": "signal",
+     "reason": "an outer layer: the parts and their fast nets",
+     "rails": []
+    },
+    {
+     "name": "In1.Cu",
+     "role": "gnd_plane",
+     "reason": "next to F.Cu: every outer layer gets its return path under it",
+     "rails": [
+      "GND"
+     ]
+    },
+    {
+     "name": "In2.Cu",
+     "role": "power_regions",
+     "reason": "the inner layer in the middle of the stack: the rails with a region share it",
+     "rails": [
+      "+3V3",
+      "+5V"
+     ]
+    },
+    {
+     "name": "B.Cu",
+     "role": "signal",
+     "reason": "an outer layer",
+     "rails": []
+    }
+   ],
+   "rails": [
+    {
+     "net": "+3V3",
+     "amps": 0.8,
+     "basis": "the sum of its loads (currents.yaml)",
+     "parts": 14,
+     "pads": 31,
+     "width_mm": 0.42,
+     "channels": 1.4,
+     "as": "region",
+     "layer": "In2.Cu",
+     "reason": "14 parts hang on it (region.min_parts 6): each reaches the rail through one via instead of a tree of tracks"
+    },
+    {
+     "net": "+5V",
+     "amps": 2.0,
+     "basis": "the owner's word",
+     "parts": 5,
+     "pads": 9,
+     "width_mm": 1.31,
+     "channels": 4.4,
+     "as": "region",
+     "layer": "In2.Cu",
+     "reason": "its track would be 4.4 routing channels wide (region.min_channels 3) and 5 parts share it"
+    },
+    {
+     "net": "VBUS",
+     "amps": null,
+     "basis": "",
+     "parts": 2,
+     "pads": 3,
+     "width_mm": 0.25,
+     "channels": 0.8,
+     "as": "track",
+     "layer": null,
+     "reason": "two parts are a connection, not a rail"
+    }
+   ],
+   "designer": {
+    "source": "the board's own zones",
+    "layers": {
+     "In2.Cu": "power_regions"
+    },
+    "rails": {
+     "+3V3": "region",
+     "+5V": "track"
+    }
+   },
+   "agreement": {}
+  },
+  "BUILT": {
+   "zones": [],
+   "rails": [
+    {
+     "net": "+3V3",
+     "layer": "In2.Cu",
+     "as": "region",
+     "amps": 0.8,
+     "terminals": 14,
+     "covered": 14,
+     "groups": 9,
+     "branches": 13,
+     "tree_mm": 88.2,
+     "widest_mm": 0.42,
+     "neck_mm": null,
+     "neck_needed_mm": null,
+     "neck_at": null,
+     "necks": [],
+     "necked": []
+    },
+    {
+     "net": "+5V",
+     "layer": "In2.Cu",
+     "as": "region",
+     "amps": 2.0,
+     "terminals": 6,
+     "covered": 5,
+     "groups": 4,
+     "branches": 4,
+     "tree_mm": 41.0,
+     "widest_mm": 1.31,
+     "neck_mm": 0.6,
+     "neck_needed_mm": 1.31,
+     "neck_at": [
+      140.2,
+      98.4
+     ],
+     "necks": [],
+     "necked": [
+      "via 5"
+     ]
+    }
+   ],
+   "uncovered": [
+    {
+     "net": "+5V",
+     "layer": "In2.Cu",
+     "name": "via 6",
+     "at": [
+      151.0,
+      97.2
+     ],
+     "amps": 0.4,
+     "reason": "no way to its tree at any width",
+     "cut": {
+      "at": [
+       149.6,
+       97.0
+      ],
+      "room_mm": 0.18,
+      "needed_mm": 0.45,
+      "between": [
+       "net:+3V3",
+       "hole:J2.3"
+      ]
+     }
+    }
+   ],
+   "kept": [
+    {
+     "net": "GND",
+     "layer": "In1.Cu",
+     "why": "the board's own zone stands: it is carried by its designer's copper"
+    }
+   ],
+   "rips": 0,
+   "rescued": 0,
+   "judge": {
+    "filled_by": "kicad",
+    "board": "<scratch>\\filled\\demo.kicad_pcb",
+    "errors": 3,
+    "errors_by_type": {},
+    "unconnected": 2,
+    "unconnected_on_rails": {
+     "+3V3": 0,
+     "+5V": 1
+    },
+    "rails": {
+     "+3V3": {
+      "layer": "In2.Cu",
+      "pieces": 1,
+      "terminals": 14,
+      "in_fill": 14,
+      "filled_mm2": 312.4,
+      "outside": []
+     },
+     "+5V": {
+      "layer": "In2.Cu",
+      "pieces": 2,
+      "terminals": 6,
+      "in_fill": 5,
+      "filled_mm2": 96.1,
+      "outside": [
+       {
+        "name": "via 6",
+        "at": [
+         151.0,
+         97.2
+        ]
+       }
+      ]
+     }
+    },
+    "errors_before": {},
+    "unconnected_before": 1,
+    "errors_new": {},
+    "necks": {
+     "regions": [
+      {
+       "net": "+3V3",
+       "layer": "In2.Cu",
+       "pieces": 1,
+       "one_piece": true,
+       "amps": 0.8,
+       "ends": 13,
+       "carries": {
+        "ok": false,
+        "failures": [
+         {
+          "ends": [
+           [
+            139.1,
+            92.0
+           ],
+           [
+            141.4,
+            92.0
+           ],
+           [
+            143.7,
+            92.6
+           ]
+          ],
+          "names": [
+           "via 3",
+           "via 4",
+           "via 5"
+          ],
+          "amps": 0.8,
+          "needed_mm": 0.42,
+          "cut_at_mm": 0.42,
+          "source_choked": false,
+          "at": [
+           138.2,
+           93.4
+          ]
+         },
+         {
+          "ends": [
+           [
+            147.0,
+            99.5
+           ]
+          ],
+          "names": [
+           "via 11"
+          ],
+          "amps": 0.2,
+          "needed_mm": 0.25,
+          "cut_at_mm": 0.25,
+          "source_choked": false,
+          "at": [
+           146.1,
+           98.8
+          ]
+         }
+        ],
+        "widths_asked": [
+         0.0,
+         0.25,
+         0.42
+        ],
+        "total_amps": 0.8
+       },
+       "narrowest": {
+        "ok": false,
+        "narrowest_mm": 0.2,
+        "needed_mm": 0.42,
+        "at_least": false
+       },
+       "said": "0.8 A to 3 end(s) need 0.42 mm and are cut off from the source at 0.42 mm"
+      },
+      {
+       "net": "+5V",
+       "layer": "In2.Cu",
+       "pieces": 2,
+       "one_piece": false,
+       "amps": 2.0,
+       "ends": 5,
+       "carries": null,
+       "narrowest": null,
+       "said": "2 islands of +5V on In2.Cu: the region is not one piece"
+      }
+     ],
+     "ok": false,
+     "not_one_piece": [
+      "+5V@In2.Cu"
+     ],
+     "below": [
+      "+3V3@In2.Cu"
+     ]
+    }
+   },
+   "plan": {
+    "power_layers": [
+     "In2.Cu"
+    ],
+    "region_order": [
+     "+3V3",
+     "+5V"
+    ]
+   },
+   "seconds": 41.0
+  },
+  "OPEN_ERROR": [
+   {
+    "code": "open",
+    "message": "1 terminal(s) are not covered by their region; KiCad counts open connections on +5V (1); KiCad's fill is not one piece: +5V@In2.Cu; a neck is narrower than the current through it needs: +3V3@In2.Cu"
+   }
+  ],
+  "TABLE": {
+   "board": "demo",
+   "profile": "jlcpcb",
+   "in_pad": false,
+   "footprints": 3,
+   "verdicts": {
+    "inward": 1,
+    "inward_via_in_pad": 0,
+    "exposed_pad": 1,
+    "dog_bone": 0,
+    "outward": 1
+   },
+   "rows": [
+    {
+     "ref": "U3",
+     "side": "front",
+     "part_class": "mcu",
+     "inputs_from": "the rules of most of its nets",
+     "footprint": "LQFP-48_7x7mm_P0.5mm",
+     "package": "quad",
+     "pins": 48,
+     "pitch_mm": 0.5,
+     "pad_mm": [
+      0.3,
+      1.5
+     ],
+     "free_mm": [
+      5.2,
+      5.2
+     ],
+     "exposed_pad": null,
+     "via": {
+      "diameter_mm": 0.45,
+      "drill_mm": 0.2,
+      "clearance_mm": 0.1,
+      "smallest": false
+     },
+     "stub_mm": 0.15,
+     "web_mm": 0.1,
+     "rows": 2,
+     "stub_passes": true,
+     "row_depth_mm": 0.229,
+     "setback_mm": 0.325,
+     "band_mm": 0.779,
+     "needs_mm": 1.658,
+     "sites_per_side": 12,
+     "vias_fit": 48,
+     "pins_per_side": 12,
+     "channels_left": 1,
+     "verdict": "inward",
+     "reason": "2 rows of vias: the band of 0.779 mm fits twice into the free 5.2 mm (needs 1.658 mm)"
+    },
+    {
+     "ref": "U5",
+     "side": "front",
+     "part_class": "regulator",
+     "inputs_from": "",
+     "footprint": "QFN-16_3x3mm_P0.5mm",
+     "package": "quad",
+     "pins": 16,
+     "pitch_mm": 0.5,
+     "pad_mm": [
+      0.25,
+      0.7
+     ],
+     "free_mm": [
+      1.6,
+      1.6
+     ],
+     "exposed_pad": {
+      "w": 1.7,
+      "h": 1.7,
+      "pads": [
+       "17"
+      ],
+      "vias": 4,
+      "nets": [
+       "GND"
+      ],
+      "beside_mm": 0.05
+     },
+     "via": {
+      "diameter_mm": 0.45,
+      "drill_mm": 0.2,
+      "clearance_mm": 0.1,
+      "smallest": false
+     },
+     "stub_mm": 0.15,
+     "web_mm": 0.1,
+     "rows": 2,
+     "stub_passes": true,
+     "row_depth_mm": 0.229,
+     "setback_mm": 0.325,
+     "band_mm": 0.779,
+     "needs_mm": 0.879,
+     "sites_per_side": 0,
+     "vias_fit": 0,
+     "pins_per_side": 4,
+     "channels_left": 1,
+     "verdict": "exposed_pad",
+     "reason": "the room beside the exposed pad is 0.05 mm, a via band needs 0.879 mm"
+    },
+    {
+     "ref": "U9",
+     "side": "back",
+     "part_class": "logic",
+     "inputs_from": "",
+     "footprint": "SOT-23-6",
+     "package": "two_row",
+     "pins": 6,
+     "pitch_mm": 0.95,
+     "pad_mm": [
+      0.6,
+      1.1
+     ],
+     "free_mm": [
+      1.1,
+      2.9
+     ],
+     "exposed_pad": null,
+     "via": {
+      "diameter_mm": 0.45,
+      "drill_mm": 0.2,
+      "clearance_mm": 0.1,
+      "smallest": false
+     },
+     "stub_mm": 0.15,
+     "web_mm": 0.1,
+     "rows": 1,
+     "stub_passes": true,
+     "row_depth_mm": 0.0,
+     "setback_mm": 0.325,
+     "band_mm": 0.55,
+     "needs_mm": 1.2,
+     "sites_per_side": 0,
+     "vias_fit": 0,
+     "pins_per_side": 3,
+     "channels_left": 2,
+     "verdict": "outward",
+     "reason": "the free width of 1.1 mm is less than the 1.2 mm two bands need"
+    }
+   ]
+  },
+  "MADE": {
+   "board": "demo",
+   "profile": "jlcpcb",
+   "in_pad": false,
+   "scope": "supply",
+   "reach": "pcbx.power.Reach",
+   "parts": [
+    {
+     "ref": "U3",
+     "footprint": "LQFP-48",
+     "verdict": "inward",
+     "row": {},
+     "scope": "supply",
+     "pins": 9,
+     "served": [
+      "U3.1",
+      "U3.9",
+      "U3.24",
+      "U3.36",
+      "U3.48",
+      "U3.8",
+      "U3.23",
+      "U3.35"
+     ],
+     "stubs": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ],
+     "vias": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+     ],
+     "shared": [
+      {}
+     ],
+     "exposed": [],
+     "kept": [],
+     "short": [],
+     "sites_free": [],
+     "unserved": [
+      {
+       "pad": "U3.47",
+       "net": "GND",
+       "reason": "every site of its axis stands on copper of another net",
+       "first_failed": {
+        "test": "foreign_copper",
+        "by": "net:/SWDIO",
+        "at": [
+         120.1,
+         88.0
+        ]
+       }
+      }
+     ],
+     "seconds": 1.2
+    }
+   ],
+   "order": [
+    "U3"
+   ],
+   "totals": {
+    "parts": 1,
+    "pins": 9,
+    "served": 8,
+    "vias": 7,
+    "unserved": 1,
+    "kept": 0,
+    "short": 0
+   },
+   "taken_back": [
+    "U3.36"
+   ],
+   "judge": {
+    "filled_by": "kicad",
+    "board": "<scratch>\\filled\\demo.kicad_pcb",
+    "errors": 0,
+    "errors_by_type": {},
+    "unconnected": 4,
+    "errors_before": {},
+    "errors_new": {},
+    "open": 4,
+    "open_before": 11,
+    "unconnected_on": {},
+    "unconnected_on_before": {},
+    "more_open": {},
+    "reaches": {
+     "asked": 7,
+     "reached": 6,
+     "missing": [
+      "U3.24"
+     ],
+     "cut_off": [],
+     "outside_the_body": [],
+     "parts": {
+      "U3": {
+       "asked": 7,
+       "reached": 6,
+       "missing": [
+        "U3.24"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "BUILT_WARNINGS": [
+   "GND on In1.Cu: the board's own zone stands: it is carried by its designer's copper"
+  ],
+  "MADE_WARNINGS": [
+   "U3: 1 of 9 pins found no site under the body (inward): they fall to v1's escape outward",
+   "U3.36: its via was taken back - on KiCad's fill its via stands on copper that nothing joins to its plane (a cut-off island); the pin leaves outward"
+  ],
+  "FOLLOWED": {
+   "zones": [
+    {
+     "net": "+5V",
+     "layer": "In2.Cu",
+     "uuid": "0d6c7f0e-52a1-4d57-9c57-5a3e3a1f1b02",
+     "priority": 2,
+     "clearance_mm": 0.2,
+     "min_thickness_mm": 0.2,
+     "area_mm2": 97.4,
+     "holes": 0,
+     "outline_corners": 61
+    },
+    {
+     "net": "+3V3",
+     "layer": "In2.Cu",
+     "uuid": "7b1f6c55-0b0c-4a39-8f0b-0f0c2f1d9a11",
+     "priority": 1,
+     "clearance_mm": 0.2,
+     "min_thickness_mm": 0.2,
+     "area_mm2": 311.9,
+     "holes": 0,
+     "outline_corners": 148
+    }
+   ],
+   "rails": [],
+   "uncovered": [],
+   "kept": [],
+   "rips": 0,
+   "rescued": 0,
+   "judge": {
+    "filled_by": "kicad",
+    "board": "<scratch>\\filled\\demo.kicad_pcb",
+    "errors": 3,
+    "errors_by_type": {
+     "silk_overlap": 3
+    },
+    "warnings_by_type": {},
+    "unconnected": 1,
+    "unconnected_on_rails": {
+     "+3V3": 0,
+     "+5V": 0
+    },
+    "rails": {
+     "+3V3": {
+      "layer": "In2.Cu",
+      "pieces": 1,
+      "terminals": 14,
+      "in_fill": 14,
+      "filled_mm2": 311.9,
+      "outside": []
+     },
+     "+5V": {
+      "layer": "In2.Cu",
+      "pieces": 1,
+      "terminals": 6,
+      "in_fill": 6,
+      "filled_mm2": 97.4,
+      "outside": []
+     }
+    },
+    "errors_before": {
+     "silk_overlap": 3
+    },
+    "unconnected_before": 2,
+    "errors_new": {},
+    "necks": {
+     "regions": [],
+     "ok": true,
+     "not_one_piece": [],
+     "below": []
+    }
+   },
+   "rebuilt": [],
+   "extended": [
+    {
+     "net": "+5V",
+     "layer": "In2.Cu",
+     "name": "via 6",
+     "at": [
+      151.0,
+      97.2
+     ],
+     "width_mm": 0.45,
+     "needed_mm": 0.45,
+     "necked": false,
+     "length_mm": 3.2,
+     "through": [
+      "+3V3"
+     ],
+     "rejoined": [
+      {
+       "net": "+3V3",
+       "name": "via 9",
+       "width_mm": 0.42,
+       "length_mm": 1.15,
+       "through": []
+      }
+     ]
+    }
+   ],
+   "stood": [],
+   "followed": "rails",
+   "follow": {
+    "measured_on": "KiCad's fill of the board as it came",
+    "held": {
+     "+3V3": 14,
+     "+5V": 5
+    },
+    "bare_before": {
+     "+5V": [
+      "via 6"
+     ]
+    },
+    "said": "1 terminal(s) joined to their regions as they stand"
+   },
+   "plan": {
+    "power_layers": [
+     "In2.Cu"
+    ],
+    "region_order": [
+     "+3V3",
+     "+5V"
+    ]
+   },
+   "seconds": 41.0
+  },
+  "FOLLOW_KEPT": {
+   "zones": [],
+   "rails": [],
+   "uncovered": [
+    {
+     "net": "+5V",
+     "layer": "In2.Cu",
+     "name": "via 6",
+     "at": [
+      151.0,
+      97.2
+     ],
+     "amps": 0.4,
+     "reason": "KiCad's DRC finds errors the board did not have: clearance (2)",
+     "cut": null
+    }
+   ],
+   "kept": [],
+   "rips": 0,
+   "rescued": 0,
+   "judge": {
+    "filled_by": "kicad",
+    "board": "<scratch>\\filled\\demo.kicad_pcb",
+    "errors": 3,
+    "errors_by_type": {
+     "silk_overlap": 3
+    },
+    "warnings_by_type": {},
+    "unconnected": 2,
+    "unconnected_on_rails": {
+     "+3V3": 0,
+     "+5V": 0
+    },
+    "rails": {
+     "+3V3": {
+      "layer": "In2.Cu",
+      "pieces": 1,
+      "terminals": 14,
+      "in_fill": 14,
+      "filled_mm2": 311.9,
+      "outside": []
+     },
+     "+5V": {
+      "layer": "In2.Cu",
+      "pieces": 1,
+      "terminals": 6,
+      "in_fill": 5,
+      "filled_mm2": 96.1,
+      "outside": [
+       {
+        "name": "via 6",
+        "at": [
+         151.0,
+         97.2
+        ]
+       }
+      ]
+     }
+    },
+    "errors_before": {
+     "silk_overlap": 3
+    },
+    "unconnected_before": 2,
+    "errors_new": {},
+    "necks": {
+     "regions": [],
+     "ok": true,
+     "not_one_piece": [],
+     "below": []
+    }
+   },
+   "rebuilt": [],
+   "extended": [],
+   "stood": [
+    {
+     "net": "+5V",
+     "layer": "In2.Cu",
+     "why": "the corridor to via 6 was taken back: KiCad's DRC finds errors the board did not have: clearance (2)"
+    }
+   ],
+   "followed": "kept",
+   "follow": {
+    "measured_on": "KiCad's fill of the board as it came",
+    "held": {
+     "+3V3": 14,
+     "+5V": 5
+    },
+    "bare_before": {
+     "+5V": [
+      "via 6"
+     ]
+    },
+    "said": "0 terminal(s) joined to their regions as they stand; taken back: +5V - the corridor to via 6 was taken back: KiCad's DRC finds errors the board did not have: clearance (2); 1 terminal(s) stand in no region"
+   },
+   "plan": {
+    "power_layers": [
+     "In2.Cu"
+    ],
+    "region_order": [
+     "+3V3",
+     "+5V"
+    ]
+   },
+   "seconds": 41.0
+  },
+  "KEPT_ERROR": [
+   {
+    "code": "open",
+    "message": "1 terminal(s) are not covered by their region"
+   }
+  ],
+  "KEPT_WARNINGS": [
+   "+5V on In2.Cu: the corridor to via 6 was taken back: KiCad's DRC finds errors the board did not have: clearance (2)"
+  ]
+ },
+ "lines": {
+  "plan_head": "3 supply rails on the saved board: 2 by a region or a plane (In2.Cu), the others by tracks.",
+  "plan_rows": [
+   "+3V3   -   a REGION on In2.Cu   -   0.8 A, 14 parts",
+   "+5V   -   a REGION on In2.Cu   -   2 A, 5 parts",
+   "VBUS   -   tracks   -   no current known, 2 parts"
+  ],
+  "plan_rail_1": [
+   "+5V: a REGION on In2.Cu",
+   "WHY: its track would be 4.4 routing channels wide (region.min_channels 3) and 5 parts share it",
+   "its current: 2 A (the owner's word)",
+   "5 parts and 9 pads hang on it; as a track it would be 1.31 mm wide - 4.4 routing channels",
+   "the board's own zones carry it as: track"
+  ],
+  "plan_layers": [
+   "F.Cu: signal - an outer layer: the parts and their fast nets",
+   "In1.Cu: ground plane (GND) - next to F.Cu: every outer layer gets its return path under it",
+   "In2.Cu: power regions (+3V3, +5V) - the inner layer in the middle of the stack: the rails with a region share it",
+   "B.Cu: signal - an outer layer"
+  ],
+  "built_bad": [
+   "NOT EVERYTHING IS IN ORDER (2 rails). pcbx says:",
+   "  1 terminal(s) are not covered by their region",
+   "  KiCad counts open connections on +5V (1)",
+   "  KiCad's fill is not one piece: +5V@In2.Cu",
+   "  a neck is narrower than the current through it needs: +3V3@In2.Cu",
+   "",
+   "THE REGIONS THAT WERE BUILT, a line a rail:",
+   "  +3V3 on In2.Cu (region): 14 of 14 terminals under its copper; KiCad's fill: one piece, 14 of 14 terminals in it",
+   "  +5V on In2.Cu (region): 5 of 6 terminals under its copper; KiCad's fill: 2 PIECES, 5 of 6 terminals in it (outside: via 6); its narrowest neck 0.6 mm where its current asks 1.31 mm",
+   "",
+   "ON KiCad's FILL - one piece, and every neck against the current through it:",
+   "  +3V3 on In2.Cu: 0.8 A to 3 end(s) need 0.42 mm and are cut off from the source at 0.42 mm (2 groups of ends are cut off in all)",
+   "  2 islands of +5V on In2.Cu: the region is not one piece",
+   "",
+   "TERMINALS NO REGION REACHES, AND WHAT STOPS IT:",
+   "  via 6 of +5V at 151,97.2 on In2.Cu: no way to its tree at any width - 0.18 mm of room where 0.45 mm are needed at 149.6,97 between net:+3V3 and hole:J2.3",
+   "",
+   "NOT DRAWN:",
+   "  GND on In1.Cu: the board's own zone stands: it is carried by its designer's copper",
+   "",
+   "KiCad's DRC on the copy: no error the project's own board does not have; open connections on the rails: +5V (1)",
+   "",
+   "the copy KiCad filled and judged: <scratch>\\filled\\demo.kicad_pcb",
+   "Your board file and the open board are as they were: the result is a COPY."
+  ],
+  "table_head": "3 ICs on the saved board: 1 inward, 1 exposed pad, 1 outward. No via stands in a pad (the profile jlcpcb).",
+  "table_rows": [
+   "U3   -   LQFP-48_7x7mm_P0.5mm (quad, 48 pins, pitch 0.5 mm)   -   INWARD",
+   "U5   -   QFN-16_3x3mm_P0.5mm (quad, 16 pins, pitch 0.5 mm)   -   EXPOSED PAD",
+   "U9   -   SOT-23-6 (two_row, 6 pins, pitch 0.95 mm)   -   OUTWARD"
+  ],
+  "table_part_0": [
+   "U3 (mcu, front side): INWARD - its pins can have their vias under the body",
+   "WHY: 2 rows of vias: the band of 0.779 mm fits twice into the free 5.2 mm (needs 1.658 mm)",
+   "reckoned with: a via of 0.45 / 0.2 mm, 0.1 mm clearance, a stub of 0.15 mm - the rules of most of its nets",
+   "2 rows of vias, a band of 0.779 mm; 48 vias fit for 48 pins; 1 track passes between two vias of a row"
+  ],
+  "table_part_1": [
+   "U5 (regulator, front side): BY ITS EXPOSED PAD - the pad's own vias are the way to the plane",
+   "WHY: the room beside the exposed pad is 0.05 mm, a via band needs 0.879 mm",
+   "reckoned with: a via of 0.45 / 0.2 mm, 0.1 mm clearance, a stub of 0.15 mm",
+   "2 rows of vias, a band of 0.779 mm; 0 vias fit for 16 pins; 1 track passes between two vias of a row",
+   "its exposed pad: 1.7 x 1.7 mm, 4 vias of its own"
+  ],
+  "made": [
+   "THE FAN-OUT STANDS: 8 of 9 pins of 1 part have their way under the body, 7 vias, 1 found no site and leave outward.",
+   "On KiCad's fill: 6 of 7 served pins stand on their plane by their via.",
+   "scope: the supply and ground pins (they reach their planes and regions; the signal pins are the router's); a supply pin takes only a site its rail's region reaches",
+   "",
+   "A LINE A PART:",
+   "  U3 (inward): 8 of 9 pins served, 7 vias, 8 stubs, 1 WITHOUT A SITE",
+   "      U3.47 (GND): every site of its axis stands on copper of another net [foreign_copper by net:/SWDIO]",
+   "",
+   "TAKEN BACK (KiCad's fill left the via on copper that is not its plane): U3.36",
+   "",
+   "KiCad's DRC on the copy: no error the project's own board does not have; open connections 11 before, 4 after",
+   "Note: U3: 1 of 9 pins found no site under the body (inward): they fall to v1's escape outward",
+   "Note: U3.36: its via was taken back - on KiCad's fill its via stands on copper that nothing joins to its plane (a cut-off island); the pin leaves outward",
+   "",
+   "the copy KiCad filled and judged: <scratch>\\filled\\demo.kicad_pcb",
+   "Your board file and the open board are as they were: the result is a COPY."
+  ],
+  "followed": [
+   "THE REGIONS FOLLOWED THEIR VIAS: every terminal of the plan's rails stands in a region, no corridor is narrower than its current asks, and KiCad counts no open connection on a rail and no error the board did not have.",
+   "",
+   "THE FOLLOW, measured on KiCad's fill of the board as it came:",
+   "  1 terminal(s) joined to their regions as they stand",
+   "  via 6 of +5V on In2.Cu: joined by a corridor 0.45 mm wide, 3.2 mm long; +3V3 gave room (via 9 of +3V3 joined again: 0.42 mm wide, 1.15 mm long)",
+   "  outside their rail's copper as the board came: +5V via 6",
+   "",
+   "THE RAILS ON KiCad's FILL OF THE COPY:",
+   "  +3V3 on In2.Cu: one piece, 14 of 14 terminals in it; 14 stood under its region as the board came",
+   "  +5V on In2.Cu: one piece, 6 of 6 terminals in it; 5 stood under its region as the board came",
+   "",
+   "KiCad's DRC on the copy: no error the project's own board does not have; open connections on the rails: none",
+   "",
+   "the copy KiCad filled and judged: <scratch>\\filled\\demo.kicad_pcb",
+   "Your board file and the open board are as they were: the result is a COPY."
+  ],
+  "follow_kept": [
+   "NOT EVERYTHING IS IN ORDER. pcbx says:",
+   "  1 terminal(s) are not covered by their region",
+   "",
+   "THE FOLLOW, measured on KiCad's fill of the board as it came:",
+   "  0 terminal(s) joined to their regions as they stand; taken back: +5V - the corridor to via 6 was taken back: KiCad's DRC finds errors the board did not have: clearance (2); 1 terminal(s) stand in no region",
+   "  outside their rail's copper as the board came: +5V via 6",
+   "",
+   "THE RAILS ON KiCad's FILL OF THE COPY:",
+   "  +3V3 on In2.Cu: one piece, 14 of 14 terminals in it; 14 stood under its region as the board came",
+   "  +5V on In2.Cu: one piece, 5 of 6 terminals in it (outside: via 6); 5 stood under its region as the board came",
+   "",
+   "TERMINALS NO REGION REACHES, AND WHAT STOPS IT:",
+   "  via 6 of +5V at 151,97.2 on In2.Cu: KiCad's DRC finds errors the board did not have: clearance (2)",
+   "",
+   "TAKEN BACK:",
+   "  +5V on In2.Cu: the corridor to via 6 was taken back: KiCad's DRC finds errors the board did not have: clearance (2)",
+   "",
+   "KiCad's DRC on the copy: no error the project's own board does not have; open connections on the rails: none",
+   "",
+   "the copy KiCad filled and judged: <scratch>\\filled\\demo.kicad_pcb",
+   "Your board file and the open board are as they were: the result is a COPY."
+  ]
+ }
+}

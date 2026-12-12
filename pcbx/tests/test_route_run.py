@@ -227,7 +227,10 @@ class Route(unittest.TestCase):
         self.assertEqual((run["backend"], run["seed"]), ("own", 0))
         self.assertEqual(run["grid_step_mm"], 0.05)                                  # a small board: the fine grid (D-148)
         self.assertIsNone(run["memory"]["stopped_at_mb"])
-        self.assertLess(run["memory"]["peak_working_set_mb"], run["memory"]["limit_mb"])
+        if run["memory"]["limit_mb"] is None:               # v2 (B-010, V2-NO-MEMORY-BOUND): no limit - measured only
+            self.assertGreater(run["memory"]["peak_working_set_mb"], 0)
+        else:
+            self.assertLess(run["memory"]["peak_working_set_mb"], run["memory"]["limit_mb"])
         # the judge was asked early: the board with the critical nets is the state the run could fall back to
         self.assertEqual(run["checkpoint"], {"judgement": 1, "items": run["checkpoint"]["items"]})
         self.assertGreater(run["checkpoint"]["items"], 0)
@@ -286,14 +289,46 @@ class Route(unittest.TestCase):
         for row in rows:
             self.assertTrue(row["blocker"].startswith("not asked for"), row)
 
+    def check_given_back(self, name: str, code: int, folder: Path, run: dict, said: str) -> list:
+        """What a route run has that ENDED ON THE STAGE'S DEADLINE before a board of its own was judged (B-321, switch
+        V2-ROUTE-DEADLINE): THE BOARD AS IT CAME, byte for byte, with every row and the reason - and neither a judge's
+        word nor after.png (a result that is the input has none: pcbx.run.Run.finish). -> the rows of open_nets.csv"""
+        source = source_of(name)
+        self.assertEqual(code, 1, f"{name}: {said[-800:]}")
+        for file_name in FILES + (source.name,):
+            self.assertEqual((folder / file_name).is_file(), file_name != "after.png", f"{name}: {file_name}")
+        self.assertEqual((folder / source.name).read_bytes(), source.read_bytes(), name)
+        self.assertEqual((run["command"], run["exit_code"], run["result"], run["schema"]), ("route", code, source.name, 1), name)
+        self.assertEqual(run["input_sha256"], hashlib.sha256(source.read_bytes()).hexdigest(), name)
+        self.assertTrue(run["input_unchanged"], name)
+        self.assertEqual((run["returned_unchanged"], run["returned_checkpoint"], run["checkpoint"]), (True, False, None), name)
+        self.assertIn("V2-ROUTE-DEADLINE", run["deadline"]["said"], name)
+        self.assertEqual(run["deadline"]["limit_s"], run["options"]["time_limit"], name)
+        rows = rows_of(folder / "open_nets.csv")
+        with open(folder / "open_nets.csv", newline="", encoding="utf-8") as handle:
+            self.assertEqual(next(csv.reader(handle)), OPEN_COLUMNS, name)
+        self.assertTrue(set(run["nets_open"]) <= {row["net"] for row in rows}, name)
+        classes = set(recovery.recipes()["recipes"])
+        for row in rows:
+            self.assertIn(row["blocker_class"], classes, row)
+            self.assertTrue(row["blocker"] and row["fix_1"] and row["fix_2"], row)
+        return rows
+
     def test_a_time_limit_without_time_for_copper_still_ends_with_a_valid_result_and_all_rows(self):
         code, folder, run, said, _seconds = self.route("pw_test2", "--time-limit", "1")
-        rows = self.check_folder("pw_test2", code, folder, run, said)
+        if run.get("deadline"):
+            # B-321 (switch V2-ROUTE-DEADLINE on): the limit was over before the stage could settle, and no fill and no
+            # judgement is BEGUN after it - the result is the board as it came, at once, with every row and that reason
+            rows = self.check_given_back("pw_test2", code, folder, run, said)
+            for row in rows:
+                self.assertTrue(row["blocker"].startswith(recovery.TAKEN_OFF) and run["deadline"]["while"] in row["blocker"], row)
+        else:
+            rows = self.check_folder("pw_test2", code, folder, run, said)
+            for row in rows:
+                self.assertEqual(row["blocker"], recovery.NOT_TRIED, row)
         self.assertEqual((code, run["connections_total"], run["connections_open"]), (1, 8, 8))
         self.assertEqual(run["new_items"], {"tracks": [], "vias": [], "zones": []})
         self.assertEqual(len(rows), 8)
-        for row in rows:
-            self.assertEqual(row["blocker"], recovery.NOT_TRIED, row)
         self.assertEqual(run["options"]["time_limit"], 1.0)
 
     def test_with_a_limit_too_short_for_it_the_judge_is_not_asked_after_the_critical_nets(self):
@@ -328,7 +363,11 @@ class Route(unittest.TestCase):
         """Coordinator's rule D-148 (memory counts as load; the engine itself needs the bound). The first bound is the
         cell of the fields (test_route_core: grid_step). The second is measured here: the stage reads what the process
         holds, and above its limit - set to 1 MB through the environment for this test - it lays no copper, settles
-        and publishes. Every open connection has its row: exit code 1, a result, not a PC without memory."""
+        and publishes. Every open connection has its row: exit code 1, a result, not a PC without memory.
+        v2 (task B-010, switch V2-NO-MEMORY-BOUND: the owner's order 'no memory rules at all'): THE SAME RUN, the same
+        1 MB in the environment - and the stage lays every connection, as if nothing had been said: there is no
+        limit, the working set is measured for the report and never acted on."""
+        from pcbx import improve
         # THE OWN ROUTER ALONE (L-702 out): the limit is this stage's, and what is read is that IT lays nothing. A second
         # run inherits the limit and its own stage stops as well, but its external routers are still handed their least
         # time (pcbx.route.run._through_backend: 30 s) - what they would bring is not this test's
@@ -336,6 +375,18 @@ class Route(unittest.TestCase):
             code, folder, run, said, _seconds = self.route("pw_test2", alone=True)
         self.own_router_was_alone(run)
         rows = self.check_folder("pw_test2", code, folder, run, said)
+        if improve.on("V2-NO-MEMORY-BOUND"):                 # v2: no memory rule - the board is routed as without the variable
+            self.assertEqual((code, run["connections_total"], run["connections_open"]), (0, 8, 0))
+            self.assertEqual(rows, [])
+            self.assertGreater(len(run["new_items"]["tracks"]), 0)
+            self.assertEqual(run["memory"]["limit_mb"], None)
+            self.assertEqual(run["memory"]["stopped_at_mb"], None)
+            self.assertGreater(run["memory"]["peak_working_set_mb"], 1)        # ... and still measured
+            report = (folder / "report.md").read_text(encoding="utf-8")
+            self.assertNotIn("STOPPED laying copper", report)
+            self.assertIn("measured only: there is no limit", report)
+            self.assertNotIn("memory: the process holds", (folder / "log.txt").read_text(encoding="utf-8"))
+            return
         self.assertEqual((code, run["connections_total"], run["connections_open"]), (1, 8, 8))
         self.assertEqual(run["new_items"], {"tracks": [], "vias": [], "zones": []})
         self.assertEqual(len(rows), 8)

@@ -1,0 +1,31 @@
+{
+ "name": "lumenpnp_mobo",
+ "what": "benchmark input of pcbx, derived from an open hardware design of somebody else: data beside the tool, no part of pcbx; the licence below is the design's own and holds for these files",
+ "origin": {
+  "project": "LumenPnP - the motherboard of Opulo's open-source pick-and-place machine",
+  "author": "Opulo (the licence notice: 'LumenPnP is (c) by Opulo'; the commit's author: Stephen Hawes)",
+  "link": "https://github.com/opulo-inc/lumenpnp",
+  "commit": "64cf68d5b7980f095ef11913065e7f45a1e3e447",
+  "link_at_the_commit": "https://github.com/opulo-inc/lumenpnp/tree/64cf68d5b7980f095ef11913065e7f45a1e3e447"
+ },
+ "licence": {
+  "licence": "CERN-OHL-W v2 for the hardware designs; the KiCad libraries under lib/kicad/: CC BY-SA 4.0",
+  "files": [
+   "LICENSE"
+  ],
+  "said_in": [
+   "1. The hardware designs located at `./pnp/cad` and `./pnp/pcb` are available under the CERN-OHL-W v2 license.",
+   "3. The KiCAD libraries located at `./lib/kicad/` are available under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).",
+   "4. Opulo's logo, branding, and other media is used throughout this project. This is Copyright (c) Opulo and all rights are reserved. [...] Derivative works should remove Opulo branding.",
+   "5. The name `Opulo` and `LumenPnP` are trademarked, and only to be used by Opulo. Any derivative works should remove both marks."
+  ],
+  "note": "The source's licence file is a NOTICE (it points at https://cern.ch/cern-ohl for the licence's text). It names the hardware designs by the folders ./pnp/cad and ./pnp/pcb; at this commit the boards stand under ./src/PCB - the notice was not moved with them. Read here as: the hardware designs are CERN-OHL-W v2. Opulo's logo, branding and the two names are kept out of the licence (points 4 and 5)."
+ },
+ "changed": {
+  "place": "as the route input, and every movable part taken off the board (front side, 0 degrees, in rows to the right of the outline, unlocked); fixed parts keep their place and are locked; zones that cover less than 60 % of the board outline are removed, board-wide planes and all rule areas stay",
+  "route": "the designer's placement, with every track, via and teardrop removed and the zone fills dropped; zones and rule areas stay as the designer drew them"
+ },
+ "changed_by": "tools/make_benchmark.py of pcbx, from the copy in boards/ (not in the repository)",
+ "read": "2026-12-06 - CHECKER-V of the pcbx swarm (task K-520, the owner's order of 2026-12-06 11:23); boards/lumenpnp_mobo/SOURCE.json has the whole record",
+ "second_reading": null
+}

@@ -118,6 +118,18 @@ class TheStarvedPadsOfTheInputFirst(unittest.TestCase):
     def logged(self) -> list:
         return [str(call.args[0]) for call in self.run.log.call_args_list]
 
+    def test_the_step_hands_out_which_copper_it_laid_for_which_relief(self):
+        """B-327: a spoke of this step can go again with a judgement's answer (the step's own rule) - the book has to know
+        which copper stood for which relief (`copper`: the caller's dict, nothing of it goes into run.json)."""
+        book: dict = {}
+        out = route_run._spoke_first(self.run, self.router, before(), self.pristine, True, {"nets": {}}, book)
+        self.assertEqual(out["pads"], ["C6.2", "C9.1"])
+        locked = [call.args[0] for call in self.router.board.set_locked.call_args_list]      # the tracks the step laid, in its order
+        self.assertEqual(len(locked), 2)
+        self.assertEqual(book, {("C6.2", "F.Cu"): {locked[0].uuid}, ("C9.1", "F.Cu"): {locked[1].uuid}})
+        self.assertEqual(json.loads(json.dumps(out)), out)                    # run.json's part is plain data, as it was
+        self.assertEqual(sorted(out), ["items", "on", "pads", "seconds", "spokes", "starved", "when", "without"])
+
     def test_nothing_is_asked_where_the_input_counts_no_starved_thermal(self):
         for state in (before(count=0), {}, None, {"errors_by_type": {"starved_thermal": 2}}):      # (the last: no report to read)
             with self.subTest(before=state):
@@ -194,6 +206,24 @@ class TheStarvedPadsOfTheInputFirst(unittest.TestCase):
         self.assertIn("C6.2: its spoke could not be laid (RuntimeError: the board says no)", out["without"])
         self.assertEqual(out["items"], 1)
 
+    def test_a_pad_starved_on_two_layers_gets_its_spoke_on_each(self):
+        """B-327 - tinytapeout_rp2040.place, night 3 (2026-12-10): J9.19 and J9.4, through-hole pads of GND, were starved
+        on four layers; this step gave each ONE spoke and booked the PAD - and their reliefs on In2.Cu and F.Cu stayed at
+        one spoke of two to the end. KiCad counts a relief per layer: the pad is served on each layer KiCad names, the
+        same pad on the SAME layer once - and no switch more is asked for it."""
+        twice = [dict(starved("C6", "2", "p6"), on="B.Cu"), dict(starved("C6", "2", "p6"), on="In2.Cu"),
+                 dict(starved("C6", "2", "p6"), on="B.Cu"), starved("C9", "1", "p9")]
+        (TMP / "layers.json").write_text(json.dumps({"violations": twice}), encoding="utf-8")
+        self.starved_pad.side_effect = lambda entry, _pads, _board: (self.pads.get(entry["items"][1]["uuid"]), entry.get("on", "F.Cu"), "z")
+        out = self.first(before("layers.json", count=4))
+        self.assertEqual(self.asked, ["L-759", "L-722", "L-734"])
+        self.assertEqual((out["pads"], out["items"]), (["C6.2", "C9.1"], 3))    # two PADS, three reliefs served
+        self.assertEqual(sorted((row["pad"], row["layer"]) for row in out["spokes"]),
+                         [("C6.2", "B.Cu"), ("C6.2", "In2.Cu"), ("C9.1", "F.Cu")])
+        self.assertEqual(out["without"], ["C6.2: it has its manual spoke of this run already"])     # B.Cu the second time
+        self.assertEqual(len(self.laid), 3)
+        self.assertIn("2 of the 4 pad(s) KiCad calls starved", self.logged()[-1])
+
     def test_a_report_that_cannot_be_read_costs_nothing_but_its_line(self):
         out = self.first(before("not_there.json"))
         self.assertEqual((out["pads"], out["items"], out["spokes"]), ([], 0, []))
@@ -237,6 +267,43 @@ class TheStarvedPadsOfTheInputFirst(unittest.TestCase):
             self.on = {"L-759", "L-722", "L-734"}
             self.first(before())
         self.assertEqual(asked, [False, False, True, True])                   # as `_spoke_the_rest` asks it
+
+
+class TheBookOfServedPadsIsByPadAndLayer(unittest.TestCase):
+    """B-327: `_has_its_spoke` / `_book_spoke`, the one book `_spokes` and `_spoke_the_rest` read - with L-759 a pad
+    served on one layer is still served on another; with L-759 off the book is read by the pad's name, as it was."""
+
+    def test_l_759_decides_only_for_a_pad_that_has_its_spoke_on_another_layer(self):
+        pad = mock.Mock()
+        pad.name = "J9.19"
+        state, served, asked, on = {}, set(), [], set()
+
+        def switch(change):
+            asked.append(change)
+            return change in on
+        with mock.patch.object(improve, "on", side_effect=switch):
+            self.assertFalse(route_run._has_its_spoke(state, served, pad, "B.Cu"))            # in no book
+            route_run._book_spoke(state, served, "J9.19", "B.Cu")
+            self.assertEqual((served, state["spoked_on"]), ({"J9.19"}, {("J9.19", "B.Cu")}))
+            self.assertTrue(route_run._has_its_spoke(state, served, pad, "B.Cu"))             # on this layer: served
+            self.assertEqual(asked, [])                                                       # ... whatever L-759 says
+            self.assertTrue(route_run._has_its_spoke(state, served, pad, "In2.Cu"))           # on another, L-759 off: by its name
+            on.add("L-759")
+            self.assertFalse(route_run._has_its_spoke(state, served, pad, "In2.Cu"))          # on: KiCad counts that layer by itself
+            self.assertEqual(asked, ["L-759", "L-759"])
+            other = mock.Mock()
+            other.name = "C6.2"
+            by_name = {"spoked": {"C6.2"}}                                                    # a book kept by the name alone
+            self.assertTrue(route_run._has_its_spoke(by_name, by_name["spoked"], other, "F.Cu"))
+            self.assertEqual(len(asked), 2)                                                   # ... is read as it was: nothing asked
+
+    def test_what_the_first_step_served_is_in_the_book_by_layer(self):
+        source = Path(route_run.__file__).read_text(encoding="utf-8")
+        self.assertIn('state["spoked_on"] = {(row["pad"], row["layer"]) for row in first.get("spokes") or ()}', source)
+        # ... and what the FIRST step served is kept by itself: the end step asks such a pad once more (`_once_more`)
+        self.assertIn('state["spokes_first_served"] = set(state["spoked_on"])', source)
+        self.assertIn('state["spokes_first_copper"] = first_copper', source)              # ... with the copper of each relief
+        self.assertEqual(source.count('state["spokes_first_served"] ='), 1)       # set in ONE place: where L-759's step has run
 
 
 if __name__ == "__main__":

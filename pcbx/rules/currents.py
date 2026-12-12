@@ -24,6 +24,13 @@ A regulator output is never above what its input can give (LDO, power switch: sa
 0.5 A default - it is listed in `not_estimated` with the reason, so that nobody sizes a motor phase by a guess.
 Signal nets are not listed (0.02 A ASSUMED when a width is asked for one: `signal_current_a`).
 
+A PAD carries its net's current unless it can source or sink less (`pads`, ACCEPTANCE_NOTES N-011 / N-016:
+`_Estimator.pad_current`). pcbx v2, behind V2-POUR-PAD-CURRENT (B-312, D-073): Kirchhoff at a closed part - the pad of
+a capacitor, a diode, a regulator ... passes no more than the pads of its own part on its other nets can pass together
+(`closed_part_bounds`; by class, only where every other net of the part has a current, never by a guess). THE RULE IS
+THE JUDGE'S OWN FUNCTION (C-620: pcbx.checker.judge.closed_part_bounds, K-029): judge and engine write one figure.
+The pour guard, the widths at a pad and the via counts read `pads` and need no reading of their own.
+
 Solder on an open solder mask (HR-PWR-05, sources/simulation/PCB_REPORT.md:71): the extra solder is a SECOND sheet
 in parallel with the copper,
 
@@ -66,6 +73,12 @@ PAD_SUPPLY_PIN_NAME = re.compile(r"^(?:[+-]?(?:\d+(?:\.\d+)?V|\d+V\d+)|[ADPE]?(?
 #  inputs read it, N-016b; with "led" here every LED pad counted with its net's current, h743_fc D103.1: 3 A)
 PAD_PASSES_NET_CURRENT = ("ldo", "buck", "boost", "driver", "mosfet", "connector", "inductor", "ferrite_bead", "fuse", "diode",
                           "switch", "jumper", "net_tie", "mechanical", "resistor_network", "bjt", "protection")
+# B-312 / C-620 (switch V2-POUR-PAD-CURRENT; D-073, K-021's verdict, K-029): KIRCHHOFF AT A CLOSED PART - what flows
+# into a part that has no way off the board flows out through the part's other pads. THE RULE AND ITS CLASSES ARE
+# THE JUDGE'S: pcbx.checker.judge `closed_part_bounds` and `CLOSED_CLASSES` - ONE function for the judge's
+# currents.json and for this file's `pads`; the engine keeps no list and no reading of its own (`closed_part_bounds`
+# below calls it; the judge imports no engine module, the engine asks the judge).
+POUR_PAD_SWITCH = "V2-POUR-PAD-CURRENT"
 _AMPS = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)\s*(mA|A)(?![A-Za-z0-9])")
 _FET_ID = re.compile(r"(-?\d+(?:\.\d+)?)\s*A\s*Id\b")
 
@@ -451,6 +464,7 @@ class _Estimator:
             pads = self.pad_currents(net, nets[net]["amps"])
             if pads:
                 nets[net]["pads"] = pads
+        self._closed_parts(nets)                              # B-312 (V2-POUR-PAD-CURRENT): Kirchhoff at a closed part
         from .. import __version__
         from ..run import now_iso
         return {"schema": SCHEMA, "board": self.project.name, "default_dt_k": default_dt_k(),
@@ -534,6 +548,28 @@ class _Estimator:
                 found[f"{ref}.{number}"] = _round(entry[0]) if entry[0] else 0.0
         return dict(sorted(found.items(), key=lambda item: self.classify._natural(item[0])))
 
+    def _closed_parts(self, nets: dict) -> None:
+        """B-312 (switch V2-POUR-PAD-CURRENT): the pads of CLOSED parts get the bound of `closed_part_bounds` - the
+        judge's function and the judge's figure (C-620) - in `pads`
+        of their net, and `pads_bound` says for each whose it is. The switch is asked only where there is such a pad:
+        a board without one has the same currents.yaml with it as without, and `improvements.used` names the switch
+        exactly where it can change a figure."""
+        bounds = closed_part_bounds(self.parts, self.nets, nets)
+        if not bounds:
+            return
+        from .. import improve
+        if not improve.on(POUR_PAD_SWITCH):
+            return
+        in_order = lambda item: self.classify._natural(item[0])               # noqa: E731
+        for net, found in bounds.items():
+            figures = dict(nets[net].get("pads") or {})
+            said = {}
+            for pad, (amps, why) in found.items():
+                figures[pad] = amps                           # C-620: the judge's figure, as it is (6 digits)
+                said[pad] = why
+            nets[net]["pads"] = dict(sorted(figures.items(), key=in_order))
+            nets[net]["pads_bound"] = dict(sorted(said.items(), key=in_order))
+
     def connector_capacity(self, net: str) -> Optional[Tuple[float, str]]:
         best = None
         for ref in sorted({ref for ref, _n in self.nets.get(net, [])}):
@@ -556,6 +592,29 @@ class _Estimator:
         return best
 
 
+def closed_part_bounds(parts: dict, board_nets: dict, nets: dict) -> Dict[str, Dict[str, Tuple[float, str]]]:
+    """KIRCHHOFF AT A CLOSED PART (B-312, D-073) - since C-620 THE JUDGE'S OWN FUNCTION, called here under the name the
+    engine always asked: pcbx.checker.judge.closed_part_bounds (K-029), one function for judge and engine, a pure
+    function of plain data -> {net: {"C2.2": (amps, why)}} for every pad whose figure the bound LOWERS.
+
+        parts        {ref: {"class", "dnp", ...}} - the netlist's parts with the class of the part knowledge
+        board_nets   {net: [(ref, pad number), ...]} - who stands on which net
+        nets         {net: {"amps", "pads": {"C2.2": amps}}} - the currents as estimated; a net that is not in it has
+                     NO current, a pad that is not in `pads` counts with its net's current (N-011, N-016)
+
+    The rule in one line (its whole text stands with the function): the pad of a closed part
+    (pcbx.checker.judge.CLOSED_CLASSES - by class, never by reference) passes no more than the pads of its own part on
+    its OTHER nets can pass together - per other net the SUM of the part's pads on it, never above that net's current;
+    only where EVERY other net of the part has a current; it never raises a figure; the figure is rounded to 6 digits
+    behind the point INSIDE the function, so that rules.json and the judge's currents.json write one number.
+
+    Why (the nine `pour_squeezed` rows of the fifteen areas, 2026-12-07): N-016 read the ground pad of the 5 V
+    converter's 10 uF capacitor C2 on esc_rev1 with the 24.7 A of the motor's return - 83.7 mm, a width no fill at a
+    pad ever had; by the netlist C2 can pass the 2 A of its 5V pad and no more."""
+    from ..checker.judge import closed_part_bounds as the_judges_own
+    return the_judges_own(parts, board_nets, nets)
+
+
 def default_dt_k() -> float:
     """The temperature rise the widths are sized for unless the user says otherwise (preferences ipc2152)."""
     try:
@@ -574,8 +633,13 @@ def estimate(project, classes: dict, overrides: Optional[dict] = None) -> dict:
         "not_estimated": [{"net", "class", "reason"}]}
     `pads` (only where there are any): {"C101.2": 0.0, "U101.11": 0.05} - the pads that can source or sink less than
     the net's current (ACCEPTANCE_NOTES N-011); a pad that is not listed counts with the net's current.
+    pcbx v2 (task B-312, switch V2-POUR-PAD-CURRENT; D-073): with the switch the pad of a CLOSED part is in `pads` with
+    no more than its own part can pass (`closed_part_bounds`), and `pads_bound` {"C2.2": why} names those pads.
+    pcbx v2 (task C-601, switch V2-PARAMS): the owner's temperature rise (`parameters:` rules.temperature_rise of
+    the user file) becomes `default_dt_k` here - pcbx.params.values.owner_inputs; without one nothing is asked.
     """
-    return _Estimator(project, classes, overrides).run()
+    from ..params import values as owner_values
+    return owner_values.owner_inputs(project, _Estimator(project, classes, overrides).run())
 
 
 def write(currents: dict, path) -> Path:

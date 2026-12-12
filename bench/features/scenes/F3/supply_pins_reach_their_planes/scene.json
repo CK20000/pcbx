@@ -1,0 +1,47 @@
+{
+ "schema": 1,
+ "id": "supply_pins_reach_their_planes",
+ "feature": "F3",
+ "source": {"from": "bench/boards/video_4layer/route", "board": "boards/video_4layer", "whose": "KiCad's demo project 'Video', by the board's title blocks; KiCad's `demos/video` at tag 9.0.6, byte for byte - at its source CC BY-SA 4.0 (KiCad's LICENSE.README, 'All the demo files provided in demos/*'; read there by X-906)", "licence": "boards/video_4layer/LICENSE.CC-BY-SA-4.0", "changed": {}},
+ "what": "THE INWARD FAN-OUT REACHING A PLANE (F3-2). video_4layer as its designer placed it, every track and via taken off (the benchmark's route input): four copper layers, a ground plane on In1.Cu and a +5V plane on In2.Cu. `pcbx fanout run --ref U3` (the default scope: the supply and ground pins) fans out the bus driver U3, a SOIC-20W whose two rows leave 7.25 mm free under the body where one row of 0.889 mm vias a side needs 2.18 mm (the decision table's own figures): pin 10 (GND) and pin 20 (+5V) each get a stub from the pad inward and a via UNDER THE BODY. Measured on the result as KiCad fills and joins it: both pins reach a via, every via that hangs on a pad of U3 stands inside the hull of its pads, each via touches its net's plane on its layer, no part moved, KiCad's DRC has no error the input does not have.",
+ "expect": "pass",
+ "input": "in/video.kicad_pro",
+ "switch": "V2-FANOUT-INWARD",
+ "command": [
+  "fanout",
+  "run",
+  "{project}",
+  "--ref",
+  "U3",
+  "--out",
+  "{out}"
+ ],
+ "exit_codes": [
+  0
+ ],
+ "result": "{out}/candidate/video.kicad_pcb",
+ "time_limit_s": 1500,
+ "measures": [
+  {
+   "kind": "one_document"
+  },
+  {
+   "kind": "f3_fanout",
+   "ref": "U3",
+   "plane_layers": {
+    "GND": "In1.Cu",
+    "+5V": "In2.Cu"
+   },
+   "inward": true,
+   "escape_target": 1.0,
+   "pins": "supply"
+  },
+  {
+   "kind": "parts_kept",
+   "may_move": []
+  },
+  {
+   "kind": "new_errors"
+  }
+ ]
+}

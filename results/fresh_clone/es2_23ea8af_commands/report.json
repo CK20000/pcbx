@@ -1,0 +1,422 @@
+{
+ "what": "pcbx from a fresh clone (tools/fresh_clone.py, task C-753)",
+ "made": "2026-12-12T11:07:17+05:30",
+ "asked": {
+  "commit": "23ea8af",
+  "network": true,
+  "tests": false
+ },
+ "minutes": 2.3,
+ "clone": {
+  "folder": "D:\\vector\\ES2\\tmp\\fc_23ea8af_cmd",
+  "commit": "23ea8af6b3fea678d68ed2bff0fd267738d71b1c",
+  "subject": "X-901: the tasks' sentence of section 6 holds for any count (CHECKER-2's reading of e68b68a); the report built again",
+  "core.autocrlf": "true",
+  "gitattributes": true,
+  "tracked_files": 1854,
+  "against_the_working_folder": {
+   "the_same_bytes": 1854,
+   "only_the_line_ends_differ": 0,
+   "other_content": 0,
+   "not_in_the_working_folder": 0,
+   "line_ends_by_folder_and_kind": {},
+   "line_ends_examples": [],
+   "other_content_files": [],
+   "not_in_the_working_folder_files": []
+  },
+  "pinned_inputs": {
+   "pinned_files": 573,
+   "the_pinned_bytes": 569,
+   "other_bytes": 0,
+   "not_in_the_clone": 4,
+   "not_in_the_clone_on_purpose": 4,
+   "rows": 75,
+   "rows_not_as_pinned": [
+    "sensor_board.place",
+    "sensor_board.route",
+    "tinytapeout_rp2040.place",
+    "tinytapeout_rp2040.route"
+   ],
+   "other_bytes_files": [],
+   "not_in_the_clone_files": [
+    "bench/boards/sensor_board/route/sensor_board.kicad_pcb",
+    "bench/boards/sensor_board/place/sensor_board.kicad_pcb",
+    "bench/boards/tinytapeout_rp2040/route/tinytapeout-demo.kicad_pcb",
+    "bench/boards/tinytapeout_rp2040/place/tinytapeout-demo.kicad_pcb"
+   ]
+  },
+  "removed": true
+ },
+ "not_tracked": [
+  {
+   "name": "bench/boards/sensor_board",
+   "kind": "folder",
+   "git_says": "ignored",
+   "said": "one of v1's two holdout boards (seen now): kept out of git on purpose",
+   "named_by_tracked_code": 1,
+   "examples": [
+    "tools/fresh_clone.py"
+   ]
+  },
+  {
+   "name": "bench/boards/tinytapeout_rp2040",
+   "kind": "folder",
+   "git_says": "ignored",
+   "said": "one of v1's two holdout boards (seen now): kept out of git on purpose",
+   "named_by_tracked_code": 1,
+   "examples": [
+    "tools/fresh_clone.py"
+   ]
+  },
+  {
+   "name": "bench/holdout",
+   "kind": "folder",
+   "git_says": "ignored",
+   "said": "the holdout's: named, never opened"
+  },
+  {
+   "name": "boards",
+   "kind": "folder",
+   "git_says": "ignored",
+   "named_by_tracked_code": 120,
+   "examples": [
+    "bench/auto.py",
+    "bench/frozen/pcbx_snapshot/__init__.py",
+    "bench/frozen/pcbx_snapshot/holdout.py",
+    "bench/phase1_rules.py",
+    "bench/run_benchmark.py"
+   ]
+  },
+  {
+   "name": "boards_new",
+   "kind": "folder",
+   "git_says": "ignored",
+   "said": "the holdout's: named, never opened"
+  },
+  {
+   "name": "docs/SWARM_BRIEF.md",
+   "kind": "file",
+   "git_says": "ignored",
+   "named_by_tracked_code": 0,
+   "examples": []
+  },
+  {
+   "name": "docs/TASK_BRIEF.md",
+   "kind": "file",
+   "git_says": "ignored",
+   "named_by_tracked_code": 1,
+   "examples": [
+    "tests/test_fresh_clone.py"
+   ]
+  },
+  {
+   "name": "docs/v2/parts",
+   "kind": "folder",
+   "git_says": "ignored",
+   "named_by_tracked_code": 0,
+   "examples": []
+  },
+  {
+   "name": "pcbx/ext/fastroute/fastroute.exe",
+   "kind": "file",
+   "git_says": "ignored",
+   "named_by_tracked_code": 1,
+   "examples": [
+    "tests/test_fresh_clone.py"
+   ]
+  },
+  {
+   "name": "pcbx/ext/freerouting/freerouting-cli.exe",
+   "kind": "file",
+   "git_says": "ignored",
+   "named_by_tracked_code": 0,
+   "examples": []
+  },
+  {
+   "name": "results/auto",
+   "kind": "folder",
+   "git_says": "ignored",
+   "named_by_tracked_code": 1,
+   "examples": [
+    "bench/auto.py"
+   ]
+  },
+  {
+   "name": "results/baseline",
+   "kind": "folder",
+   "git_says": "ignored",
+   "named_by_tracked_code": 5,
+   "examples": [
+    "bench/auto.py",
+    "bench/tests/test_runner.py",
+    "pcbx/checker/batch/report.py",
+    "tests/test_fresh_clone.py",
+    "tools/swarm.py"
+   ]
+  },
+  {
+   "name": "results/fresh_clone",
+   "kind": "folder",
+   "git_says": "ignored",
+   "named_by_tracked_code": 0,
+   "examples": []
+  },
+  {
+   "name": "results/holdout/baseline/holdout_bitaxe_ultra.place/check.json",
+   "kind": "file",
+   "git_says": "ignored",
+   "said": "the holdout's: named, never opened"
+  },
+  {
+   "name": "results/holdout/baseline/holdout_bitaxe_ultra.place/log.txt",
+   "kind": "file",
+   "git_says": "ignored",
+   "said": "the holdout's: named, never opened"
+  },
+  {
+   "name": "results/holdout/baseline/holdout_bitaxe_ultra.route/check.json",
+   "kind": "file",
+   "git_says": "ignored",
+   "said": "the holdout's: named, never opened"
+  },
+  {
+   "name": "results/holdout/baseline/holdout_bitaxe_ultra.route/log.txt",
+   "kind": "file",
+   "git_says": "ignored",
+   "said": "the holdout's: named, never opened"
+  },
+  {
+   "name": "results/holdout/baseline/holdout_librevna.place/check.json",
+   "kind": "file",
+   "git_says": "ignored",
+   "said": "the holdout's: named, never opened"
+  },
+  {
+   "name": "results/holdout/baseline/holdout_librevna.place/log.txt",
+   "kind": "file",
+   "git_says": "ignored",
+   "said": "the holdout's: named, never opened"
+  },
+  {
+   "name": "results/holdout/baseline/holdout_librevna.route/check.json",
+   "kind": "file",
+   "git_says": "ignored",
+   "said": "the holdout's: named, never opened"
+  },
+  {
+   "name": "results/holdout/baseline/holdout_librevna.route/log.txt",
+   "kind": "file",
+   "git_says": "ignored",
+   "said": "the holdout's: named, never opened"
+  },
+  {
+   "name": "results/holdout/judge",
+   "kind": "folder",
+   "git_says": "ignored",
+   "said": "the holdout's: named, never opened"
+  },
+  {
+   "name": "results/holdout/runs/final/holdout_bitaxe_ultra.place/log.txt",
+   "kind": "file",
+   "git_says": "ignored",
+   "said": "the holdout's: named, never opened"
+  },
+  {
+   "name": "results/holdout/runs/final/holdout_bitaxe_ultra.place/out",
+   "kind": "folder",
+   "git_says": "ignored",
+   "said": "the holdout's: named, never opened"
+  },
+  {
+   "name": "results/holdout/runs/final/holdout_bitaxe_ultra.route/log.txt",
+   "kind": "file",
+   "git_says": "ignored",
+   "said": "the holdout's: named, never opened"
+  },
+  {
+   "name": "results/holdout/runs/final/holdout_bitaxe_ultra.route/out",
+   "kind": "folder",
+   "git_says": "ignored",
+   "said": "the holdout's: named, never opened"
+  },
+  {
+   "name": "results/holdout/runs/final/holdout_librevna.place/log.txt",
+   "kind": "file",
+   "git_says": "ignored",
+   "said": "the holdout's: named, never opened"
+  },
+  {
+   "name": "results/holdout/runs/final/holdout_librevna.place/out",
+   "kind": "folder",
+   "git_says": "ignored",
+   "said": "the holdout's: named, never opened"
+  },
+  {
+   "name": "results/holdout/runs/final/holdout_librevna.route/log.txt",
+   "kind": "file",
+   "git_says": "ignored",
+   "said": "the holdout's: named, never opened"
+  },
+  {
+   "name": "results/holdout/runs/final/holdout_librevna.route/out",
+   "kind": "folder",
+   "git_says": "ignored",
+   "said": "the holdout's: named, never opened"
+  },
+  {
+   "name": "results/holdout/runs/final/judge_inputs",
+   "kind": "folder",
+   "git_says": "ignored",
+   "said": "the holdout's: named, never opened"
+  },
+  {
+   "name": "results/judge",
+   "kind": "folder",
+   "git_says": "ignored",
+   "named_by_tracked_code": 4,
+   "examples": [
+    "bench/auto.py",
+    "pcbx/checker/tests/test_batch_report.py",
+    "tests/test_fresh_clone.py",
+    "tools/swarm.py"
+   ]
+  },
+  {
+   "name": "results/report_pairs",
+   "kind": "folder",
+   "git_says": "ignored",
+   "named_by_tracked_code": 0,
+   "examples": []
+  },
+  {
+   "name": "results/runs",
+   "kind": "folder",
+   "git_says": "ignored",
+   "named_by_tracked_code": 3,
+   "examples": [
+    "bench/run_benchmark.py",
+    "bench/tests/test_runner.py",
+    "pcbx/checker/tests/test_batch_weakness.py"
+   ]
+  },
+  {
+   "name": "results/v1_holdout_seen",
+   "kind": "folder",
+   "git_says": "ignored",
+   "said": "the holdout's: named, never opened"
+  },
+  {
+   "name": "results/verify",
+   "kind": "folder",
+   "git_says": "ignored",
+   "named_by_tracked_code": 2,
+   "examples": [
+    "bench/verify/b512_as_it_came.py",
+    "bench/verify/k506_candidate.py"
+   ]
+  },
+  {
+   "name": "sources",
+   "kind": "folder",
+   "git_says": "ignored",
+   "named_by_tracked_code": 16,
+   "examples": [
+    "bench/verify/b600_plugin.py",
+    "bench/verify/b602_push.py",
+    "bench/verify/k506_candidate.py",
+    "pcbx/checker/tests/test_checks_place.py",
+    "pcbx/ext/kicadroutingtools/py_router/power_drop.py"
+   ]
+  },
+  {
+   "name": "vendor",
+   "kind": "folder",
+   "git_says": "ignored",
+   "named_by_tracked_code": 4,
+   "examples": [
+    "tests/test_fresh_clone.py",
+    "tools/fresh_clone.py",
+    "tools/make_report.py",
+    "tools/make_report_pdf.py"
+   ]
+  }
+ ],
+ "environment": {
+  "python": "3.12.0",
+  "tried": [
+   {
+    "from": "the network (the README's `pip install -r requirements.txt`)",
+    "exit": 0,
+    "seconds": 27.5,
+    "last_lines": [
+     "Using cached zstandard-0.25.0-cp312-cp312-win_amd64.whl (506 kB)",
+     "Installing collected packages: zstandard, typing-extensions, sniffio, rpds-py, pyyaml, pycparser, protobuf, pillow, numpy, llvmlite, attrs, shapely, scipy, referencing, numba, cffi, pynng, jsonschema-specifications, jsonschema, kicad-python",
+     "Successfully installed attrs-26.1.0 cffi-2.1.1 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 kicad-python-0.9.2 llvmlite-0.50.0 numba-0.68.1 numpy-2.5.5 pillow-13.0.0 protobuf-5.29.6 pycparser-3.12 pynng-0.9.0 pyyaml-6.0.4 referencing-0.37.0 rpds-py-2026.9.1 scipy-1.18.1 shapely-2.2.0 sniffio"
+    ]
+   }
+  ],
+  "venv": {
+   "exit": 0,
+   "seconds": 4.7,
+   "said": ""
+  },
+  "python_exe": "D:\\vector\\ES2\\tmp\\fc_23ea8af_cmd\\.venv\\Scripts\\python.exe",
+  "installed_from": "the network (the README's `pip install -r requirements.txt`)",
+  "packages": 20
+ },
+ "root": {
+  "as_cloned": "D:\\vector\\ES2",
+  "laid": "boards/holdout_hashes.json",
+  "root": "D:\\vector\\ES2\\tmp\\fc_23ea8af_cmd",
+  "is_the_clone": true
+ },
+ "commands": [
+  {
+   "command": "route",
+   "as_typed": "python -m pcbx route bench/boards/synth_led_2layer/route/synth_led_2layer.kicad_pcb --out out_route --time-limit 300 --no-images",
+   "exit": 0,
+   "seconds": 44.2,
+   "timed_out": false,
+   "one_document": true,
+   "stderr_last": [
+    "pcbx route: 9 connections, 0 open; gate ok; 42.1 s; exit 0 -> D:\\vector\\ES2\\tmp\\fc_23ea8af_cmd\\out_route"
+   ],
+   "errors": [],
+   "says": {
+    "connections_total": 9,
+    "connections_open": 0,
+    "gate": "{'ok': True, 'breaks': []}",
+    "board": true
+   }
+  },
+  {
+   "command": "area blocks",
+   "as_typed": "python -m pcbx area blocks bench/boards/public_rp2040_minimal/place/RP2040_minimal.kicad_pcb",
+   "exit": 0,
+   "seconds": 17.9,
+   "timed_out": false,
+   "one_document": true,
+   "stderr_last": [],
+   "errors": [],
+   "says": {
+    "footprints": 34,
+    "blocks": 8,
+    "sheets": 1
+   }
+  },
+  {
+   "command": "params",
+   "as_typed": "python -m pcbx params bench/boards/public_rp2040_minimal/place/RP2040_minimal.kicad_pro --short",
+   "exit": 0,
+   "seconds": 3.0,
+   "timed_out": false,
+   "one_document": true,
+   "stderr_last": [],
+   "errors": [],
+   "says": {
+    "parameters": 1686,
+    "problems": 0
+   }
+  }
+ ]
+}

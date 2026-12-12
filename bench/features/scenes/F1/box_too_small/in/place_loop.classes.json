@@ -1,0 +1,259 @@
+{
+ "schema": 1,
+ "board": "place_blocks",
+ "nets": {
+  "GND": {
+   "class": "gnd"
+  },
+  "+3V3": {
+   "class": "power_rail"
+  },
+  "VIN": {
+   "class": "power_rail"
+  },
+  "/5V": {
+   "class": "power_rail"
+  },
+  "/SW": {
+   "class": "switch_node"
+  },
+  "/PH": {
+   "class": "switch_node"
+  },
+  "/XI": {
+   "class": "clock_crystal"
+  },
+  "/XO": {
+   "class": "clock_crystal"
+  },
+  "/DP": {
+   "class": "diff_pair"
+  },
+  "/DM": {
+   "class": "diff_pair"
+  },
+  "/SENSE": {
+   "class": "analog"
+  },
+  "/GH": {
+   "class": "gate_drive"
+  },
+  "/GL": {
+   "class": "gate_drive"
+  },
+  "/EN": {
+   "class": "slow_digital"
+  }
+ },
+ "parts": {
+  "U1": {
+   "class": "mcu",
+   "role": "main_controller"
+  },
+  "U2": {
+   "class": "buck"
+  },
+  "L1": {
+   "class": "inductor",
+   "noisy": true
+  },
+  "Y1": {
+   "class": "crystal",
+   "sensitive": true
+  },
+  "J1": {
+   "class": "connector",
+   "role": "connector"
+  },
+  "R1": {
+   "class": "resistor",
+   "sensitive": true
+  },
+  "R3": {
+   "class": "resistor"
+  },
+  "Q1": {
+   "class": "mosfet"
+  },
+  "Q2": {
+   "class": "mosfet"
+  },
+  "C1": {
+   "class": "capacitor",
+   "role": "decoupling"
+  },
+  "C2": {
+   "class": "capacitor",
+   "role": "decoupling"
+  },
+  "C3": {
+   "class": "capacitor",
+   "role": "bulk"
+  },
+  "C4": {
+   "class": "capacitor",
+   "role": "load_cap"
+  },
+  "C5": {
+   "class": "capacitor",
+   "role": "load_cap"
+  },
+  "C6": {
+   "class": "capacitor",
+   "role": "input_cap"
+  },
+  "C7": {
+   "class": "capacitor",
+   "role": "output_cap"
+  },
+  "C8": {
+   "class": "capacitor",
+   "role": "bulk"
+  }
+ },
+ "ground_nets": [
+  "GND"
+ ],
+ "supply_nets": [
+  "+3V3",
+  "VIN",
+  "/5V"
+ ],
+ "main_controller": "U1",
+ "buses": {
+  "USB": [
+   "/DP",
+   "/DM"
+  ]
+ },
+ "pairs": [
+  {
+   "kind": "usb",
+   "p": "/DP",
+   "n": "/DM"
+  }
+ ],
+ "converters": [
+  {
+   "ic": "U2",
+   "inductor": "L1",
+   "switch_net": "/SW",
+   "vin_net": "VIN",
+   "vout_net": "/5V",
+   "gnd_net": "GND",
+   "vin_pin": "1",
+   "gnd_pin": "2",
+   "sw_pin": "5",
+   "input_caps": [
+    "C6"
+   ],
+   "output_caps": [
+    "C7"
+   ],
+   "input_cap_candidates": [
+    "C6",
+    "C8"
+   ],
+   "output_cap_candidates": [
+    "C7"
+   ],
+   "topology": "buck"
+  }
+ ],
+ "half_bridges": [
+  {
+   "high": "Q1",
+   "low": "Q2",
+   "switch_net": "/PH",
+   "supply_net": "VIN",
+   "return_net": "GND",
+   "shunt": null,
+   "caps": [
+    "C8"
+   ],
+   "gate_nets": {
+    "high": "/GH",
+    "low": "/GL"
+   },
+   "gate_resistors": [],
+   "pulldowns": [
+    "R3"
+   ],
+   "snubbers": [],
+   "pins": {
+    "high": {
+     "g": "1",
+     "d": "3",
+     "s": "2"
+    },
+    "low": {
+     "g": "1",
+     "d": "3",
+     "s": "2"
+    }
+   }
+  }
+ ],
+ "crystals": [
+  {
+   "ref": "Y1",
+   "nets": [
+    "/XI",
+    "/XO"
+   ],
+   "load_caps": [
+    "C4",
+    "C5"
+   ],
+   "ic": "U1"
+  }
+ ],
+ "shunts": [],
+ "decoupling": [
+  {
+   "cap": "C1",
+   "ic": "U1",
+   "pin": "8",
+   "net": "+3V3",
+   "gnd_net": "GND",
+   "kind": "small",
+   "value_f": 1e-07
+  },
+  {
+   "cap": "C2",
+   "ic": "U1",
+   "pin": "1",
+   "net": "+3V3",
+   "gnd_net": "GND",
+   "kind": "small",
+   "value_f": 1e-07
+  },
+  {
+   "cap": "C3",
+   "ic": "U1",
+   "pin": "8",
+   "net": "+3V3",
+   "gnd_net": "GND",
+   "kind": "bulk",
+   "value_f": 1e-05
+  },
+  {
+   "cap": "C6",
+   "ic": "U2",
+   "pin": "1",
+   "net": "VIN",
+   "gnd_net": "GND",
+   "kind": "bulk",
+   "value_f": 1e-05
+  },
+  {
+   "cap": "C7",
+   "ic": "L1",
+   "pin": "2",
+   "net": "/5V",
+   "gnd_net": "GND",
+   "kind": "bulk",
+   "value_f": 2.2e-05
+  }
+ ]
+}

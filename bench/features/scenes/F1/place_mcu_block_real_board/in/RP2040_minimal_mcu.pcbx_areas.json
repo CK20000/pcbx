@@ -1,0 +1,77 @@
+{
+ "schema": 1,
+ "board": "RP2040_minimal",
+ "areas": [
+  {
+   "schema": 1,
+   "id": "mcu",
+   "name": "",
+   "polygon": [
+    [
+     111.725,
+     87.02
+    ],
+    [
+     111.725,
+     116.716
+    ],
+    [
+     90.041,
+     116.716
+    ],
+    [
+     90.041,
+     87.02
+    ]
+   ],
+   "holes": [],
+   "layers": [
+    "F.Cu",
+    "B.Cu"
+   ],
+   "sides": [
+    "F",
+    "B"
+   ],
+   "parts": [
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+    "C14",
+    "C15",
+    "C16",
+    "C17",
+    "R3",
+    "R4",
+    "R5",
+    "U3",
+    "Y1"
+   ],
+   "selection": {
+    "blocks": [
+     "U3_mcu"
+    ],
+    "sheets": [],
+    "refs": [],
+    "symbols": [],
+    "component_classes": []
+   },
+   "source": {
+    "kind": "json"
+   },
+   "reservations": {
+    "channels": [],
+    "via_sites": []
+   },
+   "pins": [],
+   "proof": null,
+   "locked": false
+  }
+ ]
+}

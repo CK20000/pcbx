@@ -110,6 +110,17 @@ class OpensPerNet(unittest.TestCase):
         self.assertIsNotNone(frozen)
         self.assertEqual(drc.SCORED_TYPES, frozen)
 
+    def test_k_027_the_types_kicad_does_not_repeat_are_one_list_and_none_of_them_is_scored(self):
+        self.assertEqual(drc.NOT_REPEATED_TYPES, frozenset({"invalid_outline"}))
+        self.assertFalse(drc.NOT_REPEATED_TYPES & drc.SCORED_TYPES)
+        # the copies: the engine's (pcbx.power.regions) and the feature measures' (bench/features) - one list
+        for file, name in (("pcbx/power/regions.py", "NOT_OF_COPPER"), ("bench/features/measures.py", "NOT_REPEATED_TYPES")):
+            found = None
+            for node in ast.walk(ast.parse((ROOT / file).read_text(encoding="utf-8"))):
+                if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == name:
+                    found = frozenset(ast.literal_eval(node.value))
+            self.assertEqual(found, drc.NOT_REPEATED_TYPES, f"{file} {name}")
+
 
 class CompareOpens(unittest.TestCase):
     def test_case_001_same_total_one_net_closed_another_newly_open(self):
@@ -198,6 +209,28 @@ class CompareErrors(unittest.TestCase):
         self.assertTrue(regress.compare_errors({"clearance": 3}, {"clearance": 3})["ok"])
         self.assertTrue(regress.compare_errors({"clearance": 3}, {"clearance": 4}, types=["track_width"])["ok"])
 
+    def test_k_027_a_type_kicad_does_not_repeat_is_not_compared_where_the_input_has_it_already(self):
+        # buspirate5: six checks of ONE saved board count `invalid_outline` 8, 8, 9, 8, 8, 9 (its outline is malformed)
+        before, after = {"invalid_outline": 8, "clearance": 3}, {"invalid_outline": 9, "clearance": 3}
+        plain = regress.compare_errors(before, after)                      # nothing handed in: compared like any other
+        self.assertEqual((plain["ok"], plain["added"], plain["not_compared"]), (False, {"invalid_outline": [8, 9]}, {}))
+        apart = regress.compare_errors(before, after, not_repeated=drc.NOT_REPEATED_TYPES)
+        self.assertEqual((apart["ok"], apart["added"], apart["removed"], apart["new_errors"]), (True, {}, {}, 0))
+        self.assertEqual(apart["not_compared"], {"invalid_outline": [8, 9]})
+        self.assertEqual((apart["total_before"], apart["total_after"]), (11, 12))         # KiCad's totals stay KiCad's
+        fewer = regress.compare_errors(after, before, not_repeated=drc.NOT_REPEATED_TYPES)
+        self.assertEqual((fewer["removed"], fewer["not_compared"]), ({}, {"invalid_outline": [9, 8]}))
+        gone = regress.compare_errors(before, {"clearance": 3}, not_repeated=drc.NOT_REPEATED_TYPES)
+        self.assertEqual((gone["removed"], gone["not_compared"]), ({}, {"invalid_outline": [8, 0]}))
+        # a count that is the same is not named, and a type beside it is compared as ever
+        mixed = regress.compare_errors({"invalid_outline": 8, "clearance": 3}, {"invalid_outline": 8, "clearance": 4},
+                                       not_repeated=drc.NOT_REPEATED_TYPES)
+        self.assertEqual((mixed["ok"], mixed["added"], mixed["not_compared"]), (False, {"clearance": [3, 4]}, {}))
+        # FROM NONE TO SOME IT IS COMPARED: a sound outline counts 0 in every check - a result with one has one more
+        broken = regress.compare_errors({"clearance": 3}, {"invalid_outline": 1, "clearance": 3},
+                                        not_repeated=drc.NOT_REPEATED_TYPES)
+        self.assertEqual((broken["ok"], broken["added"], broken["not_compared"]), (False, {"invalid_outline": [0, 1]}, {}))
+
 
 def region(net, layer, pieces, area, pads=("U1.1", "U1.2"), vias=("10.0000,10.0000",)):
     return {"net": net, "layer": layer, "pieces": pieces, "area_mm2": area, "pads": list(pads), "vias": list(vias),
@@ -280,6 +313,21 @@ class GateOnKiCadNumbers(unittest.TestCase):
             self.assertFalse(verdict["ok"])
             self.assertEqual([b["rule"] for b in verdict["breaks"]], ["HR-OUT-03"])
             self.assertEqual(verdict["drc"]["errors_added"], {"tracks_crossing": [0, 1]})
+
+    def test_k_027_the_gate_on_kicads_numbers_alone_reads_a_count_that_does_not_repeat_the_same_way(self):
+        with Work() as work:
+            before = self.drc_result(work, "before", {}, {"invalid_outline": 8})
+            after = self.drc_result(work, "after", {}, {"invalid_outline": 9})
+            verdict = gate(None, None, None, None, {}, before_drc=before, after_drc=after)
+            self.assertEqual(verdict["breaks"], [])
+            self.assertEqual(verdict["drc"]["errors_not_compared"], {"invalid_outline": [8, 9]})
+            said = next(rule["detail"] for rule in verdict["hard_rules"] if rule["id"] == "HR-OUT-03")
+            self.assertIn("not compared", said)
+            self.assertNotIn("Edge.Cuts", said)                            # no board to look at: nothing said of it
+            sound = self.drc_result(work, "sound", {}, {})
+            broken = gate(None, None, None, None, {}, before_drc=sound, after_drc=after)
+            self.assertEqual([b["rule"] for b in broken["breaks"]], ["HR-OUT-03"])
+            self.assertEqual(broken["drc"]["errors_added"], {"invalid_outline": [0, 9]})
 
     def test_a_keepout_finding_blames_only_new_copper(self):
         finding = {"type": "items_not_allowed", "severity": "error", "description": "Items not allowed",

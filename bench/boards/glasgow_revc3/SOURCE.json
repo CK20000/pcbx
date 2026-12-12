@@ -1,0 +1,31 @@
+{
+ "name": "glasgow_revc3",
+ "what": "benchmark input of pcbx, derived from an open hardware design of somebody else: data beside the tool, no part of pcbx; the licence below is the design's own and holds for these files",
+ "origin": {
+  "project": "Glasgow Interface Explorer, revision C3",
+  "author": "Glasgow Interface Explorer contributors (the licence's copyright line)",
+  "link": "https://github.com/GlasgowEmbedded/glasgow",
+  "commit": "fe84050f284b1bd931e3e5045cd9e4c86ce825e2",
+  "link_at_the_commit": "https://github.com/GlasgowEmbedded/glasgow/tree/fe84050f284b1bd931e3e5045cd9e4c86ce825e2"
+ },
+ "licence": {
+  "licence": "0BSD or Apache-2.0, at the user's choice",
+  "files": [
+   "LICENSE-0BSD.txt",
+   "LICENSE-Apache-2.0.txt",
+   "license.rst"
+  ],
+  "said_in": [
+   "docs/manual/src/license.rst: The Glasgow Interface Explorer source code, documentation, and design files are distributed under a choice of two licenses: 0-clause BSD and Apache 2.",
+   "LICENSE-0BSD.txt, first line: Copyright (C)  Glasgow Interface Explorer contributors"
+  ],
+  "note": "One repository for software, gateware and hardware; the manual's licence page names the design files expressly."
+ },
+ "changed": {
+  "place": "as the route input, and every movable part taken off the board (front side, 0 degrees, in rows to the right of the outline, unlocked); fixed parts keep their place and are locked; zones that cover less than 60 % of the board outline are removed, board-wide planes and all rule areas stay",
+  "route": "the designer's placement, with every track, via and teardrop removed and the zone fills dropped; zones and rule areas stay as the designer drew them"
+ },
+ "changed_by": "tools/make_benchmark.py of pcbx, from the copy in boards/ (not in the repository)",
+ "read": "2026-12-07 - CHECKER of the pcbx v2 swarm (task K-005: more open-licence boards for the NEW set); boards/glasgow_revc3/SOURCE.json has the whole record",
+ "second_reading": null
+}

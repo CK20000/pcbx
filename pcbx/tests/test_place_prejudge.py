@@ -43,7 +43,7 @@ from unittest import mock
 
 from shapely.geometry import Point, box
 
-from pcbx import kicad
+from pcbx import improve, kicad
 from pcbx.board import Board
 from pcbx.place import run as run_module
 from pcbx.project import Project
@@ -760,6 +760,15 @@ class Gate:
         return dict(self.verdicts.pop(0))
 
 
+def b510s_own_end():
+    """B-510's end of a run AS IT STANDS WITHOUT TASK A-121 (switch V2-PLACE-NEVER-NO-BOARD), whatever the tree keeps and
+    the caller tries: with that switch a board the last stage gives back - byte for byte the accepted placed board,
+    judged by nobody - is named the result AT ONCE and the judge is not asked a second time about the same bytes; that
+    end has its own cases in pcbx/tests/test_place_never_no_board.py (its first one is this very scene)."""
+    real, switch = improve.on, getattr(run_module, "NEVER_NO_BOARD", None)
+    return mock.patch.object(improve, "on", side_effect=lambda name: False if name == switch else real(name))
+
+
 class TestNeverWithoutABoard(unittest.TestCase):
     """Clause (2) of task B-510 by its letter (D-300; in force without a switch, D-310), on the case of 2026-12-03 -
     esc_rev1.place with L-703 + L-735: the placed board was ACCEPTED with the manual spoke of one pad; the last stage
@@ -1037,12 +1046,13 @@ class TestNeverWithoutABoard(unittest.TestCase):
     def test_a_candidate_no_verdict_is_kept_for_is_judged_once_as_finish_would(self):
         # the last stage ran out of time: it names the board it was given, with what it promised, and nobody has judged
         # that. The judge accepts it: nothing changes, and finish() finds the verdict - the same one judgement as before
+        # (B-510's own end: with task A-121's switch tried this very scene ends at once, without that judgement)
         run = self.a_run("late_accepted")
         accepted = self.accept(run)
         summary = self.the_last_stage(run, None)
         self.assertIsNone(self.kept_for_the_candidate(run))
         gate = Gate(ACCEPTED_BY_THE_GATE)
-        with mock.patch("pcbx.gate.judge", gate):
+        with b510s_own_end(), mock.patch("pcbx.gate.judge", gate):
             self.assertIs(run_module._the_accepted_board_instead(run, accepted, CLASSES, summary), False)
         self.assertEqual([(entry["board"].parent.name, entry["planes"]) for entry in gate.asked], [("input", PROMISED)])
         self.assertEqual((run._candidate["board"].parent.name, run._candidate["planes"]), ("input", PROMISED))
@@ -1054,7 +1064,7 @@ class TestNeverWithoutABoard(unittest.TestCase):
         accepted = self.accept(run)
         summary = self.the_last_stage(run, None)
         gate = Gate(REFUSED_AT_THE_END)
-        with mock.patch("pcbx.gate.judge", gate):
+        with b510s_own_end(), mock.patch("pcbx.gate.judge", gate):
             self.assertIs(run_module._the_accepted_board_instead(run, accepted, CLASSES, summary), True)
         self.assertEqual(len(gate.asked), 1)
         self.assertEqual((run._candidate["board"], run._candidate["planes"]), (accepted["board"], None))

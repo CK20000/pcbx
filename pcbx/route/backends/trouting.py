@@ -30,6 +30,16 @@ What pcbx does around it:
     temp folder inside the scratch of the call.
   * Thermal spokes are held by guard tracks in the routing copy and the result goes through `_adopt.salvage`,
     as for every external router.
+  * THE WORKERS ARE pcbx's OWN (task C-607, FIX-2; switch V2-TROUTING-WORKERS). The tool cuts `--jobs` to what
+    fits in 70 % of the RAM that is free when it starts (its `cli.fit_jobs` -> `parallel.fit_jobs`): in v1's floor
+    multichannel_mixer.route ran '2 at a time instead of 3: each needs about 984 MB and 4002 MB of memory is free'
+    and the tool wrote no board inside its limit. v2 has no memory rule (FIX-2): what else runs on the PC must not
+    decide how a board is routed. With the switch on the tool's own `main` is started with its memory question
+    answered 'cannot be told' - `python -c "...; parallel.free_memory = lambda: None; sys.exit(cli.main(...))"`
+    in place of `python -m trouting.cli` (START_AS_ASKED) -, and its fit_jobs then gives the workers that were
+    asked for. The third party's files stay as pcbx/ext/MANIFEST.json pins them: nothing of the tool is edited,
+    the answer is given in the process pcbx starts. (No script of ours is started for it: a script in this
+    folder would put the folder first on the path, and its trouting.py - this module - would hide the tool.)
 """
 from __future__ import annotations
 
@@ -51,6 +61,12 @@ VERSION = "0.4.8"
 FOLDER = _common.EXT / "trouting"
 PACKAGE = FOLDER / "trouting"
 NEEDS = ("numpy", "scipy", "shapely")
+SWITCH_WORKERS = "V2-TROUTING-WORKERS"      # task C-607 (FIX-2): the tool's workers never follow the free memory
+MAIN_MODULE = "trouting.cli"
+MEMORY_CANNOT_BE_TOLD = "from trouting import cli, parallel; parallel.free_memory = lambda: None"
+#   the tool's own words for 'the free memory can't be told' (parallel.free_memory -> None): its fit_jobs then
+#   returns the workers it was asked for and logs no 'n at a time instead of m'
+START_AS_ASKED = "import sys; " + MEMORY_CANNOT_BE_TOLD + "; sys.exit(cli.main(sys.argv[1:]))"
 
 DEFAULTS = {
     "lock_existing": True,
@@ -67,6 +83,23 @@ DEFAULTS = {
     "grace_s": 90.0,              # after its own budget the tool gets this long (it applies and checks with KiCad)
     "extra_args": [],
 }
+
+
+def workers_as_asked() -> bool:
+    """C-607: is the switch on (pcbx.improve.on)? Off - or in a build without that module - the tool is started
+    as v1.0.0 starts it."""
+    try:
+        from ... import improve
+        return bool(improve.on(SWITCH_WORKERS))
+    except Exception:                                        # no switch can be read: off
+        return False
+
+
+def start_words(as_asked: bool) -> List[str]:
+    """What stands between the interpreter and the tool's own arguments: `-m trouting.cli` - or, with the workers
+    as asked, the same `main` behind the answer to its memory question (sys.argv[1:] are the tool's arguments
+    either way; `-c` leaves the path as `-m` does)."""
+    return ["-c", START_AS_ASKED] if as_asked else ["-m", MAIN_MODULE]
 
 
 def _core() -> List[Path]:
@@ -144,14 +177,17 @@ def run(board_path, out_path, nets, protected, rules, layer_plan, time_limit_s, 
             "KICAD_PYTHON": str(found.python), "PYTHONPATH": str(FOLDER), "PYTHONPYCACHEPREFIX": str(work / "pycache"),
             "PATH": str(found.cli.parent) + os.pathsep + os.environ.get("PATH", "")})
         environment.pop("PYTHONDONTWRITEBYTECODE", None)
-        command = [sys.executable, "-u", "-m", "trouting.cli", str(copy), "-o", str(produced), "--keep-tracks",
-                   "--no-suggest", "--max-minutes", f"{budget / 60.0:.2f}"]
+        as_asked = workers_as_asked()                                           # C-607: asked once per call
+        command = [sys.executable, "-u"] + start_words(as_asked) + [str(copy), "-o", str(produced), "--keep-tracks",
+                                                                  "--no-suggest", "--max-minutes", f"{budget / 60.0:.2f}"]
         for key, flag in (("tries", "--tries"), ("jobs", "--jobs"), ("plane_cost", "--plane-cost")):
             if settings.get(key) is not None:
                 command += [flag, str(settings[key])]
         command += [str(arg) for arg in settings.get("extra_args") or []]
         log(f"{board_path.name}: {len(wanted)} net(s) asked for (the tool routes every open connection), "
-            f"{locks['locked_now']} item(s) locked, {locks['guards']} spoke guard(s), budget {budget:.0f} s")
+            f"{locks['locked_now']} item(s) locked, {locks['guards']} spoke guard(s), budget {budget:.0f} s"
+            + (f"; its workers are the {settings.get('jobs') or 'tool default'} asked for, whatever memory is free "
+               f"({SWITCH_WORKERS})" if as_asked else ""))
         input_hash = kfile.sha256_of(copy)
         output = work / "trouting.out.txt"
         outcome = _common.run_program(command, work, environment, output,

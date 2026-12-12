@@ -46,7 +46,8 @@ import numpy as np
 import shapely
 
 from .exact import Exact
-from .grid import CELL_LAYER_BUDGET, GRID_STEP_MM, Fields, grid_step      # grid_step: the cell bounded by the board's size (D-148)
+from .grid import CELL_LAYER_BUDGET, GRID_STEP_MM, Fields, grid_step      # grid_step: the cell of the fields (v1: D-148; v2: B-010)
+from .ends import mended as mended_ends             # B-325 (switch V2-ROUTE-NO-DANGLING-END): the end piece as KiCad counts it
 from .search import find_path, polyline
 
 Pt = Tuple[float, float]
@@ -202,7 +203,10 @@ class Router:
         self.log = log or (lambda text: None)
         self.max_tries = max_tries
         self.layers = list(board.copper_layers)
-        step = grid_step(board) if step is None else float(step)      # bounded by the board's size (CELL_LAYER_BUDGET)
+        # v1: bounded by the board's size (CELL_LAYER_BUDGET, memory). v2 (B-010, NO_MEMORY_BOUND): by TIME alone - the cell
+        # of the time limit of the run this process works on (pcbx.route.grid.run_limit), 0.05 mm where none stands; the
+        # route stage hands the same cell in (pcbx.route.run._cell)
+        step = grid_step(board) if step is None else float(step)
         # N-021 / N-023 (HR-SI-08): a supply zone on an inner layer is a region unless the layer plan calls it a plane;
         # what a track and a via of another net may do in either, and in a ground plane: pcbx.route.grid
         self.regions, self.planes = supply_zones(board, plan)
@@ -248,6 +252,7 @@ class Router:
         self._crystal_masks: Dict[tuple, tuple] = {}
         self.fast_nets: set = set()                       # HR-SI-02, need_reference(): these run over reference copper only
         self._reference_fill: Dict[int, tuple] = {}       # layer -> (cells without ground fill on its reference layer, ring, that layer, its net)
+        self._guard_wider: Dict[int, float] = {}          # B-411 (v1's B-369): layer -> how much wider than a fast track its guard is
         self._bare_cache: Dict[tuple, np.ndarray] = {}
         self._groups: Dict[str, List[dict]] = {}          # groups(net) as last computed from the connectivity
         self._fill_cache: Dict[tuple, Dict[Tuple[int, int, int], Pt]] = {}     # the cells of a piece of saved fill (it does not change)
@@ -380,6 +385,7 @@ class Router:
         self.fast_nets = {net for net, record in nets.items() if record.get("class") in classify.FAST}
         ground = set((classes or {}).get("ground_nets") or [])
         self._reference_fill = {}
+        self._guard_wider = {}
         roles = {entry["name"]: entry for entry in (self.plan or {}).get("layers", [])}
         index = self.fields.layer_index
         for name in self.layers:
@@ -427,7 +433,17 @@ class Router:
     def guard_reference(self, items: Sequence[object]) -> int:
         """What a fast net was laid over stays whole: on the reference layer of each new track the track's own shape
         becomes copper of its net in the fields (not on the board) - a track or a via of another net keeps its
-        clearance from it and cannot cut the pour or punch the plane under the track (HR-SI-02). -> pieces guarded"""
+        clearance from it and cannot cut the pour or punch the plane under the track (HR-SI-02). -> pieces guarded
+        B-411 (v1's B-369 / L-765), behind the switch V2-GUARD-WIDTH (asked in `_guard_extra`): the guard is as wide as THE
+        PLANE's OWN CUT. Copper of another net keeps the clearance of its NET from the guard, but KiCad's fill pulls back
+        from that copper by the ZONE's clearance and drops what is narrower than its minimum thickness: a track or via
+        that stands at its own clearance beside the guard takes the reference from under the fast track all the same.
+        video_4layer (BUILDER-B, 2026-12-06): land 0.445 + 0.2 + 0.1 = 0.745 mm beside the track is allowed, the hole in
+        the plane reaches 0.845 mm; automation.route (K-504): a supply track along the guard's rim, 'PH1: 8.39 mm without
+        reference where 2.91 mm are allowed', 68 items of 6 fast nets taken off at the first judgement and 87 of 7 nets
+        at the last. With the switch the guard's radius is half the track's width + (`ring` - the least clearance a
+        class has) - `ring`: the zone's clearance + half its minimum thickness, the number `_unreferenced` holds the
+        fast net itself to when it is laid (need_reference)."""
         from .exact import track_geometry
         roles = {entry["name"]: entry for entry in (self.plan or {}).get("layers", [])}
         index = self.fields.layer_index
@@ -438,10 +454,29 @@ class Router:
             reference = (roles.get(item.layer) or {}).get("reference")
             if not reference or reference not in index:
                 continue
-            self.fields.add_extra(track_geometry(tuple(item.start), tuple(item.end)), item.width / 2.0, item.net,
+            wider = self._guard_extra(index[item.layer]) if item.layer in index else 0.0
+            self.fields.add_extra(track_geometry(tuple(item.start), tuple(item.end)), item.width / 2.0 + wider, item.net,
                                   index[reference], index[reference])
             count += 1
         return count
+
+    def _guard_extra(self, layer: int) -> float:
+        """B-411 (v1's B-369; switch V2-GUARD-WIDTH): how much wider than a fast track of `layer` its guard on the
+        reference layer is - the plane's own cut (`ring`) less the least clearance a class has (the fields give copper
+        the clearance of its class: the difference is added, as `keep_islands` adds it), 0.0 where the ring is no wider
+        or the switch is off. The switch is asked once a layer, and only where there is such a difference."""
+        found = self._guard_wider.get(layer)
+        if found is None:
+            record = self._reference_fill.get(layer)
+            ring = float(record[1]) if record else 0.0
+            classes = [float(entry.get("clearance") or 0.0) for entry in getattr(self.rules, "classes", {}).values()]
+            found = max(0.0, ring - min([value for value in classes if value > 0] or [0.2]))
+            if found > 0.0:
+                from .. import improve
+                if not improve.on("V2-GUARD-WIDTH"):
+                    found = 0.0
+            self._guard_wider[layer] = found
+        return found
 
     # ------------------------------------------------------------------ what a net is routed with
     def parameters(self, net: str) -> dict:
@@ -474,22 +509,48 @@ class Router:
             if net and len(pads) > 1:
                 parameters = self.parameters(net)
                 need = max(need, float(parameters["via"][0]) / 2.0 + max(float(parameters["clearance"]), hole_clearance))
+                one_via = ((self.rules_json["nets"].get(net) or {}).get("via") or {}).get("single")
+                if one_via:                                   # C-804 (V2-L728): the search's single via is the larger one
+                    need = max(need, float(one_via["diameter"]) / 2.0 + max(float(parameters["clearance"]), hole_clearance))
         return need
 
-    def vias_needed(self, net: str, amps: Optional[float] = None) -> int:
+    def vias_needed(self, net: str, amps: Optional[float] = None, drill: Optional[float] = None) -> int:
         """How many vias ONE layer change of a conductor of `net` needs for `amps` (None: the net's whole current) by
         rules.json - IPC-2152 on the via barrel (HR-PWR-01; the judge: E11). 1 for a net without a current. The search
         lays single vias: a conductor that needs a group changes layers only where the group is built (a pad joined
-        to its plane, pcbx.route.power.join_to_plane); elsewhere it stays on its layer (see route_net)."""
+        to its plane, pcbx.route.power.join_to_plane); elsewhere it stays on its layer (see route_net).
+        `drill` (C-804, v1's B-326; rules.json has `via.single` only with V2-L728): the smallest drill of the vias that
+        ARE THERE - where each is at least the single via rules.json names and one such via carries the current, the
+        answer is 1 (the judge counts by the smallest drill of a group, E11). Without `drill` the count is the class
+        via's, whatever rules.json names beside it: whoever builds a group or lays a via of another size is never told
+        1 for a via that is not the single one."""
         entry = self.rules_json["nets"].get(net) or {}
         via = entry.get("via") or {}
         current = entry.get("amps") if amps is None else amps
         if not current or not via:
             return 1
+        single = via.get("single") if drill is not None else None
+        if single and float(drill) >= float(single["drill"]) - 1e-9 and float(current) <= float(single["amps_per_via"]) + 1e-9:
+            return 1
         per_via = float(via.get("amps_per_via") or 0.0)
         if per_via > 0.0:
             return max(1, int(math.ceil(float(current) / per_via - 1e-9)))
         return max(1, int(via.get("count") or 1))
+
+    def single_via(self, net: str, amps: Optional[float] = None) -> Optional[Tuple[float, float]]:
+        """C-804 (v1's B-326; rules.json has the key only with V2-L728): the ONE via - (diameter, drill) - that the SEARCH
+        lays at a layer change of a conductor of `net` for `amps` (None: the net's whole current), or None. It is there
+        where the class via's count for that current is above 1 and the single via rules.json names carries it; not
+        for a conductor one class via carries (a stub of a pad that needs little keeps the class via), not for a
+        current beyond the single via, not for a net without the key. Asked by the searches alone - `route_net`, the
+        trunk and the stubs of pcbx.route.power.route_power_net; `parameters` stays the class via for everybody else
+        (a group that is built, the fan-out before the router, the confined route)."""
+        entry = self.rules_json["nets"].get(net) or {}
+        single = (entry.get("via") or {}).get("single")
+        current = entry.get("amps") if amps is None else amps
+        if not single or not current or float(current) > float(single["amps_per_via"]) + 1e-9 or self.vias_needed(net, amps) <= 1:
+            return None
+        return float(single["diameter"]), float(single["drill"])
 
     def current_behind(self, net: str, here: Sequence[object], there: Sequence[object]) -> Optional[float]:
         """B-327 (switch L-736): the current the judge will read at a layer change that is the ONLY way between two
@@ -825,6 +886,13 @@ class Router:
                         break
                     candidates, problems = pushed, again
                 if not problems:
+                    # B-325 (switch V2-ROUTE-NO-DANGLING-END - asked in pcbx.route.ends, and only where there is something
+                    # to mend): an end piece that KiCad would COUNT as dangling although it is joined at both ends is not
+                    # laid, or is drawn into the piece before it - where the exact check has nothing against what then
+                    # stands. An end that is one cell is a point the run has to end ON (the exit of an area).
+                    mended = mended_ends(self, net, candidates, (len(sources) == 1, len(targets) == 1))
+                    if mended is not None and not self._problems(mended):
+                        candidates = mended
                     transaction = Transaction(self)
                     transaction.lay(candidates)
                     items = transaction.commit()
@@ -904,7 +972,10 @@ class Router:
         parameters = self.parameters(net)
         if widths is not None:
             parameters = {**parameters, "widths": list(widths)}
-        group_of_vias = via_cost < NO_VIA_COST and self.vias_needed(net) > 1
+        one_via = self.single_via(net)                       # C-804 (v1's B-326): only where rules.json names one (V2-L728) -
+        if one_via is not None:                              # ONE via of that size carries the net's whole current, so a
+            parameters = {**parameters, "via": one_via}      # layer change of this search needs no group
+        group_of_vias = via_cost < NO_VIA_COST and one_via is None and self.vias_needed(net) > 1
         behind: Optional[float] = None                       # L-736: the via cost for a connection whose current needs ONE via
         if group_of_vias:
             # HR-PWR-01 / E11: a layer change of this net's current needs more than one via and the search lays one -

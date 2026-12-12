@@ -4,6 +4,8 @@ pcbx.route.ripup - rip-up and re-route (task B-304; HR-TOOL-04, HR-METHOD-08, CA
     nets = blockers(router, net, base)                 the nets whose unlocked copper lies across the way of `net`
     done = rip_and_reroute(router, net, base, depth)   take them up, lay `net`, lay them again; kept only when fewer
                                                        connections are open afterwards, else the board is as before
+    done = rip_group(router, nets, victims, base)      B-329: take the victims up ONCE for ALL of `nets`, lay those, lay
+                                                       the victims again - the same rule for what is kept
     base = Base(router)                                the fields as they are now: what later copper may be ripped back to
     uuids = pieces_of(router, board, blamed)           the laid copper that hangs on the blamed items without passing a pad
     uuids = branches_of(router, board, blamed)         the blamed items and only what then hangs on nothing (B-303R)
@@ -146,6 +148,50 @@ def rip_and_reroute(router, net: str, base: Base, depth: int = 6, route=None) ->
     refresh(router)
     return {"ok": False, "ripped": victims, "kept": False, "open_before": before, "open_after": after,
             "reason": f"taking up {', '.join(victims)} left {after} connections open instead of {before}: undone"}
+
+
+def rip_group(router, nets: Sequence[str], victims: Sequence[str], base: Base, route=None) -> dict:
+    """B-329 (the caller's switch V2-ROUTE-GROUP-RIPUP): take the rippable copper of `victims` up ONCE for ALL of `nets`,
+    lay `nets` in the order given, lay the victims again. `rip_and_reroute` answers one open net and counts that net
+    and its victims: a victim that cannot be laid again is one connection lost for one won, the attempt is undone -
+    for every net it boxes in, one by one. Counted for the whole group the same victim is one lost for several won.
+    KEPT only where fewer connections of all these nets are open afterwards; else the board, the router's books and
+    its indexes are as they were (all or nothing - the rule of `rip_and_reroute`). Never locked copper, never copper
+    laid before `base`.
+    -> {"for": [nets], "took_up": [the victims that had rippable copper], "kept", "open_before", "open_after", "reason"}"""
+    route = route or (lambda name: router.route_net(name))
+    candidates = rippable(router, base)
+    taken = [victim for victim in victims if candidates.get(victim) and victim not in nets]
+    row = {"for": list(nets), "took_up": list(taken), "kept": False, "open_before": None, "open_after": None, "reason": ""}
+    if not taken or not nets:
+        return dict(row, reason="no rippable net lies across their way")
+    everybody = list(nets) + taken
+    before = open_count(router, everybody)
+    mark = router.board.mark()
+    laid_before = list(router.laid)
+    results_before = {name: router.results.get(name) for name in everybody}
+    for victim in taken:
+        for item in candidates.get(victim, []):
+            router.board.remove(item)
+            router.laid.remove(item)
+    refresh(router)
+    for net in nets:
+        route(net)
+    for victim in taken:
+        route(victim)
+    after = open_count(router, everybody)
+    if after < before:
+        return dict(row, kept=True, open_before=before, open_after=after)
+    router.board.undo(mark)                                # all or nothing: the board is the one at the mark
+    router.laid[:] = laid_before
+    for name, result in results_before.items():
+        if result is None:
+            router.results.pop(name, None)
+        else:
+            router.results[name] = result
+    refresh(router)
+    return dict(row, open_before=before, open_after=after,
+                reason=f"taking up {', '.join(taken)} for {len(nets)} nets left {after} connections open instead of {before}: undone")
 
 
 def pieces_of(router, board, blamed: Set[str]) -> Set[str]:

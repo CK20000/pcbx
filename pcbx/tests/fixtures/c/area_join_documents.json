@@ -1,0 +1,2891 @@
+{
+ "made": "C-744, 2026-12-10. SIX ARE THE COMMAND'S OWN. FOUR are what `pcbx area join` PRINTED - BUILDER-A's rows of 2026-12-10 (work/BUILDER-A/scratch/a104/rows/<row>/join_stdout.json, the ONE document of stdout), kept as printed but for `result.out`, which is made the relative run folder: `fell_back` = rp2040_minimal_chain4 (exit 1, open, with `stage.given_up`: the stage's judge refused the board under the closure and v1's own stage ran), `open_all_met` = pw_foc_chain4 (exit 1, open: two giant ICs unchanged, 5 of 5 pins met, one area that is no giant IC, 2 of 96 connections open), `taken_off` = rp2040_minimal_b326c (exit 1, open: one giant IC unchanged with three uuids under `exits_taken_off` and an exit that is not met - D-099, made with B-326's bytes), `changed` = rp2040_minimal_b326 (exit 4, state `changed`, the error `bug`: the same row BEFORE the engine held an area against what it held less its taken-off stubs - the guard's own document). TWO are BUILDER-A's records of the run folder (<run folder>/area_join.json) laid into the envelope the command prints - `result` = the record without warnings, errors, timing and log, `out` made relative, nothing else touched: `refused` = rp2040_minimal_chain2 (2026-12-09, written before `areas[].exits_taken_off` stood in the result) and `joined` = work/BUILDER-A/scratch/a105/row/join (2026-12-10 05:17, A-105's scene: three giant ICs, the net /LINK between two of them, the key `reserved`). ONE is SHAPED BY HAND: `no_giant` = the command's refusal of an area file without a giant IC.",
+ "documents": {
+  "fell_back": {
+   "ok": false,
+   "command": "area join",
+   "version": "0.1.0",
+   "exit_code": 1,
+   "result": {
+    "schema": 1,
+    "state": "open",
+    "areas": [
+     {
+      "id": "J2_conn",
+      "giant": false,
+      "why_not": "given up - it was a giant IC, and the stage's judge refused the board under the closure",
+      "proof": "proven",
+      "pins": 0,
+      "pins_reached": 0,
+      "unchanged": null,
+      "changed": [],
+      "exits_taken_off": [],
+      "holds": null
+     },
+     {
+      "id": "U3_mcu",
+      "giant": false,
+      "why_not": "it is not proven: 15 failing rows",
+      "proof": "not_proven",
+      "pins": 0,
+      "pins_reached": 0,
+      "unchanged": null,
+      "changed": [],
+      "exits_taken_off": [],
+      "holds": null
+     }
+    ],
+    "between_areas": [],
+    "connections": {
+     "total": 148,
+     "open": 18
+    },
+    "nets_open": [
+     "/GPIO0",
+     "/GPIO13",
+     "/GPIO14",
+     "/GPIO15",
+     "/GPIO16",
+     "/GPIO20",
+     "/GPIO21",
+     "/GPIO27_ADC1",
+     "/GPIO28_ADC2",
+     "/GPIO29_ADC3",
+     "/GPIO8",
+     "/QSPI_SD2",
+     "/QSPI_SS",
+     "/SWCLK",
+     "/USB_D+",
+     "/USB_D-",
+     "Net-(U3-USB_DM)",
+     "Net-(U3-USB_DP)"
+    ],
+    "exits": [],
+    "copper": {
+     "locked": 0,
+     "ways_out": 0,
+     "taken_off": 0,
+     "of_the_input": {},
+     "gone": [],
+     "changed": []
+    },
+    "closure": {
+     "inside": null,
+     "through": null,
+     "unserved": null,
+     "blamed": null,
+     "locked": null,
+     "open": null,
+     "second_router": null
+    },
+    "stage": {
+     "command": "route",
+     "exit_code": 1,
+     "result": "RP2040_minimal.kicad_pcb",
+     "against": "the board as it came",
+     "moved_parts": [],
+     "gate": {
+      "ok": true,
+      "breaks": []
+     },
+     "given_up": {
+      "exit_code": 3,
+      "gate": {
+       "ok": false,
+       "breaks": [
+        {
+         "rule": "HR-OUT-03",
+         "detail": "1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 2 (2 item(s) of this run named by KiCad)",
+         "findings": 1,
+         "items": [
+          "track_dangling 0 -> 2 (2 item(s) of this run named by KiCad)"
+         ],
+         "items_capped": false,
+         "nets": [
+          "/QSPI_SS",
+          "GND"
+         ],
+         "uuids": [
+          "0d68f697-b76d-43ce-89d9-4fc53316a128",
+          "756001c6-02ce-4a4d-8554-4c4c58513d99"
+         ],
+         "parts": [],
+         "squeezed": [],
+         "rows": [
+          {
+           "text": "track_dangling 0 -> 2 (2 item(s) of this run named by KiCad)",
+           "kind": null,
+           "nets": [
+            "/QSPI_SS",
+            "GND"
+           ],
+           "uuids": [
+            "0d68f697-b76d-43ce-89d9-4fc53316a128",
+            "756001c6-02ce-4a4d-8554-4c4c58513d99"
+           ],
+           "parts": [],
+           "squeezed": []
+          }
+         ]
+        }
+       ]
+      },
+      "kept_in": "under_the_closure",
+      "copper": {
+       "locked": 26,
+       "ways_out": 0,
+       "taken_off": 441
+      }
+     }
+    },
+    "notes": [
+     "area U3_mcu is no giant IC - it is not proven: 15 failing rows: it is open ground for the board-level job; 440 more were taken off before the stage - KiCad refused the area's own board, nothing of its proof goes on",
+     "1 track and vias of the flow's copper that no area holds hung on the copper of an area that is no giant IC alone - the hair by which an exit's stub reaches beyond its area's edge on the router's grid - and was taken off before the stage with it",
+     "The stage's judge refused the board under the closure (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 2 (2 item(s) of this run named by KiCad)): the areas' copper is given up and v1's own route stage runs on the board without it - no area's copper is on the published board, no pin is met; what the refused run wrote is in under_the_closure/"
+    ],
+    "board": "RP2040_minimal.kicad_pcb",
+    "out": "pcbx_out/area_join",
+    "files": [
+     "RP2040_minimal.pcbx_areas.json",
+     "area_join.json"
+    ],
+    "input_sha256": "d26448d3bf8706bb94e22352e9419b86891c772b6206e1f2e721b2cf43ad8933",
+    "board_sha256": "086af529ec8f62d871ca542c57d56fde93a7fb2c140a78006fad3b5ea810267f"
+   },
+   "warnings": [
+    "area U3_mcu is no giant IC - it is not proven: 15 failing rows: it is open ground for the board-level job; 440 more were taken off before the stage - KiCad refused the area's own board, nothing of its proof goes on",
+    "1 track and vias of the flow's copper that no area holds hung on the copper of an area that is no giant IC alone - the hair by which an exit's stub reaches beyond its area's edge on the router's grid - and was taken off before the stage with it",
+    "The stage's judge refused the board under the closure (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 2 (2 item(s) of this run named by KiCad)): the areas' copper is given up and v1's own route stage runs on the board without it - no area's copper is on the published board, no pin is met; what the refused run wrote is in under_the_closure/"
+   ],
+   "errors": [
+    {
+     "code": "open",
+     "nets": [
+      "/GPIO0",
+      "/GPIO13",
+      "/GPIO14",
+      "/GPIO15",
+      "/GPIO16",
+      "/GPIO20",
+      "/GPIO21",
+      "/GPIO27_ADC1",
+      "/GPIO28_ADC2",
+      "/GPIO29_ADC3",
+      "/GPIO8",
+      "/QSPI_SD2",
+      "/QSPI_SS",
+      "/SWCLK",
+      "/USB_D+",
+      "/USB_D-",
+      "Net-(U3-USB_DM)",
+      "Net-(U3-USB_DP)"
+     ],
+     "message": "18 of 148 connections are open and 0 pins of the giant ICs are not met (/GPIO0, /GPIO13, /GPIO14, /GPIO15, /GPIO16, /GPIO20, /GPIO21, /GPIO27_ADC1 ...) - open_nets.csv in the run folder has a row for every open connection, `exits` says why a pin is not met"
+    }
+   ]
+  },
+  "open_all_met": {
+   "ok": false,
+   "command": "area join",
+   "version": "0.1.0",
+   "exit_code": 1,
+   "result": {
+    "schema": 1,
+    "state": "open",
+    "areas": [
+     {
+      "id": "J4_conn",
+      "giant": true,
+      "why_not": null,
+      "proof": "proven",
+      "pins": 2,
+      "pins_reached": 2,
+      "unchanged": true,
+      "changed": [],
+      "exits_taken_off": [],
+      "holds": {
+       "parts": 3,
+       "tracks": 9,
+       "vias": 0
+      }
+     },
+     {
+      "id": "J3_conn",
+      "giant": true,
+      "why_not": null,
+      "proof": "proven",
+      "pins": 3,
+      "pins_reached": 3,
+      "unchanged": true,
+      "changed": [],
+      "exits_taken_off": [],
+      "holds": {
+       "parts": 5,
+       "tracks": 24,
+       "vias": 0
+      }
+     },
+     {
+      "id": "U8_gate_driver",
+      "giant": false,
+      "why_not": "it is not proven: 1 failing row",
+      "proof": "not_proven",
+      "pins": 0,
+      "pins_reached": 0,
+      "unchanged": null,
+      "changed": [],
+      "exits_taken_off": [],
+      "holds": null
+     }
+    ],
+    "between_areas": [],
+    "connections": {
+     "total": 96,
+     "open": 2
+    },
+    "nets_open": [
+     "/p+",
+     "Motor out"
+    ],
+    "exits": [
+     {
+      "area": "J4_conn",
+      "net": "current analog reading",
+      "pin": [
+       129.2823,
+       92.63
+      ],
+      "layer": "F.Cu",
+      "current_a": null,
+      "ok": true,
+      "said": ""
+     },
+     {
+      "area": "J4_conn",
+      "net": "GND",
+      "pin": [
+       133.9539,
+       92.63
+      ],
+      "layer": "F.Cu",
+      "current_a": 1.0,
+      "ok": true,
+      "said": ""
+     },
+     {
+      "area": "J3_conn",
+      "net": "Net-(U4-A)",
+      "pin": [
+       117.128,
+       44.0399
+      ],
+      "layer": "F.Cu",
+      "current_a": null,
+      "ok": true,
+      "said": ""
+     },
+     {
+      "area": "J3_conn",
+      "net": "Net-(U11-A)",
+      "pin": [
+       117.128,
+       46.1602
+      ],
+      "layer": "F.Cu",
+      "current_a": null,
+      "ok": true,
+      "said": ""
+     },
+     {
+      "area": "J3_conn",
+      "net": "3V3",
+      "pin": [
+       115.3597,
+       53.847
+      ],
+      "layer": "F.Cu",
+      "current_a": 0.0066,
+      "ok": true,
+      "said": ""
+     }
+    ],
+    "copper": {
+     "locked": 33,
+     "ways_out": 40,
+     "taken_off": 4,
+     "of_the_input": {},
+     "gone": [],
+     "changed": []
+    },
+    "closure": {
+     "inside": [],
+     "through": [],
+     "unserved": [],
+     "blamed": [],
+     "locked": 33,
+     "open": [
+      {
+       "net": "/p+",
+       "ends": [
+        "R19.1",
+        "R26.1"
+       ],
+       "reason": "placement_infeasible",
+       "said": "sense line of shunt R19: not laid - HR-PWR-02 wants the two sense tracks of a shunt as a pair (the shorter within 0.5 mm of the other over 80 % of its length, 1 mm from power copper) and the router builds no such pair yet; placing the series resistors side by side at the shunt makes the pair short",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "Motor out",
+       "ends": [
+        "track end (120.45, 77.8)",
+        "R25.1"
+       ],
+       "reason": "placement_infeasible",
+       "said": "sense line of shunt R19: not laid - HR-PWR-02 wants the two sense tracks of a shunt as a pair (the shorter within 0.5 mm of the other over 80 % of its length, 1 mm from power copper) and the router builds no such pair yet; placing the series resistors side by side at the shunt makes the pair short",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      }
+     ],
+     "second_router": "not asked: the stage ran under a closure"
+    },
+    "stage": {
+     "command": "route",
+     "exit_code": 1,
+     "result": "FOC drive v2.1.kicad_pcb",
+     "against": "the board as it came",
+     "moved_parts": [],
+     "gate": {
+      "ok": true,
+      "breaks": []
+     },
+     "given_up": null
+    },
+    "notes": [
+     "area U8_gate_driver is no giant IC - it is not proven: 1 failing row: it is open ground for the board-level job, and the copper the flow laid there (40 tracks and vias) is not locked: the stage goes on from it, and what of it hangs on nothing at the end is swept; 3 more were taken off before the stage - its exits and what hung on them: copper that ends on nothing is handed to no stage",
+     "1 track and vias of the flow's copper that no area holds hung on the copper of an area that is no giant IC alone - the hair by which an exit's stub reaches beyond its area's edge on the router's grid - and was taken off before the stage with it"
+    ],
+    "board": "FOC drive v2.1.kicad_pcb",
+    "out": "pcbx_out/area_join",
+    "files": [
+     "FOC drive v2.1.pcbx_areas.json",
+     "area_join.json"
+    ],
+    "input_sha256": "3c1915f7deae4abe805a8b4b59b71c3e344941c7d4c5a4f4b060a86d383f3c2a",
+    "board_sha256": "b2373a969cab0c48db5d115b2c8f34d2689d6d5dfa4b1d75a5fc3a8127aaf539"
+   },
+   "warnings": [
+    "area U8_gate_driver is no giant IC - it is not proven: 1 failing row: it is open ground for the board-level job, and the copper the flow laid there (40 tracks and vias) is not locked: the stage goes on from it, and what of it hangs on nothing at the end is swept; 3 more were taken off before the stage - its exits and what hung on them: copper that ends on nothing is handed to no stage",
+    "1 track and vias of the flow's copper that no area holds hung on the copper of an area that is no giant IC alone - the hair by which an exit's stub reaches beyond its area's edge on the router's grid - and was taken off before the stage with it"
+   ],
+   "errors": [
+    {
+     "code": "open",
+     "nets": [
+      "/p+",
+      "Motor out"
+     ],
+     "message": "2 of 96 connections are open and 0 pins of the giant ICs are not met (/p+, Motor out) - open_nets.csv in the run folder has a row for every open connection, `exits` says why a pin is not met"
+    }
+   ]
+  },
+  "refused": {
+   "ok": false,
+   "command": "area join",
+   "version": "0.1.0",
+   "exit_code": 3,
+   "result": {
+    "schema": 1,
+    "state": "refused",
+    "areas": [
+     {
+      "id": "J2_conn",
+      "giant": true,
+      "why_not": null,
+      "proof": "proven",
+      "pins": 3,
+      "pins_reached": 2,
+      "unchanged": null,
+      "changed": [],
+      "holds": {
+       "parts": 3,
+       "tracks": 22,
+       "vias": 4
+      }
+     },
+     {
+      "id": "U3_mcu",
+      "giant": false,
+      "why_not": "it is not proven: 15 failing rows",
+      "proof": "not_proven",
+      "pins": 0,
+      "pins_reached": 0,
+      "unchanged": null,
+      "changed": [],
+      "holds": null
+     }
+    ],
+    "between_areas": [],
+    "connections": {
+     "total": 148,
+     "open": 51
+    },
+    "nets_open": [
+     "/GPIO0",
+     "/GPIO1",
+     "/GPIO10",
+     "/GPIO11",
+     "/GPIO12",
+     "/GPIO13",
+     "/GPIO14",
+     "/GPIO15",
+     "/GPIO16",
+     "/GPIO17",
+     "/GPIO18",
+     "/GPIO19",
+     "/GPIO2",
+     "/GPIO20",
+     "/GPIO21",
+     "/GPIO22",
+     "/GPIO23",
+     "/GPIO24",
+     "/GPIO25",
+     "/GPIO26_ADC0",
+     "/GPIO27_ADC1",
+     "/GPIO28_ADC2",
+     "/GPIO29_ADC3",
+     "/GPIO3",
+     "/GPIO4",
+     "/GPIO5",
+     "/GPIO6",
+     "/GPIO7",
+     "/GPIO8",
+     "/GPIO9",
+     "/QSPI_SD1",
+     "/QSPI_SD2",
+     "/QSPI_SD3",
+     "/QSPI_SS",
+     "/RUN",
+     "/SWCLK",
+     "/SWD",
+     "/USB_D+",
+     "/USB_D-",
+     "GND",
+     "Net-(U3-USB_DM)",
+     "Net-(U3-USB_DP)",
+     "VBUS"
+    ],
+    "exits": [
+     {
+      "area": "J2_conn",
+      "net": "GND",
+      "pin": [
+       93.91,
+       79.8499
+      ],
+      "layer": "F.Cu",
+      "current_a": 0.5,
+      "ok": true,
+      "said": ""
+     },
+     {
+      "area": "J2_conn",
+      "net": "+3V3",
+      "pin": [
+       91.67,
+       84.225
+      ],
+      "layer": "F.Cu",
+      "current_a": 0.5,
+      "ok": true,
+      "said": ""
+     },
+     {
+      "area": "J2_conn",
+      "net": "/QSPI_SS",
+      "pin": [
+       91.37,
+       84.225
+      ],
+      "layer": "F.Cu",
+      "current_a": null,
+      "ok": false,
+      "said": "the copper that ends on this exit is not joined to the rest of its net outside"
+     }
+    ],
+    "copper": {
+     "locked": 27,
+     "ways_out": 440,
+     "of_the_input": {},
+     "gone": [],
+     "changed": []
+    },
+    "closure": {
+     "inside": [],
+     "through": [],
+     "unserved": [],
+     "blamed": [
+      {
+       "uuid": "96039e36-9803-454e-8e0e-87283cbb6be5",
+       "kind": "track",
+       "rule": "HR-OUT-03",
+       "detail": "1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 2 (2 item(s) of this run named by KiCad)"
+      }
+     ],
+     "locked": 27,
+     "open": [
+      {
+       "net": "/GPIO0",
+       "ends": [
+        "J1.4",
+        "U3.2"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO1",
+       "ends": [
+        "J1.6",
+        "U3.3"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO10",
+       "ends": [
+        "J1.24",
+        "track end (89.541, 102.099)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO11",
+       "ends": [
+        "J1.26",
+        "track end (89.541, 103.327)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO12",
+       "ends": [
+        "J1.28",
+        "track end (89.541, 104.92)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO13",
+       "ends": [
+        "J1.30",
+        "track end (89.541, 106.045)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO14",
+       "ends": [
+        "J1.32",
+        "track end (89.541, 107.228)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO15",
+       "ends": [
+        "J1.34",
+        "track end (89.541, 108.464)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO16",
+       "ends": [
+        "J4.27",
+        "track end (111.725, 105.197)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO17",
+       "ends": [
+        "J4.25",
+        "track end (111.725, 103.938)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO18",
+       "ends": [
+        "J4.23",
+        "track end (111.725, 102.299)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO19",
+       "ends": [
+        "J4.21",
+        "track end (111.725, 100.922)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO2",
+       "ends": [
+        "J1.8",
+        "U3.4"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO20",
+       "ends": [
+        "J4.19",
+        "track end (111.725, 99.5446)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO21",
+       "ends": [
+        "J4.17",
+        "track end (111.725, 98.1676)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO22",
+       "ends": [
+        "J4.15",
+        "track end (111.725, 96.5732)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO23",
+       "ends": [
+        "J4.13",
+        "U3.35"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO24",
+       "ends": [
+        "J4.11",
+        "track end (111.725, 93.8192)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO25",
+       "ends": [
+        "J4.9",
+        "U3.37"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO26_ADC0",
+       "ends": [
+        "J4.7",
+        "track end (111.725, 91.0652)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO27_ADC1",
+       "ends": [
+        "J4.5",
+        "U3.39"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO28_ADC2",
+       "ends": [
+        "J4.3",
+        "track end (111.725, 88.3112)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO29_ADC3",
+       "ends": [
+        "J4.1",
+        "U3.41"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO3",
+       "ends": [
+        "J1.10",
+        "track end (89.541, 93.2598)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO4",
+       "ends": [
+        "J1.12",
+        "track end (89.541, 94.4876)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO5",
+       "ends": [
+        "J1.14",
+        "track end (89.541, 95.7153)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO6",
+       "ends": [
+        "J1.16",
+        "U3.8"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO7",
+       "ends": [
+        "J1.18",
+        "track end (89.541, 98.1709)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO8",
+       "ends": [
+        "J1.20",
+        "track end (89.541, 99.6439)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO9",
+       "ends": [
+        "J1.22",
+        "track end (89.541, 100.872)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/QSPI_SD1",
+       "ends": [
+        "U2.2",
+        "track end (89.541, 87.2325)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/QSPI_SD2",
+       "ends": [
+        "U2.3",
+        "U3.54"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/QSPI_SD3",
+       "ends": [
+        "U2.7",
+        "U3.51"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/QSPI_SS",
+       "ends": [
+        "track end (90.45, 83.9)",
+        "U2.1"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/QSPI_SS",
+       "ends": [
+        "track end (91.37, 84.225)",
+        "track end (91.9176, 87.02)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/RUN",
+       "ends": [
+        "J4.29",
+        "U3.26"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/SWCLK",
+       "ends": [
+        "J4.33",
+        "U3.24"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/SWD",
+       "ends": [
+        "J4.31",
+        "U3.25"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/USB_D+",
+       "ends": [
+        "J3.3",
+        "track end (100.675, 87.02)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/USB_D-",
+       "ends": [
+        "J3.2",
+        "track end (101.561, 87.02)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "GND",
+       "ends": [
+        "J3.6 at (97.575, 74.73)",
+        "J3.5"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "GND",
+       "ends": [
+        "J3.6 at (102.725, 71.7)",
+        "J3.6 at (100.963, 71.45)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "GND",
+       "ends": [
+        "J3.6 at (97.275, 71.7)",
+        "J3.6 at (99.0375, 71.45)"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "GND",
+       "ends": [
+        "track end (93.91, 79.8499)",
+        "C3.2"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "GND",
+       "ends": [
+        "U1.1",
+        "C2.2"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "GND",
+       "ends": [
+        "J3.6 at (102.9, 74.73)",
+        "C2.2"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "GND",
+       "ends": [
+        "track end (93.75, 77)",
+        "C1.2"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "GND",
+       "ends": [
+        "C8.2",
+        "U2.4"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "Net-(U3-USB_DM)",
+       "ends": [
+        "U3.46",
+        "R4.2"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "Net-(U3-USB_DP)",
+       "ends": [
+        "R3.2",
+        "U3.47"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "VBUS",
+       "ends": [
+        "J3.1",
+        "C2.1"
+       ],
+       "reason": "short_of_room",
+       "said": "taken off again: the time limit ended before a board with this copper passed the judge (HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 1 (1 item(s) of this run named by KiCad))",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      }
+     ],
+     "second_router": "not asked: the stage ran under a closure"
+    },
+    "stage": {
+     "command": "route",
+     "exit_code": 3,
+     "result": null,
+     "against": "the board as it came",
+     "moved_parts": [],
+     "gate": {
+      "ok": false,
+      "breaks": [
+       {
+        "rule": "HR-OUT-03",
+        "detail": "1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 31 (31 item(s) of this run named by KiCad)",
+        "findings": 1,
+        "items": [
+         "track_dangling 0 -> 31 (31 item(s) of this run named by KiCad)"
+        ],
+        "items_capped": false,
+        "nets": [
+         "+3V3",
+         "/GPIO10",
+         "/GPIO11",
+         "/GPIO12",
+         "/GPIO13",
+         "/GPIO14",
+         "/GPIO15",
+         "/GPIO16",
+         "/GPIO17",
+         "/GPIO18",
+         "/GPIO19",
+         "/GPIO20",
+         "/GPIO21",
+         "/GPIO22",
+         "/GPIO24",
+         "/GPIO26_ADC0",
+         "/GPIO28_ADC2",
+         "/GPIO3",
+         "/GPIO4",
+         "/GPIO5",
+         "/GPIO7",
+         "/GPIO8",
+         "/GPIO9",
+         "/QSPI_SD1",
+         "/QSPI_SS",
+         "/USB_D+",
+         "/USB_D-",
+         "GND"
+        ],
+        "uuids": [
+         "17b8b924-0de4-47ab-ac06-1484a1be2207",
+         "1cf760d0-df27-49e6-9e43-f5bdcb092a48",
+         "2b17aaf2-bc1d-4669-b2dc-a03e571196b7",
+         "3bfbe8c7-7e80-4387-957b-ba19d2d160f3",
+         "512780aa-2301-49de-9b81-30c784e32e3a",
+         "59d377db-72d9-4dbf-b8d4-c4fec57d9224",
+         "5dac925e-16e6-4f89-8ae2-96bab8fd20cb",
+         "68b517df-29e1-4b3a-b2f0-d604ba2744bf",
+         "6d9cdcbf-41c5-4894-9f0e-1307ac23cbcc",
+         "78d71fc0-a36e-438e-a56b-f8864f9c0f34",
+         "94986796-993b-40eb-a80d-51409cc2828b",
+         "96039e36-9803-454e-8e0e-87283cbb6be5",
+         "9f13fa32-e620-499a-983c-81897411f870",
+         "9f2a2201-b810-4127-870f-ebac843c9a02",
+         "a271f9e3-5250-40bf-979c-a2847469bf7d",
+         "a9479aaf-1bbf-4c8f-9d30-f3521501f3e9",
+         "a9fc40f5-6c7f-430f-a4ee-9784896108c4",
+         "b0982083-ff09-4927-9a73-34929e51afe2",
+         "b2afc57a-8a8c-435d-9ba6-046a21852080",
+         "b3bee506-7d96-4263-b120-b19d7a86a757",
+         "b4e4a6b3-59f2-41f3-a4a7-0ad05222a79d",
+         "bc4d6bcf-1552-4a76-b293-ba8cbb5c695e",
+         "ccb92632-2718-4cb0-94ce-73c556454236",
+         "cd5bf19a-1129-453e-9ca5-f0db844025d5",
+         "d19e2661-346e-4567-81ff-32e47bc528ad",
+         "d879fb4b-4e4e-4c7c-ab59-f26a0f926c12",
+         "db11d0ff-54f5-4626-ba5a-4a3a92d748db",
+         "dbac42e8-3c4a-4fa8-9664-1b85a7819e2c",
+         "e478f6b2-fd6f-4d2c-aaa7-f2863effed3e",
+         "e8d8cbfe-130c-45df-820a-b9ba5a390966",
+         "ec73ed09-11f6-4429-ac8e-16c713d6cdec"
+        ],
+        "parts": [],
+        "squeezed": [],
+        "rows": [
+         {
+          "text": "track_dangling 0 -> 31 (31 item(s) of this run named by KiCad)",
+          "kind": null,
+          "nets": [
+           "+3V3",
+           "/GPIO10",
+           "/GPIO11",
+           "/GPIO12",
+           "/GPIO13",
+           "/GPIO14",
+           "/GPIO15",
+           "/GPIO16",
+           "/GPIO17",
+           "/GPIO18",
+           "/GPIO19",
+           "/GPIO20",
+           "/GPIO21",
+           "/GPIO22",
+           "/GPIO24",
+           "/GPIO26_ADC0",
+           "/GPIO28_ADC2",
+           "/GPIO3",
+           "/GPIO4",
+           "/GPIO5",
+           "/GPIO7",
+           "/GPIO8",
+           "/GPIO9",
+           "/QSPI_SD1",
+           "/QSPI_SS",
+           "/USB_D+",
+           "/USB_D-",
+           "GND"
+          ],
+          "uuids": [
+           "17b8b924-0de4-47ab-ac06-1484a1be2207",
+           "1cf760d0-df27-49e6-9e43-f5bdcb092a48",
+           "2b17aaf2-bc1d-4669-b2dc-a03e571196b7",
+           "3bfbe8c7-7e80-4387-957b-ba19d2d160f3",
+           "512780aa-2301-49de-9b81-30c784e32e3a",
+           "59d377db-72d9-4dbf-b8d4-c4fec57d9224",
+           "5dac925e-16e6-4f89-8ae2-96bab8fd20cb",
+           "68b517df-29e1-4b3a-b2f0-d604ba2744bf",
+           "6d9cdcbf-41c5-4894-9f0e-1307ac23cbcc",
+           "78d71fc0-a36e-438e-a56b-f8864f9c0f34",
+           "94986796-993b-40eb-a80d-51409cc2828b",
+           "96039e36-9803-454e-8e0e-87283cbb6be5",
+           "9f13fa32-e620-499a-983c-81897411f870",
+           "9f2a2201-b810-4127-870f-ebac843c9a02",
+           "a271f9e3-5250-40bf-979c-a2847469bf7d",
+           "a9479aaf-1bbf-4c8f-9d30-f3521501f3e9",
+           "a9fc40f5-6c7f-430f-a4ee-9784896108c4",
+           "b0982083-ff09-4927-9a73-34929e51afe2",
+           "b2afc57a-8a8c-435d-9ba6-046a21852080",
+           "b3bee506-7d96-4263-b120-b19d7a86a757",
+           "b4e4a6b3-59f2-41f3-a4a7-0ad05222a79d",
+           "bc4d6bcf-1552-4a76-b293-ba8cbb5c695e",
+           "ccb92632-2718-4cb0-94ce-73c556454236",
+           "cd5bf19a-1129-453e-9ca5-f0db844025d5",
+           "d19e2661-346e-4567-81ff-32e47bc528ad",
+           "d879fb4b-4e4e-4c7c-ab59-f26a0f926c12",
+           "db11d0ff-54f5-4626-ba5a-4a3a92d748db",
+           "dbac42e8-3c4a-4fa8-9664-1b85a7819e2c",
+           "e478f6b2-fd6f-4d2c-aaa7-f2863effed3e",
+           "e8d8cbfe-130c-45df-820a-b9ba5a390966",
+           "ec73ed09-11f6-4429-ac8e-16c713d6cdec"
+          ],
+          "parts": [],
+          "squeezed": []
+         }
+        ]
+       },
+       {
+        "rule": "HR-SI-02",
+        "detail": "3 fast net(s) with new track and too little reference copper under them: /QSPI_SD1: 1.54 mm without reference where 1.27 mm are allowed, 1.54 mm of it on new track; /USB_D+: 1.15 mm without reference where 1.00 mm are allowed, 1.15 mm of it on new track; /USB_D-: 2.00 mm without reference where 1.00 mm are allowed, 2.00 mm of it on new track",
+        "findings": 3,
+        "items": [
+         "/QSPI_SD1: 1.54 mm without reference where 1.27 mm are allowed, 1.54 mm of it on new track",
+         "/USB_D+: 1.15 mm without reference where 1.00 mm are allowed, 1.15 mm of it on new track",
+         "/USB_D-: 2.00 mm without reference where 1.00 mm are allowed, 2.00 mm of it on new track"
+        ],
+        "items_capped": false,
+        "nets": [
+         "/QSPI_SD1",
+         "/USB_D+",
+         "/USB_D-"
+        ],
+        "uuids": [
+         "0780a025-b35c-4ccb-837e-d3242608509b",
+         "0f19884b-9fd1-440f-8aad-ba97fc07e718",
+         "102a693e-b9fe-4c21-9292-b5f2710389b0",
+         "3c05dc6a-b142-497f-a298-9e6b3f12efc3",
+         "40a5f281-4ac7-441f-aba4-a1232905af46",
+         "5c2fae94-b896-4c0c-ad6e-26270c06ee95",
+         "6a915ac7-7692-4923-9e59-605cf80ee33b",
+         "8463a1b2-08f9-478d-a7b3-a2fa340e36a4",
+         "972db2a6-c4d8-4c9f-b3b7-1d6410e1f7dc",
+         "9f2a2201-b810-4127-870f-ebac843c9a02",
+         "a9479aaf-1bbf-4c8f-9d30-f3521501f3e9",
+         "d127fd94-8565-4c54-9013-92a04d153769",
+         "d19e2661-346e-4567-81ff-32e47bc528ad",
+         "fceae3a6-a30d-4856-bc62-7b6ccf4a919d"
+        ],
+        "parts": [],
+        "squeezed": [],
+        "rows": [
+         {
+          "text": "/QSPI_SD1: 1.54 mm without reference where 1.27 mm are allowed, 1.54 mm of it on new track",
+          "kind": null,
+          "nets": [
+           "/QSPI_SD1"
+          ],
+          "uuids": [
+           "0f19884b-9fd1-440f-8aad-ba97fc07e718",
+           "5c2fae94-b896-4c0c-ad6e-26270c06ee95",
+           "6a915ac7-7692-4923-9e59-605cf80ee33b",
+           "8463a1b2-08f9-478d-a7b3-a2fa340e36a4",
+           "972db2a6-c4d8-4c9f-b3b7-1d6410e1f7dc",
+           "d127fd94-8565-4c54-9013-92a04d153769",
+           "d19e2661-346e-4567-81ff-32e47bc528ad",
+           "fceae3a6-a30d-4856-bc62-7b6ccf4a919d"
+          ],
+          "parts": [],
+          "squeezed": []
+         },
+         {
+          "text": "/USB_D+: 1.15 mm without reference where 1.00 mm are allowed, 1.15 mm of it on new track",
+          "kind": null,
+          "nets": [
+           "/USB_D+"
+          ],
+          "uuids": [
+           "0780a025-b35c-4ccb-837e-d3242608509b",
+           "3c05dc6a-b142-497f-a298-9e6b3f12efc3",
+           "9f2a2201-b810-4127-870f-ebac843c9a02"
+          ],
+          "parts": [],
+          "squeezed": []
+         },
+         {
+          "text": "/USB_D-: 2.00 mm without reference where 1.00 mm are allowed, 2.00 mm of it on new track",
+          "kind": null,
+          "nets": [
+           "/USB_D-"
+          ],
+          "uuids": [
+           "102a693e-b9fe-4c21-9292-b5f2710389b0",
+           "40a5f281-4ac7-441f-aba4-a1232905af46",
+           "a9479aaf-1bbf-4c8f-9d30-f3521501f3e9"
+          ],
+          "parts": [],
+          "squeezed": []
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "notes": [
+     "area U3_mcu is no giant IC - it is not proven: 15 failing rows: it is open ground for the board-level job, and the copper the flow laid there (440 tracks and vias) is not locked: the stage goes on from it, and what of it hangs on nothing at the end is swept"
+    ],
+    "board": null,
+    "out": "pcbx_out/area_join",
+    "files": [
+     "area_join.json"
+    ],
+    "input_sha256": "e05df83dbdcbf476aaa5d28643f611771c23ca1c74666fd8d80158c65f69881a",
+    "board_sha256": null
+   },
+   "warnings": [
+    "area U3_mcu is no giant IC - it is not proven: 15 failing rows: it is open ground for the board-level job, and the copper the flow laid there (440 tracks and vias) is not locked: the stage goes on from it, and what of it hangs on nothing at the end is swept",
+    "the stage's judge named 1 locked tracks and vias of the areas (HR-OUT-03): they stay where they are - `closure.blamed` names each"
+   ],
+   "errors": [
+    {
+     "code": "refused",
+     "breaks": [
+      {
+       "rule": "HR-OUT-03",
+       "detail": "1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 31 (31 item(s) of this run named by KiCad)",
+       "findings": 1,
+       "items": [
+        "track_dangling 0 -> 31 (31 item(s) of this run named by KiCad)"
+       ],
+       "items_capped": false,
+       "nets": [
+        "+3V3",
+        "/GPIO10",
+        "/GPIO11",
+        "/GPIO12",
+        "/GPIO13",
+        "/GPIO14",
+        "/GPIO15",
+        "/GPIO16",
+        "/GPIO17",
+        "/GPIO18",
+        "/GPIO19",
+        "/GPIO20",
+        "/GPIO21",
+        "/GPIO22",
+        "/GPIO24",
+        "/GPIO26_ADC0",
+        "/GPIO28_ADC2",
+        "/GPIO3",
+        "/GPIO4",
+        "/GPIO5",
+        "/GPIO7",
+        "/GPIO8",
+        "/GPIO9",
+        "/QSPI_SD1",
+        "/QSPI_SS",
+        "/USB_D+",
+        "/USB_D-",
+        "GND"
+       ],
+       "uuids": [
+        "17b8b924-0de4-47ab-ac06-1484a1be2207",
+        "1cf760d0-df27-49e6-9e43-f5bdcb092a48",
+        "2b17aaf2-bc1d-4669-b2dc-a03e571196b7",
+        "3bfbe8c7-7e80-4387-957b-ba19d2d160f3",
+        "512780aa-2301-49de-9b81-30c784e32e3a",
+        "59d377db-72d9-4dbf-b8d4-c4fec57d9224",
+        "5dac925e-16e6-4f89-8ae2-96bab8fd20cb",
+        "68b517df-29e1-4b3a-b2f0-d604ba2744bf",
+        "6d9cdcbf-41c5-4894-9f0e-1307ac23cbcc",
+        "78d71fc0-a36e-438e-a56b-f8864f9c0f34",
+        "94986796-993b-40eb-a80d-51409cc2828b",
+        "96039e36-9803-454e-8e0e-87283cbb6be5",
+        "9f13fa32-e620-499a-983c-81897411f870",
+        "9f2a2201-b810-4127-870f-ebac843c9a02",
+        "a271f9e3-5250-40bf-979c-a2847469bf7d",
+        "a9479aaf-1bbf-4c8f-9d30-f3521501f3e9",
+        "a9fc40f5-6c7f-430f-a4ee-9784896108c4",
+        "b0982083-ff09-4927-9a73-34929e51afe2",
+        "b2afc57a-8a8c-435d-9ba6-046a21852080",
+        "b3bee506-7d96-4263-b120-b19d7a86a757",
+        "b4e4a6b3-59f2-41f3-a4a7-0ad05222a79d",
+        "bc4d6bcf-1552-4a76-b293-ba8cbb5c695e",
+        "ccb92632-2718-4cb0-94ce-73c556454236",
+        "cd5bf19a-1129-453e-9ca5-f0db844025d5",
+        "d19e2661-346e-4567-81ff-32e47bc528ad",
+        "d879fb4b-4e4e-4c7c-ab59-f26a0f926c12",
+        "db11d0ff-54f5-4626-ba5a-4a3a92d748db",
+        "dbac42e8-3c4a-4fa8-9664-1b85a7819e2c",
+        "e478f6b2-fd6f-4d2c-aaa7-f2863effed3e",
+        "e8d8cbfe-130c-45df-820a-b9ba5a390966",
+        "ec73ed09-11f6-4429-ac8e-16c713d6cdec"
+       ],
+       "parts": [],
+       "squeezed": [],
+       "rows": [
+        {
+         "text": "track_dangling 0 -> 31 (31 item(s) of this run named by KiCad)",
+         "kind": null,
+         "nets": [
+          "+3V3",
+          "/GPIO10",
+          "/GPIO11",
+          "/GPIO12",
+          "/GPIO13",
+          "/GPIO14",
+          "/GPIO15",
+          "/GPIO16",
+          "/GPIO17",
+          "/GPIO18",
+          "/GPIO19",
+          "/GPIO20",
+          "/GPIO21",
+          "/GPIO22",
+          "/GPIO24",
+          "/GPIO26_ADC0",
+          "/GPIO28_ADC2",
+          "/GPIO3",
+          "/GPIO4",
+          "/GPIO5",
+          "/GPIO7",
+          "/GPIO8",
+          "/GPIO9",
+          "/QSPI_SD1",
+          "/QSPI_SS",
+          "/USB_D+",
+          "/USB_D-",
+          "GND"
+         ],
+         "uuids": [
+          "17b8b924-0de4-47ab-ac06-1484a1be2207",
+          "1cf760d0-df27-49e6-9e43-f5bdcb092a48",
+          "2b17aaf2-bc1d-4669-b2dc-a03e571196b7",
+          "3bfbe8c7-7e80-4387-957b-ba19d2d160f3",
+          "512780aa-2301-49de-9b81-30c784e32e3a",
+          "59d377db-72d9-4dbf-b8d4-c4fec57d9224",
+          "5dac925e-16e6-4f89-8ae2-96bab8fd20cb",
+          "68b517df-29e1-4b3a-b2f0-d604ba2744bf",
+          "6d9cdcbf-41c5-4894-9f0e-1307ac23cbcc",
+          "78d71fc0-a36e-438e-a56b-f8864f9c0f34",
+          "94986796-993b-40eb-a80d-51409cc2828b",
+          "96039e36-9803-454e-8e0e-87283cbb6be5",
+          "9f13fa32-e620-499a-983c-81897411f870",
+          "9f2a2201-b810-4127-870f-ebac843c9a02",
+          "a271f9e3-5250-40bf-979c-a2847469bf7d",
+          "a9479aaf-1bbf-4c8f-9d30-f3521501f3e9",
+          "a9fc40f5-6c7f-430f-a4ee-9784896108c4",
+          "b0982083-ff09-4927-9a73-34929e51afe2",
+          "b2afc57a-8a8c-435d-9ba6-046a21852080",
+          "b3bee506-7d96-4263-b120-b19d7a86a757",
+          "b4e4a6b3-59f2-41f3-a4a7-0ad05222a79d",
+          "bc4d6bcf-1552-4a76-b293-ba8cbb5c695e",
+          "ccb92632-2718-4cb0-94ce-73c556454236",
+          "cd5bf19a-1129-453e-9ca5-f0db844025d5",
+          "d19e2661-346e-4567-81ff-32e47bc528ad",
+          "d879fb4b-4e4e-4c7c-ab59-f26a0f926c12",
+          "db11d0ff-54f5-4626-ba5a-4a3a92d748db",
+          "dbac42e8-3c4a-4fa8-9664-1b85a7819e2c",
+          "e478f6b2-fd6f-4d2c-aaa7-f2863effed3e",
+          "e8d8cbfe-130c-45df-820a-b9ba5a390966",
+          "ec73ed09-11f6-4429-ac8e-16c713d6cdec"
+         ],
+         "parts": [],
+         "squeezed": []
+        }
+       ]
+      },
+      {
+       "rule": "HR-SI-02",
+       "detail": "3 fast net(s) with new track and too little reference copper under them: /QSPI_SD1: 1.54 mm without reference where 1.27 mm are allowed, 1.54 mm of it on new track; /USB_D+: 1.15 mm without reference where 1.00 mm are allowed, 1.15 mm of it on new track; /USB_D-: 2.00 mm without reference where 1.00 mm are allowed, 2.00 mm of it on new track",
+       "findings": 3,
+       "items": [
+        "/QSPI_SD1: 1.54 mm without reference where 1.27 mm are allowed, 1.54 mm of it on new track",
+        "/USB_D+: 1.15 mm without reference where 1.00 mm are allowed, 1.15 mm of it on new track",
+        "/USB_D-: 2.00 mm without reference where 1.00 mm are allowed, 2.00 mm of it on new track"
+       ],
+       "items_capped": false,
+       "nets": [
+        "/QSPI_SD1",
+        "/USB_D+",
+        "/USB_D-"
+       ],
+       "uuids": [
+        "0780a025-b35c-4ccb-837e-d3242608509b",
+        "0f19884b-9fd1-440f-8aad-ba97fc07e718",
+        "102a693e-b9fe-4c21-9292-b5f2710389b0",
+        "3c05dc6a-b142-497f-a298-9e6b3f12efc3",
+        "40a5f281-4ac7-441f-aba4-a1232905af46",
+        "5c2fae94-b896-4c0c-ad6e-26270c06ee95",
+        "6a915ac7-7692-4923-9e59-605cf80ee33b",
+        "8463a1b2-08f9-478d-a7b3-a2fa340e36a4",
+        "972db2a6-c4d8-4c9f-b3b7-1d6410e1f7dc",
+        "9f2a2201-b810-4127-870f-ebac843c9a02",
+        "a9479aaf-1bbf-4c8f-9d30-f3521501f3e9",
+        "d127fd94-8565-4c54-9013-92a04d153769",
+        "d19e2661-346e-4567-81ff-32e47bc528ad",
+        "fceae3a6-a30d-4856-bc62-7b6ccf4a919d"
+       ],
+       "parts": [],
+       "squeezed": [],
+       "rows": [
+        {
+         "text": "/QSPI_SD1: 1.54 mm without reference where 1.27 mm are allowed, 1.54 mm of it on new track",
+         "kind": null,
+         "nets": [
+          "/QSPI_SD1"
+         ],
+         "uuids": [
+          "0f19884b-9fd1-440f-8aad-ba97fc07e718",
+          "5c2fae94-b896-4c0c-ad6e-26270c06ee95",
+          "6a915ac7-7692-4923-9e59-605cf80ee33b",
+          "8463a1b2-08f9-478d-a7b3-a2fa340e36a4",
+          "972db2a6-c4d8-4c9f-b3b7-1d6410e1f7dc",
+          "d127fd94-8565-4c54-9013-92a04d153769",
+          "d19e2661-346e-4567-81ff-32e47bc528ad",
+          "fceae3a6-a30d-4856-bc62-7b6ccf4a919d"
+         ],
+         "parts": [],
+         "squeezed": []
+        },
+        {
+         "text": "/USB_D+: 1.15 mm without reference where 1.00 mm are allowed, 1.15 mm of it on new track",
+         "kind": null,
+         "nets": [
+          "/USB_D+"
+         ],
+         "uuids": [
+          "0780a025-b35c-4ccb-837e-d3242608509b",
+          "3c05dc6a-b142-497f-a298-9e6b3f12efc3",
+          "9f2a2201-b810-4127-870f-ebac843c9a02"
+         ],
+         "parts": [],
+         "squeezed": []
+        },
+        {
+         "text": "/USB_D-: 2.00 mm without reference where 1.00 mm are allowed, 2.00 mm of it on new track",
+         "kind": null,
+         "nets": [
+          "/USB_D-"
+         ],
+         "uuids": [
+          "102a693e-b9fe-4c21-9292-b5f2710389b0",
+          "40a5f281-4ac7-441f-aba4-a1232905af46",
+          "a9479aaf-1bbf-4c8f-9d30-f3521501f3e9"
+         ],
+         "parts": [],
+         "squeezed": []
+        }
+       ]
+      }
+     ],
+     "message": "the judge of the route stage refuses the board: HR-OUT-03: 1 violation type(s) with more DRC errors than in the input: track_dangling 0 -> 31 (31 item(s) of this run named by KiCad); HR-SI-02: 3 fast net(s) with new track and too little reference copper under them: /QSPI_SD1: 1.54 mm without reference where 1.27 mm are allowed, 1.54 mm of it on new track; /USB_D+: 1.15 mm without reference where 1.00 mm are allowed, 1.15 mm of it on new track; /USB_D-: 2.00 mm without reference where 1.00 mm are allowed, 2.00 mm of it on new track - no board is published (REFUSED.md in the run folder names each finding)"
+    }
+   ]
+  },
+  "joined": {
+   "ok": true,
+   "command": "area join",
+   "version": "0.1.0",
+   "exit_code": 0,
+   "result": {
+    "schema": 1,
+    "state": "joined",
+    "areas": [
+     {
+      "id": "a",
+      "giant": true,
+      "why_not": null,
+      "proof": "proven",
+      "pins": 1,
+      "pins_reached": 1,
+      "unchanged": true,
+      "changed": [],
+      "exits_taken_off": [],
+      "holds": {
+       "parts": 1,
+       "tracks": 4,
+       "vias": 0
+      }
+     },
+     {
+      "id": "b",
+      "giant": true,
+      "why_not": null,
+      "proof": "proven",
+      "pins": 0,
+      "pins_reached": 0,
+      "unchanged": true,
+      "changed": [],
+      "exits_taken_off": [],
+      "holds": {
+       "parts": 2,
+       "tracks": 4,
+       "vias": 0
+      }
+     },
+     {
+      "id": "c",
+      "giant": true,
+      "why_not": null,
+      "proof": "proven",
+      "pins": 1,
+      "pins_reached": 1,
+      "unchanged": true,
+      "changed": [],
+      "exits_taken_off": [],
+      "holds": {
+       "parts": 1,
+       "tracks": 7,
+       "vias": 0
+      }
+     }
+    ],
+    "between_areas": [
+     {
+      "net": "/LINK",
+      "areas": [
+       "a",
+       "c"
+      ],
+      "routed": true
+     }
+    ],
+    "connections": {
+     "total": 2,
+     "open": 0
+    },
+    "nets_open": [],
+    "exits": [
+     {
+      "area": "a",
+      "net": "/LINK",
+      "pin": [
+       118.0,
+       113.0964
+      ],
+      "layer": "F.Cu",
+      "current_a": null,
+      "ok": true,
+      "said": ""
+     },
+     {
+      "area": "c",
+      "net": "/LINK",
+      "pin": [
+       142.0,
+       113.2817
+      ],
+      "layer": "F.Cu",
+      "current_a": null,
+      "ok": true,
+      "said": ""
+     }
+    ],
+    "copper": {
+     "locked": 15,
+     "ways_out": 0,
+     "taken_off": 0,
+     "of_the_input": {},
+     "gone": [],
+     "changed": []
+    },
+    "closure": {
+     "inside": [],
+     "through": [],
+     "unserved": [],
+     "blamed": [],
+     "locked": 15,
+     "open": [],
+     "second_router": "not asked: the stage ran under a closure"
+    },
+    "stage": {
+     "command": "route",
+     "exit_code": 0,
+     "result": "area_row.kicad_pcb",
+     "against": "the board as it came",
+     "moved_parts": [
+      "Q2",
+      "R1",
+      "R3",
+      "U1"
+     ],
+     "gate": {
+      "ok": true,
+      "breaks": []
+     },
+     "given_up": null
+    },
+    "notes": [
+     "area b keeps 1 channel and 1 via site free for the board: they are open to the board-level job; channel link on F.Cu, 0.65 mm wide"
+    ],
+    "reserved": [
+     {
+      "area": "b",
+      "channels": [
+       {
+        "id": "link",
+        "layer": "F.Cu",
+        "nets": [
+         "/LINK"
+        ],
+        "tracks": 1
+       }
+      ],
+      "via_sites": [
+       {
+        "at": [
+         130.0,
+         110.0
+        ],
+        "nets": [],
+        "vias": 0
+       }
+      ]
+     }
+    ],
+    "board": "area_row.kicad_pcb",
+    "out": "pcbx_out/area_join",
+    "files": [
+     "area_join.json",
+     "area_row.pcbx_areas.json"
+    ],
+    "input_sha256": "b212c4714543addb435246c6e9f2cca29e7ab7c3438cb5b81a2eb08837dc686b",
+    "board_sha256": "f29260fbe24b673b190ff0ed1271757b76399687acd0b10fe9bd2439c42b8f17"
+   },
+   "warnings": [
+    "area b keeps 1 channel and 1 via site free for the board: they are open to the board-level job; channel link on F.Cu, 0.65 mm wide"
+   ],
+   "errors": []
+  },
+  "taken_off": {
+   "ok": false,
+   "command": "area join",
+   "version": "0.1.0",
+   "exit_code": 1,
+   "result": {
+    "schema": 1,
+    "state": "open",
+    "areas": [
+     {
+      "id": "J2_conn",
+      "giant": true,
+      "why_not": null,
+      "proof": "proven",
+      "pins": 3,
+      "pins_reached": 2,
+      "unchanged": true,
+      "changed": [],
+      "exits_taken_off": [
+       "3e3e1b07-8516-4558-bd02-f4ee6c4b6f65",
+       "4ed93880-94a6-4710-aa1b-e113695da4f7",
+       "756001c6-02ce-4a4d-8554-4c4c58513d99"
+      ],
+      "holds": {
+       "parts": 3,
+       "tracks": 22,
+       "vias": 4
+      }
+     },
+     {
+      "id": "U3_mcu",
+      "giant": false,
+      "why_not": "it is not proven: 15 failing rows",
+      "proof": "not_proven",
+      "pins": 0,
+      "pins_reached": 0,
+      "unchanged": null,
+      "changed": [],
+      "exits_taken_off": [],
+      "holds": null
+     }
+    ],
+    "between_areas": [],
+    "connections": {
+     "total": 148,
+     "open": 21
+    },
+    "nets_open": [
+     "/GPIO0",
+     "/GPIO1",
+     "/GPIO13",
+     "/GPIO15",
+     "/GPIO16",
+     "/GPIO20",
+     "/GPIO21",
+     "/GPIO27_ADC1",
+     "/GPIO28_ADC2",
+     "/GPIO29_ADC3",
+     "/GPIO3",
+     "/GPIO4",
+     "/GPIO5",
+     "/QSPI_SD2",
+     "/QSPI_SS",
+     "/SWCLK",
+     "/USB_D+",
+     "/USB_D-",
+     "Net-(U3-USB_DM)",
+     "Net-(U3-USB_DP)"
+    ],
+    "exits": [
+     {
+      "area": "J2_conn",
+      "net": "GND",
+      "pin": [
+       93.91,
+       79.8499
+      ],
+      "layer": "F.Cu",
+      "current_a": 0.5,
+      "ok": true,
+      "said": ""
+     },
+     {
+      "area": "J2_conn",
+      "net": "+3V3",
+      "pin": [
+       91.67,
+       84.225
+      ],
+      "layer": "F.Cu",
+      "current_a": 0.5,
+      "ok": true,
+      "said": ""
+     },
+     {
+      "area": "J2_conn",
+      "net": "/QSPI_SS",
+      "pin": [
+       91.37,
+       84.225
+      ],
+      "layer": "F.Cu",
+      "current_a": null,
+      "ok": false,
+      "said": "not met: no copper of the board arrived at this exit - the area's own stub that ended on it (3 piece(s)) is not on the board (an end in the air is no pin of the result, D-099)"
+     }
+    ],
+    "copper": {
+     "locked": 26,
+     "ways_out": 0,
+     "taken_off": 441,
+     "of_the_input": {},
+     "gone": [],
+     "changed": []
+    },
+    "closure": {
+     "inside": [],
+     "through": [],
+     "unserved": [],
+     "blamed": [],
+     "locked": 26,
+     "open": [
+      {
+       "net": "/GPIO0",
+       "ends": [
+        "J1.4",
+        "U3.2"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO1",
+       "ends": [
+        "J1.6",
+        "U3.3"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO13",
+       "ends": [
+        "J1.30",
+        "U3.16"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO15",
+       "ends": [
+        "J1.34",
+        "U3.18"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO16",
+       "ends": [
+        "J4.27",
+        "U3.27"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO20",
+       "ends": [
+        "J4.19",
+        "U3.31"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO21",
+       "ends": [
+        "J4.17",
+        "U3.32"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO27_ADC1",
+       "ends": [
+        "J4.5",
+        "U3.39"
+       ],
+       "reason": "short_of_room",
+       "said": "exact check: clearance against track of GND on F.Cu (0.125 mm, needs 0.15 mm) at (109.7, 78.0)",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO28_ADC2",
+       "ends": [
+        "J4.3",
+        "U3.40"
+       ],
+       "reason": "short_of_room",
+       "said": "exact check: clearance against track of GND on F.Cu (0.125 mm, needs 0.15 mm) at (109.7, 77.8)",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO29_ADC3",
+       "ends": [
+        "J4.1",
+        "U3.41"
+       ],
+       "reason": "short_of_room",
+       "said": "exact check: clearance against track of GND on F.Cu (0.125 mm, needs 0.15 mm) at (109.7, 77.8)",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO3",
+       "ends": [
+        "J1.10",
+        "U3.5"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO4",
+       "ends": [
+        "J1.12",
+        "U3.6"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO5",
+       "ends": [
+        "J1.14",
+        "U3.7"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/QSPI_SD2",
+       "ends": [
+        "U2.3",
+        "U3.54"
+       ],
+       "reason": "short_of_room",
+       "said": "exact check: clearance against pad U3.56 (0.142678 mm, needs 0.15 mm) at (97.0823, 96.8677)",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/QSPI_SS",
+       "ends": [
+        "track end (90.45, 83.9)",
+        "U2.1"
+       ],
+       "reason": "short_of_room",
+       "said": "exact check: clearance against track of +3V3 on F.Cu (0.125 mm, needs 0.15 mm) at (90.75, 84.55)",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/QSPI_SS",
+       "ends": [
+        "U2.1",
+        "U3.56"
+       ],
+       "reason": "short_of_room",
+       "said": "exact check: clearance against track of +3V3 on F.Cu (0.125 mm, needs 0.15 mm) at (90.75, 84.55)",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/SWCLK",
+       "ends": [
+        "J4.33",
+        "U3.24"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/USB_D+",
+       "ends": [
+        "J3.3",
+        "R3.1"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/USB_D-",
+       "ends": [
+        "J3.2",
+        "R4.1"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "Net-(U3-USB_DM)",
+       "ends": [
+        "U3.46",
+        "R4.2"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "Net-(U3-USB_DP)",
+       "ends": [
+        "R3.2",
+        "U3.47"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      }
+     ],
+     "second_router": "not asked: the stage ran under a closure"
+    },
+    "stage": {
+     "command": "route",
+     "exit_code": 1,
+     "result": "RP2040_minimal.kicad_pcb",
+     "against": "the board as it came",
+     "moved_parts": [],
+     "gate": {
+      "ok": true,
+      "breaks": []
+     },
+     "given_up": null
+    },
+    "notes": [
+     "area U3_mcu is no giant IC - it is not proven: 15 failing rows: it is open ground for the board-level job; 440 more were taken off before the stage - KiCad refused the area's own board, nothing of its proof goes on",
+     "1 track and vias of the flow's copper that no area holds hung on the copper of an area that is no giant IC alone - the hair by which an exit's stub reaches beyond its area's edge on the router's grid - and was taken off before the stage with it"
+    ],
+    "board": "RP2040_minimal.kicad_pcb",
+    "out": "pcbx_out/area_join",
+    "files": [
+     "RP2040_minimal.pcbx_areas.json",
+     "area_join.json"
+    ],
+    "input_sha256": "d26448d3bf8706bb94e22352e9419b86891c772b6206e1f2e721b2cf43ad8933",
+    "board_sha256": "5e1f45d19a8a4cf0e11650568cf1162e46ba0f189bcfd519ff5773522ff82e90"
+   },
+   "warnings": [
+    "area U3_mcu is no giant IC - it is not proven: 15 failing rows: it is open ground for the board-level job; 440 more were taken off before the stage - KiCad refused the area's own board, nothing of its proof goes on",
+    "1 track and vias of the flow's copper that no area holds hung on the copper of an area that is no giant IC alone - the hair by which an exit's stub reaches beyond its area's edge on the router's grid - and was taken off before the stage with it"
+   ],
+   "errors": [
+    {
+     "code": "open",
+     "nets": [
+      "/GPIO0",
+      "/GPIO1",
+      "/GPIO13",
+      "/GPIO15",
+      "/GPIO16",
+      "/GPIO20",
+      "/GPIO21",
+      "/GPIO27_ADC1",
+      "/GPIO28_ADC2",
+      "/GPIO29_ADC3",
+      "/GPIO3",
+      "/GPIO4",
+      "/GPIO5",
+      "/QSPI_SD2",
+      "/QSPI_SS",
+      "/SWCLK",
+      "/USB_D+",
+      "/USB_D-",
+      "Net-(U3-USB_DM)",
+      "Net-(U3-USB_DP)"
+     ],
+     "message": "21 of 148 connections are open and 1 pins of the giant ICs are not met (/GPIO0, /GPIO1, /GPIO13, /GPIO15, /GPIO16, /GPIO20, /GPIO21, /GPIO27_ADC1 ...) - open_nets.csv in the run folder has a row for every open connection, `exits` says why a pin is not met"
+    }
+   ]
+  },
+  "changed": {
+   "ok": false,
+   "command": "area join",
+   "version": "0.1.0",
+   "exit_code": 4,
+   "result": {
+    "schema": 1,
+    "state": "changed",
+    "areas": [
+     {
+      "id": "J2_conn",
+      "giant": true,
+      "why_not": null,
+      "proof": "proven",
+      "pins": 3,
+      "pins_reached": 2,
+      "unchanged": false,
+      "changed": [
+       "the track of /QSPI_SS on F.Cu (90.4500, 83.9000) - (91.0500, 83.9000), 0.15 mm is gone",
+       "the track of /QSPI_SS on F.Cu (91.0475, 83.9025) - (91.0500, 83.9000), 0.15 mm is gone"
+      ],
+      "exits_taken_off": [
+       "756001c6-02ce-4a4d-8554-4c4c58513d99"
+      ],
+      "holds": {
+       "parts": 3,
+       "tracks": 22,
+       "vias": 4
+      }
+     },
+     {
+      "id": "U3_mcu",
+      "giant": false,
+      "why_not": "it is not proven: 15 failing rows",
+      "proof": "not_proven",
+      "pins": 0,
+      "pins_reached": 0,
+      "unchanged": null,
+      "changed": [],
+      "exits_taken_off": [],
+      "holds": null
+     }
+    ],
+    "between_areas": [],
+    "connections": {
+     "total": 148,
+     "open": 21
+    },
+    "nets_open": [
+     "/GPIO0",
+     "/GPIO1",
+     "/GPIO13",
+     "/GPIO15",
+     "/GPIO16",
+     "/GPIO20",
+     "/GPIO21",
+     "/GPIO27_ADC1",
+     "/GPIO28_ADC2",
+     "/GPIO29_ADC3",
+     "/GPIO3",
+     "/GPIO4",
+     "/GPIO5",
+     "/QSPI_SD2",
+     "/QSPI_SS",
+     "/SWCLK",
+     "/USB_D+",
+     "/USB_D-",
+     "Net-(U3-USB_DM)",
+     "Net-(U3-USB_DP)"
+    ],
+    "exits": [
+     {
+      "area": "J2_conn",
+      "net": "GND",
+      "pin": [
+       93.91,
+       79.8499
+      ],
+      "layer": "F.Cu",
+      "current_a": 0.5,
+      "ok": true,
+      "said": ""
+     },
+     {
+      "area": "J2_conn",
+      "net": "+3V3",
+      "pin": [
+       91.67,
+       84.225
+      ],
+      "layer": "F.Cu",
+      "current_a": 0.5,
+      "ok": true,
+      "said": ""
+     },
+     {
+      "area": "J2_conn",
+      "net": "/QSPI_SS",
+      "pin": [
+       91.37,
+       84.225
+      ],
+      "layer": "F.Cu",
+      "current_a": null,
+      "ok": false,
+      "said": "not met: no copper of the board arrived at this exit - the area's own stub that ended on it (3 piece(s)) is not on the board (an end in the air is no pin of the result, D-099)"
+     }
+    ],
+    "copper": {
+     "locked": 26,
+     "ways_out": 0,
+     "taken_off": 441,
+     "of_the_input": {},
+     "gone": [
+      "3e3e1b07-8516-4558-bd02-f4ee6c4b6f65",
+      "4ed93880-94a6-4710-aa1b-e113695da4f7"
+     ],
+     "changed": []
+    },
+    "closure": {
+     "inside": [],
+     "through": [],
+     "unserved": [],
+     "blamed": [],
+     "locked": 26,
+     "open": [
+      {
+       "net": "/GPIO0",
+       "ends": [
+        "J1.4",
+        "U3.2"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO1",
+       "ends": [
+        "J1.6",
+        "U3.3"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO13",
+       "ends": [
+        "J1.30",
+        "U3.16"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO15",
+       "ends": [
+        "J1.34",
+        "U3.18"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO16",
+       "ends": [
+        "J4.27",
+        "U3.27"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO20",
+       "ends": [
+        "J4.19",
+        "U3.31"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO21",
+       "ends": [
+        "J4.17",
+        "U3.32"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO27_ADC1",
+       "ends": [
+        "J4.5",
+        "U3.39"
+       ],
+       "reason": "short_of_room",
+       "said": "exact check: clearance against track of GND on F.Cu (0.125 mm, needs 0.15 mm) at (109.7, 78.0)",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO28_ADC2",
+       "ends": [
+        "J4.3",
+        "U3.40"
+       ],
+       "reason": "short_of_room",
+       "said": "exact check: clearance against track of GND on F.Cu (0.125 mm, needs 0.15 mm) at (109.7, 77.8)",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO29_ADC3",
+       "ends": [
+        "J4.1",
+        "U3.41"
+       ],
+       "reason": "short_of_room",
+       "said": "exact check: clearance against track of GND on F.Cu (0.125 mm, needs 0.15 mm) at (109.7, 77.8)",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO3",
+       "ends": [
+        "J1.10",
+        "U3.5"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO4",
+       "ends": [
+        "J1.12",
+        "U3.6"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/GPIO5",
+       "ends": [
+        "J1.14",
+        "U3.7"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/QSPI_SD2",
+       "ends": [
+        "U2.3",
+        "U3.54"
+       ],
+       "reason": "short_of_room",
+       "said": "exact check: clearance against pad U3.56 (0.142678 mm, needs 0.15 mm) at (97.0823, 96.8677)",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/QSPI_SS",
+       "ends": [
+        "track end (90.45, 83.9)",
+        "U2.1"
+       ],
+       "reason": "short_of_room",
+       "said": "exact check: clearance against track of +3V3 on F.Cu (0.125 mm, needs 0.15 mm) at (90.75, 84.55)",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/QSPI_SS",
+       "ends": [
+        "U2.1",
+        "U3.56"
+       ],
+       "reason": "short_of_room",
+       "said": "exact check: clearance against track of +3V3 on F.Cu (0.125 mm, needs 0.15 mm) at (90.75, 84.55)",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/SWCLK",
+       "ends": [
+        "J4.33",
+        "U3.24"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/USB_D+",
+       "ends": [
+        "J3.3",
+        "R3.1"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "/USB_D-",
+       "ends": [
+        "J3.2",
+        "R4.1"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "Net-(U3-USB_DM)",
+       "ends": [
+        "U3.46",
+        "R4.2"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      },
+      {
+       "net": "Net-(U3-USB_DP)",
+       "ends": [
+        "R3.2",
+        "U3.47"
+       ],
+       "reason": "end_boxed_in",
+       "said": "no path: the pads cannot be reached on the allowed layers",
+       "hemmed_by": [],
+       "at": null,
+       "layer": "F.Cu",
+       "needed_mm": null,
+       "room_mm": null
+      }
+     ],
+     "second_router": "not asked: the stage ran under a closure"
+    },
+    "stage": {
+     "command": "route",
+     "exit_code": 1,
+     "result": "RP2040_minimal.kicad_pcb",
+     "against": "the board as it came",
+     "moved_parts": [],
+     "gate": {
+      "ok": true,
+      "breaks": []
+     },
+     "given_up": null
+    },
+    "notes": [
+     "area U3_mcu is no giant IC - it is not proven: 15 failing rows: it is open ground for the board-level job; 440 more were taken off before the stage - KiCad refused the area's own board, nothing of its proof goes on",
+     "1 track and vias of the flow's copper that no area holds hung on the copper of an area that is no giant IC alone - the hair by which an exit's stub reaches beyond its area's edge on the router's grid - and was taken off before the stage with it"
+    ],
+    "board": null,
+    "out": "pcbx_out/area_join",
+    "files": [
+     "area_join.json"
+    ],
+    "input_sha256": "d26448d3bf8706bb94e22352e9419b86891c772b6206e1f2e721b2cf43ad8933",
+    "board_sha256": null
+   },
+   "warnings": [
+    "area U3_mcu is no giant IC - it is not proven: 15 failing rows: it is open ground for the board-level job; 440 more were taken off before the stage - KiCad refused the area's own board, nothing of its proof goes on",
+    "1 track and vias of the flow's copper that no area holds hung on the copper of an area that is no giant IC alone - the hair by which an exit's stub reaches beyond its area's edge on the router's grid - and was taken off before the stage with it"
+   ],
+   "errors": [
+    {
+     "code": "bug",
+     "areas": [
+      "J2_conn"
+     ],
+     "copper": {
+      "locked": 26,
+      "ways_out": 0,
+      "taken_off": 441,
+      "of_the_input": {},
+      "gone": [
+       "3e3e1b07-8516-4558-bd02-f4ee6c4b6f65",
+       "4ed93880-94a6-4710-aa1b-e113695da4f7"
+      ],
+      "changed": []
+     },
+     "message": "the board-level job CHANGED what the proven areas hold: 1 giant ICs hold something else than before (J2_conn), 2 locked tracks and vias are gone and 0 altered - `areas[].changed` and `copper` name each; the board is set aside in changed/ and is no result"
+    }
+   ]
+  },
+  "no_giant": {
+   "ok": false,
+   "command": "area join",
+   "version": "0.1.0",
+   "exit_code": 2,
+   "result": null,
+   "warnings": [],
+   "errors": [
+    {
+     "code": "input",
+     "message": "no area of this board is a giant IC - locked, sound and proven (`pcbx area prove`): U3_mcu: it is not proven: 15 failing rows"
+    }
+   ]
+  }
+ }
+}

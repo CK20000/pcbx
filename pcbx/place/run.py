@@ -32,6 +32,14 @@ What the stage does, in this order (the lines of the run's log.txt follow it: HR
      board the judge refuses, the placed board as it was accepted is the result (`_the_accepted_board_instead`).
      And a run that has had NO accepted placed board (task B-512): there the result is the board as it came, byte
      for byte, with exit 1 - nothing of the run is in it, and the run says so (`_the_board_as_it_came_instead`).
+     v2, task A-121 (D-065; behind V2-PLACE-NEVER-NO-BOARD): THE RUN ENDS ON ITS BOARD WITHIN ITS TIME. What one
+     judgement of the placed board took is handed to the last stage (`options["judgement_s"]`: it holds back its last
+     judgement, a mend and a second one from its first second - not five checks of the board before a part was
+     placed); where the time left does not hold that end beside some copper the last stage is NOT STARTED and the
+     accepted placed board is the result (`_plan_of_the_last_stage`); and a last stage that gives back the board it
+     was given ends the run on the placed board as it was accepted AT ONCE - those very bytes are not judged a second
+     time under the stage's promise (`_the_accepted_board_at_once`; system76_launch.place, 2026-12-09: 114 s were
+     left, that judgement takes 235 s, the runner ended the run in it - no board after an hour).
   6. the run frame publishes through pcbx.run.Run.finish() - never this module.
 
 `--time-limit`: the blocks get `BLOCK_SHARE` of it, the judgement of step 4 and the routing of step 5 the rest (the
@@ -44,7 +52,7 @@ import re
 import shutil
 import time
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence
+from typing import Dict, Iterable, List, Optional, Sequence
 
 from .. import classify as classify_module, improve, kicad, layerplan as layerplan_module, rules as rules_module
 from ..board import Board
@@ -91,6 +99,17 @@ PROMISE_ON_THE_PLACED_BOARD = "L-755"
 # (lib_footprint_mismatch comes and goes with the ROTATION of a part: esc_rev1, TO-252-2 at a quarter turn)
 BLIND_PREFIXES = ("lib_", "text_", "footprint_", "missing_footprint", "extra_footprint", "duplicate_footprints", "net_conflict",
                   "unresolved_variable", "invalid_outline", "malformed_courtyard")
+# v2, task A-011 (v1's B-345, prepared there and never judged; the sister of B-342 in pcbx.route.run), behind
+# pcbx.improve.on("V2-PLACE-FIXED-ORDER"): the placement walks KiCad's findings in an order of pcbx's own (`_ordered`)
+FIXED_ORDER = "V2-PLACE-FIXED-ORDER"
+# v2, task A-121 (D-065), behind pcbx.improve.on("V2-PLACE-NEVER-NO-BOARD"): a place row ends on its board within its time
+# (the module text, step 5) - `_plan_of_the_last_stage`, `_the_accepted_board_at_once`
+NEVER_NO_BOARD = "V2-PLACE-NEVER-NO-BOARD"
+LAST_STAGE_WORTH_S = 60.0       # ... the last stage is started where at least this much is left for its copper beside its
+#                                 own end (ASSUMED: its fill and its fields alone take half a minute on a large board)
+END_ROUNDS = 3.0                # ... and its end is counted as the stage itself counts it once it has seen a judgement
+END_EXTRA_S = 30.0              #     (pcbx.route.run._Clock.learn: the last judgement and room for one more after refused
+END_MOST_OF_THE_LIMIT = 0.5     #     copper was taken off - 3 judgements + 30 s, at most half of the limit)
 
 
 def _blind(kind: str) -> bool:
@@ -162,9 +181,20 @@ def _stage(run: Run, finish: bool) -> dict:
     if limit is not None:
         stage_limit = max(1.0, BLOCK_SHARE * float(run.time_left() or 0.0))
     with run.stage("blocks: place, route, lock"):
-        placer = placer_module.Placer(in_force, classes, rules, plan, blocks, log=run.log, time_limit_s=stage_limit,
-                                      seed=seed, in_pad=in_pad, work_dir=run.scratch("blocks"), fills_as=run.project)
+        placer_class = placer_module.Placer
+        if improve.on("V2-BUNDLE-ESCAPE"):
+            # A-110 (F1-6; off by default): the anchor of a block whose pins stand too close for a track to turn beside
+            # its neighbour gets its BUNDLE out of the part - its ground kept free before the block's other parts are
+            # placed, its copper laid with the block's router (pcbx.place.bundled, pcbx.bundle)
+            from .. import bundle as bundle_module
+            from . import bundled as bundled_module
+            placer_class = bundled_module.Placer
+        placer = placer_class(in_force, classes, rules, plan, blocks, log=run.log, time_limit_s=stage_limit,
+                              seed=seed, in_pad=in_pad, work_dir=run.scratch("blocks"), fills_as=run.project)
         result = placer.run()
+    bundles = []                                               # what pcbx.bundle.escape said per part (block copper already)
+    if improve.on("V2-BUNDLE-ESCAPE"):
+        bundles = list(getattr(placer, "bundles", {}).values())
 
     # 3b. the thermal reliefs as the placement left them (pcbx.place.thermal; only where the project counts a
     #     starved one as an error): the pads that may still have fewer spokes than the project asks for
@@ -245,9 +275,49 @@ def _stage(run: Run, finish: bool) -> dict:
             run.log(f"pcbx place: the last stage lays only the {len(own)} nets inside the blocks; the nets between the "
                     f"blocks stay open for `pcbx route`")
     _promise_on_the_placed_board(options, plan, moved, run.log)      # L-755 (off by default): where the stage measures its promise
-    summary = route_run.lay(run, moved_parts=moved)
+    ways_out = None
+    if improve.on("V2-BUNDLE-ESCAPE"):
+        # A-110 with B-309, behind a switch of its own - V2-BUNDLE-LAST-LAY, off by default: BEFORE THE LAST STAGE every
+        # pin of a bundle that still waits gets its way out again, on the placed board (a pin whose via nobody took in
+        # its block lost it there: KiCad calls such a via dangling). The bundles are then WAYS OUT - copper of this run
+        # that the last stage sweeps at its own end where no net took it. Only where the route stage knows the word:
+        # without its sweep the ways nobody took would stay. WHY IT IS NOT ON WITH THE BUNDLE (measured 2026-12-07, by
+        # day): public_devobordo.place 26 open connections with it where 24 are open without, public_rp2040_minimal.place
+        # 18 and 18 - the nets of the pins that wait end `no path` beyond the fan (two layers, copper of other nets
+        # across both), and what was laid again is swept again
+        import inspect
+        if improve.on("V2-BUNDLE-LAST-LAY") and "ways_out" in inspect.signature(route_run.lay).parameters:
+            from ..board import Board
+            with run.stage("the bundles before the last stage"):
+                last = bundle_module.standing(project, classes, rules, plan, blocks, work_dir=run.scratch("bundles"), log=run.log)
+            if last is not None:
+                bundles = bundles + list(last["parts"])
+            if bundles:
+                on_board = bundle_module.items_on(Board.load(project.pcb_path), bundles)
+                ways_out = on_board["tracks"] + on_board["vias"]
+                run.log(f"bundles: {len(on_board['tracks'])} track pieces and {len(on_board['vias'])} vias of the bundles "
+                        f"stand on the placed board - ways out the last stage sweeps at its end where no net took them")
+        said = bundle_module.told(bundles)
+        if said is not None:
+            run.fact(bundles=said)
+    # A-121 (behind V2-PLACE-NEVER-NO-BOARD): the last stage is told what one judgement of the placed board took - and it
+    # is not started where the time left does not hold its end beside some copper: the accepted placed board is the
+    # result then, at once (where that board cannot be named the stage runs as it always did)
+    summary = None
+    if improve.on(NEVER_NO_BOARD):
+        measured = float(getattr(run, "_judged_in_s", 0.0) or 0.0)     # (`_prejudge` noted it on the run)
+        if measured > 0.0:
+            judged["judged_in_s"] = measured                   # run.json: placement.the_judge_on_the_blocks.judged_in_s
+        kept_for_the_end = _plan_of_the_last_stage(run, options, judged, accepted)
+        if kept_for_the_end is not None and not kept_for_the_end["start"] and _the_accepted_board_at_once(
+                run, accepted, classes, kept_for_the_end["said"], rows_stand=False, last_stage="not started"):
+            summary = {"last_stage_not_started": kept_for_the_end}
+    not_started = summary is not None
+    if summary is None:
+        summary = route_run.lay(run, moved_parts=moved, ways_out=ways_out) if ways_out is not None else \
+            route_run.lay(run, moved_parts=moved)
     nothing = False
-    if not _the_accepted_board_instead(run, accepted, classes, summary):      # B-510 (2): never without a board after an accepted one
+    if not not_started and not _the_accepted_board_instead(run, accepted, classes, summary):      # B-510 (2): never without a board after an accepted one
         nothing = _the_board_as_it_came_instead(run, classes, summary, to_place, judged)      # B-512: nor where none was accepted
     _starved_after_the_last_stage(run, judged)                # L-735: what the last stage did with what was taken off
     resort = [entry["ref"] for entry in judged["parts_taken_back"] if entry.get("last_resort")]
@@ -465,17 +535,73 @@ def _polygons(shape) -> list:
     return [piece for piece in getattr(shape, "geoms", [shape]) if piece.geom_type == "Polygon" and not piece.is_empty]
 
 
+# KiCad's words for a pad in its report: 'Pad 2 [GND] of C6 on F.Cu' for a pad on one side, 'PTH pad 8 [GND] of J5' for a
+# through-hole pad - with a small p (as pcbx.route.run reads them)
+_NAMED_PAD = re.compile(r"[Pp]ad (\S+) \[(.*)\] of (\S+)")
+_NOWHERE = (float("inf"), float("inf"))
+
+
+def _place_in(holder) -> Optional[tuple]:
+    """Where KiCad puts a finding or one of its items ('pos': x, y), to a tenth of a micrometre - None where it names no
+    place (or one that is no number: an order has to be an order)."""
+    pos = holder.get("pos") if isinstance(holder, dict) else None
+    try:
+        x, y = float(pos["x"]), float(pos["y"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    return (round(x, 4), round(y, 4)) if x == x and y == y else None
+
+
+def _in_fixed_order(entries: Iterable[dict]) -> List[dict]:
+    """KiCad's findings in an order of pcbx's own BEFORE THE PLACEMENT WALKS THEM - by the pad a finding names, then by
+    that pad's place, then by the finding's kind, its own place and its words (v1's B-345; the sister of B-342 in
+    pcbx.route.run). KiCad lists the violations of one board in an order that is its own from run to run. The
+    placement laid its manual spokes as the list came, and there the order decides more than the order of the items in
+    the file: of two pads that can serve each other the first one listed got the track (`served`), and the parts a
+    finding sends back went in that order too. So a place row that lays two or more spokes could publish the same
+    copper under other ids - or OTHER copper - from run to run of one state. A finding that names no pad comes behind
+    those that do. Nothing is dropped and nothing is added: the same findings, each once, in ONE order whatever order
+    they came."""
+    def key(entry: dict) -> tuple:
+        name, place = "", _NOWHERE
+        items = [item for item in entry.get("items") or [] if isinstance(item, dict)]
+        for item in items:
+            found = _NAMED_PAD.search(str(item.get("description", "")))
+            if found:
+                name = f"{found.group(3)}.{found.group(1)}"
+                place = _place_in(item) or _NOWHERE
+                break
+        return (0 if name else 1, name, place, str(entry.get("type", "")), _place_in(entry) or _NOWHERE,
+                str(entry.get("description", "")), tuple(str(item.get("description", "")) for item in items),
+                tuple(str(item.get("uuid", "")) for item in items))
+
+    return sorted(entries, key=key)
+
+
+def _ordered(entries: Iterable[dict]) -> List[dict]:
+    """KiCad's findings as the placement walks them: in pcbx's own order with the switch V2-PLACE-FIXED-ORDER (task
+    A-011: the same input gives the same output, whatever order KiCad's report has), as the report lists them without
+    it (v1.0.0)."""
+    try:
+        fixed = improve.on(FIXED_ORDER)
+    except Exception:                                          # a switch that cannot be asked is a switch that is off:
+        fixed = False                                          # the order of the report, and never the end of a run
+    return _in_fixed_order(entries) if fixed else list(entries)
+
+
 def _starved_names(report: dict, board) -> Dict[tuple, dict]:
     """L-735: (pad name, layer) -> KiCad's finding, for every starved thermal relief a DRC report names. THE PAD'S NAME
     is what makes a starved pad of the input and one of the placed board the same pad - the gate compares how MANY
-    there are (HR-OUT-03), and a board that mends two of the input and starves two others passes it."""
+    there are (HR-OUT-03), and a board that mends two of the input and starves two others passes it. (A-011: where two
+    findings name one pad on one layer - two pours of its net - the one that stands for it is the last in pcbx's own
+    order, not the last KiCad happened to list.)"""
     from . import mend as mend_module
     found = [entry for entry in mend_module.errors_of(report) if entry.get("type") == "starved_thermal"]
     out: Dict[tuple, dict] = {}
     if not found:                                              # most boards: nothing is asked of the board
         return out
     pads = mend_module.pads_by_uuid(board)
-    for entry in found:
+    for entry in _ordered(found):
         pad, layer, _zone = mend_module.starved_pad(entry, pads, board)
         if pad is not None and layer is not None:
             out[(pad.name, layer)] = entry
@@ -724,6 +850,191 @@ def _open_rows_of(run: Run, board_path: Path, items: dict, classes: dict, reason
     return rows, by_net, int(board.connections_total())
 
 
+def _plan_of_the_last_stage(run: Run, options: dict, judged: Optional[dict], accepted: Optional[dict]) -> Optional[dict]:
+    """Task A-121 (1), behind V2-PLACE-NEVER-NO-BOARD: THE TIME PLAN OF A PLACE ROW KEEPS A MEND AND A SECOND JUDGEMENT.
+    The placement's own judge has just been asked about the placed board (`_prejudge`): what ONE judgement of this
+    board takes is a measured number (`judged["judged_in_s"]`: the longest of them), where the last stage can only
+    guess from KiCad's check of the run's INPUT - the board before a part was placed (system76_launch.place,
+    2026-12-09: 60 s held back where a judgement took 143, 153 and 353 s; refused at 3486 s of 3600 with 114 s left).
+      * the number is handed to the last stage (`options["judgement_s"]`; pcbx.route.run._known_judgement): it holds
+        back its end - the last judgement and room for one more after refused copper was taken off - from its first
+        second, as it does once it has seen a judgement of its own;
+      * and where an ACCEPTED placed board stands and the time left does not hold that end beside LAST_STAGE_WORTH_S
+        for copper, the stage is not started: copper that cannot be judged twice is not laid, the accepted placed
+        board is the result (`start` False, `said` says the numbers).
+    -> None: no time limit, or no judgement of the placed board was measured - nothing is planned, nothing is handed
+       on; else {"judgement_s", "left_s", "needed_for_its_end_s", "start", "said"} (also a fact of run.json)."""
+    limit = options.get("time_limit")
+    seconds = float((judged or {}).get("judged_in_s") or 0.0)
+    if limit is None or seconds <= 0.0:
+        return None
+    options["judgement_s"] = round(seconds, 1)
+    left = float(run.time_left() or 0.0)
+    needed = min(END_MOST_OF_THE_LIMIT * float(limit), END_EXTRA_S + END_ROUNDS * seconds)
+    plan = {"judgement_s": round(seconds, 1), "left_s": round(left, 1), "needed_for_its_end_s": round(needed, 1),
+            "start": True, "said": ""}
+    if accepted is not None and left - needed < LAST_STAGE_WORTH_S:
+        plan["start"] = False
+        plan["said"] = (f"the last stage is not started: {left:.0f} s of the time limit are left and its own end needs "
+                        f"{needed:.0f} s - one judgement of this board took {seconds:.0f} s, and the end is the last judgement, "
+                        f"a mend and a second one")
+        run.log(f"{plan['said']} (A-121)")
+    else:
+        run.log(f"the last stage is told that one judgement of this board took {seconds:.0f} s: of the {left:.0f} s left it "
+                f"holds back {needed:.0f} s for its end - the last judgement, a mend and a second one (A-121)")
+    run.fact(plan_of_the_last_stage=dict(plan))
+    return plan
+
+
+def _given_back(run: Run, accepted: dict, summary: Optional[dict]) -> bool:
+    """A-121: did the last stage end by GIVING BACK THE BOARD IT WAS GIVEN (`returned_unchanged`: its time ended on a
+    board the judge refused, or no judgement of its board fitted) - and is the candidate it named, which nobody has
+    judged under what the stage promised, BYTE FOR BYTE the placed board the judge accepted before it, whose verdict
+    the run still keeps? Only then is there nothing a judge could add. Any doubt, any error: False - the run goes on
+    as it always did."""
+    try:
+        if not (summary or {}).get("returned_unchanged"):
+            return False
+        candidate = getattr(run, "_candidate", None)
+        if not candidate or candidate.get("unchanged"):
+            return False
+        arguments = run._judge_arguments(candidate["new_items"], candidate["moved_parts"], candidate["declared_regions"],
+                                         candidate["profile"], candidate.get("planes"))
+        if run._verdicts.get((sha256_of(candidate["board"]), arguments)) is not None:
+            return False                                       # it was judged: that verdict is read as it always was
+        board_path = Path(accepted["board"])
+        if not board_path.is_file() or sha256_of(candidate["board"]) != sha256_of(board_path):
+            return False
+        kept = run._verdicts.get((sha256_of(board_path), run._judge_arguments(
+            accepted["new_items"], accepted["moved_parts"], (), accepted["profile"], None)))
+        return kept is not None and bool(kept.get("ok"))
+    except Exception:
+        return False
+
+
+def _said_of_the_last_stage(run: Run) -> tuple:
+    """A-121: what the last stage ended on, in the judge's words -> (the sentence, the refusal | None). The run's last
+    verdict is the stage's own where it is a refusal (the placed board's own last verdict was its acceptance); else
+    the stage asked no judge - its time ended first, or no judgement of its board fitted."""
+    last = (getattr(run, "_judged", None) or {}).get("verdict")
+    if isinstance(last, dict) and last.get("ok") is False:
+        return "; ".join(f"{entry.get('rule')}: {str(entry.get('detail', ''))[:120]}" for entry in (last.get("breaks") or [])[:2]), last
+    return "its time ended before a board with its copper was judged", None
+
+
+def _whose_copper(refusal: Optional[dict], accepted: dict) -> List[dict]:
+    """A-121 (3): THE REFUSAL, READ - for every break of the last stage's last verdict, how much of the copper it names
+    is COPPER OF THE BLOCKS (what the accepted placed board holds of this run: the blocks' tracks and vias, the manual
+    spokes) and how much the last stage laid itself. -> [{"rule", "findings", "copper_named", "of_the_blocks",
+    "of_the_last_stage", "named_in_full", "nets"}] - `named_in_full` false where the judge cut its list."""
+    own = {str(uuid) for key in ("tracks", "vias") for uuid in (accepted.get("new_items") or {}).get(key) or []}
+    read: List[dict] = []
+    for entry in (refusal or {}).get("breaks") or []:
+        named = {str(uuid) for uuid in entry.get("uuids") or []}
+        for row in entry.get("rows") or []:
+            named |= {str(uuid) for uuid in row.get("uuids") or []}
+        blocks = len(named & own)
+        read.append({"rule": entry.get("rule"), "findings": entry.get("findings"), "copper_named": len(named),
+                     "of_the_blocks": blocks, "of_the_last_stage": len(named) - blocks,
+                     "named_in_full": not entry.get("items_capped"),
+                     "nets": sorted({str(net) for net in entry.get("nets") or []})[:12]})
+    return read
+
+
+def _the_accepted_board_at_once(run: Run, accepted: Optional[dict], classes: dict, said: str, rows_stand: bool,
+                                last_stage: str, summary: Optional[dict] = None, refusal: Optional[dict] = None) -> bool:
+    """Task A-121 (2), behind V2-PLACE-NEVER-NO-BOARD: THE PLACED BOARD AS THE JUDGE ACCEPTED IT IS NAMED THE RESULT AT
+    ONCE - no judge is asked. `Run.finish()` finds the verdict the run keeps for exactly those bytes under the
+    arguments they were accepted with, as it does after `_the_accepted_board_instead`.
+    Two ends of a run come here:
+      * `last_stage` "gave the board back" (`rows_stand` True): the last stage ended without a board the judge
+        accepts and named the board it was given - byte for byte the accepted placed board (`_given_back`). Its
+        rows of open_nets.csv and its count ARE this board's (it counted them on its fill of it) and stand;
+      * `last_stage` "not started" (`rows_stand` False): the time left did not hold the stage's end
+        (`_plan_of_the_last_stage`). The open connections are counted on KiCad's fill of the accepted board and
+        their rows written here (`_open_rows_of`), and a net only KiCad's report names gets its row as the stage
+        would give it - where the rows cannot be written NOTHING is named and the caller starts the stage.
+    `said`: why, in a sentence; `refusal`: the last stage's last verdict where it is one (`_whose_copper` reads it).
+    run.json says it (`returned_accepted_placement`, with `last_stage` and `judged_again: false`), the log, the
+    report and one row of deviations.csv as well. -> True where the accepted placed board was named the candidate."""
+    if not accepted:
+        return False
+    board_path = Path(accepted["board"])
+    rounds = (summary or {}).get("settle_rounds")
+    prepared = None
+    if not rows_stand:
+        try:
+            prepared = _open_rows_of(run, board_path, accepted["new_items"], classes,
+                                     f"not laid: {said}; the result is the placed board as the judge accepted it")
+        except Exception as error:
+            run.log(f"the open connections of the accepted placed board could not be written ({type(error).__name__}: "
+                    f"{str(error)[:120]}): it is not named the result here")
+            return False
+    try:
+        run.candidate(board_path, new_items=accepted["new_items"], moved_parts=accepted["moved_parts"],
+                      classes=accepted["classes"], currents=accepted["currents"], profile=accepted["profile"])
+    except Exception as error:
+        run.log(f"the accepted placed board could not be named the result ({type(error).__name__}: {str(error)[:120]})")
+        return False
+    try:                                                       # the board is the result from here on, whatever follows
+        if prepared is not None:
+            rows, by_net, needed = prepared
+            for net in sorted({row["net"] for row in run.open_nets}):
+                run.closed_net(net)
+            for row in rows:
+                run.open_net(row["net"], row["class"], row["gap_mm"], row["end_a"], row["end_b"], row["layer_a"],
+                             row["layer_b"], row["blocker_class"], row["blocker"], row["fix_1"], row["fix_1_cost"],
+                             row["fix_2"], row["fix_2_cost"], tries=row["tries"])
+            total = (getattr(run, "_connections", None) or {}).get("total")
+            opened = sum(by_net.values())
+            run.connections(needed if total is None else total, opened, sorted(by_net))
+            if getattr(run, "rows_for_open", None) is None:    # a net only KiCad's report names: its row, as the stage writes it
+                run.rows_for_open = lambda nets: _rows_only_kicad_names(run, board_path, classes, nets)
+        else:
+            opened = (getattr(run, "_connections", None) or {}).get("open")
+        parts = len(accepted["moved_parts"])
+        tracks, vias = len(accepted["new_items"]["tracks"]), len(accepted["new_items"]["vias"])
+        spokes = list(accepted.get("manual_spokes") or [])
+        run.fact(returned_accepted_placement={
+            "why": said, "last_stage": last_stage, "judged_again": False, "judgements_of_the_last_stage": rounds,
+            "parts_placed": parts, "tracks": tracks, "vias": vias, "manual_spokes": spokes, "connections_open": opened,
+            "open_rows": "as the last stage left them" if rows_stand else "written for this board",
+            "refusal_read": _whose_copper(refusal, accepted)})
+        begun = (f"the last stage gave back the board it was given ({said[:300]})" if rows_stand else said[:400])
+        run.log(f"{begun}: THE RESULT IS THE PLACED BOARD AS THE JUDGE ACCEPTED IT before the last stage - {parts} parts placed, "
+                f"{tracks} tracks and {vias} vias of this run"
+                + (f" (manual spokes: {', '.join(spokes[:8])})" if spokes else "")
+                + (f", {opened} connections open" if opened is not None else "")
+                + "; these very bytes were accepted before and are not judged a second time (A-121)")
+        run.deviation("place", "*", "other", item="the copper of the last stage",
+                      reason=(f"not in the result: the last stage ended without a board the judge accepts ({said[:150]})"
+                              if rows_stand else f"not laid: {said[:200]}")
+                             + "; the result is the placed board as the judge accepted it before the last stage",
+                      recovery_step="route the open connections with `pcbx route` on the result, or by hand")
+        if run.report is not None:
+            run.report.text(
+                "THE RESULT IS THE PLACED BOARD AS THE JUDGE ACCEPTED IT BEFORE THE LAST STAGE: "
+                + (f"the last stage ended without a board the judge accepts ({said[:300]}) and gave back the board it was "
+                   f"given" if rows_stand else said[:400])
+                + f". The result holds the {parts} parts as they were placed and the copper the placed board was accepted "
+                  f"with - {tracks} tracks, {vias} vias"
+                + (f", among them the manual spokes of {', '.join(spokes[:8])}" if spokes else "")
+                + "; nothing of the last stage is in it, and it was not judged a second time"
+                + (f". {opened} connections are open (open_nets.csv)." if opened is not None else "."))
+    except Exception as error:
+        run.log(f"what the result is could not be written down completely ({type(error).__name__}: {str(error)[:120]}): "
+                f"the placed board as the judge accepted it is the result all the same")
+    return True
+
+
+def _rows_only_kicad_names(run: Run, board_path: Path, classes: dict, nets: Sequence[str]) -> None:
+    """A-121: the rows of nets that only KiCad's report lists as open, for a run whose last stage was not started - as
+    that stage writes them (pcbx.route.run._rows_kicad_names: a disagreement of the two counts is a fault of the tool,
+    written down as one, HR-OUT-04)."""
+    from ..route import run as route_run
+    route_run._rows_kicad_names(run, Board.load(board_path), classes, nets)
+
+
 def _the_accepted_board_instead(run: Run, accepted: Optional[dict], classes: dict, summary: Optional[dict] = None) -> bool:
     """Task B-510, clause (2) by its letter (D-300; in force without a switch, D-310): A RUN THAT HAS HAD AN ACCEPTED
     PLACED BOARD NEVER ENDS WITHOUT A BOARD. Called when the last stage has named its candidate. `accepted`: what
@@ -748,6 +1059,14 @@ def _the_accepted_board_instead(run: Run, accepted: Optional[dict], classes: dic
     -> True where the accepted placed board was named the candidate."""
     if not accepted:
         return False
+    if improve.on(NEVER_NO_BOARD) and _given_back(run, accepted, summary):
+        # A-121: the last stage gave back the board it was given, and that board IS the accepted placed board, byte for
+        # byte - the run ends on it at once, under the arguments it was accepted with: nobody asks the judge about the
+        # same bytes again (where it cannot be named the run goes on below, as it always did)
+        said, last = _said_of_the_last_stage(run)
+        if _the_accepted_board_at_once(run, accepted, classes, said, rows_stand=True, last_stage="gave the board back",
+                                       summary=summary, refusal=last):
+            return True
     try:
         board_path = Path(accepted["board"])
         if not board_path.is_file():
@@ -1398,6 +1717,9 @@ def _prejudge(run: Run, project, placed: Path, laid: Dict[str, List[str]], moved
         seconds = time.time() - started
         judged_in = seconds
         notes["judgements"] = number
+        # A-121: what one judgement of this board takes (the longest) - noted ON THE RUN: in no fact, and NO SWITCH IS ASKED
+        # for it here (B-510 is in force without one; `_stage` reads the number behind V2-PLACE-NEVER-NO-BOARD)
+        run._judged_in_s = round(max(float(getattr(run, "_judged_in_s", 0.0) or 0.0), seconds), 1)
         if verdict.get("ok") or starve["pending"] is not None:  # 6. pads the blocks' copper starves newly (L-735)
             try:
                 answer = starved_answer(verdict, target)
@@ -1421,8 +1743,8 @@ def _prejudge(run: Run, project, placed: Path, laid: Dict[str, List[str]], moved
         fresh: List[dict] = []
         try:
             after_report = json.loads(Path(verdict["after_report"]).read_text(encoding="utf-8")) if verdict.get("after_report") else {}
-            if before_report and after_report:
-                fresh = mend_module.new_findings(before_report, after_report)
+            if before_report and after_report:                 # A-011: in pcbx's own order, never as KiCad's report came -
+                fresh = _ordered(mend_module.new_findings(before_report, after_report))            # every walk below is of it
         except (OSError, ValueError) as error:
             run.log(f"KiCad's report of the placed board could not be read ({type(error).__name__})")
 

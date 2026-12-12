@@ -278,6 +278,7 @@ class TheSpokesOfTheCheckpointAreLaidInThatOrder(unittest.TestCase):
         run.judge.return_value = verdict(True, [], starved=0)
         router = mock.Mock()
         router.rules_json = {"nets": {}}
+        router.closure = None                                               # as pcbx.route.core.Router has it where no area is closed (B-307: `_of_the_closure` asks it)
         state = {"asked": 3, "planes": {"plane_layers": ["In1.Cu"]}}
         checkpoint = {"verdict": accepted, "target": str(TMP / "result_2" / "b.kicad_pcb"), "declared": [],
                       "new_items": {"tracks": ["t1"], "vias": [], "zones": []}, "judgement": 3, "items": 1}

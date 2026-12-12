@@ -1,7 +1,8 @@
 """
-Tests of the benchmark runner bench/run_benchmark.py (tasks K-202 and K-211; procedure: swarm/INTERFACES.md 5.9).
+Tests of the benchmark runner bench/run_benchmark.py (v1's tasks K-202 and K-211, INTERFACES 5.9; pcbx v2: K-006 -
+the runner is the CHECKER's, talks to tools/swarm.py v2 and acts on memory in no way).
 
-The tests work in a scratch folder under ES/tmp/checker-b: results/, the swarm files and the frozen files are
+The tests work in a scratch folder under work/CHECKER/bench/tests: results/, the swarm files and the frozen files are
 never touched - inside a `Sandbox` every path the runner writes is redirected and its calls of tools/swarm.py go
 to a recorder (`FakeSwarm`), so no test sends a heartbeat, takes a queue entry or writes an inbox.
 Tests that start KiCad are skipped with `run_tests.py --quick`.
@@ -29,6 +30,7 @@ sys.path.insert(0, str(ROOT))
 from bench import run_benchmark as runner                         # noqa: E402
 
 QUICK = os.environ.get("PCBX_QUICK") == "1"
+ALL_ROWS = len(runner.Bench().rows())      # v1's 39 rows and the rows of bench/manifest_v2.json (pcbx v2, K-001)
 
 
 class FakeSwarm:
@@ -79,10 +81,10 @@ class Sandbox:
     """Redirect every output path of the runner into a scratch folder and its swarm calls to a recorder; restore
     afterwards. A new path constant of the runner must be added to NAMES."""
     NAMES = ("RESULTS", "RUNS", "BASELINE", "JUDGE", "LATEST", "HISTORY", "LOCK", "HOLDOUT_MARKER", "HOLDOUT_RESULTS",
-             "HOLDOUT_GO", "HOLDOUT_MANIFEST", "TASKS", "QUEUE", "SCRATCH", "_swarm", "TASK")
+             "HOLDOUT_GO", "HOLDOUT_MANIFEST", "TASKS", "QUEUE", "SCRATCH", "_swarm", "TASK", "ENGINE_SOURCE")
 
     def __enter__(self) -> Path:
-        self.path = ROOT / "tmp" / "checker-b" / f"runner_{uuid.uuid4().hex[:8]}"
+        self.path = ROOT / "work" / "CHECKER" / "bench" / "tests" / f"runner_{uuid.uuid4().hex[:8]}"
         self.saved = {name: getattr(runner, name) for name in self.NAMES}
         results = self.path / "results"
         runner.RESULTS, runner.RUNS = results, results / "runs"
@@ -115,15 +117,83 @@ def quiet(function, *args, **kwargs):
 
 
 class Selection(unittest.TestCase):
-    def test_the_manifest_has_39_rows_21_route_18_place(self):
+    def test_the_benchmark_is_v1s_39_rows_and_behind_them_the_rows_of_v2(self):
         bench = runner.Bench()
         rows = bench.rows()
-        self.assertEqual(len(rows), 39)
-        self.assertEqual(len(bench.select(stage="route")), 21)
-        self.assertEqual(len(bench.select(stage="place")), 18)
+        v1 = runner.read_json(runner.MANIFEST)["rows"]
+        self.assertEqual((len(v1), sum(1 for row in v1 if row["stage"] == "route"),
+                          sum(1 for row in v1 if row["stage"] == "place")), (39, 21, 18))      # v1's manifest stays v1's
+        self.assertEqual([row["id"] for row in rows[:39]], [row["id"] for row in v1])          # ... and comes first
+        added = runner.read_json(runner.MANIFEST_V2)["rows"]
+        self.assertEqual([row["id"] for row in rows[39:]], [row["id"] for row in added])
+        self.assertEqual(len({row["id"] for row in rows}), len(rows))                           # no row twice
+        for board in ("sensor_board", "tinytapeout_rp2040", "aioc", "cynthion"):                # v1's holdout, seen; new
+            self.assertEqual([row["stage"] for row in added if row["board"] == board], ["route", "place"], board)
+        self.assertEqual(len(bench.select(stage="route")) + len(bench.select(stage="place")), len(rows))
         self.assertTrue(runner.is_full(bench, rows))
+        self.assertFalse(runner.is_full(bench, v1))                       # v1's 39 alone are not the full benchmark
         self.assertFalse(runner.is_full(bench, bench.select(tier=1)))
         self.assertTrue(all(row["tier"] == 1 for row in bench.select(tier=1)))
+        with Sandbox():                                                   # the final evaluation has its one manifest
+            final = runner.Bench(final_holdout=True)                      # (in a sandbox: never the real holdout paths)
+            runner.write_json(final.manifest_path, {"schema": 1, "rows": [{"id": "hold_a.route"}]})
+            self.assertEqual([row["id"] for row in final.rows()], ["hold_a.route"])
+
+    def test_the_weakness_report_of_a_run_is_told_the_rows_of_both_manifests(self):
+        with Sandbox():
+            bench = runner.Bench()
+            rows = bench.select(rows="synth_unknown_parts.route,aioc.route")        # one of v1's rows, one of v2's
+            original = runner.engine_command
+            runner.engine_command = lambda *_args, **_kwargs: [sys.executable, "-c", "print('engine: nothing written')"]
+            try:
+                summary, text = quiet(runner.benchmark, bench, rows, "t_rows", "two rows", heartbeat=False)
+            finally:
+                runner.engine_command = original
+            self.assertIsNotNone(summary, text)
+            run_dir = runner.RUNS / "t_rows"
+            self.assertEqual([row["id"] for row in runner.read_json(run_dir / "rows.json")["rows"]],
+                             [row["id"] for row in bench.rows()])
+            report = runner.read_json(run_dir / "weakness.json")
+            self.assertEqual((report["rows_run"], report["rows_total"]), (2, ALL_ROWS))
+            self.assertEqual(sorted(entry["row"] for entry in report["rows"]), ["aioc.route", "synth_unknown_parts.route"])
+
+    def test_the_sets_name_every_row_once_and_a_run_can_take_a_set(self):
+        bench = runner.Bench()
+        sets = runner.read_json(runner.SETS)
+        ids = [row["id"] for row in bench.rows()]
+        self.assertEqual(sorted(sets["REGRESSION"] + sets["NEW"]), sorted(ids))            # every row is in one of the two
+        self.assertFalse(set(sets["REGRESSION"]) & set(sets["NEW"]))
+        v1 = [row["id"] for row in runner.read_json(runner.MANIFEST)["rows"]]
+        self.assertEqual(sets["REGRESSION"][:39], v1)                                       # v1's rows, then v1's holdout
+        self.assertEqual(sets["REGRESSION"][39:], ["sensor_board.route", "sensor_board.place",
+                                                   "tinytapeout_rp2040.route", "tinytapeout_rp2040.place"])
+        self.assertTrue(set(sets["QUICK"]) <= set(ids))
+        self.assertTrue(set(sets["FEATURE"]) <= set(ids) or not sets["FEATURE"])
+        self.assertIn("HOLDOUT.md", sets["HOLDOUT"])
+        self.assertFalse(any("librevna" in row_id or "bitaxe" in row_id for row_id in ids))
+        self.assertEqual([row["id"] for row in bench.row_set("NEW")], sets["NEW"])
+        with self.assertRaises(SystemExit):
+            bench.row_set("NO_SUCH_SET")
+        with self.assertRaises(SystemExit):
+            bench.row_set("HOLDOUT")                                      # a text, not rows: nothing to run
+
+    def test_k_108_finals_set_is_every_row_once_and_the_rows_without_a_floor_come_last(self):
+        bench = runner.Bench()
+        sets = runner.read_json(runner.SETS)
+        ids = [row["id"] for row in bench.rows()]
+        final = sets["FINAL"]
+        self.assertEqual(sorted(final), sorted(ids))                                    # every row of both manifests ...
+        self.assertEqual(len(final), len(set(final)))                                   # ... once
+        pairs = sets["FINAL_same_night_v1"]                                             # K-108: the rows whose only reference is
+        self.assertEqual(len(pairs), 24)                                                # v1.0.0's side of the same night
+        self.assertEqual(final[-len(pairs):], pairs)                                    # ... ordered LAST (D-109)
+        self.assertTrue(set(pairs) <= set(sets["NEW"]))
+        minutes = sets["FINAL_minutes"]
+        self.assertEqual(sorted(minutes), sorted(ids))
+        for part in (final[:-len(pairs)], pairs):                                       # each part the longest pair first
+            self.assertEqual(part, sorted(part, key=lambda row_id: (-minutes[row_id], row_id)))
+        self.assertEqual([row["id"] for row in bench.row_set("FINAL")], final)          # `--set FINAL` keeps the set's order
+        self.assertFalse(any("librevna" in row_id or "bitaxe" in row_id for row_id in final))
 
     def test_rows_are_chosen_by_name_and_an_unknown_name_is_an_error(self):
         bench = runner.Bench()
@@ -151,7 +221,7 @@ class Commands(unittest.TestCase):
     def row(self, row_id):
         return runner.Bench().select(rows=row_id)[0]
 
-    def test_try_takes_the_id_of_a_loop_task_or_a_set_of_them_with_commas_and_nothing_else(self):
+    def test_try_takes_a_switch_or_a_set_of_them_with_commas_and_nothing_else(self):
         with Sandbox():
             seen = []
             original = runner.benchmark
@@ -163,13 +233,63 @@ class Commands(unittest.TestCase):
             runner.benchmark = recorded
             try:
                 for value, expected in (("L-722", 0), ("L-722,L-701", 0), ("L-722, L-701", 2), ("K-501", 2),
-                                        ("L-722,", 2), ("L-722;L-701", 2)):
+                                        ("L-722,", 2), ("L-722;L-701", 2),
+                                        ("V2-OUTLINE", 0), ("V2-AREA-PROOF,V2-NUDGE", 0), ("V2-F4-TUNE2,L-722", 0),
+                                        ("V2-", 2), ("V2-AREA, V2-NUDGE", 2), ("V3-AREA", 2), ("AREA", 2), ("V2-A", 2),
+                                        ("V2-area", 2), ("V2-F4_TUNE", 2), ("V2--AREA", 2)):
                     code, _text = quiet(runner.main, ["run", "--rows", "synth_unknown_parts.route", "--label", "a set",
                                                       "--try", value])
                     self.assertEqual(code, expected, value)
             finally:
                 runner.benchmark = original
-            self.assertEqual(seen, [("L-722", ["synth_unknown_parts.route"]), ("L-722,L-701", ["synth_unknown_parts.route"])])
+            self.assertEqual(seen, [(value, ["synth_unknown_parts.route"]) for value in (
+                "L-722", "L-722,L-701", "V2-OUTLINE", "V2-AREA-PROOF,V2-NUDGE", "V2-F4-TUNE2,L-722")])
+            self.assertEqual(runner.loop_id({"label": "V2-OUTLINE-FP: footprint drawings on Edge.Cuts"}), "V2-OUTLINE-FP")
+            self.assertIsNone(runner.loop_id({"label": "about V2-OUTLINE-FP: x"}))      # the switch must lead the label
+
+    def test_a_run_takes_the_rows_of_a_set_and_not_a_set_and_rows_at_once(self):
+        with Sandbox():
+            seen = []
+            original = runner.benchmark
+            runner.benchmark = lambda bench, rows, run_id, label, **kwargs: seen.append([row["id"] for row in rows]) or {}
+            try:
+                sets = runner.read_json(runner.SETS)
+                code, _text = quiet(runner.main, ["run", "--label", "the quick set", "--set", "QUICK"])
+                self.assertEqual(code, 0)
+                code, _text = quiet(runner.main, ["run", "--label", "its route rows", "--set", "QUICK", "--stage", "route"])
+                self.assertEqual(code, 0)
+                code, text = quiet(runner.main, ["run", "--label", "both", "--set", "QUICK", "--rows", "pw_test1.route"])
+                self.assertEqual(code, 2)
+                self.assertIn("exclude each other", text)
+            finally:
+                runner.benchmark = original
+            in_order = list(sets["QUICK"])                                 # K-003: the SET's own order, not the manifests'
+            self.assertEqual(seen, [in_order, [row_id for row_id in in_order if row_id.endswith(".route")]])
+            self.assertEqual(sorted(in_order), sorted(row["id"] for row in runner.Bench().rows() if row["id"] in sets["QUICK"]))
+
+    def test_a_set_runs_in_its_own_order_and_rows_by_name_in_the_manifests(self):
+        with Sandbox():
+            seen = []
+            original, sets_file = runner.benchmark, runner.SETS
+            runner.benchmark = lambda bench, rows, run_id, label, **kwargs: seen.append([row["id"] for row in rows]) or {}
+            manifest = [row["id"] for row in runner.Bench().rows()]
+            turned = [manifest[5], manifest[0], manifest[3], manifest[0]]      # out of order, one row named twice
+            runner.SETS = sets_file.parent / "sets_of_a_test.json"
+            try:
+                runner.write_json(runner.SETS, {"TURNED": turned})
+                self.assertEqual([row["id"] for row in runner.Bench().row_set("TURNED")], [manifest[5], manifest[0], manifest[3]])
+                code, _text = quiet(runner.main, ["run", "--label", "a set in its own order", "--set", "TURNED"])
+                self.assertEqual(code, 0)
+                code, _text = quiet(runner.main, ["run", "--label", "the same rows by name", "--rows", ",".join(turned)])
+                self.assertEqual(code, 0)
+                runner.write_json(runner.SETS, {"TURNED": turned + ["no_such_board.route"]})
+                with self.assertRaises(SystemExit):
+                    runner.Bench().row_set("TURNED")
+            finally:
+                runner.benchmark = original
+                runner.SETS.unlink()
+                runner.SETS = sets_file
+            self.assertEqual(seen, [[manifest[5], manifest[0], manifest[3]], [manifest[0], manifest[3], manifest[5]]])
 
     def test_route_rows_run_route_and_place_rows_run_all_with_the_limit_of_the_row(self):
         with Sandbox() as box:
@@ -323,7 +443,7 @@ class Processes(unittest.TestCase):
     def test_a_step_of_a_row_is_written_down_with_its_row(self):
         with Sandbox() as box:
             bench, row = runner.Bench(), one_row("synth_unknown_parts.route")
-            # no name from outside: the runner names CHECKER-B's own file (in a sandbox: the sandbox's scratch folder)
+            # no name from outside: the runner names its own file (in a sandbox: the sandbox's scratch folder)
             self.assertTrue(bench.env[runner.PIDS_ENV].endswith("pids.txt"))
             pids = box / "pids.txt"
             bench.env[runner.PIDS_ENV] = str(pids)
@@ -443,11 +563,39 @@ class HistoryAndDisk(unittest.TestCase):
                 self.assertTrue((runner.RUNS / run_id / "a.route" / "log.txt").is_file())
                 self.assertTrue((runner.RUNS / run_id / "summary.json").is_file())
 
+    def test_clean_never_takes_the_boards_of_the_runs_the_floor_is_made_of(self):
+        with Sandbox():
+            self.fake_run("floor_x", "a.route", 40.0, "2026-12-01T01:00:00+05:30", megabyte=True)     # neither best nor latest
+            self.fake_run("band_1", "a.route", 41.0, "2026-12-01T02:00:00+05:30", megabyte=True)      # a repeat behind a band
+            self.fake_run("r2", "a.route", 70.0, "2026-12-01T03:00:00+05:30")                         # the best
+            self.fake_run("r3", "a.route", 55.0, "2026-12-01T04:00:00+05:30", megabyte=True)          # neither: goes
+            self.fake_run("r4", "a.route", 60.0, "2026-12-01T05:00:00+05:30")                         # the latest
+            no_board = runner.RUNS / "floor_x" / "c.place"                           # v1.0.0 left no board: no score
+            (no_board / "out").mkdir(parents=True)
+            (no_board / "in").mkdir(parents=True)
+            runner.write_json(no_board / "row.json", {"row": "c.place", "scored": False})
+            runner.write_json(runner.RESULTS / "floor.json", {
+                "run": "floor_x", "runs": [{"run": "floor_x"}], "repeats": [{"run": "band_1"}],
+                "rows": {"a.route": {"from_run": "floor_x", "band": {"runs": ["floor_x", "band_1"]}},
+                         "c.place": {"from_run": "floor_x", "result": False}}})
+            self.assertEqual(runner.floor_runs(), {"floor_x", "band_1"})
+            _code, text = quiet(runner.clean, dry_run=True)
+            self.assertIn("would free 1.0 MB", text)                                 # r3 alone
+            quiet(runner.clean)
+            kept = sorted(p.parent.parent.name + "/" + p.parent.name for p in runner.RUNS.glob("*/*/out"))
+            self.assertEqual(kept, ["band_1/a.route", "floor_x/a.route", "floor_x/c.place", "r2/a.route", "r4/a.route"])
+            self.assertTrue((no_board / "in").is_dir())
+            (runner.RESULTS / "floor.json").unlink()                                 # without a floor: v1's rule alone
+            self.assertEqual(runner.floor_runs(), set())
+            quiet(runner.clean)
+            kept = sorted(p.parent.parent.name + "/" + p.parent.name for p in runner.RUNS.glob("*/*/out"))
+            self.assertEqual(kept, ["r2/a.route", "r4/a.route"])
+
 
 class FinalHoldout(unittest.TestCase):
     """--final-holdout exists, refuses to run twice - and can NOT be started from a test.
 
-    On 2026-12-01 an earlier version of these tests patched the K-701 check and thereby started the final
+    On 2026-12-01 (v1) an earlier version of these tests patched the task check and thereby started the final
     evaluation by accident (the marker path was a default argument bound at import, so the sandbox did not
     redirect it). Since then: the refusal logic is a pure function that starts nothing (`final_refusal`), the
     work is a separate function that every test here replaces by a recorder, and `final_holdout` refuses any
@@ -484,7 +632,7 @@ class FinalHoldout(unittest.TestCase):
         self.assertIn("--go", runner.final_refusal("", marker=marker, claimed=True, go_file=go_file))
         self.assertIn("--go", runner.final_refusal("   ", marker=marker, claimed=True, go_file=go_file))
         # 3. released, words given, task not claimed
-        self.assertIn("K-701", runner.final_refusal(words, marker=marker, claimed=False, go_file=go_file))
+        self.assertIn("K-105", runner.final_refusal(words, marker=marker, claimed=False, go_file=go_file))
         # everything in place
         self.assertIsNone(runner.final_refusal(words, marker=marker, claimed=True, go_file=go_file))
         self.assertFalse(marker.exists())                                 # asking writes nothing
@@ -511,29 +659,33 @@ class FinalHoldout(unittest.TestCase):
         self.assertEqual(self.sandbox.saved["HOLDOUT_GO"], real_go)       # what the runner reads outside a test
         self.assertEqual(self.sandbox.saved["TASKS"], real_tasks)
         tasks = (runner.read_json(real_tasks) or {}).get("tasks", [])
-        if real_go.exists() or any(task.get("id") == "K-701" and task.get("status") == "claimed" for task in tasks):
+        if real_go.exists() or any(task.get("id") == "K-105" and task.get("status") == "claimed" for task in tasks):
             self.skipTest("the final evaluation is released: this test describes the time before it")
         self.assertIn("not released", runner.final_refusal("go", go_file=real_go))
         reason = runner.final_refusal("go", go_file=self.released())      # released (sandbox), task not claimed
-        self.assertIn("K-701", reason)
-        self.assertIn("CHECKER-B", reason)
+        self.assertIn("K-105", reason)
+        self.assertIn("claimed by CHECKER ", reason)
 
-    def test_only_a_claim_by_checker_b_counts(self):
-        def tasks(owner, status):
-            runner.write_json(runner.TASKS, {"schema": 1, "tasks": [
-                {"id": "K-501", "role": "CHECKER-B", "status": "claimed", "owner": "CHECKER-B"},
-                {"id": "K-701", "role": "CHECKER-B", "status": status, "owner": owner}]})
+    def test_only_a_claim_of_the_final_task_by_the_checker_counts(self):
+        def tasks(owner, status, task_id="K-105"):
+            runner.write_json(runner.TASKS, {"schema": 2, "tasks": [
+                {"id": "K-104", "role": "CHECKER", "status": "claimed", "owner": "CHECKER"},
+                {"id": task_id, "role": "CHECKER", "status": status, "owner": owner}]})
 
-        self.assertFalse(runner.k701_claimed())                           # no task list at all
-        for owner, status, expected in (("CHECKER", "claimed", False),    # the name before the swarm change
-                                        ("CHECKER-V", "claimed", False),
+        self.assertEqual((runner.ROLE, runner.FINAL_TASK), ("CHECKER", "K-105"))
+        self.assertFalse(runner.final_task_claimed())                     # no task list at all
+        for owner, status, expected in (("CHECKER-B", "claimed", False),  # v1's name of the role
+                                        ("BUILDER-C", "claimed", False),
                                         ("COORDINATOR", "claimed", False),
                                         ("", "todo", False),
-                                        ("CHECKER-B", "done", False),     # finished: it ran already
-                                        ("CHECKER-B", "claimed", True)):
+                                        ("CHECKER", "done", False),       # finished: it ran already
+                                        ("CHECKER", "claimed", True)):
             tasks(owner, status)
-            self.assertEqual(runner.k701_claimed(), expected, (owner, status))
-        # claimed by CHECKER-B, released in the sandbox: nothing refuses - and still nothing may start (tearDown)
+            self.assertEqual(runner.final_task_claimed(), expected, (owner, status))
+        tasks("CHECKER", "claimed", task_id="K-701")                      # v1's task of the final evaluation
+        self.assertFalse(runner.final_task_claimed())
+        tasks("CHECKER", "claimed")
+        # claimed by the CHECKER, released in the sandbox: nothing refuses - and still nothing may start (tearDown)
         self.assertIsNone(runner.final_refusal("go", go_file=self.released()))
         code, text = quiet(runner.final_holdout, "go")
         self.assertEqual(code, 2)
@@ -542,12 +694,12 @@ class FinalHoldout(unittest.TestCase):
     def test_a_process_that_imported_the_module_cannot_start_it(self):
         self.assertFalse(runner._STARTED_AS_SCRIPT)
         runner.HOLDOUT_GO.write_text("test", encoding="utf-8")     # the sandbox copy: released ...
-        claimed = runner.k701_claimed
-        runner.k701_claimed = lambda: True                           # ... and the task check out of the way ...
+        claimed = runner.final_task_claimed
+        runner.final_task_claimed = lambda: True                     # ... and the task check out of the way ...
         try:
             code, text = quiet(runner.final_holdout, "go for the final evaluation")
         finally:
-            runner.k701_claimed = claimed
+            runner.final_task_claimed = claimed
         self.assertEqual(code, 2)                                    # ... it is still refused
         self.assertIn("command line", text)
         self.assertFalse(runner.HOLDOUT_MARKER.exists())
@@ -766,7 +918,7 @@ class FinalRehearsal(unittest.TestCase):
         # the heartbeats name the task; the final run is neither "latest" nor a line of the history
         beats = self.sandbox.swarm.named("heartbeat")
         self.assertTrue(beats)
-        self.assertTrue(all(call[2].startswith("K-701: ") for call in beats), beats)
+        self.assertTrue(all(call[2].startswith("K-105: ") for call in beats), beats)
         self.assertEqual(runner.TASK, "")
         self.assertFalse(runner.LATEST.exists() or runner.HISTORY.exists() or runner.LOCK.exists())
         self.assertFalse(self.snapshot.exists())                         # the state of the run is deleted
@@ -882,20 +1034,58 @@ def write_fake_run(run_id, scores, jobs=1, records=None, label="a run", extra=No
 
 
 class Role(unittest.TestCase):
-    """Task K-211: the runner belongs to CHECKER-B - in its heartbeat, in its messages, in the K-701 check."""
+    """pcbx v2 (K-006): the runner belongs to the CHECKER - in its heartbeat, in its messages, in the check of the
+    final task - and it talks to tools/swarm.py v2 (v1's task K-211 said the same of CHECKER-B and v1's tool)."""
 
-    def test_the_runner_is_checker_b_as_the_swarm_knows_it(self):
+    def swarm_tool(self):
         spec = importlib.util.spec_from_file_location("swarm_tool", ROOT / "tools" / "swarm.py")
         swarm = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(swarm)                                    # constants only; it writes nothing
-        self.assertEqual(runner.ROLE, "CHECKER-B")
-        self.assertEqual(swarm.BENCH_ROLE, runner.ROLE)                   # the only role bench-next accepts
-        self.assertIn(runner.ROLE, swarm.ROLES)
-        self.assertEqual(swarm.ALIASES.get("CHECKER"), "CHECKER-V")       # the old name is the OTHER checker now
-        source = (ROOT / "bench" / "run_benchmark.py").read_text(encoding="utf-8")
-        self.assertNotIn('"CHECKER"', source)                             # no call under the old name is left
+        spec.loader.exec_module(swarm)                                    # constants and its parser; it writes nothing
+        return swarm
 
-    def test_the_heartbeat_names_checker_b_and_keeps_beating_while_a_job_runs(self):
+    def test_the_runner_is_the_checker_as_the_swarm_knows_it(self):
+        swarm = self.swarm_tool()
+        self.assertEqual(runner.ROLE, "CHECKER")
+        self.assertEqual(swarm.BENCH_ROLE, runner.ROLE)                   # whose timed runs and whose queue it is
+        self.assertIn(runner.ROLE, swarm.ROLES)
+        source = (ROOT / "bench" / "run_benchmark.py").read_text(encoding="utf-8")
+        self.assertNotIn('"CHECKER-B"', source)                           # no call under v1's name is left
+        self.assertNotIn("checker-b" + '"', source)                       # ... and no scratch folder of v1
+        self.assertEqual(runner.SCRATCH, ROOT / "work" / "CHECKER" / "bench")
+        self.assertNotIn("tools/job.py", source)                          # v1's job tool is gone: jobs are `swarm.py job`
+        self.assertNotIn('"job.py"', source)
+
+    def test_the_four_calls_of_the_runner_are_commands_the_v2_swarm_tool_takes(self):
+        """What the runner sends - `heartbeat ROLE text --runner`, `send TO FROM text`, `bench-next`,
+        `bench-finish ID done|failed result [--score X]` - against the v2 tool's own description: its help text
+        names each of them. (Its parser is exercised with the real tool by tests/test_swarm_v2.py.)"""
+        swarm = self.swarm_tool()
+        text = swarm.__doc__
+        for words in ("heartbeat ROLE", "[--runner]", "send TO FROM", "bench-next [ROLE]",
+                      'bench-finish ID done|failed "result" [--score X]'):
+            self.assertIn(words, text)
+        source = (ROOT / "bench" / "run_benchmark.py").read_text(encoding="utf-8")
+        calls = sorted(set(__import__("re").findall(r'_swarm\("([a-z-]+)"', source)))
+        self.assertEqual(calls, ["bench-finish", "bench-next", "heartbeat", "send"])       # these four and no other
+        self.assertIn('_swarm("heartbeat", ROLE, text[:160], "--runner")', source)
+        self.assertIn('_swarm("send", to, ROLE, text[:1450])', source)
+
+    def test_every_process_the_runner_starts_has_its_stdin_closed(self):
+        """Swarm rule 2.5: hidden AND stdin closed - without the second v1's engine can hang for ever."""
+        source = (ROOT / "bench" / "run_benchmark.py").read_text(encoding="utf-8")
+        self.assertIs(runner.NO_INPUT, subprocess.DEVNULL)
+        starts = source.count("subprocess.run(") + source.count("start_in_job(command, cwd=")
+        self.assertEqual(starts, 8)                                        # 7 short calls and the steps of the rows
+        self.assertEqual(source.count("stdin=NO_INPUT"), starts)
+        with Sandbox() as box:                                             # a step that reads its stdin gets its end
+            log = box / "log.txt"
+            code, _seconds, ended = runner.run_logged(
+                [sys.executable, "-c", "import sys; print('read %d characters' % len(sys.stdin.read()))"], log, "reader",
+                60.0, dict(os.environ))
+            self.assertEqual((code, ended), (0, False))
+            self.assertIn("read 0 characters", log.read_text(encoding="utf-8"))
+
+    def test_the_heartbeat_names_the_checker_and_keeps_beating_while_a_job_runs(self):
         sandbox = Sandbox()
         with sandbox:
             saved, runner.HEARTBEAT_S = runner.HEARTBEAT_S, 0.05
@@ -906,7 +1096,8 @@ class Role(unittest.TestCase):
                 runner.HEARTBEAT_S = saved
             beats = sandbox.swarm.named("heartbeat")
             self.assertGreaterEqual(len(beats), 3)                        # at once, and again and again
-            self.assertEqual({call[1] for call in beats}, {"CHECKER-B"})
+            self.assertEqual({call[1] for call in beats}, {"CHECKER"})
+            self.assertEqual({call[3] for call in beats}, {"--runner"})   # a runner's beat, never the chat's own
             self.assertEqual(beats[0][2], "benchmark BQ-001: 1/39 rows done, running h743_fc.place")
             time.sleep(0.2)
             self.assertEqual(len(sandbox.swarm.named("heartbeat")), len(beats))      # it stops with the job
@@ -949,7 +1140,7 @@ class Role(unittest.TestCase):
                 pass
             self.assertEqual(sandbox.swarm.calls, [])
 
-    def test_a_benchmark_run_sends_its_heartbeat_as_checker_b(self):
+    def test_a_benchmark_run_sends_its_heartbeat_as_the_checker(self):
         sandbox = Sandbox()
         with sandbox:
             bench = runner.Bench()
@@ -963,10 +1154,12 @@ class Role(unittest.TestCase):
             self.assertIsNotNone(summary, text)
             beats = sandbox.swarm.named("heartbeat")
             self.assertGreaterEqual(len(beats), 1)
-            self.assertEqual(beats[0][1], "CHECKER-B")
+            self.assertEqual(beats[0][1], "CHECKER")
             self.assertTrue(beats[0][2].startswith("t3: benchmark 0/1 rows done"), beats[0][2])    # the id comes first
             run = runner.read_json(runner.RUNS / "t3" / "run.json")
-            self.assertEqual((run["role"], run["jobs"]), ("CHECKER-B", 1))
+            self.assertEqual((run["role"], run["jobs"]), ("CHECKER", 1))
+            self.assertEqual([line for line in text.splitlines() if line.startswith("PROGRESS ")],
+                             ["PROGRESS 0/1 rows", "PROGRESS 1/1 rows"])   # the job's log: where the run stands
             self.assertIn("jobs 1", summary["note"])                      # what the run was measured with
             self.assertEqual(set(run["fingerprint_start"]), {"engine", "judge", "knowledge", "judge_inputs"})
             self.assertEqual(run["fingerprint_end"]["engine"]["sha256"][:12] in summary["note"], True)
@@ -1201,11 +1394,11 @@ class QueueService(unittest.TestCase):
         self.assertEqual(self.swarm.requests[0]["status"], "done")
         sent = self.sent()
         self.assertEqual(sorted(sent), ["BUILDER-A", "COORDINATOR"])
-        self.assertEqual({call[2] for call in self.swarm.named("send")}, {"CHECKER-B"})
+        self.assertEqual({call[2] for call in self.swarm.named("send")}, {"CHECKER"})
         message = sent["COORDINATOR"]
         self.assertEqual(message, sent["BUILDER-A"])
         self.assertIn("BQ-001 'neck-down in the escape' (asked by BUILDER-A)", message)
-        self.assertIn("NOT a full benchmark - 2 of 39 rows, it decides nothing", message)
+        self.assertIn(f"NOT a full benchmark - 2 of {ALL_ROWS} rows, it decides nothing", message)
         self.assertIn("mean of these rows 40.000", message)               # (80 + 0) / 2: no result counts 0
         self.assertIn("1/2 rows scored", message)
         self.assertIn("synth_led_2layer.place NO SCORE (refused by the gate: # REFUSED HR-SI-08", message)
@@ -1218,7 +1411,7 @@ class QueueService(unittest.TestCase):
         self.assertEqual(code, 0)
         tier_1 = [row["id"] for row in runner.Bench().select(tier=1)]
         self.assertEqual(self.runs[0]["rows"], tier_1)
-        self.assertIn(f"{len(tier_1)} of 39 rows, it decides nothing", self.sent()["BUILDER-C"])
+        self.assertIn(f"{len(tier_1)} of {ALL_ROWS} rows, it decides nothing", self.sent()["BUILDER-C"])
 
     def test_a_full_run_is_compared_with_the_last_full_run_that_was_not_reverted(self):
         rows = [row["id"] for row in runner.Bench().rows()]
@@ -1238,9 +1431,10 @@ class QueueService(unittest.TestCase):
         self.assertEqual(comparison["result"]["worse"], ["esc_rev1.route: DRC errors 0 -> 2"])
         self.assertIn("jobs differs: 1 -> 3", comparison["cautions"])
         message = self.sent()["COORDINATOR"]
-        self.assertIn("total 59.949 (route", message)
-        self.assertIn("39/39 rows scored", message)
-        self.assertIn("compare with BQ-001 (total 50.0 -> 59.949): REVERT - a board got worse: esc_rev1.route", message)
+        total = round((60.0 * (ALL_ROWS - 1) + 58.0) / ALL_ROWS, 3)       # every row 60.0 but the one at 58.0
+        self.assertIn(f"total {total} (route", message)
+        self.assertIn(f"{ALL_ROWS}/{ALL_ROWS} rows scored", message)
+        self.assertIn(f"compare with BQ-001 (total 50.0 -> {total}): REVERT - a board got worse: esc_rev1.route", message)
         self.assertIn("Cautions: jobs differs: 1 -> 3", message)
         self.assertLess(len(message), 1450)
 
@@ -1567,6 +1761,10 @@ class ListsAtTheirCap(unittest.TestCase):
                           "errors_at_cap": ["lib_footprint_mismatch", "track_width"]})
         self.assertEqual(runner.cap_of_score({"unconnected": 0, "drc_errors_by_type": {"clearance": 499}})["errors_at_cap"],
                          ["clearance"])
+        # pcbx v2 (K-007): a row counted by KiCad's connectivity has no cap - 1200 open connections are 1200, not "at least 499"
+        self.assertIsNone(runner.cap_of_score({"unconnected": 1200, "unconnected_listed": 499, "connections_total": 1500}))
+        self.assertEqual(runner.cap_of_score({"unconnected": 1200, "unconnected_listed": 499,
+                                              "drc_errors_by_type": {"clearance": 499}})["unconnected_full"], False)
 
     def test_the_kept_count_is_read_and_no_program_is_started_for_it(self):
         self.run_with("BQ-001", 499, 1345)
@@ -1622,6 +1820,37 @@ class ListsAtTheirCap(unittest.TestCase):
         self.assertIn("video_4layer.route: error counts at the cap of KiCad's list (track_width) mean 'at least'",
                       document["cautions"])
         self.assertEqual(runner.read_json(runner.RUNS / "BQ-002" / "compare.json")["at_cap"], document["at_cap"])
+
+    def test_a_comparison_names_a_row_that_was_measured_without_a_backend(self):
+        """K-039 (B-335): a row whose engine reported `backend_failed` - a backend's program crashed and the run fell to
+        the next router - is named in the comparison's cautions with the run it happened in; two healthy runs have no
+        such caution and compare.json no such key."""
+        prints = {"judge": {"sha256": "j", "files": 9}, "judge_inputs": {"sha256": "i", "files": 42}}
+        extra = {"fingerprint_end": prints, "baseline": "aaaa"}
+        self.run_with("BQ-001", 420, None, extra=extra)
+        self.run_with("BQ-002", 420, None, extra=extra)
+        healthy = runner.compare_runs(runner.RUNS / "BQ-001" / "summary.json", "BQ-002")
+        self.assertFalse([line for line in healthy["cautions"] if "crashed" in line])
+        self.assertNotIn("backend_failed", healthy)
+        self.assertEqual(runner.rows_without_a_backend(runner.RUNS / "BQ-002", self.bench.rows()), {})
+
+        def crashed(run_id, row_id, names):
+            path = runner.RUNS / run_id / row_id / "row.json"
+            record = runner.read_json(path) or {"row": row_id}
+            record.setdefault("engine", {})["backend_failed"] = [{"name": name, "exit": 1, "last": "no session file"} for name in names]
+            runner.write_json(path, record)
+
+        crashed("BQ-002", "video_4layer.route", ["freerouting"])
+        crashed("BQ-001", "h743_fc.route", ["freerouting", "fastroute"])
+        crashed("BQ-002", "h743_fc.route", ["freerouting"])
+        document = runner.compare_runs(runner.RUNS / "BQ-001" / "summary.json", "BQ-002")
+        self.assertIn("video_4layer.route: measured WITHOUT freerouting in AFTER - the backend's program crashed (run.json "
+                      "`backend_failed`); the row's figures are not those of a healthy run", document["cautions"])
+        self.assertIn("h743_fc.route: measured WITHOUT fastroute, freerouting in both runs - the backend's program crashed "
+                      "(run.json `backend_failed`); the row's figures are not those of a healthy run", document["cautions"])
+        self.assertEqual(document["backend_failed"], {"before": {"h743_fc.route": ["fastroute", "freerouting"]},
+                                                      "after": {"h743_fc.route": ["freerouting"], "video_4layer.route": ["freerouting"]}})
+        self.assertEqual(runner.read_json(runner.RUNS / "BQ-002" / "compare.json")["backend_failed"], document["backend_failed"])
 
     def test_a_row_that_left_the_cap_is_named_too(self):
         prints = {"judge": {"sha256": "j", "files": 9}, "judge_inputs": {"sha256": "i", "files": 42}}
@@ -2055,7 +2284,7 @@ class Snapshot(unittest.TestCase):
             self.assertEqual(sorted(stored["run"]["fingerprint"]), ["engine", "judge", "judge_inputs", "knowledge"])
             self.assertIn("PCBX_TRY=L-704", stored["note"])
             self.assertIn("(snapshot)", stored["note"])
-            self.assertIn("(in tmp/checker-b/", (row_dir / "log.txt").read_text(encoding="utf-8"))
+            self.assertIn("(in work/CHECKER/bench/tests/", (row_dir / "log.txt").read_text(encoding="utf-8"))
             self.assertEqual((stored["total_score"], stored["rows_scored"]), (0.0, 0))     # the frozen script's own keys
 
     @unittest.skipIf(QUICK, "copies the real pcbx/ (about 60 MB) and compiles it")
@@ -2099,6 +2328,76 @@ class Snapshot(unittest.TestCase):
             self.assertFalse(folder.exists())
 
 
+class FrozenEngine(unittest.TestCase):
+    """pcbx v2 (K-006, swarm/DECISIONS.md D-009): `--engine DIR` - a run executes a snapshot of a frozen engine with
+    its judge and its knowledge (v1.0.0 as tagged, for the floor) instead of a snapshot of the tree."""
+
+    def frozen(self, box: Path) -> Path:
+        folder = box / "v1.0.0"
+        (folder / "pcbx" / "checker").mkdir(parents=True)
+        (folder / "knowledge").mkdir()
+        (folder / "pcbx" / "__init__.py").write_text(
+            "from pathlib import Path\nROOT = Path(__file__).resolve().parents[1]\nFROZEN = 'v1.0.0'\n", encoding="utf-8")
+        (folder / "pcbx" / "checker" / "__init__.py").write_text("JUDGE = 'v1.0.0'\n", encoding="utf-8")
+        (folder / "knowledge" / "hard_rules.yaml").write_text("rules: []\n", encoding="utf-8")
+        return folder
+
+    def test_the_snapshot_is_a_copy_of_the_frozen_engine_and_nothing_of_the_tree(self):
+        with Sandbox() as box:
+            frozen = self.frozen(box)
+            self.assertEqual(runner.ENGINE_SOURCE, ROOT)                  # without the option: the tree
+            runner.ENGINE_SOURCE = frozen
+            bench = runner.Bench()
+            with runner.engine_state(bench, "frozen_run", True) as (state, parts):
+                root = bench.engine_root
+                self.assertEqual((state["snapshot"], state["engine_source"]), (True, runner.relative(frozen)))
+                # the scorer is the tree's own bench/score.py whatever engine runs: run.json names it (K-007)
+                self.assertEqual(state["scorer"], runner.sha256_of(runner.HERE / "score.py")[:12])
+                self.assertEqual(len(state["scorer"]), 12)
+                self.assertIn("FROZEN = 'v1.0.0'", (root / "pcbx" / "__init__.py").read_text(encoding="utf-8"))
+                self.assertEqual(sorted(parts["engine"]), ["pcbx/__init__.py"])
+                self.assertEqual(sorted(parts["judge"]), ["pcbx/checker/__init__.py"])
+                self.assertEqual(sorted(parts["knowledge"]), ["knowledge/hard_rules.yaml"])
+                self.assertFalse((root / "pcbx" / "route").exists())      # the tree's engine is not in it
+                now = runner.fingerprint_parts(judge=bench.judge)        # what the end of a run compares with: the
+                self.assertEqual(now["engine"], parts["engine"])         # frozen engine again, not the tree
+                self.assertEqual(now["judge"], parts["judge"])
+            self.assertFalse(root.exists())                               # the snapshot goes with the run
+            with self.assertRaises(SystemExit):                           # a frozen engine is never executed "live"
+                with runner.engine_state(bench, "frozen_live", False):
+                    pass
+        self.assertEqual(runner.ENGINE_SOURCE, ROOT)                      # the sandbox gave the tree back
+
+    def test_the_command_line_takes_a_folder_with_an_engine_and_forgets_it_with_the_command(self):
+        with Sandbox() as box:
+            frozen = self.frozen(box)
+            seen = []
+            original = runner.benchmark
+
+            def recorded(bench, rows, run_id, label, **kwargs):
+                seen.append((runner.ENGINE_SOURCE, kwargs.get("snapshot")))
+                return {"total_score": 0.0}
+
+            runner.benchmark = recorded
+            try:
+                words = ["run", "--rows", "synth_unknown_parts.route", "--label", "the floor"]
+                code, text = quiet(runner.main, words + ["--engine", str(box / "nothing_there")])
+                self.assertEqual(code, 2)
+                self.assertIn("no engine there", text)
+                code, text = quiet(runner.main, words + ["--engine", str(frozen), "--live"])
+                self.assertEqual(code, 2)
+                self.assertIn("does not go with --live", text)
+                code, text = quiet(runner.main, words + ["--engine", str(frozen)])
+                self.assertEqual(code, 0)
+                self.assertIn('"engine_source": "' + runner.relative(frozen) + '"', text)      # the END line names it
+                code, text = quiet(runner.main, words)
+                self.assertEqual(code, 0)
+                self.assertNotIn("engine_source", text)
+            finally:
+                runner.benchmark = original
+            self.assertEqual(seen, [(frozen.resolve(), True), (ROOT, True)])   # the choice ends with its command
+
+
 class EngineFacts(unittest.TestCase):
     """What the engine says about its own run is kept in row.json (it outlives the cleaning of out/)."""
 
@@ -2139,6 +2438,25 @@ class EngineFacts(unittest.TestCase):
             self.assertEqual(runner.engine_facts(box / "nothing here"), {})
             runner.write_json(box / "out" / "run.json", {"gate": "drc only"})
             self.assertEqual(runner.engine_facts(box / "out")["engine"]["gate"], "drc only")
+
+    def test_a_backend_whose_program_crashed_is_kept_in_the_row(self):
+        """K-039 (B-335): run.json names `backend_failed` at its top where a backend's program crashed - the row keeps
+        the names, the exits and the last line; a healthy run has no such key in its row."""
+        with Sandbox() as box:
+            out = self.out_folder(box)
+            self.assertNotIn("backend_failed", runner.engine_facts(out)["engine"])
+            run = runner.read_json(out / "run.json")
+            run["backend_failed"] = [{"name": "freerouting", "exit": 1, "last": "AccessDeniedException: C:\\Windows\\x.dsn " + "x" * 400},
+                                     "not a row", {"name": "fastroute", "exit": None, "last": None}]
+            runner.write_json(out / "run.json", run)
+            kept = runner.engine_facts(out)["engine"]["backend_failed"]
+            self.assertEqual([(entry["name"], entry["exit"]) for entry in kept], [("freerouting", 1), ("fastroute", None)])
+            self.assertEqual(len(kept[0]["last"]), 200)                       # the last line is cut, not the count
+            self.assertEqual(kept[1]["last"], "")
+            for empty in ([], None, "freerouting"):
+                run["backend_failed"] = empty
+                runner.write_json(out / "run.json", run)
+                self.assertNotIn("backend_failed", runner.engine_facts(out)["engine"], empty)
 
     def test_a_row_keeps_what_its_engine_reported(self):
         with Sandbox() as box:
@@ -2347,7 +2665,7 @@ class Writers(unittest.TestCase):
         self.assertEqual(text.count("remove_tree(row_dir)"), 1)
 
 
-# a stand-in row for the memory tests (K-216): argv = board to write, file to wait for, seconds to wait at most.
+# a stand-in row for the memory tests: argv = board to write, file to wait for, seconds to wait at most.
 # It holds no memory worth the name and never sleeps a fixed time: it ends when its file appears.
 STAND_IN_ROW = """
 import pathlib, sys, time
@@ -2370,22 +2688,23 @@ time.sleep(seconds)
 """
 
 MEMORY_ROWS = ("synth_led_2layer.route", "synth_led_6layer.route", "synth_unknown_parts.route")
+SHORT_MB = 1024.0        # below this a PC is "short of memory" in the stories of these tests (v1's limit of the stop)
 
 
 class Readings:
-    """What a memory watch is TOLD in a test, in place of what it would read from the PC: the free memory, the
-    megabytes of every row's process tree, and the time (`step_s` seconds pass between two samples).
+    """What a memory watch is TOLD in a test, in place of what it would read from the PC: the free memory and the
+    megabytes of every row's process tree.
 
-    `free_mb`, `row_mb`: numbers, or functions of this object - the story of a test (the PC is short of memory
-    until a row has been ended; a row is too large once all rows run side by side).
+    `free_mb`, `row_mb`: numbers, or functions of this object - the story of a test (the PC is short of memory as
+    soon as all rows run side by side; one row is huge by then).
     `release`: called at every sample; it returns the rows whose stand-in process may end now - a row of these
     tests waits for that and never for a number of seconds, so no test depends on how fast the PC is."""
 
-    def __init__(self, box: Path, free_mb, row_mb, release=None, step_s: float = 6.0):
-        self.box, self.free_mb, self.row_mb, self.release, self.step_s = box, free_mb, row_mb, release, step_s
-        self.now, self.samples, self.errors = 1000.0, 0, []
+    def __init__(self, box: Path, free_mb, row_mb, release=None):
+        self.box, self.free_mb, self.row_mb, self.release = box, free_mb, row_mb, release
+        self.samples, self.errors = 0, []
         self.side_by_side = 0                                  # samples in which all three rows were running
-        self.running_at_first_end: Optional[list] = None
+        self.short = 0                                         # ... and the PC was told to be short of memory
         (box / "go").mkdir(parents=True, exist_ok=True)
 
     def go_file(self, row_id: str) -> Path:
@@ -2399,26 +2718,18 @@ class Readings:
         watch = runner.MEMORY
         return {step["row"] for step in list(watch.steps.values())} if watch is not None else set()
 
-    def ended(self) -> list:
-        watch = runner.MEMORY
-        return [entry["row"] for entry in watch.ended] if watch is not None else []
-
-    def outside(self) -> int:
-        watch = runner.MEMORY
-        return len(watch.short_outside) if watch is not None else 0
-
     def free(self) -> float:                                   # stands in for runner.free_memory_mb: once per sample
         try:
             self.samples += 1
-            self.now += self.step_s
-            running = self.running()
-            if running >= set(MEMORY_ROWS):
+            all_running = self.running() >= set(MEMORY_ROWS)
+            if all_running:
                 self.side_by_side += 1
-            if self.ended() and self.running_at_first_end is None:
-                self.running_at_first_end = sorted(running)
+            free = float(self.free_mb(self) if callable(self.free_mb) else self.free_mb)
+            if all_running and free < SHORT_MB:
+                self.short += 1
             if self.release is not None:
                 self.let_go(self.release(self))
-            return float(self.free_mb(self) if callable(self.free_mb) else self.free_mb)
+            return free
         except Exception as error:                             # the watch would swallow it: keep it for the test
             self.errors.append(repr(error))
             raise
@@ -2435,25 +2746,23 @@ class Readings:
 
 
 class MemoryOfARow(unittest.TestCase):
-    """Task K-216 (D-148, D-150): the process tree of every row is measured, and when the PC runs out of memory the
-    row with the largest tree is ended if that tree is above the row limit - only that row.
+    """pcbx v2, task K-006 (the owner's order: no memory rules at all): the process tree of every row is MEASURED for
+    the report, and nothing is started, delayed or ended because of memory - v1's emergency stop (K-216) is gone.
 
     In every test but one the watch is TOLD its readings (class Readings, or plain stand-ins): the free memory of
-    the PC, the megabytes of each row's tree, the time. No test reads how much memory the PC has, none waits a
-    number of seconds for something to happen, and the limits are those of a real run (3072 MB, 1024 MB, 10 s) -
-    so what five other chats do to the PC meanwhile cannot change a result. The rows of the three runs are small
-    real processes that end when the readings let them go; the row that is ended is really ended.
-    ONE test, marked slow, measures and ends real processes that really hold their memory."""
+    the PC and the megabytes of each row's tree. No test reads how much memory the PC has and none waits a number
+    of seconds for something to happen - so what four other chats do to the PC meanwhile cannot change a result.
+    The rows of the runs are small real processes that end when the readings let them go.
+    ONE test, marked slow, measures real processes that really hold their memory."""
 
-    PATCHED = ("MEMORY_SAMPLE_S", "MEMORY_ROW_MB", "MEMORY_FREE_MB", "MEMORY_SHORT_S", "engine_command", "score_command",
-               "process_table", "process_created", "tree_processes", "working_set_mb", "free_memory_mb")
+    PATCHED = ("MEMORY_SAMPLE_S", "engine_command", "score_command", "process_table", "process_created",
+               "tree_processes", "working_set_mb", "free_memory_mb")
 
     def setUp(self):
         self.sandbox = Sandbox()
         self.box = self.sandbox.__enter__()
         self.bench = runner.Bench()
         self.saved = {name: getattr(runner, name) for name in self.PATCHED}
-        self.saved_clock = runner.MemoryWatch.clock
         self.readings: Optional[Readings] = None
 
         def stand_in(row, in_dir, out_dir, backend, seed):
@@ -2469,16 +2778,14 @@ class MemoryOfARow(unittest.TestCase):
     def tearDown(self):
         for name, value in self.saved.items():
             setattr(runner, name, value)
-        runner.MemoryWatch.clock = staticmethod(self.saved_clock)
         self.sandbox.__exit__(None, None, None)
 
     def told(self, free_mb, row_mb, release=None) -> Readings:
-        """The watch of the next run reads from `Readings` - the limits stay those of a real run."""
+        """The watch of the next run reads from `Readings`."""
         self.readings = Readings(self.box, free_mb, row_mb, release)
-        runner.MEMORY_SAMPLE_S = 0.05                          # how often it looks is no limit: quick tests
+        runner.MEMORY_SAMPLE_S = 0.05                          # how often it looks: quick tests
         runner.process_table = lambda: {}
         runner.free_memory_mb, runner.tree_processes = self.readings.free, self.readings.tree
-        runner.MemoryWatch.clock = staticmethod(lambda: self.readings.now)
         return self.readings
 
     def run_rows(self, run_id, jobs=3):
@@ -2493,18 +2800,31 @@ class MemoryOfARow(unittest.TestCase):
         and what it was told - a failure must say which row and why."""
         run = runner.read_json(runner.RUNS / run_id / "run.json", {}) or {}
         lines = [f"run {run_id}: memory {json.dumps(run.get('memory'))[:1500]}",
-                 f"readings: {self.readings.samples} samples, side by side in {self.readings.side_by_side}, errors "
-                 f"{self.readings.errors[:3]}"]
+                 f"readings: {self.readings.samples} samples, side by side in {self.readings.side_by_side}, short in "
+                 f"{self.readings.short}, errors {self.readings.errors[:3]}"]
         for row_id, record in sorted((run.get("records") or {}).items()):
             log = runner.RUNS / run_id / row_id / "log.txt"
             tail = log.read_text(encoding="utf-8", errors="replace").splitlines()[-8:] if log.is_file() else []
             lines += [f"{row_id}: {json.dumps(record)[:700]}"] + [f"    {line[:240]}" for line in tail]
         return "\n".join(lines)
 
-    # ------------------------------------------------------------------ the limits
-    def test_the_limits_of_a_real_run_are_those_of_the_task(self):
-        self.assertEqual((runner.MEMORY_ROW_MB, runner.MEMORY_FREE_MB, runner.MEMORY_SHORT_S), (3072, 1024, 10.0))
-        self.assertTrue(0 < runner.MEMORY_SAMPLE_S <= 5.0)                 # sampled at least every 5 s
+    # ------------------------------------------------------------------ no memory rule
+    def test_the_runner_has_no_memory_limit_and_the_watch_no_way_to_end_a_step(self):
+        import inspect
+        for name in ("MEMORY_ROW_MB", "MEMORY_FREE_MB", "MEMORY_SHORT_S"):                 # v1's three limits are gone
+            self.assertFalse(hasattr(runner, name), name)
+        self.assertTrue(0 < runner.MEMORY_SAMPLE_S <= 5.0)                 # it still looks at least every 5 s
+        watch = runner.MemoryWatch()
+        for name in ("end_tree", "ended", "short_outside", "clock"):                       # ... with the stop itself
+            self.assertFalse(hasattr(watch, name), name)
+        self.assertEqual(list(inspect.signature(watch.register).parameters), ["row_id", "title", "pid"])   # no handle
+        code = inspect.getsource(runner.MemoryWatch) + inspect.getsource(runner.RowMemory)
+        for word in ("end_child", "end_process_tree", "TerminateJobObject", ".kill(", ".terminate(", "close_job"):
+            self.assertNotIn(word, code)
+        self.assertIn("none", watch.summary()["acts"])
+        text = Path(runner.__file__).read_text(encoding="utf-8")
+        for word in ('"ended": "memory"', "ENDED FOR MEMORY", "PC SHORT OF MEMORY", "ended=\"memory\""):
+            self.assertNotIn(word, text)                                   # nothing of a run says so any more
 
     # ------------------------------------------------------------------ what belongs to a row
     def tell_processes(self, table, created, megabytes):
@@ -2535,168 +2855,111 @@ class MemoryOfARow(unittest.TestCase):
         self.assertEqual(runner.tree_processes(99), [])                    # a process that is gone holds nothing
         self.assertEqual(runner.tree_memory_mb(99), 0.0)
 
-    def test_a_step_is_named_by_id_and_creation_time_a_later_owner_of_the_id_is_neither_measured_nor_ended(self):
+    def test_a_step_is_named_by_id_and_creation_time_a_later_owner_of_the_id_is_not_measured(self):
         created = {7: 100}
         self.tell_processes(table={7: (1, "python.exe")}, created=created, megabytes={7: 9000})
-        runner.free_memory_mb = lambda: 100.0                  # the PC is short of memory
-        runner.MEMORY_SHORT_S = 0.0
-        watch, ended = runner.MemoryWatch(), []
-        watch.end_tree = ended.append
+        runner.free_memory_mb = lambda: 100.0
+        watch = runner.MemoryWatch()
         key = watch.register("row", "pcbx route", 7)
         created[7] = 200                                       # the step has ended and its id belongs to a new process
         watch.sample()
-        self.assertEqual((ended, watch.ended), ([], []))       # 9000 MB under that id, and nobody is ended for it
-        self.assertEqual(watch.unregister(key), {"peak_mb": 0.0, "ended": None})
+        self.assertEqual(watch.unregister(key), {"peak_mb": 0.0})          # 9000 MB under that id are not the row's
 
-    # ------------------------------------------------------------------ the rule, sample by sample
-    def test_the_emergency_stop_step_by_step(self):
-        """The rule itself: who is ended, when, and what is written down."""
-        sizes, free, clock, ended = {101: 900.0, 102: 4000.0, 103: 3500.0}, [5000.0], [0.0], []
+    # ------------------------------------------------------------------ the watch, sample by sample
+    def test_the_watch_takes_the_peaks_and_the_least_free_memory_and_nothing_follows_from_them(self):
+        """The story that ended two rows in v1 (4000 and 3500 MB while the PC had 400 MB free): here it is written
+        down, sample after sample, and every step stays registered until its row is over."""
+        sizes, free = {101: 900.0, 102: 4000.0, 103: 3500.0}, [5000.0]
         runner.process_table = lambda: {}
         runner.process_created = lambda pid: 1
         runner.tree_processes = lambda pid, table=None, created=None: [
             {"pid": pid, "name": "python.exe", "mb": sizes.get(pid, 0.0) - 100.0}, {"pid": pid + 1000, "name": "kicad-cli.exe", "mb": 100.0}]
         runner.free_memory_mb = lambda: free[0]
-        runner.MEMORY_SHORT_S = 0.0                            # the seconds have their own test below
         watch = runner.MemoryWatch()
-        watch.end_tree, watch.clock = ended.append, lambda: clock[0]
         keys = {pid: watch.register(f"row{pid}", "pcbx route", pid) for pid in sizes}
-        watch.sample()                                         # 5000 MB free: nothing happens, peaks are taken
-        self.assertEqual((ended, watch.short_outside), ([], []))
-        free[0] = 400.0
-        watch.sample()                                         # short: the largest tree above the limit goes - one row
-        self.assertEqual(ended, [102])
-        self.assertEqual(watch.ended[0]["row"], "row102")
-        self.assertEqual((watch.ended[0]["tree_mb"], watch.ended[0]["free_mb"]), (4000.0, 400.0))
-        self.assertEqual(watch.ended[0]["processes"], [{"name": "python.exe", "mb": 3900.0},      # what held the memory
-                                                        {"name": "kicad-cli.exe", "mb": 100.0}])
-        self.assertEqual(watch.ended[0]["processes_in_tree"], 2)
-        watch.sample()                                         # still short: the next largest above the limit
-        self.assertEqual(ended, [102, 103])
-        watch.sample()                                         # still short, the row that is left is below the limit:
-        self.assertEqual(ended, [102, 103])                    # it is NOT ended - something outside takes the memory
-        self.assertEqual(len(watch.short_outside), 1)
-        self.assertEqual((watch.short_outside[0]["largest_row"], watch.short_outside[0]["largest_row_mb"]),
-                         ("row101", 900.0))
+        watch.sample()                                         # 5000 MB free: peaks are taken
+        self.assertEqual(watch.free_min_mb, 5000.0)
+        for free[0] in (400.0, 100.0, 0.0, 250.0):             # short, shorter, nothing left, a little again
+            sizes[102] += 1000.0                               # ... while the largest row keeps growing
+            watch.sample()
+            self.assertEqual(sorted(step["pid"] for step in watch.steps.values()), [101, 102, 103])   # all still there
+        self.assertEqual((watch.samples, watch.free_min_mb), (5, 0.0))
+        self.assertEqual(watch.summary()["peak_memory_mb"], None)          # a row counts when its step is over
+        self.assertEqual(watch.unregister(keys[102]), {"peak_mb": 8000.0})
+        self.assertEqual(watch.unregister(keys[101]), {"peak_mb": 900.0})
+        self.assertEqual(watch.unregister(keys[101]), {"peak_mb": None})   # a step is counted once
         free[0] = 6000.0
-        watch.sample()                                         # the PC has memory again: the episode is closed
-        self.assertIsNotNone(watch.short_outside[0]["to"])
-        self.assertEqual(watch.unregister(keys[102])["ended"]["what"], "memory")
-        self.assertIsNone(watch.unregister(keys[101])["ended"])
-        self.assertEqual(watch.unregister(keys[101]), {"peak_mb": None, "ended": None})     # a step is counted once
+        watch.sample()                                         # the PC has memory again: the least stays the least
         summary = watch.summary()
-        self.assertEqual((summary["peak_memory_mb"], summary["free_min_mb"]), (4000.0, 400.0))
-        self.assertEqual(summary["rows_above_limit"], ["row102"])          # row103 is still registered: not yet counted
+        self.assertEqual((summary["peak_memory_mb"], summary["peak_row"], summary["free_min_mb"]), (8000.0, "row102", 0.0))
+        self.assertEqual(summary["rows_peak_mb"], {"row101": 900.0, "row102": 8000.0})     # row103 is still running
+        self.assertEqual(set(summary), {"sample_s", "samples", "peak_memory_mb", "peak_row", "rows_peak_mb", "free_min_mb",
+                                        "measured", "acts"})               # no limit, no row ended, no episode
 
-    def test_the_pc_must_be_short_for_its_seconds_before_a_row_is_ended_and_gets_them_again_after_each(self):
-        sizes, free, clock, ended = {7: 5000.0, 8: 4000.0}, [100.0], [0.0], []
+    def test_a_reading_that_cannot_be_had_ends_nothing_either(self):
         runner.process_table = lambda: {}
         runner.process_created = lambda pid: 1
-        runner.tree_processes = lambda pid, table=None, created=None: [{"pid": pid, "name": "python.exe", "mb": sizes[pid]}]
-        runner.free_memory_mb = lambda: free[0]
-        watch = runner.MemoryWatch()                           # MEMORY_SHORT_S is that of a real run: 10 s
-        watch.end_tree, watch.clock = ended.append, lambda: clock[0]
-        for pid in sizes:
-            watch.register(f"row{pid}", "pcbx route", pid)
-
-        def at(seconds, free_mb=100.0):
-            clock[0], free[0] = seconds, free_mb
-            watch.sample()
-            return list(ended)
-
-        self.assertEqual(at(0.0), [])                          # short from now on
-        self.assertEqual(at(9.5), [])                          # ... but not yet for 10 s
-        self.assertEqual(at(10.0), [7])                        # now: the largest row above the limit
-        self.assertEqual(watch.ended[0]["short_for_s"], 10.0)
-        self.assertEqual(at(10.5), [7])                        # the PC gets its 10 s again before the next row
-        self.assertEqual(at(20.0), [7])
-        self.assertEqual(at(20.5), [7, 8])
-        sizes[9] = 6000.0
-        watch.register("row9", "pcbx route", 9)
-        self.assertEqual(at(21.0), [7, 8])
-        self.assertEqual(at(26.0, free_mb=2000.0), [7, 8])     # memory came back in between: the count starts again
-        self.assertEqual(at(27.0), [7, 8])
-        self.assertEqual(at(36.5), [7, 8])
-        self.assertEqual(at(37.0), [7, 8, 9])
-        self.assertEqual(watch.short_outside, [])              # every time a row of the run was the cause
+        runner.tree_processes = lambda pid, table=None, created=None: [{"pid": pid, "name": "python.exe", "mb": 12.0}]
+        runner.free_memory_mb = lambda: None                   # Windows did not say
+        watch = runner.MemoryWatch()
+        key = watch.register("row", "pcbx route", 5)
+        watch.sample()
+        self.assertEqual((watch.free_min_mb, watch.unregister(key)), (None, {"peak_mb": 12.0}))
 
     # ------------------------------------------------------------------ whole runs, the watch told its readings
-    def test_three_rows_side_by_side_and_only_the_one_that_grows_too_large_is_ended(self):
+    def test_three_rows_side_by_side_on_a_pc_without_memory_all_finish_and_are_scored(self):
+        """v1 ended the large row here ("ended: memory", no score). v2: the PC may lag - every row runs to its end."""
         large, others = MEMORY_ROWS[0], list(MEMORY_ROWS[1:])
         readings = self.told(
-            row_mb=lambda told, row: 4000.0 if row == large and told.side_by_side else 900.0,       # it grows when all run
-            free_mb=lambda told: 400.0 if told.side_by_side and not told.ended() else 6000.0,       # ... the PC is short
-            release=lambda told: others if told.ended() else [])             # the others end only AFTER the stop
+            row_mb=lambda told, row: 9000.0 if row == large and told.side_by_side else 900.0,       # it grows when all run
+            free_mb=lambda told: 100.0 if told.side_by_side else 6000.0,                            # ... the PC is short
+            release=lambda told: MEMORY_ROWS if told.short >= 8 else [])     # short for 8 samples, all three running
         summary, text, run = self.run_rows("m1")
         happened = self.what_happened("m1")
         self.assertEqual(readings.errors, [], happened)
-        self.assertTrue(set(others) <= set(readings.running_at_first_end or []), happened)     # they ran while it was ended
+        self.assertGreaterEqual(readings.short, 8, happened)   # the story was told: short of memory, a row at 9000 MB
         records = run["records"]
-        ended = records[large]
-        self.assertEqual((ended.get("ended"), ended["board"], ended["scored"]), ("memory", False, False), happened)
-        self.assertEqual((ended["memory"]["tree_mb"], ended["memory"]["free_mb"]), (4000.0, 400.0))
-        self.assertEqual((ended["memory"]["row_limit_mb"], ended["memory"]["free_limit_mb"]), (3072, 1024))
-        self.assertGreaterEqual(ended["memory"]["short_for_s"], 10.0)      # of the clock the watch was told
-        self.assertEqual(ended["memory"]["processes"], [{"name": "python.exe", "mb": 4000.0}])
-        self.assertEqual((ended["peak_memory_mb"], ended["peak_memory_step"]), (4000.0, "pcbx route"))
-        row_dir = runner.RUNS / "m1" / large
-        self.assertFalse((row_dir / "score.json").exists())    # no result: it counts like any row without one
-        self.assertFalse(list((row_dir / "out").rglob("*.kicad_pcb")))     # its process was really ended: no board
-        self.assertEqual(runner.read_json(row_dir / "row.json")["ended"], "memory")
-        log = (row_dir / "log.txt").read_text(encoding="utf-8")
-        self.assertIn("ENDED: memory", log)
-        self.assertIn("the largest of its 1 processes: python.exe 4000 MB", log)
-        self.assertIn("ended: memory (step 'pcbx route')", log)
-        for row_id in others:                                  # the two others finish and are scored
-            self.assertTrue(records[row_id]["scored"], happened)
-            self.assertNotIn("ended", records[row_id])
-            self.assertEqual(records[row_id]["peak_memory_mb"], 900.0)
+        self.assertEqual(summary["rows_scored"], 3, happened)  # ... and every row finished and was judged
+        for row_id in MEMORY_ROWS:
+            record = records[row_id]
+            self.assertEqual((record["exit_code"], record["board"], record["scored"]), (0, True, True), happened)
+            self.assertNotIn("ended", record)
+            self.assertNotIn("memory", record)
+            self.assertFalse(record["ended_at_limit"])
             self.assertEqual(runner.read_json(runner.RUNS / "m1" / row_id / "score.json")["score"], 60.0)
+            log = (runner.RUNS / "m1" / row_id / "log.txt").read_text(encoding="utf-8")
+            self.assertNotIn("ENDED", log)                     # neither at a limit nor for anything else
+            self.assertNotIn("ended: memory", log)
+        self.assertEqual((records[large]["peak_memory_mb"], records[large]["peak_memory_step"]), (9000.0, "pcbx route"))
+        self.assertIn("process tree at most 9000 MB", (runner.RUNS / "m1" / large / "log.txt").read_text(encoding="utf-8"))
+        for row_id in others:
+            self.assertEqual(records[row_id]["peak_memory_mb"], 900.0)
         memory = run["memory"]
-        self.assertEqual([entry["row"] for entry in memory["rows_ended"]], [large], happened)
-        self.assertEqual(memory["rows_above_limit"], [large])
-        self.assertEqual(memory["peak_memory_mb"], 4000.0)
-        self.assertEqual(memory["short_outside"], [])          # the PC was short because of a row of this run
-        self.assertEqual(summary["rows_scored"], 2, happened)
-        self.assertEqual(summary["run"]["memory"]["rows_ended"], [large])
-        self.assertIn(f"ENDED FOR MEMORY: {large}", summary["note"])
-        self.assertIn("NO SCORE (ended: memory)", text)
+        self.assertEqual((memory["peak_memory_mb"], memory["peak_row"], memory["free_min_mb"]), (9000.0, large, 100.0))
+        self.assertEqual(memory["rows_peak_mb"], {large: 9000.0, others[0]: 900.0, others[1]: 900.0})
+        self.assertTrue(memory["measured"])
+        for key in ("rows_ended", "short_outside", "rows_above_limit", "row_limit_mb", "free_limit_mb", "short_s"):
+            self.assertNotIn(key, memory)                      # no limit and nobody ended: nothing to say about either
+        self.assertEqual(summary["run"]["memory"], {"peak_memory_mb": 9000.0, "peak_row": large, "free_min_mb": 100.0,
+                                                    "measured": True})
+        self.assertNotIn("MEMORY", summary["note"])
+        self.assertNotIn("NO SCORE", text)
+        self.assertIn("PROGRESS 0/3 rows", text)               # what the job's log shows of a run: where it stands
+        self.assertIn("PROGRESS 3/3 rows", text)
 
-    def test_memory_taken_outside_the_run_ends_no_row_and_the_run_says_so(self):
-        readings = self.told(
-            free_mb=lambda told: 400.0 if told.side_by_side and not told.outside() else 6000.0,     # short while all run
-            row_mb={row_id: 900.0 for row_id in MEMORY_ROWS},                # no row is anywhere near 3072 MB
-            release=lambda told: MEMORY_ROWS if told.outside() and told.side_by_side else [])
-        summary, _text, run = self.run_rows("m2")
-        happened = self.what_happened("m2")
-        self.assertEqual(readings.errors, [], happened)
-        self.assertEqual(summary["rows_scored"], 3, happened)  # no row was ended
-        self.assertTrue(all("ended" not in record for record in run["records"].values()), happened)
-        memory = run["memory"]
-        self.assertEqual(memory["rows_ended"], [], happened)
-        self.assertEqual(len(memory["short_outside"]), 1, happened)
-        episode = memory["short_outside"][0]
-        self.assertEqual((episode["largest_row_mb"], episode["free_min_mb"]), (900.0, 400.0))
-        self.assertIn(episode["largest_row"], MEMORY_ROWS)
-        self.assertIsNotNone(episode["to"])
-        self.assertEqual(memory["free_min_mb"], 400.0)
-        self.assertEqual(summary["run"]["memory"]["short_outside"], 1)
-        self.assertIn("PC SHORT OF MEMORY", summary["note"])
-        self.assertIn("outside the run", summary["note"])
-
-    def test_a_run_that_stays_below_has_the_same_scores_with_and_without_the_watch(self):
+    def test_a_run_has_the_same_scores_with_and_without_the_watch(self):
         readings = self.told(free_mb=8000.0, row_mb={row_id: 30.0 for row_id in MEMORY_ROWS},
                              release=lambda told: MEMORY_ROWS if told.side_by_side >= 2 else [])
         with_watch, _text, run = self.run_rows("m3")
         happened = self.what_happened("m3")
         self.assertEqual(readings.errors, [], happened)
-        self.assertEqual(run["memory"]["rows_ended"], [], happened)
         self.assertTrue(run["memory"]["measured"])
         self.assertEqual([record["peak_memory_mb"] for record in run["records"].values()], [30.0, 30.0, 30.0], happened)
         runner.MEMORY_SAMPLE_S = 0                             # no watch thread at all: nobody is told anything
         readings.let_go(MEMORY_ROWS)
         without, _text, bare = self.run_rows("m4")
         self.assertFalse(bare["memory"]["measured"])
+        self.assertEqual((bare["memory"]["peak_memory_mb"], bare["memory"]["peak_row"]), (None, None))
         self.assertEqual([record["peak_memory_mb"] for record in bare["records"].values()], [None, None, None])
         for row_id in MEMORY_ROWS:
             self.assertEqual((runner.RUNS / "m3" / row_id / "score.json").read_bytes(),
@@ -2706,9 +2969,9 @@ class MemoryOfARow(unittest.TestCase):
                          [(row["row"], row["score"]) for row in without["rows"]])
 
     # ------------------------------------------------------------------ the one test with real processes
-    @unittest.skipIf(QUICK, "starts processes that hold 140 MB, measures them as Windows reports them and ends them")
+    @unittest.skipIf(QUICK, "starts processes that hold 140 MB and measures them as Windows reports them")
     @unittest.skipUnless(os.name == "nt", "the memory of a process tree as Windows reports it")
-    def test_real_processes_a_tree_is_measured_with_everything_below_it_and_ended_whole(self):
+    def test_real_processes_a_tree_is_measured_with_everything_below_it_and_left_running(self):
         process, job = runner.start_in_job([sys.executable, "-c", REAL_TREE, "80", "60", "300"])
         self.assertIsNotNone(job)                              # the step sits in a job object of its own (D-209)
         try:
@@ -2725,26 +2988,21 @@ class MemoryOfARow(unittest.TestCase):
             born = {entry["pid"]: runner.process_created(entry["pid"]) for entry in members}
             self.assertTrue(all(moment is not None and moment >= born[process.pid] for moment in born.values()))
             self.assertGreater(runner.free_memory_mb(), 0.0)   # the PC's own reading exists (its value is not judged)
-            # the emergency stop on it: told that the PC is short, with a row limit below what the tree really holds
-            runner.free_memory_mb = lambda: 100.0
-            runner.MEMORY_ROW_MB, runner.MEMORY_SHORT_S = 120, 0.0
+            # the watch on it, told that the PC has no memory left at all: it measures, and the tree goes on running
+            runner.free_memory_mb = lambda: 0.0
             watch = runner.MemoryWatch()
-            key = watch.register("row", "pcbx route", process.pid, process=process, job=job)
-            watch.sample()
-            self.assertEqual([entry["row"] for entry in watch.ended], ["row"])
-            self.assertGreaterEqual(watch.ended[0]["tree_mb"], 140.0)
-            self.assertGreaterEqual(watch.ended[0]["processes_in_tree"], 2)
-            process.wait(timeout=120)
-            below = {pid: moment for pid, moment in born.items() if pid != process.pid}
-            deadline = time.time() + 120.0
-            while time.time() < deadline and any(runner.process_created(pid) == moment for pid, moment in below.items()):
-                time.sleep(0.2)
-            self.assertEqual([pid for pid, moment in below.items() if runner.process_created(pid) == moment], [])
-            # ... the child and everything else below it are gone too
-            self.assertEqual(watch.unregister(key)["ended"]["what"], "memory")
-            self.assertLess(runner.working_set_mb(process.pid), 1.0)          # a process that has ended holds nothing
+            key = watch.register("row", "pcbx route", process.pid)
+            for _sample in range(5):
+                watch.sample()
+            self.assertIsNone(process.poll())                  # the step itself ...
+            self.assertEqual({pid for pid, moment in born.items() if runner.process_created(pid) == moment}, set(born))
+            # ... and everything below it are the processes they were
+            seen = watch.unregister(key)
+            self.assertGreaterEqual(seen["peak_mb"], 140.0)
+            self.assertEqual(set(seen), {"peak_mb"})
+            self.assertEqual(watch.free_min_mb, 0.0)
         finally:
-            runner.end_child(process, job)                 # through the handles this test holds, nothing else
+            runner.end_child(process, job)                 # the test ends what it started, through the handles it holds
             runner.close_job(job)
             process.wait(timeout=120)
 
@@ -2760,7 +3018,7 @@ class DryRun(unittest.TestCase):
             summary, text = quiet(runner.benchmark, bench, rows, "t1", "dry run of the test", dry_run=True,
                                   heartbeat=False)
             self.assertIsNotNone(summary, text)
-            self.assertEqual((summary["rows_total"], summary["rows_scored"]), (39, 2))
+            self.assertEqual((summary["rows_total"], summary["rows_scored"]), (ALL_ROWS, 2))
             by_row = {row["row"]: row for row in summary["rows"]}
             led = by_row["synth_led_2layer.route"]
             self.assertFalse(led["missing"])
@@ -2768,7 +3026,7 @@ class DryRun(unittest.TestCase):
             self.assertEqual(led["unconnected"], 9)
             self.assertEqual(led["vias"], 0)
             self.assertTrue(by_row["h743_fc.route"]["missing"])           # not run: counts 0
-            self.assertAlmostEqual(summary["total_score"], sum(r["score"] for r in summary["rows"]) / 39, places=2)
+            self.assertAlmostEqual(summary["total_score"], sum(r["score"] for r in summary["rows"]) / ALL_ROWS, places=2)
             run_dir = runner.RUNS / "t1"
             self.assertTrue((run_dir / "summary.json").is_file())
             self.assertTrue((run_dir / "synth_led_2layer.route" / "score.json").is_file())
@@ -2778,23 +3036,21 @@ class DryRun(unittest.TestCase):
             self.assertFalse(runner.LATEST.exists())                      # not a full run: latest.json is not written
             self.assertEqual(runner.read_history(), [])
             self.assertFalse(runner.LOCK.exists())
-            # a full-run summary written as latest.json is what the dashboard reads
-            spec = importlib.util.spec_from_file_location("dash", ROOT / "tools" / "progress_dashboard.py")
-            dashboard = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(dashboard)
+            # a full-run summary written as latest.json, and its line in history.jsonl, are what a dashboard reads
+            # (v1's tools/progress_dashboard.py is not in the v2 tree; dashboard v2 reads the same two files -
+            # swarm/FILES.md): every row of the manifest with its numbers, and one line per run
             runner.write_json(runner.LATEST, summary)
             runner.append_history(summary, "t1", "run", "dry run of the test")
-            # the dashboard opens a file of the runner only after it has rested (RUNNER_SETTLE_S, 3 s since the
-            # coordinator's change of 2026-12-01 22:39: it must not hold a file the runner is replacing): a summary
-            # written this instant is not read yet, the same file ten seconds old is
-            fresh, _history = dashboard.read_bench(runner.LATEST, runner.HISTORY)
-            self.assertIsNone(fresh)
-            rested = time.time() - 10.0
-            os.utime(runner.LATEST, (rested, rested))
-            time.sleep(1.2)                                               # it keeps the listing of a folder for 1 s
-            table, history = dashboard.read_bench(runner.LATEST, runner.HISTORY)
-            self.assertEqual(len(table["boards"]), 39)
+            stored = runner.read_json(runner.LATEST)
+            self.assertEqual(len(stored["rows"]), ALL_ROWS)
+            judged = next(row for row in stored["rows"] if row["row"] == "synth_led_2layer.route")
+            for key in ("row", "board", "stage", "score", "routed_pct", "placed_pct", "unconnected", "drc_errors",
+                        "hard_rule_breaks", "time_s", "missing"):
+                self.assertIn(key, judged, key)
+            history = runner.read_history()
             self.assertEqual(history[-1]["total_score"], summary["total_score"])
+            self.assertEqual((history[-1]["run_id"], history[-1]["kind"], history[-1]["label"]),
+                             ("t1", "run", "dry run of the test"))
 
     def test_a_row_whose_run_wrote_no_board_has_no_score(self):
         with Sandbox():
@@ -2821,7 +3077,7 @@ class DryRun(unittest.TestCase):
             rows = bench.select(rows="synth_unknown_parts.route")
             code, text = quiet(runner.baseline, bench, rows)
             self.assertEqual(code, 0, text)
-            self.assertEqual({call[1] for call in sandbox.swarm.named("heartbeat")}, {"CHECKER-B"})
+            self.assertEqual({call[1] for call in sandbox.swarm.named("heartbeat")}, {"CHECKER"})
             stored_path = runner.BASELINE / "synth_unknown_parts.route" / "score.json"
             stored = runner.read_json(stored_path)
             self.assertEqual((stored["is_human"], stored["unconnected"], stored["routed_pct"]), (True, 5, 37.5))

@@ -203,6 +203,106 @@ class PadCurrents(unittest.TestCase):
         self.assertEqual(pads(pins={"U2": {"1": {"name": "x", "type": "input+no_connect"}}})[0]["+3V3"]["U2.1"], 0.0)
         self.assertEqual(pads(pins={"U2": {"1": {"name": "x", "type": "bidirectional"}}})[0]["+3V3"]["U2.1"], 0.03)
 
+    def test_k_029_a_pad_of_a_closed_part_passes_no_more_than_its_parts_pads_on_its_other_nets(self):
+        # D-073, K-021's verdict: C2 (22 uF) stands between +3V3 (0.8 A) and GND. By rule 3 its ground pad counts with
+        # the ground's current - 24.7 A through a capacitor whose other pad passes 0.8 A (esc_gate_driver's C2.2)
+        heavy = {"nets": {"+5V": {"amps": 1.0}, "+3V3": {"amps": 0.8}, "GND": {"amps": 24.7}}}
+        values, rules, summary = pads(currents=heavy)
+        self.assertEqual(values["GND"]["C2.2"], 0.8)
+        self.assertEqual(rules["GND"]["C2.2"], "capacitor C2 passes no more than its pads on its other nets (+3V3 0.8 A) - "
+                                              "Kirchhoff at a closed part (K-029); by the net 24.7 A")
+        self.assertEqual(values["GND"]["C1.2"], 1.0)                       # 10 uF on +5V (1 A)
+        self.assertNotIn("C2.1", values["+3V3"])                           # the pad on the smaller net keeps its figure
+        # the regulator's ground pin: no more than in and out together
+        self.assertEqual(values["GND"]["U1.1"], 1.8)
+        self.assertIn("(+3V3 0.8 A, +5V 1 A)", rules["GND"]["U1.1"])
+        # a capacitor of 100 nF carries nothing on either pad: nothing to bound, its own rule stays
+        self.assertEqual((values["GND"]["C3.2"], rules["GND"]["C3.2"]), (0.0, "capacitor of 1 uF or less (0.1 uF)"))
+        # NOT CLOSED: a connector passes the net's current - there the current leaves the board
+        self.assertNotIn("J1.2", values["GND"])
+        # AN OPEN NET, NO BOUND - never by a guess: the anodes of the LEDs stand on nets nobody gave a current
+        self.assertEqual(values["GND"]["D2.1"], 0.06)
+        self.assertIn("ASSUMED typical current of the class", rules["GND"]["D2.1"])
+        as_diode = pads(classes={"parts": {"D1": {"class": "diode"}}}, currents=heavy)[0]
+        self.assertNotIn("D1.1", as_diode["GND"])                          # a diode at the net's 24.7 A, as before
+        # ... and with a current on its anode net the diode's ground pad passes that and no more
+        known = pads(classes={"parts": {"D1": {"class": "diode"}}},
+                     currents={"nets": dict(heavy["nets"], **{"Net-(D1-A)": {"amps": 0.02}})})
+        self.assertEqual(known[0]["GND"]["D1.1"], 0.02)
+        self.assertNotIn("D1.2", known[0].get("Net-(D1-A)", {}))
+        # the counts: C1.2, C2.2 and U1.1 stood at the net's current and stand in the list now
+        self.assertEqual(summary["bounded_at_closed_parts"], 3)
+        self.assertEqual(summary["pads"], summary["at_net_current"] + sum(len(v) for v in values.values()))
+        # a board on which the rule lowers nothing says nothing of it: its files keep their bytes
+        self.assertNotIn("bounded_at_closed_parts", pads(currents={"nets": {"+3V3": {"amps": 0.8}}})[2])
+        # never above the pad's own figure: with the ground at 0.5 A nothing is raised to 0.8
+        low = pads(currents={"nets": {"+5V": {"amps": 1.0}, "+3V3": {"amps": 0.8}, "GND": {"amps": 0.5}}})
+        self.assertNotIn("C2.2", low[0].get("GND", {}))
+        self.assertEqual(low[0]["+3V3"]["C2.1"], 0.5)                      # the other way round: 0.8 A bounded by the ground's 0.5
+        # a part that is not fitted has no bound and is no part of the count
+        board = Board.load(G4)
+        board.fp("C2").dnp = True
+        self.assertNotIn("C2.2", pads(board=board, currents=heavy)[0]["GND"])
+
+    def test_k_029_the_one_function_counts_a_parts_pads_on_one_other_net_together_and_never_above_that_net(self):
+        parts = {"Q1": {"class": "mosfet"}}
+        board_nets = {"GATE": [("Q1", 1)], "A": [("Q1", 2), ("Q1", 3)], "B": [("Q1", 4)]}
+        nets = {"GATE": {"amps": 0.01, "pads": {"Q1.1": 0.0}}, "A": {"amps": 2.0, "pads": {"Q1.2": 0.3, "Q1.3": 0.4}},
+                "B": {"amps": 5.0}}
+        found = judge.closed_part_bounds(parts, board_nets, nets)
+        # the two pads on A pass 0.3 + 0.4 A TOGETHER - the sum, not the larger of them
+        self.assertEqual(found, {"B": {"Q1.4": (0.7, "mosfet Q1 passes no more than its pads on its other nets (A 0.7 A, GATE 0 A)")}})
+        # ... and never more than that net carries: A at 0.5 A
+        low = dict(nets, A={"amps": 0.5, "pads": {"Q1.2": 0.3, "Q1.3": 0.4}})
+        self.assertEqual(judge.closed_part_bounds(parts, board_nets, low)["B"]["Q1.4"][0], 0.5)
+        # a net of the part nobody gave a current: NO bound for any of its pads
+        self.assertEqual(judge.closed_part_bounds(parts, board_nets, {"A": nets["A"], "B": nets["B"]}), {})
+        # not closed by its class, of unknown kind, not fitted, or on one net alone: none
+        self.assertEqual(judge.closed_part_bounds({"Q1": {"class": "connector"}}, board_nets, nets), {})
+        self.assertEqual(judge.closed_part_bounds({}, board_nets, nets), {})
+        self.assertEqual(judge.closed_part_bounds({"Q1": {"class": "mosfet", "dnp": True}}, board_nets, nets), {})
+        self.assertEqual(judge.closed_part_bounds({"C9": {"class": "capacitor"}}, {"B": [("C9", 1), ("C9", 2)]}, nets), {})
+        # the figures as they came, not one from another: both pads of a part between two nets are asked at once
+        pair = judge.closed_part_bounds({"L1": {"class": "inductor"}}, {"A": [("L1", 1)], "B": [("L1", 2)]}, nets)
+        self.assertEqual(pair, {"B": {"L1.2": (2.0, "inductor L1 passes no more than its pads on its other nets (A 2 A)")}})
+        # two pads of one number on a net (a footprint that numbers two pads alike) count twice on the other side
+        twin = judge.closed_part_bounds({"D9": {"class": "diode"}}, {"A": [("D9", 1), ("D9", 1)], "B": [("D9", 2)]},
+                                        {"A": {"amps": 2.0, "pads": {"D9.1": 0.3}}, "B": {"amps": 5.0}})
+        self.assertEqual(twin["B"]["D9.2"][0], 0.6)
+        # every class of the part knowledge is closed, has a typical current of its own, or is named as open here -
+        # a class that comes later is looked at before it is read as either
+        open_classes = {"antenna", "battery", "buzzer", "connector", "mechanical", "relay", "resistor", "test_point",
+                        "thermistor", "transformer", "unknown", "varistor"}
+        import yaml
+        from pcbx import twin as twin_module
+        with open(twin_module.PARTS_YAML, "r", encoding="utf-8") as handle:
+            classes = set((yaml.safe_load(handle).get("classes") or {}))
+        self.assertEqual(classes - judge.CLOSED_CLASSES - set(judge.part_knowledge()["class_amps"]) - open_classes, set())
+        self.assertFalse(judge.CLOSED_CLASSES & open_classes)
+
+    def test_k_029_the_engines_copy_of_the_rule_reads_the_same(self):
+        # pcbx.rules.currents has the rule too (B-312, switch V2-POUR-PAD-CURRENT - written before this function stood in
+        # the tree). ONE figure for judge and engine: until the engine calls judge.closed_part_bounds its copy is held
+        # to it here - the same classes, and on these cases the same pads with the same figures and the same words
+        from pcbx.rules import currents as engine
+        self.assertEqual(set(getattr(engine, "CLOSED_PART_CLASSES", judge.CLOSED_CLASSES)), set(judge.CLOSED_CLASSES))
+        parts = {"Q1": {"class": "mosfet"}, "L1": {"class": "inductor"}, "C2": {"class": "capacitor"},
+                 "U1": {"class": "ldo"}, "J1": {"class": "connector"}, "D7": {"class": "diode", "dnp": True},
+                 "D8": {"class": "diode"}}
+        board_nets = {"GATE": [("Q1", 1)], "A": [("Q1", 2), ("Q1", 3), ("L1", 1), ("U1", 3), ("J1", 1), ("D8", 1)],
+                      "B": [("Q1", 4), ("L1", 2), ("C2", 1), ("U1", 2), ("D7", 1)],
+                      "GND": [("C2", 2), ("U1", 1), ("J1", 2), ("D7", 2)], "OPEN": [("D8", 2)]}
+        nets = {"GATE": {"amps": 0.01, "pads": {"Q1.1": 0.0}}, "A": {"amps": 2.0, "pads": {"Q1.2": 0.3, "Q1.3": 0.4}},
+                "B": {"amps": 5.0}, "GND": {"amps": 24.7}}
+        ours = judge.closed_part_bounds(parts, board_nets, nets)
+        theirs = engine.closed_part_bounds(parts, board_nets, nets)
+        self.assertEqual({net: {pad: (round(amps, 6), why) for pad, (amps, why) in found.items()}
+                          for net, found in theirs.items()}, ours)
+        # ... and the case says something: the FET, the inductor, the capacitor and the regulator are bounded, the
+        # connector, the part that is not fitted and the diode with an open net are not
+        self.assertEqual({pad for found in ours.values() for pad in found}, {"Q1.4", "L1.2", "C2.2", "U1.1"})
+        self.assertEqual((ours["GND"]["C2.2"][0], ours["GND"]["U1.1"][0], ours["B"]["L1.2"][0]), (5.0, 7.0, 2.0))
+
     def test_only_nets_with_a_current_and_only_populated_parts(self):
         values, _rules, summary = pads(currents={"nets": {"+3V3": {"amps": 0.8}, "/NRST": {"amps": 0.0}, "GND": 0}})
         self.assertEqual(sorted(values), ["+3V3"])

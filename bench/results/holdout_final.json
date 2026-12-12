@@ -1,100 +1,104 @@
 {
- "started": "2026-12-06T19:22:25+05:30",
- "go": "HOLDOUT GO by the coordinator 2026-12-06 19:20 D-445 - the loop is closed, the tree is final, all 85 test modules are green on it, K-701 runs once and is reported as it is",
- "pid": 55364,
- "finished": "2026-12-06T20:12:55+05:30",
+ "started": "2026-12-12T04:03:12+05:30",
+ "go": "GO: the holdout's final evaluation, ONCE, on the head 666c0ea (tag final-candidate-3, 38 kept) - COORDINATOR, 2026-12-12T00:53, decisions D-129, D-131 and D-135",
+ "pid": 240204,
+ "finished": "2026-12-12T05:25:29+05:30",
  "result": "results/holdout/runs/final/summary.json",
  "baseline_exit": 0,
  "judge_inputs": {
   "made": [
-   "holdout_sensor_board",
-   "holdout_tinytapeout_rp2040"
+   "holdout_librevna",
+   "holdout_bitaxe_ultra"
   ],
   "with_findings": [],
   "not_made": [],
-  "seconds": 93.2
+  "seconds": 131.3
  },
- "total_score": 65.697,
+ "total_score": 55.895,
  "rows": [
   {
-   "row": "holdout_sensor_board.route",
-   "score": 91.154,
-   "routed_pct": 100.0,
+   "row": "holdout_librevna.route",
+   "score": 48.496,
+   "routed_pct": 58.96,
    "placed_pct": 100.0,
-   "unconnected": 0,
-   "drc_errors": 0,
-   "vias": 204,
-   "eng_score": 67.73,
-   "critical": "9/9",
-   "time_s": 1001.2,
+   "unconnected": 570,
+   "drc_errors": 4,
+   "vias": 582,
+   "eng_score": 52.63,
+   "critical": "126/496",
+   "time_s": 1470.4,
    "invalid": [],
    "missing": false,
    "human": {
-    "score": 93.856,
+    "score": 80.772,
     "routed_pct": 100.0,
-    "drc_errors": 0,
-    "vias": 104,
-    "eng_score": 69.28
+    "drc_errors": 686,
+    "vias": 2932,
+    "eng_score": 81.17
    }
   },
   {
-   "row": "holdout_sensor_board.place",
-   "score": 90.487,
-   "routed_pct": 97.32,
-   "placed_pct": 100.0,
-   "unconnected": 4,
+   "row": "holdout_librevna.place",
+   "score": 18.891,
+   "routed_pct": 1.43,
+   "placed_pct": 0.0,
+   "unconnected": 1379,
    "drc_errors": 0,
-   "vias": 161,
-   "eng_score": 68.17,
-   "critical": "9/9",
-   "time_s": 626.0,
+   "vias": 0,
+   "eng_score": 16.1,
+   "critical": "33/492",
+   "time_s": 2990.4,
    "invalid": [],
    "missing": false,
    "human": {
-    "score": 93.856,
+    "score": 80.77,
     "routed_pct": 100.0,
-    "drc_errors": 0,
-    "vias": 104,
-    "eng_score": 69.28
+    "drc_errors": 749,
+    "vias": 2932,
+    "eng_score": 81.17
    }
   },
   {
-   "row": "holdout_tinytapeout_rp2040.route",
-   "score": 81.145,
-   "routed_pct": 85.57,
+   "row": "holdout_bitaxe_ultra.route",
+   "score": 79.891,
+   "routed_pct": 87.54,
    "placed_pct": 100.0,
-   "unconnected": 72,
+   "unconnected": 36,
    "drc_errors": 0,
-   "vias": 302,
-   "eng_score": 66.59,
-   "critical": "34/59",
-   "time_s": 2051.2,
+   "vias": 176,
+   "eng_score": 56.24,
+   "critical": "50/91",
+   "time_s": 302.3,
    "invalid": [],
    "missing": false,
    "human": {
-    "score": 80.618,
-    "routed_pct": 99.8,
-    "drc_errors": 75,
-    "vias": 405,
-    "eng_score": 81.89
+    "score": 75.054,
+    "routed_pct": 100.0,
+    "drc_errors": 250,
+    "vias": 201,
+    "eng_score": 61.51
    }
   },
   {
-   "row": "holdout_tinytapeout_rp2040.place",
-   "score": 0.0,
-   "routed_pct": null,
-   "placed_pct": null,
-   "unconnected": null,
-   "drc_errors": null,
-   "vias": null,
-   "eng_score": null,
-   "critical": "-",
-   "time_s": null,
-   "invalid": [
-    "no result"
-   ],
-   "missing": true,
-   "human": null
+   "row": "holdout_bitaxe_ultra.place",
+   "score": 76.304,
+   "routed_pct": 83.04,
+   "placed_pct": 100.0,
+   "unconnected": 49,
+   "drc_errors": 0,
+   "vias": 182,
+   "eng_score": 56.17,
+   "critical": "40/91",
+   "time_s": 2508.4,
+   "invalid": [],
+   "missing": false,
+   "human": {
+    "score": 75.054,
+    "routed_pct": 100.0,
+    "drc_errors": 250,
+    "vias": 201,
+    "eng_score": 61.51
+   }
   }
  ]
 }

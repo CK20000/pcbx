@@ -59,6 +59,17 @@ SCORED_TYPES = frozenset({
     "diff_pair_uncoupled_length_too_long", "solder_mask_bridge", "creepage",
     "courtyards_overlap", "pth_inside_courtyard", "npth_inside_courtyard"})
 
+# DRC types whose COUNT KiCad does not repeat on one saved board once the board HAS such errors (task K-027).
+# Measured: six checks of ONE saved file of buspirate5 report `invalid_outline` 8, 8, 9, 8, 8, 9 times - seven the
+# same every time, an eighth under two descriptions, a ninth at another drawing each time (BUILDER-B's six reports,
+# work/BUILDER-B/scratch/b303_outline_probe; every board of the benchmark checked N times:
+# work/CHECKER/verify/k027_wander.json). Its outline is malformed, and what KiCad counts as wrong with a malformed
+# outline changes from check to check; a sound outline counts 0 every time. THE ONE LIST: regress.compare_errors
+# (HR-OUT-03) does not compare such a type where the INPUT has such errors already - from none to some it is
+# compared like every other type. Copies: pcbx/power/regions.py NOT_OF_COPPER and bench/features/measures.py
+# NOT_REPEATED_TYPES (tests/test_drc.py asserts that they are equal). None of them is scored (SCORED_TYPES).
+NOT_REPEATED_TYPES = frozenset({"invalid_outline"})
+
 # Files KiCad needs beside a board to judge it (the board itself is handled separately).
 _CONTEXT_SUFFIXES = (".kicad_pro", ".kicad_dru", ".kicad_sch", ".kicad_sym", ".kicad_wks", ".kicad_mod")
 _CONTEXT_NAMES = ("fp-lib-table", "sym-lib-table")

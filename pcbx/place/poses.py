@@ -62,7 +62,10 @@ def _named(report: dict) -> List[str]:
 
 def _digest(project) -> str:
     """What the answer depends on: the board file, the project's footprint library table, every footprint file of
-    a library inside the project folder, and the KiCad version (it stands for KiCad's own libraries)."""
+    a library inside the project folder, and the KiCad version (it stands for KiCad's own libraries). A run folder
+    of pcbx INSIDE the project (`pcbx_out`) is no library and is left out - by the path RELATIVE to the project
+    (A-119): a project that itself stands below a `pcbx_out` folder, as the working copy of a proof's round does,
+    has its own footprint files in the key like any other."""
     sha = hashlib.sha256()
     sha.update(Path(project.pcb_path).read_bytes())
     folder = Path(project.dir)
@@ -70,9 +73,10 @@ def _digest(project) -> str:
     if table.is_file():
         sha.update(table.read_bytes())
     for path in sorted(folder.rglob("*.kicad_mod")):
-        if "pcbx_out" in path.parts:                         # run folders of pcbx beside the project are no library
+        inside = path.relative_to(folder)
+        if "pcbx_out" in inside.parts:                       # a run folder of pcbx inside the project is no library
             continue
-        sha.update(path.relative_to(folder).as_posix().encode("utf-8"))
+        sha.update(inside.as_posix().encode("utf-8"))
         sha.update(path.read_bytes())
     sha.update(str(kicad.find().version if hasattr(kicad.find(), "version") else "").encode("utf-8"))
     return sha.hexdigest()

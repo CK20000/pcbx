@@ -1,0 +1,1962 @@
+/*
+ * pcbx - the page in KiCad's own look (pcbx/ui/static/style.css).
+ * LIGHT by default; DARK only when KiCad passes ?theme=dark (data-theme on <html>) or Windows is dark.
+ * The board pictures keep KiCad's PCB canvas (#001023), the schematic keeps KiCad's paper.
+ */
+:root {
+  /* KiCad on Windows (ROUND UI-3): dialog #F0F0F0, panes #FFFFFF, borders #D9D9D9 / #ADADAD, selection #CCE8FF */
+  --k-dialog: #f0f0f0;
+  --k-pane: #ffffff;
+  --k-border: #d9d9d9;
+  --k-outer: #adadad;
+  --k-text: #000000;
+  --k-dim: #5a5a5a;
+  --k-sel: #cce8ff;
+  --k-sel-border: #99d1ff;
+  --k-hover: #e5f3ff;
+  --k-primary: #0078d7;
+  --k-btn: #e1e1e1;
+  --k-btn-border: #adadad;
+  --k-btn-hover: #e5f1fb;
+  --k-btn-hover-border: #0078d7;
+  --k-error: #d13438;
+  --k-warning: #f0a30a;
+  --k-note: #0078d7;
+  --k-ok: #107c10;
+  --bg: var(--k-dialog);
+  --panel: var(--k-pane);
+  --sunken: var(--k-dialog);
+  --text: var(--k-text);
+  --dim: var(--k-dim);
+  --line: var(--k-border);
+  --soft: var(--k-border);
+  --hover: var(--k-hover);
+  --accent: var(--k-primary);
+  --accent-strong: #005a9e;
+  --on-accent: #ffffff;
+  --accent-soft: var(--k-sel);
+  --stop: #c42b1c;
+  --stop-bg: transparent;
+  --warn: #8a5300;
+  --warn-bg: transparent;
+  --info: #005a9e;
+  --info-bg: transparent;
+  --ok: #107c10;
+  --ok-bg: transparent;
+  --canvas: #001023;
+  --paper: #f5f4ef;
+  --shadow: none;
+  --mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --k-dialog: #2b2b2b;
+  --k-pane: #1e1e1e;
+  --k-border: #3f3f46;
+  --k-outer: #555555;
+  --k-text: #e0e0e0;
+  --k-dim: #a0a0a0;
+  --k-sel: #094771;
+  --k-sel-border: #1c6aa6;
+  --k-hover: #2a2d2e;
+  --k-primary: #3794ff;
+  --k-btn: #333337;
+  --k-btn-border: #555555;
+  --k-btn-hover: #3e3e42;
+  --k-btn-hover-border: #3794ff;
+  --accent-strong: #6cb2ff;
+  --on-accent: #000000;
+  --stop: #f1707b;
+  --warn: #f0b443;
+  --info: #6cb2ff;
+  --ok: #6ccb5f;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --k-dialog: #2b2b2b;
+    --k-pane: #1e1e1e;
+    --k-border: #3f3f46;
+    --k-outer: #555555;
+    --k-text: #e0e0e0;
+    --k-dim: #a0a0a0;
+    --k-sel: #094771;
+    --k-sel-border: #1c6aa6;
+    --k-hover: #2a2d2e;
+    --k-primary: #3794ff;
+    --k-btn: #333337;
+    --k-btn-border: #555555;
+    --k-btn-hover: #3e3e42;
+    --k-btn-hover-border: #3794ff;
+    --accent-strong: #6cb2ff;
+    --on-accent: #000000;
+    --stop: #f1707b;
+    --warn: #f0b443;
+    --info: #6cb2ff;
+    --ok: #6ccb5f;
+    color-scheme: dark;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------ base */
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 12px/1.35 "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: var(--hover);
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.hint {
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.loading,
+.empty {
+  color: var(--dim);
+  padding: 4px 0;
+}
+
+.ok-text {
+  color: var(--ok);
+}
+
+/* tones: stop / warn / info / ok, and a running run */
+.t-stop {
+  --tone: var(--stop);
+  --tone-bg: var(--stop-bg);
+}
+
+.t-warn {
+  --tone: var(--warn);
+  --tone-bg: var(--warn-bg);
+}
+
+.t-info {
+  --tone: var(--info);
+  --tone-bg: var(--info-bg);
+}
+
+.t-ok {
+  --tone: var(--ok);
+  --tone-bg: var(--ok-bg);
+}
+
+.t-run {
+  --tone: var(--accent);
+  --tone-bg: var(--accent-soft);
+}
+
+/* ------------------------------------------------------------------------------------------ controls */
+button {
+  font: inherit;
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 5px 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+button:hover:not(:disabled) {
+  background-color: var(--hover);
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  padding: 6px 22px;
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+button.danger {
+  border-color: var(--stop);
+  color: var(--stop);
+  font-weight: 600;
+}
+
+.seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--panel);
+}
+
+.seg button {
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-radius: 0;
+  padding: 5px 16px;
+  background: transparent;
+}
+
+.seg button:last-child {
+  border-right: 0;
+}
+
+.seg button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.seg.small button {
+  padding: 2px 10px;
+  font-size: 12px;
+}
+
+input[type="number"],
+input[type="text"],
+select,
+textarea {
+  width: 84px;
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 3px 8px;
+}
+
+input[type="text"],
+select,
+textarea {
+  width: auto;
+  min-width: 120px;
+}
+
+textarea {
+  min-height: 60px;
+  resize: vertical;
+}
+
+input[type="number"]:focus,
+input[type="text"]:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+  opacity: 0.55;
+}
+
+input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+
+/* ------------------------------------------------------------------------------------------ frame */
+header.top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.logo {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+.logo-plate {
+  fill: var(--accent);
+}
+
+.logo-track {
+  fill: none;
+  stroke: var(--on-accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.logo-pad {
+  fill: var(--on-accent);
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.board {
+  font-weight: 600;
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+}
+
+.meta {
+  color: var(--dim);
+  font-size: 12px;
+  min-width: 0;
+}
+
+.offline {
+  padding: 8px 20px;
+  background: var(--stop-bg);
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+
+main {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 16px 20px 48px;
+  display: grid;
+  gap: 14px;
+}
+
+.panel {
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 14px 18px 16px;
+  box-shadow: none;
+  scroll-margin-top: 60px;
+}
+
+.panel > h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.panel h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 22px 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.h-meta {
+  margin-left: auto;
+  color: var(--dim);
+  font-size: 12px;
+  font-weight: 400;
+  text-align: right;
+}
+
+.panel.flash {
+  animation: flash 1.4s ease;
+}
+
+@keyframes flash {
+  0% {
+    box-shadow: 0 0 0 3px var(--accent);
+  }
+
+  100% {
+    box-shadow: none;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------ health */
+.count {
+  white-space: nowrap;
+}
+
+.count + .count {
+  margin-left: 14px;
+}
+
+.count i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+.health-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.health-grid.with-pic {
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 38%);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+
+.chip {
+  padding: 1px 10px;
+  border: 1px solid var(--soft);
+  border-radius: 2px;
+  background: var(--sunken);
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.chip b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.cards {
+  display: grid;
+  gap: 8px;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 2px 12px;
+  align-items: start;
+  padding: 10px 14px;
+  border: 1px solid var(--soft);
+  border-left: 4px solid var(--tone);
+  border-radius: 2px;
+  background: var(--tone-bg);
+}
+
+.card.t-info,
+.card.t-ok {
+  background: var(--panel);
+}
+
+.card .title {
+  font-weight: 600;
+}
+
+.card .text {
+  margin-top: 2px;
+}
+
+.card.t-ok .text,
+.card.t-info .text {
+  color: var(--dim);
+}
+
+.card .fix {
+  margin-top: 6px;
+}
+
+.card .acts {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.icon {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--tone);
+  color: var(--panel);
+  flex: none;
+}
+
+.icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.card .r-all > summary,
+.card details.det > summary {
+  margin-top: 6px;
+}
+
+.copy-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 6px 10px;
+  border: 1px solid var(--soft);
+  border-left: 3px solid var(--info);
+  border-radius: 2px;
+  --tone: var(--info);
+}
+
+/* ------------------------------------------------------------------------------------------ actions */
+.field {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 6px 14px;
+  align-items: start;
+  padding: 7px 0;
+}
+
+.field > .label {
+  padding-top: 5px;
+  color: var(--dim);
+}
+
+.field .hint {
+  margin-top: 4px;
+}
+
+.tick {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 3px 0;
+  cursor: pointer;
+}
+
+.tick input {
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  flex: none;
+}
+
+.tick .hint {
+  margin-top: 0;
+}
+
+.tick.sub {
+  margin-left: 24px;
+}
+
+.off {
+  opacity: 0.5;
+}
+
+.dims {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0 24px;
+}
+
+.dims .hint {
+  margin-top: 0;
+}
+
+.start-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--soft);
+}
+
+.note.t-stop,
+.note.t-warn {
+  color: var(--tone);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------------------------------ progress */
+.spinner {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--soft);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex: none;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.prog-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--soft);
+  overflow: hidden;
+}
+
+.bar > i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 2px;
+  background-color: var(--accent);
+  transition: width 0.6s ease;
+}
+
+.bar.live > i {
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, 0.38) 50%, rgba(255, 255, 255, 0) 100%);
+  background-size: 160px 100%;
+  background-repeat: repeat-x;
+  animation: sheen 1.4s linear infinite;
+}
+
+@keyframes sheen {
+  from {
+    background-position: -160px 0;
+  }
+
+  to {
+    background-position: 160px 0;
+  }
+}
+
+.pct {
+  min-width: 44px;
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.prog-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 22px;
+  margin-top: 10px;
+  color: var(--dim);
+}
+
+.prog-numbers b {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.bchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.bchips:empty {
+  display: none;
+}
+
+.bchip {
+  padding: 1px 10px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.bchip.done {
+  background: var(--ok-bg);
+  border-color: transparent;
+  color: var(--ok);
+}
+
+.bchip.bad {
+  background: var(--warn-bg);
+  border-color: transparent;
+  color: var(--warn);
+}
+
+.bchip.now {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+pre.log {
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  max-height: 220px;
+  overflow: auto;
+  background: var(--sunken);
+  border: 1px solid var(--soft);
+  border-radius: 2px;
+  font: 12px/1.4 var(--mono);
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text);
+}
+
+details pre.log {
+  max-height: 420px;
+}
+
+pre.log .t {
+  color: var(--dim);
+}
+
+pre.log .good {
+  color: var(--ok);
+}
+
+pre.log .bad {
+  color: var(--stop);
+}
+
+#progress .tick {
+  margin-top: 6px;
+}
+
+/* the run card's stages: done (a tick), now (turning), to come (a dot) - each with its word for screen readers */
+ol.stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+ol.stages li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dim);
+}
+
+ol.stages li.st-done {
+  --tone: var(--ok);
+  color: var(--text);
+}
+
+ol.stages li.st-now {
+  color: var(--text);
+  font-weight: 600;
+}
+
+ol.stages .icon {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+ol.stages .icon svg {
+  width: 12px;
+  height: 12px;
+}
+
+ol.stages .dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin: 0 3px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+ul.notices {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+ul.notices:empty {
+  display: none;
+}
+
+ul.notices > li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+
+ul.notices > li.more-line {
+  display: block;
+}
+
+.bchip .icon {
+  width: 14px;
+  height: 14px;
+  margin: 0 5px 0 -4px;
+  vertical-align: -2px;
+}
+
+.bchip .icon svg {
+  width: 10px;
+  height: 10px;
+}
+
+.prog-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.prog-grid.with-live {
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 36%);
+}
+
+.prog-live .canvas img {
+  max-height: 360px;
+  object-fit: contain;
+}
+
+
+/* the tool panels (static/panels/*.js) in the page's measure: a panel's first heading sits close under the tabs,
+   its board picture is capped like the page's own */
+.tool-body > h3:first-child,
+.tool-body > .hint:first-child {
+  margin-top: 6px;
+}
+
+.tool-body .canvas > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 520px;
+}
+
+/* ------------------------------------------------------------------------------------------ values */
+#values > h2 button {
+  padding: 2px 12px;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.values-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-bottom: 10px;
+}
+
+input[type="search"] {
+  width: min(360px, 100%);
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 4px 10px;
+}
+
+input[type="search"]:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.value-note {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  margin-bottom: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--soft);
+  border-left: 4px solid var(--warn);
+  border-radius: 2px;
+  background: var(--warn-bg);
+  --tone: var(--warn);
+}
+
+table.values tr.group td {
+  padding-top: 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+table.values td.val {
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+table.rules td.why {
+  min-width: 260px;
+}
+
+table.rules td.why .hint {
+  margin-top: 2px;
+}
+
+.more {
+  margin-top: 10px;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.tabs button {
+  padding: 2px 12px;
+  font-size: 12px;
+}
+
+.tabs button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------------------------------ result */
+/* ROUND UI-2 (C-921): ONE verdict - a pill with its icon and word, the sentence, what to do, the next step */
+.verdict {
+  padding: 12px 14px 12px;
+  border: 1px solid var(--soft);
+  border-left: 4px solid var(--tone);
+  border-radius: 2px;
+  background: var(--tone-bg);
+}
+
+.v-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.v-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 12px 2px 4px;
+  border-radius: 2px;
+  background: var(--tone);
+  color: var(--panel);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.v-pill .icon {
+  margin: 0;
+  background: var(--panel);
+  color: var(--tone);
+}
+
+.verdict .big {
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 0;
+}
+
+ul.reasons {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li.reason {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  align-items: start;
+  padding: 8px 10px;
+  border: 1px solid var(--soft);
+  border-radius: 2px;
+  background: var(--panel);
+}
+
+li.reason.echo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 14px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+li.reason.echo .why-line,
+li.reason.echo .fix {
+  grid-column: 1;
+  margin: 0;
+}
+
+li.reason.echo > .acts {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+ul.reasons.echoes {
+  margin-top: 6px;
+}
+
+.r-word {
+  margin-right: 4px;
+  color: var(--tone);
+  font-weight: 700;
+}
+
+li.reason .fix {
+  margin-top: 3px;
+}
+
+li.reason .acts,
+li.reason.echo .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-self: center;
+}
+
+.r-items,
+.nets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+details.r-all > summary,
+details.r-more > summary {
+  margin-top: 4px;
+}
+
+details.r-more > summary {
+  margin-top: 8px;
+}
+
+details.r-all ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.next-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+}
+
+.said {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  margin-top: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--soft);
+  border-left: 3px solid var(--tone);
+  border-radius: 2px;
+  background: var(--panel);
+}
+
+details.det > summary {
+  margin-top: 12px;
+}
+
+.verdict details.det > summary {
+  margin-top: 10px;
+}
+
+.det-body {
+  padding-left: 14px;
+  border-left: 2px solid var(--soft);
+}
+
+td .badge {
+  white-space: normal;
+}
+
+ul.det-list {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--dim);
+  font: 12px/1.4 var(--mono);
+  word-break: break-word;
+}
+
+/* "Ready for the fab?" - proven, not checked, to change (BUILDER-A's /api/ext/fab) */
+.fab {
+  margin: 0 0 14px;
+  padding: 10px 14px 12px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--tone, var(--line));
+  border-radius: 2px;
+  background: var(--panel);
+}
+
+.fab-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.panel .fab-head h3 {
+  margin: 0;
+}
+
+.fab-title {
+  font-weight: 600;
+}
+
+.fab-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0 24px;
+}
+
+.fab-lab {
+  margin: 10px 0 4px;
+  font-weight: 600;
+}
+
+ul.fab-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+ul.fab-list li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: start;
+}
+
+ul.fab-list .fix {
+  display: block;
+  margin-top: 2px;
+}
+
+ul.open-groups {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.tile {
+  padding: 10px 14px 12px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--panel);
+}
+
+.tile .lab {
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.tile .num {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.tile .num small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--dim);
+}
+
+.tile .sub {
+  margin-top: 2px;
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.tile.t-ok .num,
+.tile.t-warn .num,
+.tile.t-stop .num {
+  color: var(--tone);
+}
+
+.tile.t-ok,
+.tile.t-warn,
+.tile.t-stop {
+  border-top: 3px solid var(--tone);
+}
+
+.tile .state {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 4px;
+  color: var(--tone);
+  font-weight: 600;
+}
+
+.tile .state .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.tile .state .icon svg {
+  width: 12px;
+  height: 12px;
+}
+
+.last-line {
+  margin: -4px 0 12px;
+}
+
+.buttons-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.push-why {
+  margin-top: 8px;
+}
+
+#r-push-said .card {
+  margin-top: 10px;
+}
+
+.pics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+figure {
+  margin: 0;
+  min-width: 0;
+}
+
+figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  color: var(--dim);
+  font-size: 12px;
+}
+
+figcaption b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.canvas,
+.paper {
+  position: relative;
+  min-height: 120px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+  display: block;
+}
+
+.canvas {
+  background: var(--canvas);
+}
+
+.paper {
+  background: var(--paper);
+}
+
+.canvas img,
+.paper img {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: zoom-in;
+}
+
+.canvas svg.pic,
+.paper svg.pic {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: zoom-in;
+}
+
+#now-fig .canvas svg.pic {
+  max-height: 380px;
+}
+
+.pics .canvas svg.pic {
+  max-height: 560px;
+}
+
+.paper svg.pic {
+  max-height: 520px;
+}
+
+.prog-live .canvas svg.pic {
+  max-height: 360px;
+}
+
+/* a block pointed at in a legend stays bright, the others fade; the parts selected in KiCad get a box (app.js) */
+svg.pic [data-block] {
+  transition: opacity 0.15s ease;
+}
+
+svg.pic.pointing [data-block]:not(.on) {
+  opacity: 0.16;
+}
+
+svg.pic.pointing [data-block] [data-block] {
+  opacity: 1;
+}
+
+svg.pic [data-legend] {
+  cursor: pointer;
+}
+
+svg.pic .off-layer {
+  display: none;
+}
+
+.layer-box {
+  margin: 0 0 8px;
+}
+
+.layer-box:empty {
+  display: none;
+}
+
+.layer-chooser .sw {
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+}
+
+.legend [data-block],
+tr[data-block] {
+  cursor: pointer;
+}
+
+.legend [data-block] {
+  padding: 1px 6px;
+  border-radius: 2px;
+}
+
+.legend [data-block].on {
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+table.data tr[data-block].on td {
+  background: var(--accent-soft);
+}
+
+.sel-chip {
+  padding: 1px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 12px;
+  max-width: 420px;
+}
+
+#now-fig .canvas img {
+  max-height: 380px;
+  object-fit: contain;
+}
+
+.pics .canvas img {
+  max-height: 560px;
+  object-fit: contain;
+}
+
+/* until a picture has come: "drawing the board ..." / "drawing the schematic ..." (data-wait) */
+figure.loading .canvas::before,
+figure.loading .paper::before {
+  content: attr(data-wait);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+figure.loading .canvas::before {
+  color: #a9b8cc;
+}
+
+figure.loading .canvas {
+  min-height: 200px;
+}
+
+figure.loading .paper {
+  min-height: 280px;
+}
+
+figure.loading .paper::before {
+  color: #5f5f5f;
+}
+
+figure .why {
+  display: none;
+  padding: 16px;
+  border: 1px dashed var(--line);
+  border-radius: 2px;
+  color: var(--dim);
+  font-size: 12px;
+  text-align: center;
+}
+
+figure.missing .canvas,
+figure.missing .paper,
+figure.missing .pager {
+  display: none;
+}
+
+figure.missing .why {
+  display: block;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.legend:empty {
+  display: none;
+}
+
+.sw {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 2px;
+  vertical-align: -1px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.pager button {
+  padding: 1px 12px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+table.data th {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--dim);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+table.data td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--soft);
+  vertical-align: top;
+}
+
+table.data tr:last-child td {
+  border-bottom: 0;
+}
+
+table.data .n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+table.data td.parts {
+  color: var(--dim);
+}
+
+table.hist tbody tr {
+  cursor: pointer;
+}
+
+table.hist tbody tr:hover td {
+  background: var(--hover);
+}
+
+table.hist tbody tr.sel td {
+  background: var(--accent-soft);
+}
+
+table.hist td.v {
+  color: var(--dim);
+}
+
+.badge .icon {
+  width: 14px;
+  height: 14px;
+  margin: 0 5px 0 -5px;
+  vertical-align: -2px;
+}
+
+.badge .icon svg {
+  width: 10px;
+  height: 10px;
+}
+
+.badge .spinner {
+  width: 11px;
+  height: 11px;
+  margin: 0 6px 0 -3px;
+  vertical-align: -1px;
+}
+
+.badge.plain {
+  background: var(--sunken);
+  color: var(--text);
+  border: 1px solid var(--soft);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0 9px;
+  border-radius: 2px;
+  background: var(--tone-bg);
+  color: var(--tone);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+details > summary {
+  margin-top: 18px;
+  color: var(--accent);
+  cursor: pointer;
+  user-select: none;
+}
+
+details[open] > summary {
+  margin-bottom: 8px;
+}
+
+.md {
+  font-size: 12px;
+}
+
+.md h3,
+.md h4,
+.md h5,
+.md h6 {
+  margin: 16px 0 6px;
+  font-size: 12px;
+}
+
+.md p {
+  margin: 6px 0;
+}
+
+.md table {
+  margin: 6px 0 10px;
+}
+
+.md hr {
+  border: 0;
+  border-top: 1px solid var(--soft);
+}
+
+/* ------------------------------------------------------------------------------------------ viewer, toast */
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.viewer-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 14px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.viewer-stage {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background: var(--canvas);
+  cursor: grab;
+  touch-action: none;
+}
+
+.viewer-stage.paper {
+  background: var(--paper);
+}
+
+.viewer-stage.dragging {
+  cursor: grabbing;
+}
+
+.viewer-stage img {
+  position: absolute;
+  inset: 2%;
+  width: 96%;
+  height: 96%;
+  object-fit: contain;
+  transform-origin: center center;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.viewer-svg {
+  position: absolute;
+  inset: 2%;
+  transform-origin: center center;
+}
+
+.viewer-svg svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  z-index: 60;
+  transform: translateX(-50%);
+  max-width: min(640px, 90vw);
+  padding: 8px 16px;
+  border-radius: 2px;
+  background: var(--text);
+  color: var(--panel);
+  font-size: 12px;
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------------------------------------ narrow windows */
+/* a KiCad window on a laptop: "Before a run" and "Run" side by side when there is room, so Run is in the first screen */
+.top-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+@media (min-width: 1100px) {
+  .top-grid {
+    grid-template-columns: minmax(0, 1.12fr) minmax(470px, 1fr);
+  }
+
+  .top-grid .health-grid.with-pic {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .top-grid #now-fig .canvas svg.pic {
+    max-height: 300px;
+  }
+
+  #actions .field {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  #actions .field > .label {
+    padding-top: 0;
+    font-weight: 600;
+    color: var(--text);
+    font-size: 12px;
+  }
+}
+
+/* the compact Start / progress strip in the header, shown while the Run panel or the progress is out of view */
+.run-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.run-strip button {
+  padding: 3px 12px;
+  font-size: 12px;
+}
+
+.run-strip .strip-run {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-color: var(--accent);
+}
+
+.run-strip .strip-run .spinner {
+  width: 12px;
+  height: 12px;
+}
+
+/* the notes and the fine items of the health check: one line each, the rest on a click */
+.card.compact {
+  padding: 7px 14px;
+  cursor: pointer;
+}
+
+.card.compact .text,
+.card.compact .fix {
+  display: none;
+}
+
+.card.compact .more-mark {
+  color: var(--accent);
+  font-weight: 400;
+}
+
+.card.compact.open .more-mark {
+  display: none;
+}
+
+.card.compact.open .text,
+.card.compact.open .fix {
+  display: block;
+}
+
+
+@media (max-width: 1180px) {
+  header.top .meta {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .health-grid.with-pic {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .prog-grid.with-live {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .meta {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .field {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .field > .label {
+    padding-top: 0;
+  }
+
+  .card {
+    grid-template-columns: 20px minmax(0, 1fr);
+  }
+
+  .card .acts {
+    grid-column: 2;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ROUND UI-2 (C-925): what changed, the order files, why a part is there */
+details.changes > summary {
+  margin-top: 4px;
+  margin-bottom: 4px;
+}
+
+.changes {
+  margin: 0 0 10px;
+}
+
+.ch-lab {
+  margin: 10px 0 4px;
+  font-weight: 600;
+}
+
+.order {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--tone, var(--line));
+  border-radius: 2px;
+  background: var(--panel);
+}
+
+.order-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.order .nets,
+.order .fab-list,
+.order .buttons-row {
+  margin-top: 8px;
+}
+
+.pic-hint {
+  margin-top: 6px;
+}
+
+#r-part {
+  margin-top: 6px;
+}
+
+/* the Before picture is drawn at half width: its own legend would be too small to read (the After picture and the
+   legend above the schematic name the groups) */
+#r-before svg.pic [data-id="legend"] {
+  display: none;
+}
+
+.order-zip {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  margin-top: 8px;
+  --tone: var(--ok);
+}
+
+button.chip-btn {
+  padding: 1px 10px;
+  line-height: 1.45;
+  border: 1px solid var(--soft);
+  border-radius: 2px;
+  background: var(--sunken);
+  color: var(--text);
+  font-size: 12px;
+}
+
+button.chip-btn:hover {
+  border-color: var(--accent);
+}
+
+table.data details > summary,
+table.data details.det > summary {
+  margin-top: 2px;
+}
+
+table.data details[open] > summary {
+  margin-bottom: 4px;
+}

@@ -1,0 +1,29 @@
+{
+ "name": "ulx4m",
+ "what": "benchmark input of pcbx, derived from an open hardware design of somebody else: data beside the tool, no part of pcbx; the licence below is the design's own and holds for these files",
+ "origin": {
+  "project": "ULX4M-LS: ECP5 FPGA module in the Compute Module 4 form",
+  "author": "Intergalaktik d.o.o. (the licence's copyright line; Goran Mahovlic)",
+  "link": "https://github.com/intergalaktik/ulx4m",
+  "commit": "a1ec45ee4988e78b44ea9de438540f00afb2672f",
+  "link_at_the_commit": "https://github.com/intergalaktik/ulx4m/tree/a1ec45ee4988e78b44ea9de438540f00afb2672f"
+ },
+ "licence": {
+  "licence": "CERN-OHL-S v2 or later",
+  "files": [
+   "LICENSE.md"
+  ],
+  "said_in": [
+   "LICENSE.md: This hardware is licensed under CERN-OHL-S v2 or later. / Copyright (c)  2020 Intergalaktik d.o.o.",
+   "README.md, header: SPDX-License-Identifier: CERN-OHL-S-2.0"
+  ],
+  "note": "LICENSE.md is the source's notice, not the licence's full text."
+ },
+ "changed": {
+  "place": "as the route input, and every movable part taken off the board (front side, 0 degrees, in rows to the right of the outline, unlocked); fixed parts keep their place and are locked; zones that cover less than 60 % of the board outline are removed, board-wide planes and all rule areas stay",
+  "route": "the designer's placement, with every track, via and teardrop removed and the zone fills dropped; zones and rule areas stay as the designer drew them"
+ },
+ "changed_by": "tools/make_benchmark.py of pcbx, from the copy in boards/ (not in the repository)",
+ "read": "2026-12-07 - CHECKER of the pcbx v2 swarm (task K-005: more open-licence boards for the NEW set); boards/ulx4m/SOURCE.json has the whole record",
+ "second_reading": null
+}

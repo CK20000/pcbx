@@ -47,6 +47,14 @@ Pt = Tuple[float, float]
 # ACCEPTANCE.md section 6 for a ground plane (ACCEPTANCE_NOTES.md N-001) and for a supply plane (N-021).
 BOARD_WIDE = 0.80
 
+# Task C-001, the outline that footprints help to close. Two loops are THE SAME loop where the area between them is
+# not more than SAME_LOOP_MM2 - the area below which `geom.chain_loops` itself drops a face. CARRIERS_NAMED: how
+# many of the footprints that carry the outline one sentence names (the list "carried_by" always holds them all).
+SAME_LOOP_MM2 = 1e-6
+CARRIERS_NAMED = 6
+# Task C-613: a dielectric of several SHEETS is read with every one of them behind this switch (pcbx.improve).
+SHEETS_SWITCH = "V2-STACKUP-SHEETS"
+
 
 class BoardError(ValueError):
     """The file is not a board pcbx can use, or an edit is not possible."""
@@ -96,6 +104,31 @@ class Stackup:
         parts = [d for d in self.dielectrics_between(layer_a, layer_b) if d["thickness"] > 0 and d["epsilon_r"] > 0]
         total = sum(d["thickness"] for d in parts)
         return sum(d["thickness"] * d["epsilon_r"] for d in parts) / total if total > 0 else default
+
+
+def stackup_sheets(layer: Node) -> List[Tuple[float, float]]:
+    """(thickness mm, epsilon_r) of every SHEET of one layer of the stack-up, as KiCad 9 writes them (task C-613):
+    ONE `(layer "dielectric 1" ...)` node holds the first sheet's (thickness ...) (material ...) (epsilon_r ...)
+    (loss_tangent ...), then for each further sheet the bare word `addsublayer` and that sheet's own figures as
+    further children of the same node - there is no `(addsublayer ...)` list. A layer of one sheet gives one pair;
+    0.0 where a sheet names no thickness or no permittivity."""
+    sheets: List[List[float]] = [[0.0, 0.0]]
+    for item in layer.items[1:]:
+        if item.__class__ is Node:
+            if item.head == "thickness":
+                sheets[-1][0] = item.fvalue(None, 0.0)
+            elif item.head == "epsilon_r":
+                sheets[-1][1] = item.fvalue(None, 0.0)
+        elif item.raw == "addsublayer":
+            sheets.append([0.0, 0.0])
+    return [(thickness, epsilon) for thickness, epsilon in sheets]
+
+
+def _every_sheet() -> bool:
+    """C-613: is a dielectric of several sheets read with ALL of them (switch V2-STACKUP-SHEETS)? Asked only for a
+    board that HAS such a layer: every other board is read exactly as before and never names the switch."""
+    from . import improve
+    return improve.on(SHEETS_SWITCH)
 
 
 # ============================================================================================= model objects
@@ -625,6 +658,14 @@ def _copper_of(shape, width: float, filled: bool):
     return shape.boundary.buffer(max(width, 0.001) / 2.0)
 
 
+def _carriers_said(refs: Sequence[str]) -> str:
+    """The footprints that carry the outline, in one clause without a colon (task C-001): 'J15 carries a piece of
+    the outline and is not moved'."""
+    named = ", ".join(refs[:CARRIERS_NAMED]) + (" ..." if len(refs) > CARRIERS_NAMED else "")
+    return f"{named} " + ("carries a piece of the outline and is" if len(refs) == 1
+                          else "carry pieces of the outline and are") + " not moved"
+
+
 # ============================================================================================= the board
 class Board:
     def __init__(self):
@@ -647,6 +688,7 @@ class Board:
         self.copper_graphics: List[dict] = []
         self.edge_lines: List[List[Pt]] = []
         self.part_edge_lines: List[List[Pt]] = []      # those of them a footprint draws: they move with its part (B-372)
+        self.part_edge_owners: List[Footprint] = []    # ... and the footprint of each of those, in the same order (C-001)
         self.margin_lines: List[List[Pt]] = []         # centre lines of graphics on the Margin layer (board and footprints)
         # the same graphics in the same order as (points, stroke width mm, filled?): KiCad's copper_edge_clearance
         # measures to the DRAWN line of a Margin graphic (centre line widened by half the stroke), CASE-047
@@ -762,6 +804,17 @@ class Board:
                 if sub:
                     for part in sub:
                         extra += part.fvalue("thickness", 0.0)
+                # C-613 (switch V2-STACKUP-SHEETS): KiCad 9 writes no (addsublayer ...) list - the further sheets of a
+                # dielectric are further (thickness ...) / (epsilon_r ...) children of THIS node, so the lines above
+                # read the first sheet alone (tinytapeout_rp2040: 0.06813 mm between F.Cu and In1.Cu where KiCad
+                # counts two sheets, 0.13626 mm). With the switch every sheet counts, as in KiCad: the thickness is
+                # the sum, the permittivity the mean weighted by thickness of the sheets that name one.
+                sheets = stackup_sheets(layer)
+                if len(sheets) > 1 and _every_sheet():
+                    thickness, extra = sum(sheet[0] for sheet in sheets), 0.0
+                    named = [sheet for sheet in sheets if sheet[0] > 0 and sheet[1] > 0]
+                    if named:
+                        epsilon = sum(sheet[0] * sheet[1] for sheet in named) / sum(sheet[0] for sheet in named)
                 layers.append({"name": name, "type": kind, "thickness": thickness + extra,
                                "material": layer.value("material", "") or "", "epsilon_r": epsilon,
                                "loss_tangent": layer.fvalue("loss_tangent", 0.0),
@@ -880,6 +933,7 @@ class Board:
                 elif layer_name == "Edge.Cuts":
                     self.edge_lines.append(geom.transform(_coords(shape), fp.x, fp.y, fp.rot))
                     self.part_edge_lines.append(self.edge_lines[-1])
+                    self.part_edge_owners.append(fp)
                 elif layer_name == "Margin":
                     self.margin_lines.append(geom.transform(_coords(shape), fp.x, fp.y, fp.rot))
                     self.margin_strokes.append((self.margin_lines[-1], float(width or 0.0), bool(filled)))
@@ -1164,7 +1218,16 @@ class Board:
         there is not asked - a part's cut-out moves with its part and is no second outline, wherever the part lies
         now. Where the board itself draws nothing, the footprints' drawings are read as `outline` reads them (a
         footprint that carries the outline: one loop, or several); where they close no loop the board has "no_item".
-        `outline` is neither asked nor changed by this."""
+        `outline` is neither asked nor changed by this.
+
+        Switch V2-OUTLINE-FP (task C-001; v1 refused a board whose connector draws its cut-out into the board's edge,
+        and KiCad reads that outline as closed: it counts what footprints draw on Edge.Cuts). Where the board's own
+        drawings close NO loop and footprints draw there too, ALL drawings are read together, as `outline` reads
+        them. Where the outer loop of that reading runs along a drawing of the board itself, the board has its
+        outline: "found" is what all drawings read as ("one" or "several_loops"), and "carried_by" names the
+        footprints whose drawings are pieces of that loop - parts that keep their place (`outline_carriers`). Where
+        the footprints' drawings close nothing of the board's own, the outline stays open as above; the gap named is
+        the one that all drawings leave. A board on which nothing is drawn stops as before."""
         of_parts = {id(line) for line in self.part_edge_lines}
         own = [line for line in self.edge_lines if id(line) not in of_parts]
         parts = [line for line in self.edge_lines if id(line) in of_parts]
@@ -1173,15 +1236,83 @@ class Board:
         if own or not parts:
             found = geom.read_outline(own)
             if parts:
+                if found["found"] in ("not_closed", "no_area"):
+                    from . import improve
+                    if improve.on("V2-OUTLINE-FP"):
+                        return self._outline_with_parts(found, own, drawings, one)
                 moves = "moves with its part and is" if one else "move with their parts and are"
                 found["detail"] += f"; {drawings} {moves} not asked"
             return found
         found = geom.read_outline(parts)
         if found["found"] in ("one", "several_loops"):
             found["detail"] += "; drawn in footprints - the board itself has no item on Edge.Cuts"
+            from . import improve
+            if improve.on("V2-OUTLINE-FP"):
+                refs = [fp.ref for fp in self.outline_carriers()]
+                if refs:
+                    found["detail"] += f"; {_carriers_said(refs)}"
+                found["carried_by"] = refs
             return found
         detail = f"there is no item of the board itself on Edge.Cuts; {drawings} close{'s' if one else ''} no loop"
         return {"found": "no_item", "detail": detail, "items": 0, "loops": 0}
+
+    def _outline_with_parts(self, found: dict, own: List[List[Pt]], drawings: str, one: bool) -> dict:
+        """`outline_found` under switch V2-OUTLINE-FP where the board's own drawings (`own`, read as `found`) close
+        no loop and footprints draw on Edge.Cuts too: all drawings read together (task C-001). The words are put
+        behind the sentence of `geom.read_outline` without a colon: the run's line for several loops (task B-376)
+        takes what stands behind that sentence's own colon."""
+        together = geom.read_outline(self.edge_lines)
+        shape = self.outline
+        if together["found"] in ("one", "several_loops") and shape is not None \
+                and any(geom.on_ring(line, shape.exterior) for line in own):
+            refs = [fp.ref for fp in self.outline_carriers()]
+            closed = "closed" if together["found"] == "one" else "the largest closed"
+            together["detail"] += f", {closed} with {drawings}" + (f" - {_carriers_said(refs)}" if refs else "")
+            together["carried_by"] = refs
+            return together
+        said = together if together["found"] == "not_closed" else found
+        said["detail"] += f"; {drawings} {'was' if one else 'were'} counted and {'does' if one else 'do'} not close it"
+        return said
+
+    def outline_carriers(self) -> List[Footprint]:
+        """The footprints that carry a piece of the board's edge (task C-001), in the order of the file: those with
+        a drawing on Edge.Cuts that is a piece of the outer loop of `outline`. Such a part must keep its place - its
+        drawings move with it, and the outline would open or change behind it. [] where the board's own drawings
+        close that very loop (what a part draws inside it is its own cut-out and moves with it, as before), where no
+        footprint draws on Edge.Cuts and where the board has no outline. Nothing here asks a switch: the placement
+        model asks it (pcbx.place.model, V2-OUTLINE-FP)."""
+        shape = self.outline
+        if shape is None or not self.part_edge_lines:
+            return []
+        outer = Polygon(shape.exterior)
+        of_parts = {id(line) for line in self.part_edge_lines}
+        own = [line for line in self.edge_lines if id(line) not in of_parts]
+
+        def same_loop(lines: List[List[Pt]]) -> bool:
+            alone = geom.outline_from(geom.chain_loops(lines)) if lines else None
+            return alone is not None and Polygon(alone.exterior).symmetric_difference(outer).area <= SAME_LOOP_MM2
+
+        if same_loop(own):
+            return []
+        ring = shape.exterior
+
+        def owners(is_piece) -> List[Footprint]:
+            found: List[Footprint] = []
+            seen = set()
+            for line, fp in zip(self.part_edge_lines, self.part_edge_owners):
+                if id(fp) not in seen and is_piece(line):
+                    seen.add(id(fp))
+                    found.append(fp)
+            return found
+
+        chosen = owners(lambda line: geom.on_ring(line, ring))
+        kept = {id(fp) for fp in chosen}
+        theirs = [line for line, fp in zip(self.part_edge_lines, self.part_edge_owners) if id(fp) in kept]
+        if not same_loop(own + theirs):
+            # the loop does not stand on these alone (a drawing of which only a short piece lies on it): every
+            # footprint that draws along the loop at all keeps its place
+            chosen = owners(lambda line: geom.along_ring(line, ring) > 0.0)
+        return chosen
 
     def use_text_outlines(self, outlines: Optional[dict] = None, margin: float = 0.01) -> int:
         """The texts of the BOARD on copper layers as KiCad draws them (task C-702). The `shape` of every

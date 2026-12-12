@@ -168,7 +168,9 @@ class ExitCodes(CliCase):
         out = self.tmp / "out0"
         code, stdout, stderr = self.call(stage_routes_everything, ["route", pro, "--out", out, "--seed", "7"])
         self.assertEqual(code, 0, stderr)
-        self.assertIn("20 connections, 0 open", stdout)
+        # pcbx's one line of the result: on stdout as v1.0.0 printed it - on stderr once stdout holds the ONE JSON
+        # document (task C-604, switch V2-JSON-STDOUT; what stands on stdout then: pcbx/tests/test_cli_json.py)
+        self.assertIn("20 connections, 0 open", stderr if cli.json_on() else stdout)
         for name in (f"{STEM}.kicad_pcb", f"{STEM}.kicad_pro", f"{STEM}.kicad_sch", "report.md", "run.json",
                      "deviations.csv", "open_nets.csv", "before.png", "after.png", "work"):
             self.assertTrue((out / name).exists(), name)

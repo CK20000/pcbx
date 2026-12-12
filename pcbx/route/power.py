@@ -25,6 +25,7 @@ and counts); the estimate decides where a via may reach a plane and whether a ro
 """
 from __future__ import annotations
 
+import contextlib
 import math
 import time
 import types
@@ -35,6 +36,7 @@ import shapely
 from scipy import ndimage
 from shapely.ops import unary_union
 
+from .. import improve
 from .. import rules as rules_module
 from .grid import distance_to, rasterise
 
@@ -48,6 +50,9 @@ REGION_WIDTH_MAX_MM = 4.0       # ... and at most this wide
 REGION_DROP_MM = 1.5            # the trunk passes within this distance of a pad it serves (the pad's via lands in it)
 PIN_FIELD_PADS = 16             # a footprint with this many pads is an IC whose pin field has to stay free for its fan-out
 HANGING_BUDGET_S = 180.0        # ASSUMED: the time one net may take to give the pads that hang on a pour their own via
+ASK_FIRST_SWITCH = "V2-HANGING-VIA-ASK"   # C-615: a via that needs no stub is searched for only where the fields let one stand
+NO_VIA_STANDS = ("no via may stand in the own copper of {pad} - an SMD pad takes none, or a hole or copper of another net is "
+                 "too near (the via field was asked: no search was started)")
 #                                 (h743_fc, /GND: 168 pads in 97 to 114 s beside a judged run, 2026-12-02)
 SQUEEZE_WINDOW_MM = 1.5         # (e): a pour's way to a pad is measured this far round the pad (the judge's rings end at 0.6 mm)
 SQUEEZE_REACH_MM = 0.6          # ... and copper of another net counts when it comes this near that window (its clearance)
@@ -63,6 +68,16 @@ SQUEEZE_CRUMB_MM2 = 2e-4        # ASSUMED (B-303R): what an opening takes of a f
 NECK_KEPT_MM = 0.005            # ASSUMED (B-303R): a neck of an input fill counts as narrower when the fill KiCad made has
 #                                 this much less at the same place (the judge compares to 0.01 mm: half of it is kept as room)
 NECK_RULER_MM = 0.005           # ... and the widest way through the input's fill is searched this exactly (the judge: 0.001 mm)
+VIA_GROUP_SWITCH = "V2-VIA-GROUPS"          # B-313: a layer change of a current that needs several vias gets them together
+GROUP_SEARCHES = 2              # B-313: a connection whose group found no room is searched once more, off the places where
+#                                 ONE via fits and a group does not (alone_sites)
+COMPASS = ((1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0), (1.0, 1.0), (1.0, -1.0), (-1.0, 1.0), (-1.0, -1.0))
+GROUP_WIDER_MM = (0.6, 1.0)     # B-313: the wider distances a group's vias are tried at, on top of land + hole to hole, where
+#                                 the copper of another net's plane or region has to stay between their antipads (give_groups)
+GROUP_PAD_GAP_MM = 0.001        # B-313: the hole of a group's via stays this far from every SMD pad that is no tab of its net -
+#                                 a gap the board file can hold. The judge counts a hole that TOUCHES a pad as a via in it
+#                                 (HR-MFG-03, checks_misc.vias_in_pads; the CHECKER's word of 2026-12-08: a touch is on the pad)
+_GROUPS_TRIED = [0]             # B-313: above 0 while an area's round is routed as the ONE MORE TRY with groups (trying())
 CROSS = np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], dtype=bool)
 
 
@@ -1436,7 +1451,9 @@ def small_for_the_judge(router, net: str, items: Optional[Sequence[object]] = No
         for group in groups:
             vias = [graph.vias[number] for number in group["vias"]]
             fresh = [via for via in vias if via.uuid in wanted]
-            needs = router.vias_needed(net, group["amps"])
+            # (C-804: counted as the judge counts, by the smallest drill of the group - where each via is the single via
+            #  rules.json names (V2-L728) and one of them carries the current, one is enough)
+            needs = router.vias_needed(net, group["amps"], drill=min(float(via.drill) for via in vias))
             if fresh and len(vias) < needs:
                 found.append({"kind": "vias", "items": fresh, "all": len(vias), "amps": float(group["amps"]), "why": group["why"],
                               "needs": needs})
@@ -1489,13 +1506,360 @@ def take_back(router, pours: Optional[Pours], items: Sequence[object]) -> None:
             pours.unrelease(net)
 
 
+def _same_place(first: Pt, second: Pt) -> bool:
+    return abs(first[0] - second[0]) < 1e-6 and abs(first[1] - second[1]) < 1e-6
+
+
+def _lies_on(piece: Optional[dict], start: Pt, end: Pt) -> bool:
+    """Does the track candidate `piece` already cover the stretch from `start` to `end` - both on its centre line,
+    between its two ends?"""
+    if piece is None:
+        return False
+    (ax, ay), (bx, by) = piece["start"], piece["end"]
+    length = math.hypot(bx - ax, by - ay)
+    if length < 1e-9:
+        return False
+    for x, y in (start, end):
+        along = ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / length
+        off = abs((x - ax) * (by - ay) - (y - ay) * (bx - ax)) / length
+        if off > 1e-6 or along < -1e-6 or along > length + 1e-6:
+            return False
+    return True
+
+
+def hole_at_a_pad(router, net: str, at: Pt, drill: float) -> Optional[str]:
+    """B-313 - the SMD pad that the hole of a through via at `at` would stand ON OR AT: its name, or None. The judge
+    counts a hole that touches a pad as a via in it (HR-MFG-03), the exact check only one that overlaps it
+    (Exact._in_pad: gap < -EPS), and the search's own via stands where its field kept the hole off every pad - a via
+    of a GROUP stands where its row puts it. So each of them is asked here: no hole nearer to an SMD pad than
+    GROUP_PAD_GAP_MM (CHECKER-2's finding of 2026-12-08 on esc_gate_driver: 12V's second via at (134.85, 64.45), its
+    hole's edge on the edge of D3.2). A TAB of the via's own net is no such pad (Exact.tabs: the owner's `via_in_pad:
+    tabs`), and nothing is asked where the owner allows a via in a pad (`router.in_pad`)."""
+    if router.in_pad:
+        return None
+    exact = router.exact
+    tree = getattr(exact, "_smd_tree", None)
+    if tree is None:
+        return None
+    hole = float(drill) / 2.0
+    point = shapely.Point(float(at[0]), float(at[1]))
+    for row in sorted(int(found) for found in tree.query(point, predicate="dwithin", distance=hole + GROUP_PAD_GAP_MM)):
+        name, pad_net, _lowest, _highest = exact._smd[row]
+        if exact.tabs and pad_net and pad_net == net and exact.tabs.get(name) == net:
+            continue
+        if float(shapely.distance(point, exact._smd_shapes[row])) - hole < GROUP_PAD_GAP_MM:
+            return str(name)
+    return None
+
+
+def group_sites(at: Pt, towards: Sequence[Optional[Pt]], pitch: float, more: int) -> List[List[Pt]]:
+    """B-313 - where the `more` further vias of a group may stand beside the via the search laid at `at`. Every choice
+    is a row of `more` places on ONE straight line from that via, `pitch` apart: first along the connection's own
+    track pieces at the via (`towards`: the far end of the piece on each of the two layers it joins - there the copper
+    of that layer lies already), then across them to either side, then beyond the via on the pieces' own lines. A
+    direction is given once. [] where the via has no piece to go by."""
+    directions: List[Pt] = []
+
+    def add(dx: float, dy: float) -> None:
+        length = math.hypot(dx, dy)
+        if length < 1e-9:
+            return
+        unit = (dx / length, dy / length)
+        if all(abs(unit[0] - other[0]) > 1e-6 or abs(unit[1] - other[1]) > 1e-6 for other in directions):
+            directions.append(unit)
+
+    along = [(far[0] - at[0], far[1] - at[1]) for far in towards if far is not None]
+    for dx, dy in along:
+        add(dx, dy)
+    for dx, dy in along:
+        add(-dy, dx)
+        add(dy, -dx)
+    for dx, dy in along:
+        add(-dx, -dy)
+    return [[(at[0] + unit[0] * pitch * number, at[1] + unit[1] * pitch * number) for number in range(1, more + 1)]
+            for unit in directions]
+
+
+def compass_sites(at: Pt, pitch: float, more: int) -> List[List[Pt]]:
+    """B-313 - the rows of group_sites in the eight directions of the grid, whatever way the connection's own pieces go.
+    They are tried after group_sites' rows: a group may stand in any direction from its first via - its vias are joined
+    to each other on both layers of the change."""
+    rows = []
+    for dx, dy in COMPASS:
+        length = math.hypot(dx, dy)
+        rows.append([(at[0] + dx / length * pitch * number, at[1] + dy / length * pitch * number) for number in range(1, more + 1)])
+    return rows
+
+
+def _shifted(field: np.ndarray, dy: int, dx: int) -> np.ndarray:
+    """`field` [ny, nx] moved by (dy, dx) cells: out[y, x] = field[y + dy, x + dx]; False beyond the edge."""
+    out = np.zeros_like(field)
+    ny, nx = field.shape
+    y0, y1 = max(0, -dy), min(ny, ny - dy)
+    x0, x1 = max(0, -dx), min(nx, nx - dx)
+    if y0 < y1 and x0 < x1:
+        out[y0:y1, x0:x1] = field[y0 + dy:y1 + dy, x0 + dx:x1 + dx]
+    return out
+
+
+def alone_sites(router, net: str, parameters: dict, count: int) -> np.ndarray:
+    """B-313 - bool [ny, nx]: the cells where ONE via of the net may stand and no row of `count` vias at a group's
+    distance can - read from the fields (Fields.via_ok at the slack of the search's second round) in the eight
+    directions of the grid, the diagonal ones at the cells give_groups' places fall on. A search that keeps its vias
+    off these cells lays the first via of a group where the fields have room for all of it; the exact check with the
+    guards still decides (give_groups)."""
+    size, drill = float(parameters["via"][0]), float(parameters["via"][1])
+    step = float(router.grid.step)
+    one = np.asarray(router.fields.via_ok(net, size, drill, float(parameters["clearance"]), step / 2.0, router.in_pad), dtype=bool)
+    # where every via of a group may stand: the search's own field less the cells whose hole would stand at an SMD pad
+    # (the field is asked at the search's slack and lets such a cell through; hole_at_a_pad refuses it for a group)
+    clear = one if router.in_pad else one & (np.asarray(router.fields.smd) >= drill / 2.0 + GROUP_PAD_GAP_MM)
+    cells = int(math.ceil((size + float(router.fields.hole_to_hole)) / step - 1e-9))      # give_groups' pitch, in cells
+    askew = int(math.floor(cells / math.sqrt(2.0) + 0.5))                                 # ... and where a diagonal place lands
+    group = np.zeros_like(one)
+    for dx, dy in COMPASS:
+        reach = cells if dx == 0.0 or dy == 0.0 else askew
+        row = clear.copy()
+        for number in range(1, max(2, int(count))):
+            row &= _shifted(clear, int(dy) * reach * number, int(dx) * reach * number)
+        group |= row
+    return one & ~group
+
+
+def _off_the_alone_sites(router, net: str, sources, targets, parameters: dict, count: int) -> Optional[np.ndarray]:
+    """B-313 - what the second search of connect_with_groups is closed for: bool [layers, ny, nx], the cells of
+    alone_sites on every layer that is NOT a layer of an end of the connection. A via is a step between two layers at
+    one cell, and the search takes it only where the cell is open on the layer it arrives at - so no via stands on
+    such a cell, while the tracks on the ends' own layers pass as before (the way out of a pad is not closed).
+    None where that closes nothing: no such cell, or the ends lie on every layer of the board."""
+    alone = alone_sites(router, net, parameters, count)
+    if not alone.any():
+        return None
+    of_the_ends = {int(key[0]) for key in list(sources) + list(targets)}
+    others = [index for index in range(len(router.layers)) if index not in of_the_ends]
+    if not others:
+        return None
+    closed = np.zeros((len(router.layers),) + alone.shape, dtype=bool)
+    for index in others:
+        closed[index] = alone
+    return closed
+
+
+def give_groups(router, pours: Optional["Pours"], net: str, candidates: Sequence[dict], count: int,
+                amps: Optional[float]) -> Tuple[List[object], str]:
+    """B-313 - every via of a connection the search has just laid gets its GROUP: `count` vias in all for one layer
+    change (HR-PWR-01 / E11: as many as the current asks, rules.json). `candidates`: the connection's pieces in the
+    order of its way (Router.connect's "candidates").
+    The further vias are through vias of the same size, in a row from the first at the distance a group keeps (land
+    plus the hole-to-hole distance, on the router's grid), and each is joined to its neighbour ON BOTH LAYERS THE
+    CHANGE JOINS by a track piece of the connection's own width there - so that KiCad's connectivity and the judge
+    (N-019c: all the vias that join one piece of copper to the rest) read them as ONE layer change. Where the
+    connection's own piece covers that stretch already, no second piece is laid on it. Every row goes through the
+    exact check with the guards (clearances, holes, pours, an area's edge and its via sites) before it is written;
+    the first row that passes is taken (group_sites: along the way first; then the eight directions of the grid,
+    compass_sites). Through the plane or region of ANOTHER net a row is first asked to leave that copper between its
+    antipads - at the group's own distance, then at the wider ones (GROUP_WIDER_MM) - and only where none has room is
+    a row at the group's own distance taken as it is (see the comment at the rows).
+    -> (the vias and pieces laid, "") - or ([], why): then nothing of the groups stands (the caller takes the
+    connection itself back)."""
+    from .core import Transaction
+    step = float(router.grid.step)
+    laid: List[object] = []
+    for index, candidate in enumerate(candidates):
+        if candidate["kind"] != "via":
+            continue
+        at = (float(candidate["at"][0]), float(candidate["at"][1]))
+        size, drill = float(candidate["size"]), float(candidate["drill"])
+        before = next((piece for piece in reversed(candidates[:index]) if piece["kind"] == "track"), None)
+        after = next((piece for piece in candidates[index + 1:] if piece["kind"] == "track"), None)
+        own_pad = hole_at_a_pad(router, net, at, drill)
+        if before is None or after is None or not _same_place(before["end"], at) or not _same_place(after["start"], at) \
+                or before["layer"] == after["layer"]:
+            why = (f"the via at ({at[0]:g}, {at[1]:g}) stands on an end of the connection: no piece on both its layers "
+                   f"to build a group on")
+        elif own_pad is not None:                             # (the search's field lets a hole touch a pad at its slack)
+            why = (f"the via at ({at[0]:g}, {at[1]:g}) stands with its hole at pad {own_pad}: no group is built on a via "
+                   f"in a pad (HR-MFG-03)")
+        else:
+            pitch = math.ceil((size + float(router.fields.hole_to_hole)) / step - 1e-9) * step
+            why = ""
+            # WHERE THE FURTHER VIAS STAND. Through the plane or region of ANOTHER net the antipads of two vias at the
+            # group's own distance run into one gap, and a gap that long can pinch islands and slivers off that copper
+            # (esc_gate_driver, 2026-12-08: isolated_copper 4 -> 9 in the ground plane on In3.Cu). So a row is first
+            # asked to leave that copper between its antipads - the fields' own word, Fields.zone_verdict with the
+            # group's other vias taken as laid, the question Router._zone_problems asks for the vias of ONE connection:
+            # at the group's own distance (it passes where no such copper lies under it), then at the wider ones. Only
+            # where no such row has room is a row at the group's own distance taken as it is - KiCad's check of the
+            # board says what the fill then does (the judge of a route refuses copper that adds an error)
+            clearance = float(router.parameters(net)["clearance"]) if router.fields.areas else 0.0
+            refused = set()                                   # the rows the exact check with the guards has refused
+            laid_here = False
+            for distance, apart in [(pitch, True)] + [(pitch + wider, True) for wider in GROUP_WIDER_MM] + [(pitch, False)]:
+                for sites in (group_sites(at, [before["start"], after["end"]], distance, count - 1)
+                              + compass_sites(at, distance, count - 1)):
+                    row = tuple(router.grid.cell(*site) for site in sites)
+                    if row in refused:                        # (a direction the pieces gave already, or an earlier round)
+                        continue
+                    pieces: List[dict] = []
+                    last = at
+                    stand = [(at, size, net)]                 # the vias of this layer change so far, the search's own first
+                    through = None
+                    at_a_pad = None
+                    for site in sites:
+                        here = router.grid.xy(*router.grid.cell(*site))
+                        here = (float(here[0]), float(here[1]))
+                        at_a_pad = at_a_pad or hole_at_a_pad(router, net, here, drill)
+                        if apart and router.fields.areas and through is None:
+                            through = router.fields.zone_verdict(net, here, size, clearance, stand)
+                        stand.append((here, size, net))
+                        pieces.append({"kind": "via", "net": net, "at": here, "size": size, "drill": drill,
+                                       "layers": candidate.get("layers")})
+                        for piece in (before, after):
+                            if not _lies_on(piece, last, here):
+                                pieces.append({"kind": "track", "net": net, "layer": piece["layer"], "start": last, "end": here,
+                                               "width": float(piece["width"])})
+                        last = here
+                    if at_a_pad is not None:                  # a hole on or at a pad: this row is none (the judge's measure)
+                        refused.add(row)
+                        why = why or (f"no room for {count} vias at ({at[0]:g}, {at[1]:g}): the hole of one would stand at "
+                                      f"pad {at_a_pad} (HR-MFG-03: a hole that touches a pad is in it)")
+                        continue
+                    if through:                               # (asked again without it in the last round)
+                        continue
+                    problems = router._problems(pieces)
+                    if not problems:
+                        transaction = Transaction(router)
+                        transaction.lay(pieces)
+                        items = transaction.commit()
+                        _note(router, items, amps)
+                        laid += items
+                        laid_here = True
+                        break
+                    refused.add(row)
+                    first = problems[0]
+                    why = why or (f"no room for {count} vias at ({at[0]:g}, {at[1]:g}): {first['type']} against "
+                                  f"{first['other']} ({first['value']:g} mm, needs {first['limit']:g} mm)")
+                if laid_here:
+                    break
+            why = "" if laid_here else (why or f"no place for {count} vias at ({at[0]:g}, {at[1]:g})")
+        if why:
+            if laid:
+                take_back(router, pours, laid)
+            return [], why
+    if laid and pours is not None:
+        pours.invalidate()
+    return laid, ""
+
+
+def connect_with_groups(router, pours: Optional["Pours"], net: str, sources, targets, parameters: dict, count: int,
+                        amps: Optional[float], first_reason: str) -> dict:
+    """B-313 (switch V2-VIA-GROUPS, asked by the caller) - one connection of a conductor whose current needs `count`
+    vias at a layer change and which found no way on its own layers (`first_reason`: what that search said). The
+    search may now change layers - it lays ONE via at each change, at the price of a via as everywhere in this
+    module - and every via it laid then gets its group (give_groups). Where one group finds no room, everything this
+    connection laid is taken back and it is searched ONCE more with its vias kept off the cells where a single via
+    fits and a group does not (_off_the_alone_sites); where that finds no way or no room either, it stays open with
+    the first reason and what was missing at the first place. Where the search finds no way with layer changes at all,
+    that is what it says (not v1's 'the router lays single vias': here it would have laid a group).
+    -> as Router.connect; "groups": the layer changes that got their group."""
+    tries, missing, closed = 0, "", None
+    for _search in range(GROUP_SEARCHES):
+        done = router.connect(net, sources, targets, parameters, closed=closed, via_cost=24.0)
+        tries += done["tries"]
+        if not done["ok"]:
+            break
+        changes = sum(1 for candidate in done.get("candidates") or () if candidate["kind"] == "via")
+        if not changes:
+            return dict(done, tries=tries, groups=0)
+        items, why = give_groups(router, pours, net, done["candidates"], count, amps)
+        if not why:
+            return dict(done, tries=tries, items=list(done["items"]) + items, groups=changes)
+        take_back(router, pours, list(done["items"]))
+        missing = missing or why
+        if closed is not None:
+            break
+        # once more, with the vias kept off the cells where one fits and a group does not (the search lays its via at
+        # the cheapest place, and that is often the pocket beside the pad)
+        closed = _off_the_alone_sites(router, net, sources, targets, parameters, count)
+        if closed is None:
+            break
+    if not missing:                                       # the search found no way WITH layer changes either: said - v1's
+        own = str(done.get("reason") or "")               # sentence 'the router lays single vias' is not true of this run
+        missing = ("the search finds no way with layer changes either" if own in ("", first_reason)
+                   else f"with layer changes the search says: {own}")
+    return {"ok": False, "tries": tries,
+            "reason": f"{first_reason} - a layer change of its current needs {count} vias at one, and {missing}"}
+
+
+@contextlib.contextmanager
+def trying():
+    """B-313 - inside it the router of an AREA may try its connections with groups of vias: the round that is routed
+    once more, as the try beside the plain one. It is the `routing` of the try "via_groups" in pcbx.area.tries (D-077:
+    ONE comparison for every 'one more try' of an area's round lives there, not here)."""
+    _GROUPS_TRIED[0] += 1
+    try:
+        yield
+    finally:
+        _GROUPS_TRIED[0] -= 1
+
+
+def groups_on(router=None) -> bool:
+    """B-313 - are groups of vias tried now, for this router? The switch V2-VIA-GROUPS is on - and for the router of an
+    AREA (pcbx.route.confined: `router.area`) only inside the one more try of its round (trying()): no judge stands
+    behind an area's round, so there the groups are never laid INSTEAD of the plain round, whoever calls
+    pcbx.route.confined and whether or not the rounds have their try (pcbx.area.tries.round_with: the plain round,
+    the round once more inside trying(), and the one comparison of the two - fewer failing rows and no type of DRC
+    error more, or the plain round stands). The board's own router (`pcbx route`: every checkpoint of its copper goes
+    before the judge) asks the switch alone."""
+    if not improve.on(VIA_GROUP_SWITCH):
+        return False
+    return getattr(router, "area", None) is None or _GROUPS_TRIED[0] > 0
+
+
+def asks_for_groups(result: dict) -> List[str]:
+    """B-313 - the failing rows of a round's result (pcbx.route.confined's `open`) that a group of vias could close:
+    those v1 ends with 'its current needs N vias at one and the router lays single vias' - '<net> | <ends>' each. The
+    `asks` of the try "via_groups" (pcbx.area.tries): no such row, no second round."""
+    return [f"{row.get('net')} | {' - '.join(str(end) for end in row.get('ends') or [])}" for row in result.get("open") or []
+            if "vias at one and the router lays single vias" in str(row.get("said") or row.get("reason") or "")]
+
+
+def _a_via_may_stand(router, net: str, parameters: dict, targets, asked: dict) -> bool:
+    """C-615 - may a via of the net stand on ANY of these target cells? The very field Router.connect searches with
+    (Fields.via_ok), at the looser of its two slacks: a via lands on a target cell or nowhere (no other layer is open to
+    the connection), so where the field says no for every one of them that search can only end 'no path' - after it
+    has flooded the pad's whole layer four times - and the caller need not start it. A target on a layer the
+    connection may use itself needs no via: True.
+    `asked` is the caller's memory of that field, {} at first: the field is read for the whole board (0.1 s on a large
+    one), so it is kept from one pad to the next for as long as the router's copper is what it was - not one item laid,
+    not one taken back (`router.laid`: its length and its last item) - and read anew after that.
+    Behind the switch V2-HANGING-VIA-ASK; off: True (the search decides, as before)."""
+    from .. import improve
+    if not improve.on(ASK_FIRST_SWITCH):
+        return True
+    names = router.fields.layers
+    if any(names[key[0]] in parameters["allowed"] for key in targets):
+        return True
+    size, drill, clearance = float(parameters["via"][0]), float(parameters["via"][1]), float(parameters["clearance"])
+    last = router.laid[-1] if router.laid else None
+    stamp = (net, size, drill, clearance, len(router.laid))
+    if asked.get("stamp") != stamp or asked.get("last") is not last:
+        asked["field"] = router.fields.via_ok(net, size, drill, clearance, float(router.grid.step) / 2.0, router.in_pad)
+        asked["stamp"], asked["last"] = stamp, last
+    vias = asked["field"]
+    return any(bool(vias[key[1], key[2]]) for key in targets)
+
+
 def join_to_plane(router, pours: Pours, net: str, pad, count: Optional[int] = None, only: Optional[Sequence[int]] = None,
-                  stub: bool = True) -> dict:
+                  stub: bool = True, asked: Optional[dict] = None) -> dict:
     """Join one pad to a pour or plane of its net on another layer: a stub sized for the pad's own current and as many
     vias as that current needs (`count`: another number of vias - one for a pad that a pour holds as well: the vias
     of one piece of copper share its current, N-019c; `only`: the layers whose copper counts as the plane; `stub`
-    False: only a via that needs no track - in the copper of the pad itself or of the small fill that holds it).
-    -> {"ok", "items", "vias", "wanted", "own": vias the pad's own current needs, "reason"}"""
+    False: only a via that needs no track - in the copper of the pad itself or of the small fill that holds it;
+    `asked`: C-615 - the caller's memory of the via field, {} at first: with it, and the switch V2-HANGING-VIA-ASK on,
+    a via in the pad's own copper is searched for only where that field lets one stand).
+    -> {"ok", "items", "vias", "wanted", "own": vias the pad's own current needs, "reason"} - and "passed_at_once": True
+    where the field said that no via may stand and no search was started for this pad"""
     entry = router.rules_json["nets"].get(net) or {}
     own = _pad_current(router, net, pad)
     parameters = dict(router.parameters(net))
@@ -1528,6 +1892,7 @@ def join_to_plane(router, pours: Pours, net: str, pad, count: Optional[int] = No
     items: List[object] = []
     closed = np.zeros(router.fields.d1.shape, dtype=bool)
     reason = ""
+    passed = False                                        # C-615: the via field said no - no search was started for this pad
     for _number in range(count):
         targets = pours.targets(net, pad, only=only)
         targets = {key: value for key, value in targets.items() if not closed[key]}
@@ -1537,6 +1902,12 @@ def join_to_plane(router, pours: Pours, net: str, pad, count: Optional[int] = No
                 reason = reason or (f"a stub from {pad.name} to a via would be read with the net's whole current (N-011: a way beside "
                                     f"its pour, or beside the stub of the next via) and no track can be that wide; no room for "
                                     f"{'the via' if count == 1 else f'{count} vias'} in the copper of {pad.name} itself")
+                break
+            if asked is not None and not _a_via_may_stand(router, net, parameters, targets, asked):
+                # C-615: the search of Router.connect could only end 'no path' - after it has flooded the pad's whole layer (the
+                # row lumenpnp_mobo.route, 2026-12-08: 338 GND pads, 180.9 s - the net's whole HANGING_BUDGET_S - for no via)
+                reason = reason or NO_VIA_STANDS.format(pad=pad.name)
+                passed = not items
                 break
         if not targets:
             reason = reason or f"no copper of {net} on another layer within {PLANE_WINDOW_MM:g} mm of {pad.name}"
@@ -1558,7 +1929,10 @@ def join_to_plane(router, pours: Pours, net: str, pad, count: Optional[int] = No
                 ix, iy = router.grid.cell(item.x, item.y)
                 closed[:, max(0, iy - reach):iy + reach + 1, max(0, ix - reach):ix + reach + 1] = True
     vias = sum(1 for item in items if type(item).__name__ == "Via")
-    return {"ok": vias >= count, "items": items, "vias": vias, "wanted": count, "own": needed, "reason": reason}
+    out = {"ok": vias >= count, "items": items, "vias": vias, "wanted": count, "own": needed, "reason": reason}
+    if passed:
+        out["passed_at_once"] = True                      # (the key is there only then: without the switch nothing differs)
+    return out
 
 
 def neck_escape(router, net: str, pad, neck: dict, trunk: List[float]) -> Optional[Dict[Tuple[int, int, int], Pt]]:
@@ -1725,6 +2099,29 @@ def _way_on(neck: dict, fill, width: float) -> bool:
     return bool(checks_current.joined(checks_current.copper._polygons(polygon.buffer(-width / 2.0)), neck["_side"], neck["_rest"], width))
 
 
+def _ways_on_their_piece(asked: Sequence[Tuple[dict, float]]) -> List[bool]:
+    """_way_on(neck, neck["_piece"], width) for MANY necks (C-619): [(neck, width)] -> [is the way that wide on the
+    neck's own piece of today's fill?]. The necks of one piece that ask the same width share ONE thinning of the piece -
+    the judge's shared walk (checks_current.widest_ways, K-022) with no halving: its first step IS `joined` on the piece
+    thinned by the width, the question _way_on asks. The answers are _way_on's, neck by neck."""
+    from ..checker import checks_current
+    found = [False] * len(asked)
+    polygons: Dict[int, object] = {}
+    together: Dict[Tuple[int, float], List[int]] = {}
+    for position, (neck, width) in enumerate(asked):
+        piece = neck["_piece"]
+        if id(piece) not in polygons:
+            parts = [part for part in checks_current.copper._polygons(piece) if part.intersects(piece)] if piece is not None else []
+            polygons[id(piece)] = (unary_union(parts) if len(parts) > 1 else parts[0]) if parts else None
+        if polygons[id(piece)] is not None:
+            together.setdefault((id(piece), float(width)), []).append(position)
+    for (piece, width), positions in together.items():
+        sides = [(asked[position][0]["_side"], asked[position][0]["_rest"]) for position in positions]
+        for position, widest in zip(positions, checks_current.widest_ways(polygons[piece], sides, width, 0)):
+            found[position] = bool(widest >= width)       # (widest_ways answers `width` where the way is there, else 0)
+    return found
+
+
 def _lost_room(neck: dict, before, now, width: float):
     """Where the centre line of a way `width` wide between the two sides of a neck ran on `before` (the fill of the
     input) and can run on NO part of `now` (the zone's whole fill on the result): the room that copper took, or None.
@@ -1803,6 +2200,10 @@ def _narrower(router, net: str, context, graph, reference: Dict[Tuple[str, str],
     if remembered is None:
         remembered = router.__dict__.setdefault("_necks_were", {})
     found: List[dict] = []
+    # C-619: every question to the judge's functions is COLLECTED first and then asked for all necks together - the
+    # necks of one piece share each thinning of the piece (checks_current.necks_on / widest_ways, K-022), where each
+    # neck had a search of its own on the whole piece. The numbers are the same, neck by neck.
+    rows: List[dict] = []
     for neck in checks_current.measured_necks(context, graph, locate=True):
         key = (str(neck.get("zone")), neck["layer"])
         if neck.get("at_least") or not neck["ratio"] < 1.0 - 1e-6 or neck.get("_side") is None or (only is not None and key not in only):
@@ -1810,19 +2211,38 @@ def _narrower(router, net: str, context, graph, reference: Dict[Tuple[str, str],
         zone, before = zones.get(key[0]), reference.get(key)
         if zone is None or before is None or before.is_empty:
             continue                                      # a zone this run created, or one without fill on the input
-        ring = neck["kind"].startswith("fill at")
+        row = {"neck": neck, "key": key, "zone": zone, "before": before, "ring": neck["kind"].startswith("fill at"), "mark": None}
+        if not row["ring"]:
+            side, rest = neck["_side"], neck["_rest"]
+            row["mark"] = (net, key, neck["kind"], tuple(neck["where"]), round(side.area, 3),
+                           tuple(round(value, 2) for value in side.bounds), round(rest.area, 3),
+                           tuple(round(value, 2) for value in rest.bounds))
+        rows.append(row)
+    rings = [row for row in rows if row["ring"]]              # what reaches a side on rings: today's piece, the input's fill
+    for row, now, was in zip(rings, checks_current.necks_on([(row["neck"], row["neck"]["_piece"]) for row in rings]),
+                             checks_current.necks_on([(row["neck"], row["before"]) for row in rings])):
+        row["now"], row["was"] = now, was
+    first: Dict[tuple, dict] = {}                         # the widest way on the input's fill: searched once per neck
+    for row in rows:
+        if not row["ring"] and row["mark"] not in remembered:
+            first.setdefault(row["mark"], row)
+    if first:
+        widths = checks_current.necks_on([(row["neck"], row["before"]) for row in first.values()], ruler=NECK_RULER_MM)
+        for mark, width in zip(first, widths):
+            remembered[mark] = width
+    ways = [row for row in rows if not row["ring"] and remembered[row["mark"]] is not None
+            and remembered[row["mark"]] - NECK_KEPT_MM > 0.02]
+    for row, there in zip(ways, _ways_on_their_piece([(row["neck"], remembered[row["mark"]] - NECK_KEPT_MM) for row in ways])):
+        row["way_today"] = there                          # is the way of the input still there on today's piece?
+    for row in rows:
+        neck, key, zone, before, ring = row["neck"], row["key"], row["zone"], row["before"], row["ring"]
         if ring:
-            now, was = checks_current.neck_on(neck, neck["_piece"]), checks_current.neck_on(neck, before)
+            now, was = row["now"], row["was"]
             if now is None or was is None or not now < was - NECK_KEPT_MM:
                 continue
         else:
-            side, rest = neck["_side"], neck["_rest"]
-            mark = (net, key, neck["kind"], tuple(neck["where"]), round(side.area, 3), tuple(round(value, 2) for value in side.bounds),
-                    round(rest.area, 3), tuple(round(value, 2) for value in rest.bounds))
-            if mark not in remembered:                    # the widest way on the input's fill: searched once per neck
-                remembered[mark] = checks_current.neck_on(neck, before, ruler=NECK_RULER_MM)
-            was = remembered[mark]
-            if was is None or was - NECK_KEPT_MM <= 0.02 or _way_on(neck, neck["_piece"], was - NECK_KEPT_MM):
+            was = remembered[row["mark"]]
+            if was is None or was - NECK_KEPT_MM <= 0.02 or row["way_today"]:
                 continue
             now = float(neck["width_mm"])                 # (what measured_necks found: exact to its seven halvings)
         kept = float(zone.clearance) if zone.clearance is not None else 0.0
@@ -2021,6 +2441,7 @@ def route_power_net(router, pours: Pours, net: str, kelvin: Optional[dict] = Non
         from .core import MAX_TRACK_MM
         full_is_a_track = max(_widths(router, net, None), default=0.0) <= MAX_TRACK_MM     # the net's whole current fits a track
         started = time.time()
+        asked: dict = {}                                  # C-615: the via field, kept while the router's copper stays as it is
         for pad in sorted(pads, key=lambda item: (item.name in hanging, item.name)):
             if pad.name in held:
                 continue
@@ -2049,8 +2470,11 @@ def route_power_net(router, pours: Pours, net: str, kelvin: Optional[dict] = Non
                 # (a stub of such a pad lies beside its pour: the net's whole current for the judge unless it lies IN
                 #  the fill - where no track can be wide enough for that current, only a via without a stub is tried)
                 done = join_to_plane(router, pours, net, pad, count=1 if on_plane else None, only=planes_only,
-                                     stub=not on_plane or full_is_a_track)
+                                     stub=not on_plane or full_is_a_track, asked=asked)
                 result["items"] += done["items"]
+                if done.get("passed_at_once"):                # C-615: said in the result, and once for the net in the log
+                    result.setdefault("passed_at_once", {"reason": NO_VIA_STANDS.format(pad="each of these pads"), "pads": []})
+                    result["passed_at_once"]["pads"].append(pad.name)
                 if done["ok"]:
                     result["stitched"] = result.get("stitched", 0) + 1
                     if done["vias"] >= done["own"]:
@@ -2062,6 +2486,11 @@ def route_power_net(router, pours: Pours, net: str, kelvin: Optional[dict] = Non
                 result["plane_pads"] += 1
             elif done["reason"]:
                 result["reasons"].append(f"{pad.name} to its plane: {done['reason']}")
+        if result.get("passed_at_once"):
+            passed_pads = result["passed_at_once"]["pads"]
+            router.log(f"power {net}: {len(passed_pads)} pad(s) that hang on a pour are passed at once - "
+                       + NO_VIA_STANDS.format(pad=", ".join(passed_pads[:8])
+                                              + (f" and {len(passed_pads) - 8} more" if len(passed_pads) > 8 else "")))
     # 2. what the pours do not join: the pads with the net's current first (the trunk), then the others (stubs)
     groups = pours.merge(net, router.groups(net))
     result["connections"] = max(0, len(groups) - 1) + result["plane_pads"]
@@ -2108,6 +2537,9 @@ def route_power_net(router, pours: Pours, net: str, kelvin: Optional[dict] = Non
         def base_parameters(current: Optional[float]) -> dict:
             parameters = dict(router.parameters(net))
             parameters["widths"] = _widths(router, net, current)
+            one_via = router.single_via(net, current)        # C-804 (v1's B-326; only where rules.json names one, V2-L728):
+            if one_via is not None:                          # a layer change of THIS conductor needs a group, and ONE via
+                parameters["via"] = one_via                  # of that size carries its current - the search lays that one
             if outer_only:
                 parameters["allowed"] = [layer for layer in parameters["allowed"] if layer in outer_only] or parameters["allowed"]
             return parameters
@@ -2126,13 +2558,29 @@ def route_power_net(router, pours: Pours, net: str, kelvin: Optional[dict] = Non
         from .core import NO_VIA_COST
 
         def via_cost_for(current: Optional[float]) -> float:
+            if router.single_via(net, current) is not None:  # (C-804: ... and so this conductor may change layers)
+                return 24.0
             return 24.0 if router.vias_needed(net, current) <= 1 else NO_VIA_COST
 
         def said(reason: str, current: Optional[float]) -> str:
-            if via_cost_for(current) < NO_VIA_COST or not reason.startswith("no path"):
-                return reason
+            if via_cost_for(current) < NO_VIA_COST or not reason.startswith("no path") or " vias at one, and " in reason:
+                return reason                             # (the last: B-313 tried a group and says itself what was missing)
             return (f"{reason} - without a layer change: its current needs {router.vias_needed(net, current)} vias at one "
                     f"and the router lays single vias")
+
+        def with_a_group(done: dict, sources, ends, parameters: dict, current: Optional[float]) -> dict:
+            """B-313 (switch V2-VIA-GROUPS): a connection that found NO PATH on its own layers because a layer change
+            of its current needs a group of vias is tried once more with layer changes, each of which then gets its
+            group (connect_with_groups). Asked only for such a connection: every other one is laid as before."""
+            if done["ok"] or via_cost_for(current) < NO_VIA_COST or not done["reason"].startswith("no path") \
+                    or not groups_on(router):
+                return done
+            again = connect_with_groups(router, pours, net, sources, ends, parameters, router.vias_needed(net, current),
+                                        current, done["reason"])
+            result["tries"] += again["tries"]
+            if again["ok"]:
+                result["via_groups"] = int(result.get("via_groups") or 0) + int(again.get("groups") or 0)
+            return again
         while len(pieces) > 1:
             free_pieces = [piece for piece in pieces if not piece["stuck"]]
             if not free_pieces:
@@ -2147,6 +2595,7 @@ def route_power_net(router, pours: Pours, net: str, kelvin: Optional[dict] = Non
                         owner[key] = number
             done = router.connect(net, piece["cells"], targets, trunk_parameters, via_cost=via_cost_for(None))
             result["tries"] += done["tries"]
+            done = with_a_group(done, piece["cells"], targets, trunk_parameters, None)
             if not done["ok"] and least and any(width < laid - 1e-9 for width, laid in zip(least, trunk_parameters["widths"])):
                 # no room at the width the project prefers: the least width the current allows (never below it) -
                 # but only as a neck: a run of 2 mm or more below the class width is not laid (HR-MFG-02)
@@ -2156,6 +2605,8 @@ def route_power_net(router, pours: Pours, net: str, kelvin: Optional[dict] = Non
                 if done["ok"] and narrow_length(router, net, done["items"]) > NECK_RUN_MAX_MM:
                     take_back(router, pours, done["items"])
                     done = first_try
+                if not done["ok"] and " vias at one, and " in str(first_try.get("reason")):
+                    done = first_try                          # (B-313: the group that was tried says more than 'no path')
             if not done["ok"]:
                 piece["stuck"] = said(done["reason"], None)
                 continue
@@ -2199,6 +2650,7 @@ def route_power_net(router, pours: Pours, net: str, kelvin: Optional[dict] = Non
                 targets = own or targets                  # a sense line starts inside the shunt's own pad
             done = router.connect(net, waiting[0][1], targets, parameters, via_cost=via_cost_for(current))
             result["tries"] += done["tries"]
+            done = with_a_group(done, waiting[0][1], targets, parameters, current)
             if not done["ok"]:
                 result["open"] += 1
                 result["reasons"].append(f"{_named(waiting[0][0])}: {said(done['reason'], current)}")

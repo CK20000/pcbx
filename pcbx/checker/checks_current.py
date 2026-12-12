@@ -105,14 +105,41 @@ def reference_calc():
 def plane_of(context: Context, layer: str) -> Tuple[Optional[str], Optional[float], Optional[float]]:
     """(plane layer, distance mm, area in2) for a piece of copper on `layer` (N-010), or (None, None, None). The
     planes are Context.width_planes: the plane set of the checks, and in an engine's own call of the gate only the
-    layers its rules sized its widths with (N-028)."""
+    layers its rules sized its widths with (N-028).
+    THE AREA: `layers[<plane>].ground_mm2` of the planes handed in - the benchmark's judge reads it from planes.json,
+    where it was measured. AN ENGINE'S OWN CALL (`"frees": False`) may name it itself (B-333: what its rules sized
+    with) and is granted THE SMALLER of that figure and the ground copper the judged board has on the layer
+    (Context.coverage, task K-037): a plane the run did not leave whole gives the factor of what is left of it, a
+    layer without ground none - the call never gets more area than it named, and never more than is there."""
     planes = [plane for plane in getattr(context, "width_planes", context.plane_layers) if plane != layer]
     if not planes:
         return None, None, None
     stackup = context.board.stackup
     plane = min(planes, key=lambda name: (round(float(stackup.distance(layer, name)), 6), context.layers.index(name)))
-    area = ((context.planes.get("layers") or {}).get(plane) or {}).get("ground_mm2")
-    return plane, float(stackup.distance(layer, plane)), (float(area) / MM2_PER_IN2 if area else None)
+    area = plane_area(context, plane)[2]
+    return plane, float(stackup.distance(layer, plane)), (area / MM2_PER_IN2 if area else None)
+
+
+def plane_area(context: Context, plane: str) -> Tuple[Optional[float], Optional[float], Optional[float]]:
+    """(named, measured, granted) in mm2: the ground area of the plane layer `plane` that counts for the widths (the
+    area factor of IPC-2152, N-010) - the one place it is decided; `plane_of` takes the third figure and the verdict of
+    an engine's own call says all three (gate: ground_planes["width_plane_areas"], task K-037).
+        named     `layers[<plane>].ground_mm2` of the planes handed in; None (and no area at all) where there is none
+        measured  the ground copper the judged board has on the layer inside its outline (Context.coverage) - asked
+                  ONLY in an engine's own call (`"frees": False`); None for the benchmark's judge, whose planes.json
+                  holds a measure already, and for a stand-in that cannot measure
+        granted   the smaller of the two; `named` where nothing was measured"""
+    named = ((context.planes.get("layers") or {}).get(plane) or {}).get("ground_mm2")
+    if not named:
+        return None, None, None
+    named = float(named)
+    if context.planes.get("frees", True) is not False:
+        return named, None, named
+    measure = getattr(context, "coverage", None)
+    measured = ((measure() or {}).get(plane) or {}).get("ground_mm2") if callable(measure) else None
+    if measured is None:
+        return named, None, named
+    return named, float(measured), min(named, float(measured))
 
 
 def required_width(context: Context, net: str, layer: str, amps: float) -> Tuple[float, dict]:
@@ -945,6 +972,20 @@ def ring_neck(shape, polygon, others=None) -> Optional[float]:
     return float(min(shape.buffer(distance).boundary.intersection(local).length for distance in distances))
 
 
+LOCATED = ("at", "_side", "_rest", "_below", "_piece")        # what measured_necks(..., locate=True) adds to a neck
+
+
+def located_necks(context: Context, graph: CopperGraph) -> List[dict]:
+    """measured_necks(context, graph, locate=True), measured ONCE per graph (K-022): HR-SI-08 (5) and HR-PWR-01 (b)
+    ask for the same necks of the same graph, and HR-PWR-01 asked twice. Copies are handed out: the gate writes
+    the place it finds into a neck."""
+    cached = graph.__dict__.get("_located")
+    if cached is None or cached[0] != NECK_CURRENT:
+        cached = (NECK_CURRENT, measured_necks(context, graph, locate=True))
+        graph.__dict__["_located"] = cached
+    return [dict(neck) for neck in cached[1]]
+
+
 def zone_necks(context: Context, graph: CopperGraph) -> List[dict]:
     """The necks of every piece of fill that is the only way between two or more sides of the net:
     [{layer, ratio, width_mm, required_mm, amps, where, kind}]. With NECK_CURRENT "net" every side counts with the
@@ -952,17 +993,31 @@ def zone_necks(context: Context, graph: CopperGraph) -> List[dict]:
     cached = graph.__dict__.get("_necks")
     if cached is not None and cached[0] == NECK_CURRENT:
         return [dict(neck) for neck in cached[1]]
-    found = measured_necks(context, graph)
+    located = graph.__dict__.get("_located")
+    if located is not None and located[0] == NECK_CURRENT:
+        # K-022: the gate has measured this graph already, with the places - the same necks without them
+        found = [{key: value for key, value in neck.items() if key not in LOCATED} for neck in located[1]]
+    else:
+        found = measured_necks(context, graph)
     graph.__dict__["_necks"] = (NECK_CURRENT, [dict(neck) for neck in found])
     return found
 
 
-def pinch(polygon, mine, rest, width: float) -> Optional[Tuple[float, float]]:
+def pinch(polygon, mine, rest, width: float, kept: Optional[dict] = None) -> Optional[Tuple[float, float]]:
     """Where a fill is narrowest between two groups of terminals: thinned by a little more than its widest way
     the fill falls apart between them; the point half-way between the part that still reaches the one group and
-    the part that reaches the other. None when that cannot be told."""
+    the part that reaches the other. None when that cannot be told.
+
+    `kept` (K-022): a dict of the caller's in which the thinned fill is kept per (piece, width) - many necks of one
+    piece end at the same width, and the erosion of a board-wide pour is what this function costs."""
     step = max(0.04, 0.05 * width)
-    parts = copper._polygons(polygon.buffer(-(width + step) / 2.0))
+    if kept is None:
+        parts = copper._polygons(polygon.buffer(-(width + step) / 2.0))
+    else:
+        key = (id(polygon), width + step)
+        if key not in kept:
+            kept[key] = (polygon, copper._polygons(polygon.buffer(-(width + step) / 2.0)))     # the piece is held: its id stays its own
+        parts = kept[key][1]
     reach = (width + step) / 2.0 + 0.05
     grown_mine, grown_rest = mine.buffer(reach), rest.buffer(reach)
     first = [part for part in parts if part.intersects(grown_mine)]
@@ -1004,6 +1059,38 @@ def neck_on(neck: dict, fill, ruler: Optional[float] = None) -> Optional[float]:
         return ring_neck(neck["_side"], polygon, neck["_rest"])
     steps = 7 if ruler is None else steps_for(neck["_below"], ruler)
     return widest_way(polygon, neck["_side"], neck["_rest"], neck["_below"], steps)
+
+
+def necks_on(pairs: list, ruler: Optional[float] = None) -> List[Optional[float]]:
+    """neck_on() for MANY necks (K-022): [(neck, fill)] -> [mm | None], the same numbers neck by neck.
+    The parts of a fill that meet a piece are found and united once per (fill, piece) - by the OBJECTS: hand in the
+    same fill object for the necks of one zone and layer -, and the necks inside one such polygon with one `_below`
+    are searched together (widest_ways: each erosion of the piece once). `fill at ...` is the length on rings, neck
+    by neck, as in neck_on. A neck whose fill is None, or does not reach its place, gets None."""
+    found: List[Optional[float]] = [None] * len(pairs)
+    polygons: Dict[Tuple[int, int], object] = {}
+    together: Dict[tuple, List[int]] = {}
+    for position, (neck, fill) in enumerate(pairs):
+        if fill is None:
+            continue
+        key = (id(fill), id(neck["_piece"]))
+        if key not in polygons:
+            parts = [part for part in copper._polygons(fill) if part.intersects(neck["_piece"])]
+            polygons[key] = (unary_union(parts) if len(parts) > 1 else parts[0]) if parts else None
+        polygon = polygons[key]
+        if polygon is None:
+            continue
+        if neck["kind"].startswith("fill at"):
+            found[position] = ring_neck(neck["_side"], polygon, neck["_rest"])
+            continue
+        steps = 7 if ruler is None else steps_for(neck["_below"], ruler)
+        together.setdefault(key + (neck["_below"], steps), []).append(position)
+    for key, positions in together.items():
+        widths = widest_ways(polygons[key[:2]], [(pairs[position][0]["_side"], pairs[position][0]["_rest"]) for position in positions],
+                             key[2], key[3])
+        for position, width in zip(positions, widths):
+            found[position] = width
+    return found
 
 
 def measured_necks(context: Context, graph: CopperGraph, locate: bool = False) -> List[dict]:
@@ -1076,11 +1163,14 @@ def measured_necks(context: Context, graph: CopperGraph, locate: bool = False) -
         if len(carrying) < 2:
             continue
         full, _inputs = required_width(context, graph.net, layer, graph.amps)
-        clusters = fill_groups(polygon, [side["shape"] for side in carrying], full)
+        at_full = copper._polygons(polygon.buffer(-full / 2.0))      # K-022: the piece thinned by the net's width, ONCE for (b)
+        clusters = fill_groups(polygon, [side["shape"] for side in carrying], full, parts=at_full)
         if len(clusters) < 2 and sum(len(cluster) for cluster in clusters) == len(carrying):
             continue                                  # no neck below the width the net's current needs
         main = max(clusters, key=lambda members: sum(carrying[index]["amps"] for index in members)) if clusters else []
         thinned: Dict[float, list] = {}
+        thinned_at: Dict[float, float] = {}           # the exact width each of them was thinned by
+        rows = []                                     # in the order of the sides: a finished entry, or what is searched
         for index, side in enumerate(carrying):
             if index in main:
                 continue
@@ -1094,22 +1184,46 @@ def measured_necks(context: Context, graph: CopperGraph, locate: bool = False) -
             if side["width"] < full - 1e-6:
                 if key not in thinned:
                     thinned[key] = copper._polygons(polygon.buffer(-side["width"] / 2.0))
+                    thinned_at[key] = side["width"]
                 if joined(thinned[key], side["shape"], rest, side["width"]):
-                    found.append(dict(entry, ratio=1.0, width_mm=side["width"], at_least=True))
+                    rows.append((dict(entry, ratio=1.0, width_mm=side["width"], at_least=True), None, None, None))
                     continue
-            neck = widest_way(polygon, side["shape"], rest, min(side["width"], full))
+            rows.append((entry, side, rest, min(side["width"], full)))
+        # K-022: the sides that are searched share the erosions of their piece (widest_ways: the same search for each,
+        # level by level) - it was one search a side, 1 + 7 erosions of the WHOLE piece each: 221 ground pads without a
+        # pad current on lumenpnp_mobo, each a side at the net's 29 A, thinned a board-wide pour thousands of times
+        searched: Dict[float, List[int]] = {}
+        for position, (_entry, side, _rest, below) in enumerate(rows):
+            if side is not None:
+                searched.setdefault(below, []).append(position)
+        widths: Dict[int, float] = {}
+        for below, positions in searched.items():
+            # the search begins with the piece thinned by `below` itself - and that erosion is made already where
+            # `below` is the net's width (the clusters) or the very width a side was tried with above: handed on
+            first = at_full if below == full else thinned.get(round(below, 3)) if thinned_at.get(round(below, 3)) == below else None
+            widths.update(zip(positions, widest_ways(polygon, [(rows[position][1]["shape"], rows[position][2])
+                                                               for position in positions], below, first=first)))
+        pinched: dict = {}
+        for position, (entry, side, rest, below) in enumerate(rows):
+            if side is None:
+                found.append(entry)
+                continue
+            neck = widths[position]
             found.append(dict(entry, ratio=neck / side["width"], width_mm=neck))
             if locate and neck < side["width"] - 1e-9:
-                found[-1].update(at=pinch(polygon, side["shape"], rest, neck) or side["where"], _side=side["shape"],
-                                 _rest=rest, _below=min(side["width"], full), _piece=polygon)
+                found[-1].update(at=pinch(polygon, side["shape"], rest, neck, kept=pinched) or side["where"], _side=side["shape"],
+                                 _rest=rest, _below=below, _piece=polygon)
     return found
 
 
-def fill_groups(polygon, shapes: list, width: float) -> List[List[int]]:
+def fill_groups(polygon, shapes: list, width: float, parts: Optional[list] = None) -> List[List[int]]:
     """Which of the shapes are joined by copper at least `width` wide: the fill is thinned by that width and the
     shapes that reach the same remaining part belong together. -> lists of indices into `shapes`; a shape the
-    thinned fill does not reach at all is in no list (the ring round it measures its own connection)."""
-    parts = copper._polygons(polygon.buffer(-width / 2.0))
+    thinned fill does not reach at all is in no list (the ring round it measures its own connection).
+    `parts` (K-022): the thinned fill - copper._polygons(polygon.buffer(-width / 2.0)) - where the caller has it and
+    goes on using it; None: it is made here."""
+    if parts is None:
+        parts = copper._polygons(polygon.buffer(-width / 2.0))
     parent = list(range(len(shapes)))
 
     def find(item: int) -> int:
@@ -1151,6 +1265,39 @@ def widest_way(polygon, mine, rest, below: float, steps: int = 7) -> float:
         else:
             high = middle
     return low
+
+
+def widest_ways(polygon, sides: list, below: float, steps: int = 7, first: Optional[list] = None) -> List[float]:
+    """widest_way() for MANY sides of one piece at one `below` (K-022): [(mine, rest)] -> [mm], the same numbers.
+    Every side is searched exactly as widest_way searches it - the same halving, the same test on the same thinned
+    fill - but level by level: the sides that ask for the same width at a level share ONE erosion of the piece, and
+    it is dropped before the next is made (one thinned pour in memory at a time). An erosion is a pure function of
+    the piece and the width, so nothing a side is told can differ from what widest_way tells it.
+    `first`: the parts of the piece thinned by `below` itself - copper._polygons(polygon.buffer(-below / 2.0)) -
+    where the caller has made that erosion already (measured_necks has: for its clusters); None: it is made here."""
+    if not sides:
+        return []
+    found: List[Optional[float]] = [None] * len(sides)
+    bounds: Dict[int, Tuple[float, float]] = {}
+    parts = first if first is not None else copper._polygons(polygon.buffer(-below / 2.0))
+    for index, (mine, rest) in enumerate(sides):
+        if joined(parts, mine, rest, below):
+            found[index] = below
+        else:
+            bounds[index] = (0.0, below)
+    for _step in range(steps):
+        asked: Dict[float, List[int]] = {}
+        for index, (low, high) in bounds.items():
+            asked.setdefault((low + high) / 2.0, []).append(index)
+        for middle, members in asked.items():
+            parts = copper._polygons(polygon.buffer(-middle / 2.0))
+            for index in members:
+                mine, rest = sides[index]
+                low, high = bounds[index]
+                bounds[index] = (middle, high) if joined(parts, mine, rest, middle) else (low, middle)
+    for index, (low, _high) in bounds.items():
+        found[index] = low
+    return found
 
 
 # --------------------------------------------------------------------------------------------- fills in parallel

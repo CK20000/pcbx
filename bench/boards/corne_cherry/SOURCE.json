@@ -1,0 +1,31 @@
+{
+ "name": "corne_cherry",
+ "what": "benchmark input of pcbx, derived from an open hardware design of somebody else: data beside the tool, no part of pcbx; the licence below is the design's own and holds for these files",
+ "origin": {
+  "project": "Corne keyboard (crkbd) - corne-cherry v4.1, hot-swap board",
+  "author": "foostan (the licences' copyright lines; the commit's author: Kosuke Adachi)",
+  "link": "https://github.com/foostan/crkbd",
+  "commit": "1747b2623b018a7b5acc6d1f7e316debad96a727",
+  "link_at_the_commit": "https://github.com/foostan/crkbd/tree/1747b2623b018a7b5acc6d1f7e316debad96a727"
+ },
+ "licence": {
+  "licence": "MIT and CC BY 4.0 (two licence files at the root; the README does not say which holds for the board)",
+  "files": [
+   "LICENSE_CC",
+   "LICENSE_MIT"
+  ],
+  "said_in": [
+   "LICENSE_MIT, first lines: MIT License / Copyright (c) 2023 foostan",
+   "LICENSE_CC, first line: Attribution 4.0 International (the Creative Commons Attribution 4.0 International Public License)",
+   "pcbs/common/kbd/LICENSE (the footprint library the board uses), first lines: MIT License / Copyright (c) 2020 foostan"
+  ],
+  "note": "The repository holds TWO licence files at its root, MIT and CC BY 4.0, and its README says nothing of which one holds for which files. Both are of the owner's five families; which of the two holds for the board is not said at the source."
+ },
+ "changed": {
+  "place": "as the route input, and every movable part taken off the board (front side, 0 degrees, in rows to the right of the outline, unlocked); fixed parts keep their place and are locked; zones that cover less than 60 % of the board outline are removed, board-wide planes and all rule areas stay",
+  "route": "the designer's placement, with every track, via and teardrop removed and the zone fills dropped; zones and rule areas stay as the designer drew them"
+ },
+ "changed_by": "tools/make_benchmark.py of pcbx, from the copy in boards/ (not in the repository)",
+ "read": "2026-12-06 - CHECKER-V of the pcbx swarm (task K-520, the owner's order of 2026-12-06 11:23); boards/corne_cherry/SOURCE.json has the whole record",
+ "second_reading": null
+}

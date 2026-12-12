@@ -1,13 +1,14 @@
 {
- "frozen_at": "2026-12-01T03:33:41+05:30",
+ "frozen_at": "2026-12-07T11:20:53+05:30",
+ "what": "K-005: eight new boards (16 rows) in bench/manifest_v2.json and bench/boards_v2.json",
  "files": {
-  "ACCEPTANCE.md": "f03b3d6bf89874be1ad52c034db1d992848be634f7111c77eea26fe8ac98dd1f",
-  "HOLDOUT.md": "2d81bc02773df1dbcc172d6755060fe3af16e52693ca7f5cce8bda95cce951cf",
-  "boards/holdout.json": "ecf06290aa28de945d7840d1ab896d650c5040dd0a7a4c46c7bdc904319eacf8",
-  "boards/holdout_hashes.json": "6715669a8add840b25b5933d30dbf5a3636d35c5ca48f68e9e115ffc2cb337ff",
-  "bench/score.py": "580589a12e1b5ba6dd0c4fa58a9f85e97b52a083d0e296e1936fac62c61e31e2",
+  "docs/ACCEPTANCE.md": "f03b3d6bf89874be1ad52c034db1d992848be634f7111c77eea26fe8ac98dd1f",
+  "boards/holdout_hashes.json": "bcf0148401695e0cd8177bfe96ccfbcb3d3ce8abac33f84d4ef1dce1f59f62d6",
+  "bench/score.py": "df3977cc52199ba05fa9fd84a427bd3ce24d80ed725e785c84ed5fef6621b9df",
   "bench/reference_calc.py": "d9fc97c73f44e206e4ba110ebdd453aac821891570a5d00dcfe14477494f6c20",
-  "bench/manifest.json": "b6944bdabd05058fa2cf2aa73ca5f405c90b24b0dfa0919b60259be54ca5a50d",
+  "bench/manifest.json": "26c4168d35586f6509b25baf00bc73b6314e180d2df3664d55b1b356a2325d58",
+  "bench/manifest_v2.json": "21f1805708f83e8eadead4cb2ab365de68459f038b3338d93e4f4c599e7905b9",
+  "bench/boards_v2.json": "f4f0f5ae274a661d78a5d2abf30516611ed5af215ec3a554e569c6f017a28df4",
   "bench/frozen/knowledge_snapshot/hard_rules.yaml": "9e0624d11071912eb1966f73e05fa683cf46afc5b9c1f9606e091d3ca177fd12",
   "bench/frozen/knowledge_snapshot/preferences.yaml": "450be2a7d6303f79d91e30907f7415ae8f07538c9f026655d60f62c3f703b6a2",
   "bench/frozen/knowledge_snapshot/recovery.yaml": "e47503da7b6dd4a8ded0de939aee9016527d532640eb29b32c590ec5b0f9b6ed",
@@ -16,7 +17,7 @@
   "bench/frozen/pcbx_snapshot/geom.py": "fb3b6e4c5a75ba0af6784742ef2d4528d84ef6378e38ab37365c4a4f9c60c30e",
   "bench/frozen/pcbx_snapshot/holdout.py": "d4f9e1361049c5f67de1e84cf9fd87f6cc73a4d875f739308a56aafc08eb9a3c",
   "bench/frozen/pcbx_snapshot/kfile.py": "99f2f0d9a76b353619629d1aa8b20efe075a749e1758c0e3cb62f91c1e12a52b",
-  "bench/frozen/pcbx_snapshot/kicad.py": "5f8b9000b089e898786c412107ac3bf34b0edb58996cb3c1cb26db44ecfa40b8",
+  "bench/frozen/pcbx_snapshot/kicad.py": "9d4c65b6b420d248efbe2d47c021a0a43489765dc1d12ef48b5f1e90f962c4de",
   "bench/frozen/pcbx_snapshot/sexpr.py": "be0d47c045a5e8643c7c2a9eb552d6c6d412ca3bdef9bb65f841021cc6fb1f9b",
   "bench/frozen/README.md": "be5d700f6bdbb650081f3f4aa943dbc6016d2669575d843aa27764d23af87ceb"
  }

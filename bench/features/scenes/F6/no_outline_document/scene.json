@@ -1,0 +1,27 @@
+{
+ "schema": 1,
+ "id": "no_outline_document",
+ "feature": "F6",
+ "source": {"from": "pcbx/tests/fixtures/c", "board": null, "whose": "pcbx's own", "licence": null, "changed": {"place_small.kicad_pcb": "the fixture's board with its outline taken off"}},
+ "what": "pcbx place on a board without any outline: nothing is placed (exit code 5), said in one JSON document",
+ "expect": "pass",
+ "input": "in/place_small.kicad_pro",
+ "switch": "V2-JSON-STDOUT",
+ "command": [
+  "place",
+  "{project}",
+  "--out",
+  "{out}",
+  "--no-images"
+ ],
+ "exit_codes": [
+  5
+ ],
+ "result": "",
+ "time_limit_s": 300,
+ "measures": [
+  {
+   "kind": "one_document"
+  }
+ ]
+}

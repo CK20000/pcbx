@@ -1,0 +1,164 @@
+{
+ "schema": 1,
+ "row": "holdout_librevna.route",
+ "board": "holdout_librevna",
+ "stage": "route",
+ "tier": 3,
+ "is_human": true,
+ "time": "2026-12-12T04:09:57+05:30",
+ "board_file": "D:\\vector\\ES2\\boards\\_holdout\\librevna\\Hardware\\Kicad\\VNA.kicad_pcb",
+ "board_sha256": "c615ce83fc1cb99bcdc7fefaaae2b71f3d7b29a76b7a0451d4e8ff365677df48",
+ "score": 80.772,
+ "score_parts": {
+  "routed": 1.0,
+  "drc": 0.0015,
+  "engineering": 0.8117,
+  "critical": 0.9516,
+  "vias": 1.0
+ },
+ "invalid": [],
+ "routed_pct": 100.0,
+ "placed_pct": 100.0,
+ "unconnected": 0,
+ "connections_total": 1389,
+ "unconnected_listed": 0,
+ "connections_counted_by": "KiCad's connectivity (K-007: the row's input list is at the cap of 499)",
+ "drc_errors": 686,
+ "drc_errors_by_type": {
+  "clearance": 477,
+  "copper_edge_clearance": 10,
+  "drill_out_of_range": 199
+ },
+ "drc_errors_not_scored": {
+  "malformed_courtyard": 2
+ },
+ "drc_errors_all": 776,
+ "parity": 0,
+ "vias": 2932,
+ "tracks": 3708,
+ "track_mm": 7502.56,
+ "copper_zones": 18,
+ "engineering_score": 81.17,
+ "critical_passed": 472,
+ "critical_total": 496,
+ "per_check": {
+  "E1": {
+   "passed": 46,
+   "total": 46,
+   "applicable": true
+  },
+  "E2": {
+   "passed": 46,
+   "total": 46,
+   "applicable": true
+  },
+  "E3": {
+   "passed": 325,
+   "total": 349,
+   "applicable": true
+  },
+  "E4": {
+   "passed": 34,
+   "total": 113,
+   "applicable": true
+  },
+  "E5": {
+   "passed": 0,
+   "total": 0,
+   "applicable": false
+  },
+  "E6": {
+   "passed": 0,
+   "total": 0,
+   "applicable": false
+  },
+  "E7": {
+   "passed": 2,
+   "total": 4,
+   "applicable": true
+  },
+  "E8": {
+   "passed": 0,
+   "total": 0,
+   "applicable": false
+  },
+  "E9": {
+   "passed": 0,
+   "total": 0,
+   "applicable": false
+  },
+  "E10": {
+   "passed": 51,
+   "total": 51,
+   "applicable": true
+  },
+  "E11": {
+   "passed": 147,
+   "total": 147,
+   "applicable": true
+  },
+  "E12": {
+   "passed": 4,
+   "total": 4,
+   "applicable": true
+  },
+  "E13": {
+   "passed": 12,
+   "total": 24,
+   "applicable": true
+  },
+  "E14": {
+   "passed": 9,
+   "total": 46,
+   "applicable": true
+  },
+  "E15": {
+   "passed": 3,
+   "total": 4,
+   "applicable": true
+  },
+  "E16": {
+   "passed": 657,
+   "total": 667,
+   "applicable": true
+  },
+  "E17": {
+   "passed": 0,
+   "total": 0,
+   "applicable": false
+  },
+  "E18": {
+   "passed": 12,
+   "total": 12,
+   "applicable": true
+  },
+  "E19": {
+   "passed": 8,
+   "total": 8,
+   "applicable": true
+  },
+  "E20": {
+   "passed": 6,
+   "total": 6,
+   "applicable": true
+  }
+ },
+ "hard_rule_breaks": 0,
+ "check_present": true,
+ "time_s": null,
+ "time_limit_s": 1800,
+ "over_time": false,
+ "integrity": {
+  "problems": [],
+  "fixed_moved": 0,
+  "nudged_parts": 0,
+  "worst_nudge_mm": 0.0,
+  "unplaced_parts": 0,
+  "movable_parts": 592,
+  "parts": 592,
+  "copper_outside": 0,
+  "outline_closed": true
+ },
+ "kicad_version": "9.0.6",
+ "human": null
+}

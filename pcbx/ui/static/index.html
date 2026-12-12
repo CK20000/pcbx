@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>pcbx</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='2' width='20' height='20' rx='2' fill='%230078D7'/%3E%3Cpath d='M6.5 15.5h4l3-7h4' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>
+  /* The theme before the first paint: the user's pick, else KiCad's (?theme=dark|light), else Windows' (style.css). */
+  (function () {
+    var found = document.cookie.match(/(?:^|;\s*)pcbx_theme=(\w+)/);
+    var pick = found ? found[1] : "";
+    if (!pick) {
+      try {
+        pick = localStorage.getItem("pcbx.theme") || "";
+      } catch (error) {
+        pick = "";
+      }
+    }
+    var theme = pick && pick !== "auto" ? pick : new URLSearchParams(location.search).get("theme");
+    if (theme === "dark" || theme === "light") {
+      document.documentElement.setAttribute("data-theme", theme);
+    }
+  })();
+</script>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/kit.css">
+<script src="/static/kit.js" defer></script>
+<script src="/static/viewer.js" defer></script>
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<!-- ROUND UI-3: one screen - the toolbar, the notebook of tabs, the status bar; the page itself never scrolls -->
+<header class="toolbar" id="toolbar">
+  <span class="tb-board">
+    <svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="2" y="2" width="20" height="20" rx="2" class="logo-plate"/>
+      <path d="M6.5 15.5h4l3-7h4" class="logo-track"/>
+    </svg>
+    <b class="board" id="board-name">Reading ...</b>
+    <span class="tb-meta" id="board-meta"></span>
+  </span>
+  <span class="tb-sep" aria-hidden="true"></span>
+  <label class="tb-field">What to run
+    <select id="tb-command" data-act="tb-command" aria-label="What to run"></select>
+  </label>
+  <label class="tb-field" id="tb-limit-field">Time limit
+    <select id="tb-limit" data-act="tb-limit" aria-label="Time limit"></select>
+  </label>
+  <button class="primary" id="tb-start" data-act="start">Start</button>
+  <button id="tb-stop" data-act="stop" hidden>Stop</button>
+  <span class="spacer"></span>
+  <span class="sel-chip" id="sel-chip" hidden></span>
+  <button id="refresh" data-act="refresh" title="Read the saved board again">Refresh</button>
+  <label class="tb-field tb-theme" title="Auto follows KiCad, else Windows">Theme
+    <select id="tb-theme" data-act="tb-theme" aria-label="Theme">
+      <option value="auto">Auto</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+  </label>
+</header>
+
+<div class="offline" id="offline" hidden>No answer from pcbx's server. Close this window and press the pcbx button in KiCad again</div>
+
+<nav class="nb-tabs" id="nb-tabs" role="tablist" aria-label="pcbx"></nav>
+
+<main class="nb-pages" id="nb-pages">
+  <section class="nb-page" id="tab-board" data-tab="board" hidden>
+    <section class="panel" id="health">
+      <h2>Before a run <span class="h-meta" id="health-meta"></span></h2>
+      <div id="health-body"><div class="loading">Reading the board ...</div></div>
+    </section>
+  </section>
+
+  <section class="nb-page" id="tab-run" data-tab="run" hidden>
+    <section class="panel" id="actions">
+      <div id="actions-body"></div>
+    </section>
+    <section class="panel" id="progress" hidden></section>
+  </section>
+
+  <section class="nb-page" id="tab-result" data-tab="result" hidden>
+    <div class="r-page" id="result-page" hidden>
+      <div class="r-head" id="r-head"></div>
+      <div class="r-summary" id="r-summary"></div>
+      <div class="r-split" id="r-split"></div>
+    </div>
+    <div class="nb-empty" id="result-empty">No run yet. Choose what to run in the toolbar and press Start</div>
+  </section>
+
+  <section class="nb-page" id="tab-pictures" data-tab="pictures" hidden>
+    <section class="panel" id="pictures-body"></section>
+  </section>
+
+  <section class="nb-page" id="tab-fab" data-tab="fab" hidden>
+    <section class="panel" id="fab-body"></section>
+  </section>
+
+  <section class="nb-page" id="tab-tools" data-tab="tools" hidden>
+    <section class="panel" id="tools">
+      <div class="setup">
+        <div class="setup-list" id="tools-tabs" role="listbox" aria-label="Tools"></div>
+        <div class="setup-page">
+          <div class="setup-head" id="tools-meta">Pick a tool on the left: nothing is read or run until you do</div>
+          <div id="tools-body"></div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <section class="nb-page" id="tab-values" data-tab="values" hidden>
+    <section class="panel" id="values">
+      <h2>Values <span class="h-meta" id="values-meta">every value pcbx calculates for this board, with its reason</span>
+        <button id="values-toggle" data-act="values-toggle" hidden>Show</button></h2>
+      <div id="values-body" hidden>
+        <div class="values-tools">
+          <input type="search" id="values-search" placeholder="Search a value, a net, a reason ..." aria-label="search the values">
+          <label class="tick"><input type="checkbox" id="values-own" data-act="values-own" checked><span>Only this board's own</span></label>
+          <span class="hint" id="values-count"></span>
+        </div>
+        <div id="values-table"></div>
+      </div>
+    </section>
+  </section>
+
+  <section class="nb-page" id="tab-history" data-tab="history" hidden>
+    <section class="panel" id="history">
+      <h2>Earlier runs <span class="h-meta" id="history-meta"></span></h2>
+      <div id="history-body"><div class="loading">Reading the runs ...</div></div>
+    </section>
+  </section>
+
+  <section class="nb-page" id="tab-log" data-tab="log" hidden>
+    <section class="panel log-page" id="log-panel">
+      <div class="log-head"><b id="log-title">Log</b><span class="h-meta" id="log-meta"></span><span class="spacer"></span>
+        <label class="tick"><input type="checkbox" id="log-follow" checked><span>Follow the end</span></label></div>
+      <pre class="log" id="log-body"></pre>
+    </section>
+  </section>
+</main>
+
+<footer class="statusbar" id="statusbar">
+  <span class="sb-main" id="sb-main">Reading the board ...</span>
+  <span class="spacer"></span>
+  <span class="sb-note" id="sb-note" hidden></span>
+</footer>
+
+<div class="viewer" id="viewer" hidden>
+  <div class="viewer-bar">
+    <b id="viewer-title"></b>
+    <span class="hint">Wheel: zoom &middot; drag: move &middot; double-click: fit &middot; Esc: close</span>
+    <span class="spacer"></span>
+    <button data-act="viewer-close">Close</button>
+  </div>
+  <div class="viewer-stage" id="viewer-stage"><img id="viewer-img" alt=""><div class="viewer-svg" id="viewer-svg" hidden></div></div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+</body>
+</html>

@@ -159,14 +159,14 @@ class ExternalRouters(unittest.TestCase):
         self.assertIsNone(sorted(self.scored)[0][3])                               # no check.json: the script alone
         self.assertFalse((row_dir / "in").exists())
         self.assertEqual((row_dir / "backend.log").read_text(encoding="utf-8"), "log of good")
-        self.assertIn("(in tmp/checker-b/", (row_dir / "log.txt").read_text(encoding="utf-8"))    # started in the state
+        self.assertIn("(in work/CHECKER/bench/tests/", (row_dir / "log.txt").read_text(encoding="utf-8"))    # started in the state
         info = runner.read_json(run_dir / "run.json")
         self.assertEqual((info["budget_s"], info["jobs"], info["run_backends"]), (120.0, 2, ["good"]))
         self.assertEqual([entry["name"] for entry in info["backends"]],
                          ["good", "handsout", "refuses", "raises", "sleeps", "missing_program"])     # never "own"
         self.assertTrue((run_dir / "good" / "summary.json").is_file())
         self.assertFalse(runner.LOCK.exists())
-        self.assertEqual({call[1] for call in self.sandbox.swarm.named("heartbeat")}, {"CHECKER-B"})
+        self.assertEqual({call[1] for call in self.sandbox.swarm.named("heartbeat")}, {"CHECKER"})
         self.assertTrue(self.sandbox.swarm.named("heartbeat")[0][2].startswith("external_t: external routers: good"))
 
     def test_the_budget_is_the_smaller_of_the_row_limit_and_the_common_budget(self):

@@ -125,7 +125,8 @@ def capped_types(state) -> set:
     return set((capped or {}).get("types") or [])
 
 
-def compare_errors(before, after, types: Optional[Iterable[str]] = None) -> dict:
+def compare_errors(before, after, types: Optional[Iterable[str]] = None,
+                   not_repeated: Iterable[str] = ()) -> dict:
     """Compare KiCad's DRC errors of two states PER VIOLATION TYPE (HR-OUT-03: pcbx adds no DRC error).
 
     added      {type: [before, after]} for every type with more errors after than before; any entry makes ok False
@@ -133,24 +134,37 @@ def compare_errors(before, after, types: Optional[Iterable[str]] = None) -> dict
     undecided  types whose count is at the cap of KiCad's report before AND after (199, clearance 499: the list
                is cut off, N-018): more or fewer cannot be told from the report. Not counted as added.
     types      when given, only these violation types are compared
+    not_repeated  (task K-027) violation types whose count KiCad does not repeat on ONE saved board once the board
+               has such errors (pcbx.checker.drc.NOT_REPEATED_TYPES: `invalid_outline` on a malformed outline -
+               8, 8, 9, 8, 8, 9 in six checks of one file). Such a type is NOT COMPARED where the state before has
+               errors of it already: more or fewer cannot be told from KiCad's own wander. A count that differs
+               then stands in
+    not_compared  {type: [before, after]} - neither added nor removed, and no reason for ok False. Where the state
+               before has NONE of it the type is compared like every other: none repeats (a sound outline counts 0
+               in every check), and a result that has some has more. By default nothing is handed in.
     A type at its cap after and below it before has more errors: it is in `added` like any other.
     """
     old, new = errors_of(before), errors_of(after)
     cut_before, cut_after = capped_types(before), capped_types(after)
     wanted = None if types is None else set(types)
-    added, removed, undecided = {}, {}, []
+    apart = {str(kind) for kind in not_repeated or ()}
+    added, removed, undecided, not_compared = {}, {}, [], {}
     for kind in sorted(set(old) | set(new)):
         if wanted is not None and kind not in wanted:
             continue
         b, a = old.get(kind, 0), new.get(kind, 0)
-        if kind in cut_before and kind in cut_after:
+        if kind in apart and b > 0:
+            if a != b:
+                not_compared[kind] = [b, a]
+        elif kind in cut_before and kind in cut_after:
             undecided.append(kind)
         elif a > b:
             added[kind] = [b, a]
         elif a < b:
             removed[kind] = [b, a]
-    return {"added": added, "removed": removed, "undecided": undecided, "total_before": sum(old.values()),
-            "total_after": sum(new.values()), "new_errors": sum(a - b for b, a in added.values()), "ok": not added}
+    return {"added": added, "removed": removed, "undecided": undecided, "not_compared": not_compared,
+            "total_before": sum(old.values()), "total_after": sum(new.values()),
+            "new_errors": sum(a - b for b, a in added.values()), "ok": not added}
 
 
 # --------------------------------------------------------------------------------------------- supply regions

@@ -23,6 +23,7 @@ Rules every backend keeps (swarm/INTERFACES.md section 7, knowledge/hard_rules.y
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import math
 import os
 import re
@@ -126,10 +127,27 @@ def net_sizes(board_path, rules: Optional[dict], nets: Iterable[str]) -> Dict[st
     return sizes
 
 
+WORK_PATH_MOST = 150        # ASSUMED: a scratch folder whose own path is longer lies in a short one instead (B-335)
+SHORT_WORK = ROOT / "tmp" / "w"
+
+
 def work_folder(out_path, name: str) -> Path:
-    """`<result folder>/<result stem>.<backend>_work/`, emptied. Lies beside the result, never beside the input."""
+    """`<result folder>/<result stem>.<backend>_work/`, emptied. Lies beside the result, never beside the input -
+    UNLESS ITS PATH IS LONG (B-335): an external program is given the paths of its files, and Freerouting's native
+    program fails where one passes Windows' 260 characters. Found 2026-12-10: the second router nests its scratch
+    under the row's out folder; from an out folder of 118 characters (a runner's `results/runs/<name>/<row>/out` in a
+    work folder) the program wrote no session file and left a Java stack trace, from one of 60 characters it won the
+    row - the same bytes, the same minute. So a scratch folder whose own path is longer than WORK_PATH_MOST characters
+    is `<ES>/tmp/w/<12 hex of that path>` instead: inside ES, the same folder for the same call, emptied here and
+    dropped by `drop_work` like the other."""
     out_path = Path(out_path)
     folder = out_path.parent / f"{out_path.stem}.{name}_work"
+    try:
+        long_name = str(folder.resolve())
+    except OSError:
+        long_name = str(folder)
+    if len(long_name) > WORK_PATH_MOST:
+        folder = SHORT_WORK / hashlib.sha1(long_name.lower().encode("utf-8")).hexdigest()[:12]
     if folder.exists():
         shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True, exist_ok=True)

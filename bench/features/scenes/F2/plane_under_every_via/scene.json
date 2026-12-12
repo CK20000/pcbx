@@ -1,0 +1,49 @@
+{
+ "schema": 1,
+ "id": "plane_under_every_via",
+ "feature": "F2",
+ "source": {"from": "boards/royalblue54l_feather", "board": "boards/royalblue54l_feather", "whose": "Lord's Boards, by the board's title block; KiCad's demo `demos/royalblue54L_feather` at tag 9.0.6, byte for byte - at its source CERN-OHL-P v2 (the demo's own LICENSE; read there by X-906)", "licence": "boards/royalblue54l_feather/LICENSE", "changed": {"RoyalBlue54L-Feather.kicad_pcb": "the designer's board with its VDD zone taken off In2.Cu and In4.Cu and its ground zone off In3.Cu (B-316; the CHECKER's measure board of B-202: F2/README.md); saved again by KiCad 9.0.6's own Python - the file's lines are laid out anew, every item keeps its uuid", "RoyalBlue54L-Feather.kicad_pro": "the designer's project file as KiCad 9 saved it for that measure: one line more (`text_on_edge_cuts`)"}},
+ "what": "A supply net that is the only rail of its layer becomes a PLANE. RoyalBlue54L-Feather (eight copper layers), the designer's own VDD zone taken off its inner layers, his ground zone taken off In3.Cu (the layer the plan gives VDD: a zone pcbx did not draw is never given up, B-316 - with it there no plane is laid, which is the scene no_plane_over_a_zone_of_the_board) and his vias left where they stand: `pcbx power build` lays VDD on In3.Cu - every via of VDD lies under the plane's copper as KiCad fills it, the fill is one piece with no neck below the zone's least thickness, a via left bare would be named, KiCad's DRC finds no error the input does not have, and the command prints one document.",
+ "expect": "pass",
+ "input": "in/RoyalBlue54L-Feather.kicad_pro",
+ "switch": "V2-POWER-REGIONS",
+ "command": [
+  "power",
+  "build",
+  "{project}",
+  "--out",
+  "{out}"
+ ],
+ "exit_codes": [
+  0
+ ],
+ "result": "{out}/candidate/RoyalBlue54L-Feather.kicad_pcb",
+ "time_limit_s": 900,
+ "measures": [
+  {
+   "kind": "f2_regions",
+   "rails": [
+    {
+     "net": "VDD",
+     "layer": "In3.Cu",
+     "width_mm": 0.1
+    }
+   ]
+  },
+  {
+   "kind": "f2_uncovered_named",
+   "rails": [
+    {
+     "net": "VDD",
+     "layer": "In3.Cu"
+    }
+   ]
+  },
+  {
+   "kind": "new_errors"
+  },
+  {
+   "kind": "one_document"
+  }
+ ]
+}

@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import itertools
 import json
 import os
 import shutil
@@ -86,6 +87,17 @@ class NoOutline(Exception):
 
 NO_OUTLINE = ("no_item", "not_closed", "no_area")      # what `Board.outline_found()` finds where there is NO closed outline
 _RUNS = weakref.WeakSet()                               # the runs that stand: `need_outline` speaks through the one it is asked for
+_MADE = itertools.count(1)                              # the order the runs were made in (`standing`)
+
+
+def standing() -> Optional["Run"]:
+    """The run this process works on: the one made LAST that has not ended (`finish`, `abort`, the stop for no
+    outline), or None. One command makes one run (pcbx.cli); the tests make many, one after the other - a run that
+    has ended, or that nobody holds any more, is never the answer, so nothing of one run is inherited by the next.
+    Nothing is kept for this beside the runs themselves (task B-010: the router's grid reads the time limit of the
+    run through it - pcbx.route.grid.run_limit)."""
+    runs = [run for run in list(_RUNS) if not run._finished]
+    return max(runs, key=lambda run: run._made) if runs else None
 
 
 def need_outline(board) -> None:
@@ -94,14 +106,21 @@ def need_outline(board) -> None:
     nothing is drawn, no loop closes, or what closes holds no area.
     Several closed loops beside each other are NO stop (task B-376): such a board has its outline, the largest loop
     is the board as `Board.outline` has always read it, and the run whose working copy the board is says so in one
-    line of its log.txt and report.md. Nothing is read but the Edge.Cuts lines of the board, nothing is changed."""
+    line of its log.txt and report.md. Nothing is read but the Edge.Cuts lines of the board, nothing is changed.
+    An outline that closes with what footprints draw on Edge.Cuts (task C-001, switch V2-OUTLINE-FP: "carried_by"
+    in what `Board.outline_found()` says) is an outline: the same run names in one line the parts that carry it."""
     found = board.outline_found()
     if found.get("found") in NO_OUTLINE:
         raise NoOutline(found)
-    if found.get("found") == "several_loops" and getattr(board, "path", None) is not None:
+    several, carried = found.get("found") == "several_loops", bool(found.get("carried_by"))
+    if (several or carried) and getattr(board, "path", None) is not None:
         asked_for = [run for run in list(_RUNS) if run.work is not None and Path(run.work.pcb_path) == Path(board.path)]
         if asked_for:
-            max(asked_for, key=lambda run: run._t0).say_several_loops(found)
+            run = max(asked_for, key=lambda run: run._t0)
+            if several:
+                run.say_several_loops(found)
+            else:
+                run.say_outline_carried(found)
 
 
 class RunResult:
@@ -267,6 +286,7 @@ class Run:
         self.rows_for_open: Optional[Callable[[Sequence[str]], None]] = None   # set by a stage: write the rows of these nets
         self._finished = False
         self.verbose = bool(self.options.get("verbose"))
+        self._made = next(_MADE)                  # the order the runs were made in (`standing`)
         _RUNS.add(self)
 
     # ------------------------------------------------------------------------------------- start
@@ -697,6 +717,15 @@ class Run:
         named = str(found.get("detail") or "").partition(": ")[2]
         line = (f"{found.get('loops')} closed loops beside each other on Edge.Cuts - the largest is taken as the board, as before"
                 + (f" ({named})" if named else ""))
+        self.log(line)
+        if self.report is not None:
+            self.report.text(line + ".")
+
+    def say_outline_carried(self, found: dict) -> None:
+        """Task C-001 (switch V2-OUTLINE-FP): the board's outline closes with what footprints draw on Edge.Cuts -
+        ONE line of log.txt and of report.md says so and names the parts that carry it: they keep their place
+        (`found` is `Board.outline_found()`'s, with "carried_by")."""
+        line = f"Edge.Cuts: {found.get('detail')}"
         self.log(line)
         if self.report is not None:
             self.report.text(line + ".")

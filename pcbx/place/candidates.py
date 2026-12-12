@@ -27,8 +27,8 @@ How the candidates of a part are made:
     pcbx.place.legal (`margin` 0.05 mm) - more than ten thousand places per second (CASE-014) -, the legal ones
     are scored (pcbx.place.score) and sorted: rejects last, then rules, closeness, wire length, room, nearness,
     density. More than 6 000 grid points for one part: the first pass takes a wider step. The places are
-    tested and scored in pieces of `CHUNK_PAD_PLACES` places x pads: every place costs a moved copy of the
-    part, and a large IC over a large board would else take more memory than the PC has.
+    tested and scored in pieces of `CHUNK_PAD_PLACES` places x pads (every place costs a moved copy of the
+    part): the size of one operation - no place is left out for it, and no search is cut short for memory.
   * `fine` searches again on a 0.05 mm grid round the three best different places; `seeds` adds places of the
     caller's (where the part stands now, for a nudge); when no place in the windows is legal they are widened
     (`grow`): a place over the limit is better than none, and its score says so.
@@ -61,13 +61,18 @@ ROTATIONS = (0.0, 90.0, 180.0, -90.0)
 LOOSE_REACH_MM = 2.0                   # how far round a pad a part without a rule distance is searched
 POINTS_MAX = 6000                      # grid points of the first pass per part; more: the step is doubled (CASE-014)
 # Bounds of one search, measured on video_4layer (312 x 107 mm, U11: 160 pads) on 2026-12-01: legality and scoring
-# cost about 12 us and 5 kB per pad and place - every place is a moved copy of the part's copper, courtyards and
-# holes. The 1 mm grid of that board for U11 is 133 000 places: 250 s and more memory than the PC has (the row
-# was stopped at 8 GB). Both numbers are ASSUMED bounds of the work, none is tuned to a board.
-CHUNK_PAD_PLACES = 40000               # places x pads that are tested and scored in one piece (about 200 MB)
+# cost about 12 us per pad and place - every place is a moved copy of the part's copper, courtyards and holes. The
+# 1 mm grid of that board for U11 is 133 000 places: 250 s for the whole-board pass of ONE anchor, in a row that has
+# 7 200 s for all its blocks and their routing. The bound is one of WORK - places x pads, a count (D-034) - and stands
+# for that TIME. MEMORY IS NO ARGUMENT FOR IT (D-004, task A-010): the places are tested in pieces, so a search holds
+# one piece at a time however many places it has (the first run of that row, before the pieces, held them all and
+# was stopped at 8 GB). Both numbers are ASSUMED, none is tuned to a board.
+CHUNK_PAD_PLACES = 40000               # places x pads that ONE numpy operation tests and scores: every place is tested
+#                                        whatever this number is - it bounds no work and changes no result
 CHUNK_MIN = 64                         # ... and at least this many places in a piece
-ANCHOR_WORK_MAX = 300000               # grid points x pads of the whole-board pass for an anchor (about 15 s for the
-#                                        four rotations); more: the step is doubled, `anchor_closer` refines
+ANCHOR_WORK_MAX = 300000               # grid points x pads of the whole-board pass for an anchor: a bound of its work
+#                                        (about 15 s for the four rotations), never of memory; more: the step is
+#                                        doubled, `anchor_closer` refines
 GROW_MM = (2.0, 4.0, 8.0)              # how far the windows are widened when they hold no legal place
 SMALL_CAP_MAX_F = 1e-6                 # a capacitor of 1 uF or less decouples a pin; above it is a bulk capacitor (ACCEPTANCE E4)
 APART_MM = 0.5                         # two candidates nearer than this (same side) are one place, the better one counts
@@ -782,6 +787,21 @@ class Candidates:
         return out
 
 
+def search_box(model, ref: str) -> Tuple[float, float, float, float]:
+    """The box a search 'over the whole board' covers for a part: the box of the outline - or, for a part that is
+    kept in an AREA (v2, task A-102: `model.keep_in`, set by pcbx.area.place and by nobody else), the box of that
+    area: outside it the part has no legal place (pcbx.place.legal, kind `area`), and a grid that is spread over
+    the whole board would leave a small area only a few of its points."""
+    keep_in = getattr(model, "keep_in", None)
+    area = keep_in.get(ref) if keep_in else None
+    if area is None:
+        return tuple(model.outline.bounds)
+    if area.is_empty:                                     # kept in nothing: a box without a place (never the whole board)
+        x0, y0 = model.outline.bounds[:2]
+        return (x0, y0, x0, y0)
+    return tuple(area.bounds)
+
+
 def windows_of(plan: Plan, ref: str) -> List[Tuple[float, float, float, float]]:
     """Where to look for a part: boxes round the pads its rules name; a part without rules: a box round every
     pad its signal nets lead to on the parts of its block (`Plan.links`). Empty when nothing it belongs to has
@@ -807,7 +827,7 @@ def windows_of(plan: Plan, ref: str) -> List[Tuple[float, float, float, float]]:
                 boxes.extend((pad.polygon().bounds, LOOSE_REACH_MM) for pad in model.parts[other].fp.pads
                              if pad.net == net and pad.copper_layers)
     out = []
-    outline = model.outline.bounds if model.outline is not None else None
+    outline = search_box(model, ref) if model.outline is not None else None
     for (x0, y0, x1, y1), reach in boxes:
         grow = reach + extent + 0.5
         x0, y0, x1, y1 = x0 - grow, y0 - grow, x1 + grow, y1 + grow
@@ -847,10 +867,16 @@ def _pieces(count: int, pads: int) -> List[slice]:
 
 
 def sides_of(plan: Plan, ref: str) -> Tuple[str, ...]:
-    """The sides a part may take: a through-hole part stays on its side, the others may use every allowed side."""
+    """The sides a part may take: a through-hole part stays on its side, the others may use every allowed side.
+    A part an AREA holds on one side (v2, task A-130: `model.keep_side` = {part key: side}, set by pcbx.area.place for
+    the time of its passes and by nobody else) takes that side alone, where the plan allows it."""
     fp = plan.model.part(ref).fp
     if fp.through_hole:
         return (fp.side,)
+    keep_side = getattr(plan.model, "keep_side", None)
+    held = keep_side.get(ref) if keep_side else None
+    if held is not None and held in plan.sides:
+        return (held,)
     return tuple(dict.fromkeys((fp.side,) + tuple(plan.sides))) if fp.side in plan.sides else tuple(plan.sides)
 
 
@@ -931,7 +957,7 @@ def around(plan: Plan, ref: str, step: float = STEP_MM, rotations: Optional[Sequ
     found = [coarse(windows)] if windows else []
     for x, y, rot, side in seeds:
         found.append(closer(x, y, rotations if rot is None else (rot,), sides if side is None else (side,)))
-    outline = plan.model.outline.bounds if plan.model.outline is not None else None
+    outline = search_box(plan.model, ref) if plan.model.outline is not None else None
     for extra in (grow if windows else ()):
         if any(len(entry) for entry in found):
             break
@@ -995,9 +1021,11 @@ def anchor_step(plan: Plan, block_id: str, step: float = 1.0, work_max: Optional
     if outline is None:
         return step
     work_max = ANCHOR_WORK_MAX if work_max is None else work_max
-    pads = max(len(plan.model.part(plan.block[block_id]["anchor"]).fp.pads), 1)
+    anchor = plan.block[block_id]["anchor"]
+    pads = max(len(plan.model.part(anchor).fp.pads), 1)
+    bounds = search_box(plan.model, anchor)
     width = step
-    while _grid_size(outline.bounds, width) * pads > work_max and _grid_size(outline.bounds, width) > 1:
+    while _grid_size(bounds, width) * pads > work_max and _grid_size(bounds, width) > 1:
         width *= 2.0
     return width
 
@@ -1016,12 +1044,13 @@ def anchor_places(plan: Plan, block_id: str, step: float = 1.0, rotations: Optio
     fp = plan.model.part(anchor).fp
     sides = tuple(sides) if sides is not None else ((fp.side,) if fp.through_hole else tuple(plan.sides[:1]))
     width = anchor_step(plan, block_id, step, work_max)
-    xs, ys = _grid([outline.bounds], width)
+    bounds = search_box(plan.model, anchor)              # the outline's box - or the box of the anchor's area (v2)
+    xs, ys = _grid([bounds], width)
     rotations = tuple(rotations) if rotations is not None else ROTATIONS
-    found = at(plan, anchor, xs, ys, rotations, sides, margin, [outline.bounds])
-    flush = _flush(plan, anchor, xs, ys, rotations, sides, margin, [outline.bounds])       # B-509: [] while L-725 is off
+    found = at(plan, anchor, xs, ys, rotations, sides, margin, [bounds])
+    flush = _flush(plan, anchor, xs, ys, rotations, sides, margin, [bounds])               # B-509: [] while L-725 is off
     if flush:
-        found = _merged(plan, anchor, [found] + flush, [outline.bounds])
+        found = _merged(plan, anchor, [found] + flush, [bounds])
     found.step_mm = width
     return found
 
@@ -1033,7 +1062,7 @@ def anchor_closer(plan: Plan, block_id: str, places: Sequence[Tuple[float, float
     given (a place found twice counts once)."""
     anchor = plan.block[block_id]["anchor"]
     outline = plan.model.outline
-    window = [outline.bounds] if outline is not None else None
+    window = [search_box(plan.model, anchor)] if outline is not None else None
     job = Job(plan, anchor)
     span = np.arange(-reach + step, reach - step / 2.0, step)
     offsets_x, offsets_y = np.meshgrid(span, span)

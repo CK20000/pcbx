@@ -1,0 +1,222 @@
+{
+ "schema": 1,
+ "id": "prove_small_area_no_free_ground",
+ "feature": "F1",
+ "source": {"from": "pcbx/tests/fixtures/a", "board": null, "whose": "pcbx's own", "licence": null, "changed": {"area_neck_fenced.pcbx_areas.json": "the scene's own: the area it asks"}},
+ "what": "NEGATIVE - area prove: the same area with two other areas of the file along its neck: there is no free ground at the cut, growing every side gains nothing and is taken back - NOT proven, exit 1, the polygon is the drawn one",
+ "expect": "fail",
+ "input": "in/area_neck.kicad_pro",
+ "switch": "V2-AREA,V2-AREA-PLACE,V2-AREA-PROVE,V2-ROUTE-CONFINED,V2-NUDGE",
+ "command": [
+  "area",
+  "prove",
+  "{project}",
+  "--id",
+  "neck",
+  "--areas",
+  "{in}/area_neck_fenced.pcbx_areas.json",
+  "--out",
+  "{out}"
+ ],
+ "exit_codes": [
+  1
+ ],
+ "result": "{out}/area_neck.kicad_pcb",
+ "time_limit_s": 600,
+ "measures": [
+  {
+   "kind": "one_document"
+  },
+  {
+   "kind": "f1_proof",
+   "area": {
+    "polygon": [
+     [
+      106.5,
+      100.5
+     ],
+     [
+      120.0,
+      100.5
+     ],
+     [
+      120.0,
+      119.45
+     ],
+     [
+      130.0,
+      119.45
+     ],
+     [
+      130.0,
+      100.5
+     ],
+     [
+      159.5,
+      100.5
+     ],
+     [
+      159.5,
+      139.5
+     ],
+     [
+      130.0,
+      139.5
+     ],
+     [
+      130.0,
+      120.55
+     ],
+     [
+      120.0,
+      120.55
+     ],
+     [
+      120.0,
+      139.5
+     ],
+     [
+      106.5,
+      139.5
+     ]
+    ],
+    "layers": [
+     "F.Cu"
+    ],
+    "sides": [
+     "F"
+    ]
+   },
+   "parts": [
+    "C7",
+    "R1",
+    "U1"
+   ],
+   "polygon_key": "result.polygon",
+   "pins_file": "{stdout}",
+   "pins_key": "result.pins"
+  },
+  {
+   "kind": "f1_area_growth",
+   "area": {
+    "polygon": [
+     [
+      106.5,
+      100.5
+     ],
+     [
+      120.0,
+      100.5
+     ],
+     [
+      120.0,
+      119.45
+     ],
+     [
+      130.0,
+      119.45
+     ],
+     [
+      130.0,
+      100.5
+     ],
+     [
+      159.5,
+      100.5
+     ],
+     [
+      159.5,
+      139.5
+     ],
+     [
+      130.0,
+      139.5
+     ],
+     [
+      130.0,
+      120.55
+     ],
+     [
+      120.0,
+      120.55
+     ],
+     [
+      120.0,
+      139.5
+     ],
+     [
+      106.5,
+      139.5
+     ]
+    ],
+    "layers": [
+     "F.Cu"
+    ],
+    "sides": [
+     "F"
+    ]
+   },
+   "parts": [
+    "C7",
+    "R1",
+    "U1"
+   ],
+   "polygon_key": "result.polygon",
+   "growth_key": "result.growth",
+   "other_areas": [
+    {
+     "id": "above",
+     "polygon": [
+      [
+       120.0,
+       114.45
+      ],
+      [
+       130.0,
+       114.45
+      ],
+      [
+       130.0,
+       119.45
+      ],
+      [
+       120.0,
+       119.45
+      ]
+     ]
+    },
+    {
+     "id": "below",
+     "polygon": [
+      [
+       120.0,
+       120.55
+      ],
+      [
+       130.0,
+       120.55
+      ],
+      [
+       130.0,
+       125.55
+      ],
+      [
+       120.0,
+       125.55
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "parts_kept",
+   "may_move": []
+  },
+  {
+   "kind": "new_errors"
+  }
+ ],
+ "expect_failing": [
+  "internal_connections_closed"
+ ]
+}

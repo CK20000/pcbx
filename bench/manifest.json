@@ -112,7 +112,7 @@
    "tier": 3,
    "time_limit_s": 3600,
    "input": "bench/boards/h743_fc/route/H743_FC.kicad_pcb",
-   "input_sha256": "61fc573c14e245f170fb706833ce1004e78f53f39d2efc208567296fc0006180",
+   "input_sha256": "700b55415d1ebc627adcf6c93fa50693076a71a026912298f4fe4a2fa7901bc3",
    "reference": "boards/h743_fc/H743_FC.kicad_pcb",
    "reference_sha256": "49d72a79dcb0e7c904cfc517bcd608020c47ec0b71724bba3a79bf58d3ed7046",
    "human_has_routing": true,
@@ -142,8 +142,8 @@
     },
     {
      "path": "bench/boards/h743_fc/route/H743_FC.kicad_pcb",
-     "size": 1191242,
-     "sha256": "61fc573c14e245f170fb706833ce1004e78f53f39d2efc208567296fc0006180"
+     "size": 1191239,
+     "sha256": "700b55415d1ebc627adcf6c93fa50693076a71a026912298f4fe4a2fa7901bc3"
     },
     {
      "path": "bench/boards/h743_fc/route/H743_FC.kicad_pro",
@@ -152,8 +152,8 @@
     },
     {
      "path": "bench/boards/h743_fc/route/H743_FC.kicad_sch",
-     "size": 85066,
-     "sha256": "c6e319353f83bd4fc4f62aa7baf71322a6e9cb71225b004df85539165e534295"
+     "size": 85054,
+     "sha256": "c6ec920742d12d7ce980579b5f39529ee08a23a6a7827eb27dd3eb5a289f57e4"
     },
     {
      "path": "bench/boards/h743_fc/route/H743_parts.kicad_sym",
@@ -207,33 +207,33 @@
     },
     {
      "path": "bench/boards/h743_fc/route/sheets/02_MCU_pads_v2.kicad_sch",
-     "size": 183843,
-     "sha256": "b2a1e9fed7dd9b1f26962a294a8e09900319bbd2cde2043f76230d26fd0f327b"
+     "size": 183831,
+     "sha256": "75c3fc24cecf2c55afa6c5adbbb04347c24f8c84c32734e8e0c042bbd0eae54a"
     },
     {
      "path": "bench/boards/h743_fc/route/sheets/03_Sensors_C.kicad_sch",
-     "size": 120913,
-     "sha256": "23d5221fa4d46282e322211727af0fbced060670407bae9e9e07a257dc6ef030"
+     "size": 120901,
+     "sha256": "ffbc3430c5d8820c9dc853daa59c68f6176c94a331d97f8ce8565234d583003f"
     },
     {
      "path": "bench/boards/h743_fc/route/sheets/04_Power_D.kicad_sch",
-     "size": 159548,
-     "sha256": "adfacd580b2f3dd9a15455c6c3c4d238ad5c7277141f6c9d2c7f87374a50e3c1"
+     "size": 159536,
+     "sha256": "56109faf5f998afb9aa0d4d899a4774a5c00479df59994a8624668179cc5eab0"
     },
     {
      "path": "bench/boards/h743_fc/route/sheets/05_USB_C_C.kicad_sch",
-     "size": 47301,
-     "sha256": "55a79788f7cb99d41c7b4d3a9f534f522d32d305f66e795b63535c1b19d8fd9a"
+     "size": 47289,
+     "sha256": "f0bdd88e4c37e90c6aa2b760c3300db071362325eb9d96af7173a1e5790cbc38"
     },
     {
      "path": "bench/boards/h743_fc/route/sheets/06_Memory_OSD_C.kicad_sch",
-     "size": 78593,
-     "sha256": "07b828b9449f3e92b376a32eb5f7b4eb6c704433b0b8eb4c8b24505e13f6468c"
+     "size": 78581,
+     "sha256": "ca27d2a9ed69b82a6a8fb812d03aab9ebcd3e6cf8509fb6abc98f69adffb2891"
     },
     {
      "path": "bench/boards/h743_fc/route/sheets/07_IO_D_pads_v2.kicad_sch",
-     "size": 174288,
-     "sha256": "e28380116e92bb991ecff9150942e5831aa2e5a353931fc29acecaf244f23e25"
+     "size": 174276,
+     "sha256": "136ef00d40ba189b649b7f43ab16495fcdbb4ec24d2346f1e45882a85dc7eaea"
     },
     {
      "path": "bench/boards/h743_fc/route/sym-lib-table",
@@ -241,7 +241,9 @@
      "sha256": "89dcd3f86c5ae747a9ea7504c2fc0d601a894f9aa751d19822ae1a6166e71813"
     }
    ],
-   "built": "2026-12-01T03:06:23+05:30"
+   "built": "2026-12-01T03:06:23+05:30",
+   "v1_input_sha256": "61fc573c14e245f170fb706833ce1004e78f53f39d2efc208567296fc0006180",
+   "refrozen_v2": "2026-12-07 (K-001): the stage files of this board in ES2 are the public repository's copies; they differ from v1's frozen files in the title block alone - one `company` line in the board file, one `company` and one `comment` line in each schematic sheet (line diff against the v1 folder's files: same line count, no other line differs). 8 files of this row re-frozen; v1_input_sha256 is the board file's hash in v1."
   },
   {
    "id": "esc_rev1.route",
@@ -2232,7 +2234,7 @@
    "tier": 3,
    "time_limit_s": 7200,
    "input": "bench/boards/h743_fc/place/H743_FC.kicad_pcb",
-   "input_sha256": "5007ff9e88f45619998762637229356d0a0a33e8be97e4d49769bdbd90560366",
+   "input_sha256": "04f00ede6cce24efe488a37ce3bf5c654ceb715fec23f1967235b12858a35770",
    "reference": "boards/h743_fc/H743_FC.kicad_pcb",
    "reference_sha256": "49d72a79dcb0e7c904cfc517bcd608020c47ec0b71724bba3a79bf58d3ed7046",
    "human_has_routing": true,
@@ -2327,8 +2329,8 @@
     },
     {
      "path": "bench/boards/h743_fc/place/H743_FC.kicad_pcb",
-     "size": 1078758,
-     "sha256": "5007ff9e88f45619998762637229356d0a0a33e8be97e4d49769bdbd90560366"
+     "size": 1078755,
+     "sha256": "04f00ede6cce24efe488a37ce3bf5c654ceb715fec23f1967235b12858a35770"
     },
     {
      "path": "bench/boards/h743_fc/place/H743_FC.kicad_pro",
@@ -2337,8 +2339,8 @@
     },
     {
      "path": "bench/boards/h743_fc/place/H743_FC.kicad_sch",
-     "size": 85066,
-     "sha256": "c6e319353f83bd4fc4f62aa7baf71322a6e9cb71225b004df85539165e534295"
+     "size": 85054,
+     "sha256": "c6ec920742d12d7ce980579b5f39529ee08a23a6a7827eb27dd3eb5a289f57e4"
     },
     {
      "path": "bench/boards/h743_fc/place/H743_parts.kicad_sym",
@@ -2392,33 +2394,33 @@
     },
     {
      "path": "bench/boards/h743_fc/place/sheets/02_MCU_pads_v2.kicad_sch",
-     "size": 183843,
-     "sha256": "b2a1e9fed7dd9b1f26962a294a8e09900319bbd2cde2043f76230d26fd0f327b"
+     "size": 183831,
+     "sha256": "75c3fc24cecf2c55afa6c5adbbb04347c24f8c84c32734e8e0c042bbd0eae54a"
     },
     {
      "path": "bench/boards/h743_fc/place/sheets/03_Sensors_C.kicad_sch",
-     "size": 120913,
-     "sha256": "23d5221fa4d46282e322211727af0fbced060670407bae9e9e07a257dc6ef030"
+     "size": 120901,
+     "sha256": "ffbc3430c5d8820c9dc853daa59c68f6176c94a331d97f8ce8565234d583003f"
     },
     {
      "path": "bench/boards/h743_fc/place/sheets/04_Power_D.kicad_sch",
-     "size": 159548,
-     "sha256": "adfacd580b2f3dd9a15455c6c3c4d238ad5c7277141f6c9d2c7f87374a50e3c1"
+     "size": 159536,
+     "sha256": "56109faf5f998afb9aa0d4d899a4774a5c00479df59994a8624668179cc5eab0"
     },
     {
      "path": "bench/boards/h743_fc/place/sheets/05_USB_C_C.kicad_sch",
-     "size": 47301,
-     "sha256": "55a79788f7cb99d41c7b4d3a9f534f522d32d305f66e795b63535c1b19d8fd9a"
+     "size": 47289,
+     "sha256": "f0bdd88e4c37e90c6aa2b760c3300db071362325eb9d96af7173a1e5790cbc38"
     },
     {
      "path": "bench/boards/h743_fc/place/sheets/06_Memory_OSD_C.kicad_sch",
-     "size": 78593,
-     "sha256": "07b828b9449f3e92b376a32eb5f7b4eb6c704433b0b8eb4c8b24505e13f6468c"
+     "size": 78581,
+     "sha256": "ca27d2a9ed69b82a6a8fb812d03aab9ebcd3e6cf8509fb6abc98f69adffb2891"
     },
     {
      "path": "bench/boards/h743_fc/place/sheets/07_IO_D_pads_v2.kicad_sch",
-     "size": 174288,
-     "sha256": "e28380116e92bb991ecff9150942e5831aa2e5a353931fc29acecaf244f23e25"
+     "size": 174276,
+     "sha256": "136ef00d40ba189b649b7f43ab16495fcdbb4ec24d2346f1e45882a85dc7eaea"
     },
     {
      "path": "bench/boards/h743_fc/place/sym-lib-table",
@@ -2426,7 +2428,9 @@
      "sha256": "89dcd3f86c5ae747a9ea7504c2fc0d601a894f9aa751d19822ae1a6166e71813"
     }
    ],
-   "built": "2026-12-01T03:13:10+05:30"
+   "built": "2026-12-01T03:13:10+05:30",
+   "v1_input_sha256": "5007ff9e88f45619998762637229356d0a0a33e8be97e4d49769bdbd90560366",
+   "refrozen_v2": "2026-12-07 (K-001): the stage files of this board in ES2 are the public repository's copies; they differ from v1's frozen files in the title block alone - one `company` line in the board file, one `company` and one `comment` line in each schematic sheet (line diff against the v1 folder's files: same line count, no other line differs). 8 files of this row re-frozen; v1_input_sha256 is the board file's hash in v1."
   },
   {
    "id": "esc_rev1.place",
@@ -2652,5 +2656,6 @@
    ],
    "built": "2026-12-01T03:13:52+05:30"
   }
- ]
+ ],
+ "refrozen_v2": "pcbx v2, K-001, 2026-12-07: the 16 title-block-only files of h743_fc.route and h743_fc.place (see the two rows). Everything else is v1's manifest of 2026-12-01, byte for byte in its values. The rows pcbx v2 adds are in bench/manifest_v2.json."
 }

@@ -1,0 +1,1949 @@
+{
+ "about": "What `pcbx area prove` said, word for word, in five runs of BUILDER-A's (2026-12-07 09:16 - 09:24, its copy; the scenes prove_block_as_drawn, prove_area_grows_by_a_track, prove_nudge_decides, prove_too_small_on_purpose, prove_small_area_without_growing) - cut down to what the plugin's dialog reads: no pins, no polygon, the run folder's path replaced. And a sixth, `not_proven_refused`, of BUILDER-C's (2026-12-07 13:29, A-103's candidate of 12:18): the MCU block of public_rp2040_minimal as `area place` placed it, proven as drawn and placed (`--no-nudge --no-grow`) - not proven, 24 connections or exits open, and KiCad's check names errors the input did not have (the engine gives each kind as [before, after]); it carries the key `waits` (empty there). For pcbx/tests/test_plugin_areas.py (task C-603).",
+ "proven": {
+  "exit_code": 0,
+  "result": {
+   "schema": 1,
+   "area": "buck",
+   "state": "proven",
+   "open": 0,
+   "nets": {
+    "laid": 4,
+    "internal": [
+     "/5V",
+     "/SW"
+    ],
+    "outgoing": [
+     "GND",
+     "VIN"
+    ],
+    "on_a_plane": []
+   },
+   "exits": [
+    {
+     "net": "VIN",
+     "pin": [
+      132.0,
+      118.4807
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "GND",
+     "pin": [
+      132.0,
+      117.6572
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    }
+   ],
+   "failing": [],
+   "skipped": [],
+   "nudges": [],
+   "moved_parts": [],
+   "rounds": [
+    {
+     "grow": 0,
+     "round": 1,
+     "stands": true,
+     "open": 0,
+     "exits_missed": 0,
+     "nudges_tried": 0,
+     "nudges_made": 0
+    }
+   ],
+   "growth": {
+    "stands": false,
+    "steps": [],
+    "added_mm2": 0.0,
+    "said": "not needed: the area is proven on the ground it was given"
+   },
+   "board": "place_loop.kicad_pcb",
+   "out": "C:\\boards\\pcbx_out\\area_prove_buck",
+   "files": [
+    "area_buck.prove.json",
+    "place_loop.kicad_pcb"
+   ],
+   "drc": {
+    "asked": true,
+    "ok": true,
+    "added": {},
+    "errors": [
+     0,
+     0
+    ]
+   }
+  },
+  "warnings": [],
+  "errors": []
+ },
+ "grown": {
+  "exit_code": 0,
+  "result": {
+   "schema": 1,
+   "area": "neck",
+   "state": "proven",
+   "open": 0,
+   "nets": {
+    "laid": 2,
+    "internal": [
+     "+3V3",
+     "/SENSE"
+    ],
+    "outgoing": [],
+    "on_a_plane": []
+   },
+   "exits": [],
+   "failing": [],
+   "skipped": [],
+   "nudges": [],
+   "moved_parts": [],
+   "rounds": [
+    {
+     "grow": 0,
+     "round": 1,
+     "stands": false,
+     "open": 1,
+     "exits_missed": 0,
+     "nudges_tried": 1,
+     "nudges_made": 0
+    },
+    {
+     "grow": 1,
+     "round": 1,
+     "stands": true,
+     "open": 0,
+     "exits_missed": 0,
+     "nudges_tried": 0,
+     "nudges_made": 0
+    }
+   ],
+   "growth": {
+    "stands": true,
+    "steps": [
+     {
+      "step": 1,
+      "around_mm": 0.0,
+      "why": "1 side of the area narrows a cut: each moves out by what its cut lacks",
+      "added_mm2": 3.0,
+      "failing_before": 1,
+      "failing_after": 0,
+      "kept": true,
+      "said": "grown - the side at (124.4, 119.5) out by 0.3 mm, + 3 mm2: proven"
+     }
+    ],
+    "added_mm2": 3.0,
+    "said": "the area is proven on grown ground - the side at (124.4, 119.5) out by 0.3 mm: + 3 mm2 in 1 step; the polygon of the proof is the area from here on"
+   },
+   "board": "area_neck.kicad_pcb",
+   "out": "C:\\boards\\pcbx_out\\area_prove_neck",
+   "files": [
+    "area_neck.kicad_pcb",
+    "area_neck.prove.json"
+   ],
+   "drc": {
+    "asked": true,
+    "ok": true,
+    "added": {},
+    "errors": [
+     0,
+     0
+    ]
+   }
+  },
+  "warnings": [
+   "area neck was not proven on the ground it was given: the area is proven on grown ground - the side at (124.4, 119.5) out by 0.3 mm: + 3 mm2 in 1 step; the polygon of the proof is the area from here on",
+   "area neck: its polygon GREW by 3 mm2 to be proven - `growth` names every step, `polygon` is the area from here on (area_neck.pcbx_areas.json carries it)"
+  ],
+  "errors": []
+ },
+ "nudged": {
+  "exit_code": 0,
+  "result": {
+   "schema": 1,
+   "area": "neck",
+   "state": "proven",
+   "open": 0,
+   "nets": {
+    "laid": 2,
+    "internal": [
+     "+3V3",
+     "/SENSE"
+    ],
+    "outgoing": [],
+    "on_a_plane": []
+   },
+   "exits": [],
+   "failing": [],
+   "skipped": [],
+   "nudges": [
+    {
+     "grow": 0,
+     "round": 1,
+     "net": "/SENSE",
+     "between": [
+      "part:C7",
+      "throat"
+     ],
+     "layer": "F.Cu",
+     "needed_mm": 0.6,
+     "room_before_mm": 0.48,
+     "gained_mm": 0.15,
+     "moves": [
+      {
+       "what": "part",
+       "id": "C7",
+       "how": "moved",
+       "from": [
+        125.0,
+        120.0,
+        0.0,
+        "F"
+       ],
+       "to": [
+        125.0,
+        120.15,
+        0.0,
+        "F"
+       ],
+       "mm": 0.15,
+       "why": "0.120 mm were missing for a path of 0.600 mm between part:C7 and throat on F.Cu: C7 is moved by 0.150 mm (+0 mm along X, +0.15 mm along Y)"
+      }
+     ],
+     "relaid": []
+    }
+   ],
+   "moved_parts": [
+    "C7"
+   ],
+   "rounds": [
+    {
+     "grow": 0,
+     "round": 1,
+     "stands": false,
+     "open": 1,
+     "exits_missed": 0,
+     "nudges_tried": 1,
+     "nudges_made": 1
+    },
+    {
+     "grow": 0,
+     "round": 2,
+     "stands": true,
+     "open": 0,
+     "exits_missed": 0,
+     "nudges_tried": 0,
+     "nudges_made": 0
+    }
+   ],
+   "growth": {
+    "stands": false,
+    "steps": [],
+    "added_mm2": 0.0,
+    "said": "not needed: the area is proven on the ground it was given"
+   },
+   "board": "nudge_proof.kicad_pcb",
+   "out": "C:\\boards\\pcbx_out\\area_prove_neck",
+   "files": [
+    "area_neck.prove.json",
+    "nudge_proof.kicad_pcb"
+   ],
+   "drc": {
+    "asked": true,
+    "ok": true,
+    "added": {},
+    "errors": [
+     0,
+     0
+    ]
+   }
+  },
+  "warnings": [
+   "area neck: 1 parts were nudged to open a path (C7): `nudges` names each move"
+  ],
+  "errors": []
+ },
+ "not_proven": {
+  "exit_code": 1,
+  "result": {
+   "schema": 1,
+   "area": "neck",
+   "state": "not_proven",
+   "open": 5,
+   "nets": {
+    "laid": 9,
+    "internal": [
+     "/SENSE"
+    ],
+    "outgoing": [
+     "+3V3",
+     "/5V",
+     "/DM",
+     "/DP",
+     "/XI",
+     "/XO",
+     "GND",
+     "VIN"
+    ],
+    "on_a_plane": []
+   },
+   "exits": [
+    {
+     "net": "/5V",
+     "pin": [
+      106.5,
+      120.0
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/DP",
+     "pin": [
+      106.5,
+      117.7693
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/DM",
+     "pin": [
+      106.5,
+      116.6997
+     ],
+     "layer": "F.Cu",
+     "ok": false
+    },
+    {
+     "net": "GND",
+     "pin": [
+      106.5,
+      114.7587
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/XO",
+     "pin": [
+      106.5,
+      108.635
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/XI",
+     "pin": [
+      106.5,
+      107.365
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "+3V3",
+     "pin": [
+      106.5,
+      106.095
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "VIN",
+     "pin": [
+      106.5,
+      118.6746
+     ],
+     "layer": "B.Cu",
+     "ok": false
+    }
+   ],
+   "failing": [
+    {
+     "net": "/DM",
+     "ends": [
+      "U1.6",
+      "exit:F.Cu@106.5,116.7"
+     ],
+     "reason": "ends_free_no_path",
+     "said": "no path: the pads cannot be reached on the allowed layers",
+     "cut": {
+      "between": [
+       "area",
+       "net:/DP"
+      ],
+      "room_mm": 0.4,
+      "needed_mm": 0.6,
+      "layer": "F.Cu",
+      "at": [
+       106.55,
+       116.4
+      ]
+     },
+     "hemmed_by": [
+      "area",
+      "net:/DP"
+     ],
+     "tried": [
+      "0.200 mm are missing between area and net:/DP; no part that bounds the cut can give them: area - the edge of an area does not move here: growing the area is the proof's own step; net:/DP - copper of a net is not moved by the nudge: the router lays it again away from the cut (recovery step reroute_hemming_net)",
+      "grown - the side at (106.55, 116.4) out by 0.25 mm, + 9.75 mm2: 5 failing where 5 were - taken back",
+      "grown - every side out by 0.35 mm, + 57.89 mm2: 5 failing where 5 were - taken back"
+     ]
+    },
+    {
+     "net": "/SENSE",
+     "ends": [
+      "R1.1",
+      "U1.7"
+     ],
+     "reason": "ends_free_no_path",
+     "said": "no path: the pads cannot be reached on the allowed layers",
+     "cut": {
+      "between": [],
+      "room_mm": 0.3,
+      "needed_mm": 0.6,
+      "layer": "F.Cu",
+      "at": [
+       120.0,
+       119.5
+      ]
+     },
+     "hemmed_by": [],
+     "tried": [
+      "grown - the side at (106.55, 116.4) out by 0.25 mm, + 9.75 mm2: 5 failing where 5 were - taken back",
+      "grown - every side out by 0.35 mm, + 57.89 mm2: 5 failing where 5 were - taken back"
+     ]
+    },
+    {
+     "net": "GND",
+     "ends": [
+      "C6.2",
+      "C7.2"
+     ],
+     "reason": "ends_free_no_path",
+     "said": "C7.2: no path: the pads cannot be reached on the allowed layers",
+     "cut": {
+      "between": [
+       "part:C7"
+      ],
+      "room_mm": 0.3,
+      "needed_mm": 0.6,
+      "layer": "F.Cu",
+      "at": [
+       124.75,
+       119.5
+      ]
+     },
+     "hemmed_by": [
+      "part:C7"
+     ],
+     "tried": [
+      "0.300 mm are missing between part:C7 and throat; no part that bounds the cut can give them: throat - the throat's own place: where the path has to pass (the other side of the cut was not named); part:C7 - the nearest place that opens the cut is not legal - pad C7.1 is 0.290 mm from the board edge (needs 0.550 mm); pad C7.2 is 0.290 mm from the board edge (needs 0.550 mm)",
+      "grown - the side at (106.55, 116.4) out by 0.25 mm, + 9.75 mm2: 5 failing where 5 were - taken back",
+      "grown - every side out by 0.35 mm, + 57.89 mm2: 5 failing where 5 were - taken back"
+     ]
+    },
+    {
+     "net": "GND",
+     "ends": [
+      "C6.2",
+      "R1.2"
+     ],
+     "reason": "ends_free_no_path",
+     "said": "R1.2: no path: the pads cannot be reached on the allowed layers",
+     "cut": {
+      "between": [],
+      "room_mm": 0.3,
+      "needed_mm": 0.6,
+      "layer": "F.Cu",
+      "at": [
+       130.0,
+       119.5
+      ]
+     },
+     "hemmed_by": [],
+     "tried": [
+      "0.300 mm are missing between part:C7 and throat; no part that bounds the cut can give them: throat - the throat's own place: where the path has to pass (the other side of the cut was not named); part:C7 - the nearest place that opens the cut is not legal - pad C7.1 is 0.290 mm from the board edge (needs 0.550 mm); pad C7.2 is 0.290 mm from the board edge (needs 0.550 mm)",
+      "grown - the side at (106.55, 116.4) out by 0.25 mm, + 9.75 mm2: 5 failing where 5 were - taken back",
+      "grown - every side out by 0.35 mm, + 57.89 mm2: 5 failing where 5 were - taken back"
+     ]
+    },
+    {
+     "net": "VIN",
+     "ends": [
+      "C6.1",
+      "exit:B.Cu@106.5,118.675"
+     ],
+     "reason": "ends_free_no_path",
+     "said": "no path: the pads cannot be reached on the allowed layers",
+     "cut": {
+      "between": [
+       "part:C6"
+      ],
+      "room_mm": 0.3,
+      "needed_mm": 0.6,
+      "layer": "B.Cu",
+      "at": [
+       124.3,
+       120.5
+      ]
+     },
+     "hemmed_by": [
+      "part:C6"
+     ],
+     "tried": [
+      "0.300 mm are missing between part:C6 and throat; no part that bounds the cut can give them: throat - the throat's own place: where the path has to pass (the other side of the cut was not named); part:C6 - the nearest place that opens the cut is not legal - pad C6.1 is 0.340 mm from the board edge (needs 0.550 mm); pad C6.2 is 0.340 mm from the board edge (needs 0.550 mm)",
+      "grown - the side at (106.55, 116.4) out by 0.25 mm, + 9.75 mm2: 5 failing where 5 were - taken back",
+      "grown - every side out by 0.35 mm, + 57.89 mm2: 5 failing where 5 were - taken back"
+     ]
+    }
+   ],
+   "skipped": [],
+   "nudges": [],
+   "moved_parts": [],
+   "rounds": [
+    {
+     "grow": 0,
+     "round": 1,
+     "stands": true,
+     "open": 5,
+     "exits_missed": 2,
+     "nudges_tried": 3,
+     "nudges_made": 0
+    }
+   ],
+   "growth": {
+    "stands": false,
+    "steps": [
+     {
+      "step": 1,
+      "around_mm": 0.0,
+      "why": "1 side of the area narrows a cut: each moves out by what its cut lacks",
+      "added_mm2": 9.75,
+      "failing_before": 5,
+      "failing_after": 5,
+      "kept": false,
+      "said": "grown - the side at (106.55, 116.4) out by 0.25 mm, + 9.75 mm2: 5 failing where 5 were - taken back"
+     },
+     {
+      "step": 2,
+      "around_mm": 0.35,
+      "why": "every side moves out by the largest lack - a way round what blocks may open",
+      "added_mm2": 57.89,
+      "failing_before": 5,
+      "failing_after": 5,
+      "kept": false,
+      "said": "grown - every side out by 0.35 mm, + 57.89 mm2: 5 failing where 5 were - taken back"
+     }
+    ],
+    "added_mm2": 0.0,
+    "said": "growing was tried in 2 steps and did not prove the area: it stays on the ground it was given"
+   },
+   "board": "nudge_narrow.kicad_pcb",
+   "out": "C:\\boards\\pcbx_out\\area_prove_neck",
+   "files": [
+    "area_neck.prove.json",
+    "nudge_narrow.kicad_pcb"
+   ],
+   "drc": {
+    "asked": true,
+    "ok": true,
+    "added": {},
+    "errors": [
+     0,
+     0
+    ]
+   }
+  },
+  "warnings": [],
+  "errors": [
+   {
+    "code": "open",
+    "nets": [
+     "/DM",
+     "/SENSE",
+     "GND",
+     "VIN"
+    ],
+    "message": "area neck is NOT PROVEN: 5 connections or exits of 4 nets are open (/DM, /SENSE, GND, VIN) - `failing` names each with its reason and its cut"
+   }
+  ]
+ },
+ "not_proven_no_grow": {
+  "exit_code": 1,
+  "result": {
+   "schema": 1,
+   "area": "neck",
+   "state": "not_proven",
+   "open": 1,
+   "nets": {
+    "laid": 2,
+    "internal": [
+     "+3V3",
+     "/SENSE"
+    ],
+    "outgoing": [],
+    "on_a_plane": []
+   },
+   "exits": [],
+   "failing": [
+    {
+     "net": "/SENSE",
+     "ends": [
+      "R1.1",
+      "U1.7"
+     ],
+     "reason": "ends_free_no_path",
+     "said": "no path: the pads cannot be reached on the allowed layers",
+     "cut": {
+      "between": [
+       "part:C7"
+      ],
+      "room_mm": 0.38,
+      "needed_mm": 0.6,
+      "layer": "F.Cu",
+      "at": [
+       124.4,
+       119.5
+      ]
+     },
+     "hemmed_by": [
+      "part:C7"
+     ],
+     "tried": [
+      "0.220 mm are missing between part:C7 and throat; no part that bounds the cut can give them: throat - the throat's own place: where the path has to pass (the other side of the cut was not named); part:C7 - the nearest place that opens the cut is not legal - C7 leaves its area (0.291 mm2 of its courtyard, pads and holes lie outside)",
+      "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+     ]
+    }
+   ],
+   "skipped": [],
+   "nudges": [],
+   "moved_parts": [],
+   "rounds": [
+    {
+     "grow": 0,
+     "round": 1,
+     "stands": true,
+     "open": 1,
+     "exits_missed": 0,
+     "nudges_tried": 1,
+     "nudges_made": 0
+    }
+   ],
+   "growth": {
+    "stands": false,
+    "steps": [],
+    "added_mm2": 0.0,
+    "said": "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+   },
+   "board": "area_neck.kicad_pcb",
+   "out": "C:\\boards\\pcbx_out\\area_prove_neck",
+   "files": [
+    "area_neck.kicad_pcb",
+    "area_neck.prove.json"
+   ],
+   "drc": {
+    "asked": true,
+    "ok": true,
+    "added": {},
+    "errors": [
+     0,
+     0
+    ]
+   }
+  },
+  "warnings": [],
+  "errors": [
+   {
+    "code": "open",
+    "nets": [
+     "/SENSE"
+    ],
+    "message": "area neck is NOT PROVEN: 1 connections or exits of 1 nets are open (/SENSE) - `failing` names each with its reason and its cut"
+   }
+  ]
+ },
+ "not_proven_refused": {
+  "exit_code": 1,
+  "errors": [
+   {
+    "code": "open",
+    "nets": [
+     "+1V1",
+     "/GPIO1",
+     "/GPIO10",
+     "/GPIO12",
+     "/GPIO14",
+     "/GPIO15",
+     "/GPIO27_ADC1",
+     "/GPIO5",
+     "/GPIO6",
+     "/QSPI_SCLK",
+     "/QSPI_SD0",
+     "/QSPI_SD2",
+     "/QSPI_SD3",
+     "/SWCLK",
+     "/SWD",
+     "/USB_D+",
+     "/USB_D-",
+     "/XIN",
+     "/XOUT",
+     "GND",
+     "Net-(C14-Pad1)",
+     "Net-(U3-USB_DM)",
+     "Net-(U3-USB_DP)"
+    ],
+    "message": "area mcu is NOT PROVEN: 24 connections or exits of 23 nets are open (+1V1, /GPIO1, /GPIO10, /GPIO12, /GPIO14, /GPIO15, /GPIO27_ADC1, /GPIO5 ...) - `failing` names each with its reason and its cut"
+   },
+   {
+    "code": "refused",
+    "added": {
+     "starved_thermal": [
+      0,
+      2
+     ],
+     "track_dangling": [
+      0,
+      25
+     ]
+    },
+    "message": "area mcu: KiCad's DRC names errors on the routed board that the input does not have: starved_thermal 0 -> 2, track_dangling 0 -> 25"
+   }
+  ],
+  "warnings": [],
+  "result": {
+   "area": "mcu",
+   "board": "RP2040_minimal.kicad_pcb",
+   "drc": {
+    "asked": true,
+    "ok": false,
+    "courtyards_overlap": [
+     0,
+     0
+    ],
+    "errors": [
+     10,
+     37
+    ],
+    "added": {
+     "starved_thermal": [
+      0,
+      2
+     ],
+     "track_dangling": [
+      0,
+      25
+     ]
+    },
+    "removed": {},
+    "undecided": [],
+    "unconnected": [
+     90,
+     70
+    ],
+    "kicad_version": "9.0.6",
+    "reports": [
+     "area_mcu.prove.drc_before.json",
+     "area_mcu.prove.drc_after.json"
+    ]
+   },
+   "exits": [
+    {
+     "net": "/GPIO27_ADC1",
+     "pin": [
+      111.725,
+      87.4571
+     ],
+     "layer": "F.Cu",
+     "ok": false
+    },
+    {
+     "net": "/GPIO26_ADC0",
+     "pin": [
+      111.725,
+      88.3779
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/GPIO25",
+     "pin": [
+      111.725,
+      89.5246
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/GPIO24",
+     "pin": [
+      111.725,
+      90.6714
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/GPIO23",
+     "pin": [
+      111.725,
+      91.8181
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/GPIO22",
+     "pin": [
+      111.725,
+      92.9649
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/GPIO21",
+     "pin": [
+      111.725,
+      94.3721
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/GPIO20",
+     "pin": [
+      111.725,
+      95.5188
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/GPIO19",
+     "pin": [
+      111.725,
+      96.6656
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/GPIO18",
+     "pin": [
+      111.725,
+      97.8124
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/GPIO17",
+     "pin": [
+      111.725,
+      99.5182
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/GPIO16",
+     "pin": [
+      111.725,
+      100.6505
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/RUN",
+     "pin": [
+      111.725,
+      101.8498
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/SWD",
+     "pin": [
+      111.725,
+      103.1116
+     ],
+     "layer": "F.Cu",
+     "ok": false
+    },
+    {
+     "net": "/SWCLK",
+     "pin": [
+      111.725,
+      104.4315
+     ],
+     "layer": "F.Cu",
+     "ok": false
+    },
+    {
+     "net": "/GPIO15",
+     "pin": [
+      90.041,
+      105.5105
+     ],
+     "layer": "F.Cu",
+     "ok": false
+    },
+    {
+     "net": "/GPIO14",
+     "pin": [
+      90.041,
+      104.1066
+     ],
+     "layer": "F.Cu",
+     "ok": false
+    },
+    {
+     "net": "/GPIO13",
+     "pin": [
+      90.041,
+      102.7432
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/GPIO12",
+     "pin": [
+      90.041,
+      101.4227
+     ],
+     "layer": "F.Cu",
+     "ok": false
+    },
+    {
+     "net": "/GPIO11",
+     "pin": [
+      90.041,
+      99.5972
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/GPIO10",
+     "pin": [
+      90.041,
+      98.2339
+     ],
+     "layer": "F.Cu",
+     "ok": false
+    },
+    {
+     "net": "/GPIO9",
+     "pin": [
+      90.041,
+      96.8706
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/GPIO8",
+     "pin": [
+      90.041,
+      95.5073
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/GPIO7",
+     "pin": [
+      90.041,
+      93.9241
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/GPIO6",
+     "pin": [
+      90.041,
+      92.5608
+     ],
+     "layer": "F.Cu",
+     "ok": false
+    },
+    {
+     "net": "/GPIO5",
+     "pin": [
+      90.041,
+      91.1975
+     ],
+     "layer": "F.Cu",
+     "ok": false
+    },
+    {
+     "net": "/GPIO4",
+     "pin": [
+      90.041,
+      89.8342
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/GPIO3",
+     "pin": [
+      90.041,
+      88.4709
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/GPIO2",
+     "pin": [
+      90.041,
+      87.4571
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/GPIO1",
+     "pin": [
+      92.2673,
+      87.02
+     ],
+     "layer": "F.Cu",
+     "ok": false
+    },
+    {
+     "net": "/GPIO0",
+     "pin": [
+      93.9555,
+      87.02
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/QSPI_SS",
+     "pin": [
+      100.4,
+      87.02
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/QSPI_SD1",
+     "pin": [
+      100.763,
+      87.02
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/QSPI_SD2",
+     "pin": [
+      101.063,
+      87.02
+     ],
+     "layer": "F.Cu",
+     "ok": false
+    },
+    {
+     "net": "/USB_D-",
+     "pin": [
+      101.363,
+      87.02
+     ],
+     "layer": "F.Cu",
+     "ok": false
+    },
+    {
+     "net": "/QSPI_SD0",
+     "pin": [
+      101.663,
+      87.02
+     ],
+     "layer": "F.Cu",
+     "ok": false
+    },
+    {
+     "net": "/QSPI_SCLK",
+     "pin": [
+      101.963,
+      87.02
+     ],
+     "layer": "F.Cu",
+     "ok": false
+    },
+    {
+     "net": "/USB_D+",
+     "pin": [
+      102.263,
+      87.02
+     ],
+     "layer": "F.Cu",
+     "ok": false
+    },
+    {
+     "net": "/QSPI_SD3",
+     "pin": [
+      102.563,
+      87.02
+     ],
+     "layer": "F.Cu",
+     "ok": false
+    },
+    {
+     "net": "/GPIO29_ADC3",
+     "pin": [
+      109.8468,
+      87.02
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "/GPIO28_ADC2",
+     "pin": [
+      110.7579,
+      87.02
+     ],
+     "layer": "F.Cu",
+     "ok": true
+    },
+    {
+     "net": "+3V3",
+     "pin": [
+      95.1814,
+      87.02
+     ],
+     "layer": "B.Cu",
+     "ok": true
+    },
+    {
+     "net": "GND",
+     "pin": [
+      99.98,
+      87.02
+     ],
+     "layer": "B.Cu",
+     "ok": true
+    }
+   ],
+   "failing": [
+    {
+     "net": "+1V1",
+     "ends": [
+      "U3.50",
+      "C12.1"
+     ],
+     "reason": "short_of_room",
+     "said": "C12.1: exact check: clearance against pad C8.1 (0.125 mm, needs 0.15 mm) at (103.75, 90.33)",
+     "cut": {
+      "between": [
+       "part:C12",
+       "part:R3"
+      ],
+      "room_mm": 0.38,
+      "needed_mm": 0.45,
+      "layer": "B.Cu",
+      "at": [
+       103.0,
+       88.65
+      ]
+     },
+     "hemmed_by": [
+      "part:C12",
+      "part:R3"
+     ],
+     "tried": [
+      "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+     ]
+    },
+    {
+     "net": "/GPIO1",
+     "ends": [
+      "U3.3",
+      "exit:F.Cu@92.2673,87.02"
+     ],
+     "reason": "ends_free_no_path",
+     "said": "no path: the pads cannot be reached on the allowed layers",
+     "cut": {
+      "between": [],
+      "room_mm": null,
+      "needed_mm": null,
+      "layer": null,
+      "at": null
+     },
+     "hemmed_by": [],
+     "tried": [
+      "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+     ]
+    },
+    {
+     "net": "/GPIO5",
+     "ends": [
+      "U3.7",
+      "exit:F.Cu@90.041,91.1975"
+     ],
+     "reason": "ends_free_no_path",
+     "said": "no path: the pads cannot be reached on the allowed layers",
+     "cut": {
+      "between": [
+       "net:/GPIO4",
+       "net:/GPIO3"
+      ],
+      "room_mm": null,
+      "needed_mm": 0.45,
+      "layer": "F.Cu",
+      "at": [
+       91.0,
+       91.2
+      ]
+     },
+     "hemmed_by": [
+      "net:/GPIO4",
+      "net:/GPIO3",
+      "net:/GPIO2",
+      "part:U3"
+     ],
+     "tried": [
+      "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+     ]
+    },
+    {
+     "net": "/GPIO6",
+     "ends": [
+      "U3.8",
+      "exit:F.Cu@90.041,92.5608"
+     ],
+     "reason": "ends_free_no_path",
+     "said": "no path: the pads cannot be reached on the allowed layers",
+     "cut": {
+      "between": [
+       "net:/GPIO4",
+       "part:U3"
+      ],
+      "room_mm": null,
+      "needed_mm": 0.45,
+      "layer": "F.Cu",
+      "at": [
+       92.35,
+       92.55
+      ]
+     },
+     "hemmed_by": [
+      "net:/GPIO4",
+      "part:U3"
+     ],
+     "tried": [
+      "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+     ]
+    },
+    {
+     "net": "/GPIO10",
+     "ends": [
+      "U3.13",
+      "exit:F.Cu@90.041,98.2339"
+     ],
+     "reason": "short_of_room",
+     "said": "exact check: clearance against pad U3.14 (0.144975 mm, needs 0.15 mm) at (100.3, 95.2)",
+     "cut": {
+      "between": [
+       "net:/GPIO9",
+       "net:/GPIO11"
+      ],
+      "room_mm": 0.15,
+      "needed_mm": 0.45,
+      "layer": "F.Cu",
+      "at": [
+       90.35,
+       96.95
+      ]
+     },
+     "hemmed_by": [
+      "net:/GPIO9",
+      "net:/GPIO11"
+     ],
+     "tried": [
+      "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+     ]
+    },
+    {
+     "net": "/GPIO12",
+     "ends": [
+      "U3.15",
+      "exit:F.Cu@90.041,101.423"
+     ],
+     "reason": "ends_free_no_path",
+     "said": "no path: the pads cannot be reached on the allowed layers",
+     "cut": {
+      "between": [
+       "net:GND",
+       "net:+1V1"
+      ],
+      "room_mm": 0.1328,
+      "needed_mm": 0.45,
+      "layer": "F.Cu",
+      "at": [
+       101.55,
+       97.7
+      ]
+     },
+     "hemmed_by": [
+      "net:GND",
+      "net:+1V1"
+     ],
+     "tried": [
+      "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+     ]
+    },
+    {
+     "net": "/GPIO14",
+     "ends": [
+      "U3.17",
+      "exit:F.Cu@90.041,104.107"
+     ],
+     "reason": "end_boxed_in",
+     "said": "no path: the pads cannot be reached on the allowed layers",
+     "cut": {
+      "between": [
+       "net:/GPIO13",
+       "net:/RUN"
+      ],
+      "room_mm": 0.1071,
+      "needed_mm": 0.45,
+      "layer": "F.Cu",
+      "at": [
+       108.1,
+       100.6
+      ]
+     },
+     "hemmed_by": [
+      "net:/GPIO13",
+      "net:/RUN",
+      "hole"
+     ],
+     "tried": [
+      "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+     ]
+    },
+    {
+     "net": "/GPIO15",
+     "ends": [
+      "U3.18",
+      "exit:F.Cu@90.041,105.51"
+     ],
+     "reason": "end_boxed_in",
+     "said": "no path: the pads cannot be reached on the allowed layers",
+     "cut": {
+      "between": [
+       "net:/GPIO13",
+       "net:/RUN"
+      ],
+      "room_mm": 0.1071,
+      "needed_mm": 0.45,
+      "layer": "F.Cu",
+      "at": [
+       108.1,
+       100.6
+      ]
+     },
+     "hemmed_by": [
+      "net:/GPIO13",
+      "net:/RUN",
+      "hole"
+     ],
+     "tried": [
+      "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+     ]
+    },
+    {
+     "net": "/GPIO27_ADC1",
+     "ends": [
+      "U3.39",
+      "exit:F.Cu@111.725,87.4571"
+     ],
+     "reason": "short_of_room",
+     "said": "exact check: clearance against pad U3.40 (0.127624 mm, needs 0.15 mm) at (107.15, 91.6)",
+     "cut": {
+      "between": [
+       "net:/GPIO28_ADC2",
+       "net:/GPIO26_ADC0"
+      ],
+      "room_mm": 0.3375,
+      "needed_mm": 0.45,
+      "layer": "F.Cu",
+      "at": [
+       110.95,
+       88.2
+      ]
+     },
+     "hemmed_by": [
+      "net:/GPIO28_ADC2",
+      "net:/GPIO26_ADC0"
+     ],
+     "tried": [
+      "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+     ]
+    },
+    {
+     "net": "/QSPI_SCLK",
+     "ends": [
+      "U3.52",
+      "exit:F.Cu@101.963,87.02"
+     ],
+     "reason": "short_of_room",
+     "said": "exact check: clearance against pad U3.29 (0.141351 mm, needs 0.15 mm) at (105.8643, 95.8409)",
+     "cut": {
+      "between": [
+       "net:/QSPI_SD1",
+       "net:/GPIO13"
+      ],
+      "room_mm": 0.124,
+      "needed_mm": 0.45,
+      "layer": "F.Cu",
+      "at": [
+       100.9,
+       87.65
+      ]
+     },
+     "hemmed_by": [
+      "net:/QSPI_SD1",
+      "net:/GPIO13"
+     ],
+     "tried": [
+      "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+     ]
+    },
+    {
+     "net": "/QSPI_SD0",
+     "ends": [
+      "U3.53",
+      "exit:F.Cu@101.663,87.02"
+     ],
+     "reason": "short_of_room",
+     "said": "exact check: clearance against pad U3.29 (0.141351 mm, needs 0.15 mm) at (105.8643, 95.8409)",
+     "cut": {
+      "between": [
+       "net:/QSPI_SD1",
+       "net:/GPIO13"
+      ],
+      "room_mm": 0.124,
+      "needed_mm": 0.45,
+      "layer": "F.Cu",
+      "at": [
+       100.9,
+       87.65
+      ]
+     },
+     "hemmed_by": [
+      "net:/QSPI_SD1",
+      "net:/GPIO13"
+     ],
+     "tried": [
+      "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+     ]
+    },
+    {
+     "net": "/QSPI_SD2",
+     "ends": [
+      "U3.54",
+      "exit:F.Cu@101.063,87.02"
+     ],
+     "reason": "short_of_room",
+     "said": "exact check: clearance against pad U3.29 (0.125 mm, needs 0.15 mm) at (106.825, 95.9)",
+     "cut": {
+      "between": [
+       "net:/QSPI_SD1",
+       "net:/GPIO13"
+      ],
+      "room_mm": 0.124,
+      "needed_mm": 0.45,
+      "layer": "F.Cu",
+      "at": [
+       100.9,
+       87.65
+      ]
+     },
+     "hemmed_by": [
+      "net:/QSPI_SD1",
+      "net:/GPIO13"
+     ],
+     "tried": [
+      "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+     ]
+    },
+    {
+     "net": "/QSPI_SD3",
+     "ends": [
+      "U3.51",
+      "exit:F.Cu@102.563,87.02"
+     ],
+     "reason": "cuts_ground_pour",
+     "said": "exact check: pour_cut against the pour of +3V3: U3.43 would lose it (0 mm, needs 0 mm) at (105.6, 87.15)",
+     "cut": {
+      "between": [
+       "net:/QSPI_SD1",
+       "net:/GPIO13"
+      ],
+      "room_mm": 0.124,
+      "needed_mm": 0.45,
+      "layer": "F.Cu",
+      "at": [
+       100.9,
+       87.65
+      ]
+     },
+     "hemmed_by": [
+      "net:/QSPI_SD1",
+      "net:/GPIO13"
+     ],
+     "tried": [
+      "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+     ]
+    },
+    {
+     "net": "/SWCLK",
+     "ends": [
+      "U3.24",
+      "exit:F.Cu@111.725,104.431"
+     ],
+     "reason": "end_boxed_in",
+     "said": "no path: the pads cannot be reached on the allowed layers",
+     "cut": {
+      "between": [
+       "net:/GPIO13",
+       "net:/RUN"
+      ],
+      "room_mm": 0.1071,
+      "needed_mm": 0.45,
+      "layer": "F.Cu",
+      "at": [
+       108.1,
+       100.6
+      ]
+     },
+     "hemmed_by": [
+      "net:/GPIO13",
+      "net:/RUN",
+      "hole"
+     ],
+     "tried": [
+      "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+     ]
+    },
+    {
+     "net": "/SWD",
+     "ends": [
+      "U3.25",
+      "exit:F.Cu@111.725,103.112"
+     ],
+     "reason": "end_boxed_in",
+     "said": "no path: the pads cannot be reached on the allowed layers",
+     "cut": {
+      "between": [
+       "net:/GPIO13",
+       "net:/RUN"
+      ],
+      "room_mm": 0.1071,
+      "needed_mm": 0.45,
+      "layer": "F.Cu",
+      "at": [
+       108.1,
+       100.6
+      ]
+     },
+     "hemmed_by": [
+      "net:/GPIO13",
+      "net:/RUN",
+      "hole"
+     ],
+     "tried": [
+      "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+     ]
+    },
+    {
+     "net": "/USB_D+",
+     "ends": [
+      "R3.1",
+      "exit:F.Cu@102.263,87.02"
+     ],
+     "reason": "end_boxed_in",
+     "said": "no path: the pads cannot be reached on the allowed layers",
+     "cut": {
+      "between": [
+       "net:/QSPI_SCLK",
+       "net:/GPIO13"
+      ],
+      "room_mm": null,
+      "needed_mm": 0.45,
+      "layer": "F.Cu",
+      "at": [
+       102.25,
+       87.05
+      ]
+     },
+     "hemmed_by": [
+      "net:/QSPI_SCLK",
+      "net:/GPIO13"
+     ],
+     "tried": [
+      "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+     ]
+    },
+    {
+     "net": "/USB_D-",
+     "ends": [
+      "R4.1",
+      "exit:F.Cu@101.363,87.02"
+     ],
+     "reason": "end_boxed_in",
+     "said": "no path: the pads cannot be reached on the allowed layers",
+     "cut": {
+      "between": [
+       "net:/QSPI_SD2",
+       "net:/GPIO13"
+      ],
+      "room_mm": null,
+      "needed_mm": 0.45,
+      "layer": "F.Cu",
+      "at": [
+       101.35,
+       87.05
+      ]
+     },
+     "hemmed_by": [
+      "net:/QSPI_SD2",
+      "net:/GPIO13",
+      "hole"
+     ],
+     "tried": [
+      "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+     ]
+    },
+    {
+     "net": "/XIN",
+     "ends": [
+      "Y1.1",
+      "C15.1"
+     ],
+     "reason": "end_boxed_in",
+     "said": "no path: the pads cannot be reached on the allowed layers",
+     "cut": {
+      "between": [],
+      "room_mm": null,
+      "needed_mm": null,
+      "layer": null,
+      "at": null
+     },
+     "hemmed_by": [],
+     "tried": [
+      "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+     ]
+    },
+    {
+     "net": "/XOUT",
+     "ends": [
+      "R5.1",
+      "U3.21"
+     ],
+     "reason": "end_boxed_in",
+     "said": "no path: the pads cannot be reached on the allowed layers",
+     "cut": {
+      "between": [
+       "part:U3",
+       "net:+1V1"
+      ],
+      "room_mm": null,
+      "needed_mm": 0.45,
+      "layer": "F.Cu",
+      "at": [
+       102.7,
+       96.85
+      ]
+     },
+     "hemmed_by": [
+      "part:U3",
+      "net:+1V1",
+      "net:GND",
+      "part:Y1"
+     ],
+     "tried": [
+      "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+     ]
+    },
+    {
+     "net": "GND",
+     "ends": [
+      "U3.19",
+      "C13.2"
+     ],
+     "reason": "end_boxed_in",
+     "said": "C13.2: no path: the pads cannot be reached on the allowed layers",
+     "cut": {
+      "between": [
+       "net:/XIN"
+      ],
+      "room_mm": null,
+      "needed_mm": 0.45,
+      "layer": "F.Cu",
+      "at": [
+       102.25,
+       97.55
+      ]
+     },
+     "hemmed_by": [
+      "net:/XIN"
+     ],
+     "tried": [
+      "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+     ]
+    },
+    {
+     "net": "Net-(C14-Pad1)",
+     "ends": [
+      "C14.1",
+      "R5.2"
+     ],
+     "reason": "end_boxed_in",
+     "said": "no path: the pads cannot be reached on the allowed layers",
+     "cut": {
+      "between": [],
+      "room_mm": null,
+      "needed_mm": null,
+      "layer": null,
+      "at": null
+     },
+     "hemmed_by": [],
+     "tried": [
+      "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+     ]
+    },
+    {
+     "net": "Net-(C14-Pad1)",
+     "ends": [
+      "C14.1",
+      "Y1.2"
+     ],
+     "reason": "end_boxed_in",
+     "said": "no path: the pads cannot be reached on the allowed layers",
+     "cut": {
+      "between": [],
+      "room_mm": null,
+      "needed_mm": null,
+      "layer": null,
+      "at": null
+     },
+     "hemmed_by": [],
+     "tried": [
+      "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+     ]
+    },
+    {
+     "net": "Net-(U3-USB_DM)",
+     "ends": [
+      "R4.2",
+      "U3.46"
+     ],
+     "reason": "end_boxed_in",
+     "said": "no path: the pads cannot be reached on the allowed layers",
+     "cut": {
+      "between": [
+       "part:U3",
+       "hole"
+      ],
+      "room_mm": null,
+      "needed_mm": 2.495,
+      "layer": "F.Cu",
+      "at": [
+       104.3,
+       89.55
+      ]
+     },
+     "hemmed_by": [
+      "part:U3",
+      "hole"
+     ],
+     "tried": [
+      "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+     ]
+    },
+    {
+     "net": "Net-(U3-USB_DP)",
+     "ends": [
+      "R3.2",
+      "U3.47"
+     ],
+     "reason": "end_boxed_in",
+     "said": "no path: the pads cannot be reached on the allowed layers",
+     "cut": {
+      "between": [
+       "part:U3",
+       "hole"
+      ],
+      "room_mm": null,
+      "needed_mm": 2.495,
+      "layer": "F.Cu",
+      "at": [
+       103.9,
+       89.6
+      ]
+     },
+     "hemmed_by": [
+      "part:U3",
+      "hole"
+     ],
+     "tried": [
+      "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+     ]
+    }
+   ],
+   "files": [
+    "RP2040_minimal-rescue.kicad_sym",
+    "RP2040_minimal.kicad_pcb",
+    "RP2040_minimal.kicad_pro",
+    "RP2040_minimal.kicad_sch",
+    "RP2040_minimal.pcbx_areas.json",
+    "area_mcu.prove.drc_after.json",
+    "area_mcu.prove.drc_before.json",
+    "area_mcu.prove.json",
+    "classes.json",
+    "currents.yaml",
+    "fp-lib-table",
+    "layer_plan.json",
+    "rules.json",
+    "sym-lib-table"
+   ],
+   "growth": {
+    "stands": false,
+    "steps": [],
+    "given": [
+     [
+      111.725,
+      87.02
+     ],
+     [
+      111.725,
+      116.716
+     ],
+     [
+      90.041,
+      116.716
+     ],
+     [
+      90.041,
+      87.02
+     ]
+    ],
+    "polygon": [
+     [
+      111.725,
+      87.02
+     ],
+     [
+      111.725,
+      116.716
+     ],
+     [
+      90.041,
+      116.716
+     ],
+     [
+      90.041,
+      87.02
+     ]
+    ],
+    "added_mm2": 0.0,
+    "said": "growing was not tried: it is switched off (grow=False, `--no-grow`)"
+   },
+   "moved_parts": [],
+   "nets": {
+    "laid": 49,
+    "internal": [
+     "+1V1",
+     "/XIN",
+     "/XOUT",
+     "Net-(C14-Pad1)",
+     "Net-(U3-USB_DM)",
+     "Net-(U3-USB_DP)"
+    ],
+    "outgoing": [
+     "+3V3",
+     "/GPIO0",
+     "/GPIO1",
+     "/GPIO2",
+     "/GPIO3",
+     "/GPIO4",
+     "/GPIO5",
+     "/GPIO6",
+     "/GPIO7",
+     "/GPIO8",
+     "/GPIO9",
+     "/GPIO10",
+     "/GPIO11",
+     "/GPIO12",
+     "/GPIO13",
+     "/GPIO14",
+     "/GPIO15",
+     "/GPIO16",
+     "/GPIO17",
+     "/GPIO18",
+     "/GPIO19",
+     "/GPIO20",
+     "/GPIO21",
+     "/GPIO22",
+     "/GPIO23",
+     "/GPIO24",
+     "/GPIO25",
+     "/GPIO26_ADC0",
+     "/GPIO27_ADC1",
+     "/GPIO28_ADC2",
+     "/GPIO29_ADC3",
+     "/QSPI_SCLK",
+     "/QSPI_SD0",
+     "/QSPI_SD1",
+     "/QSPI_SD2",
+     "/QSPI_SD3",
+     "/QSPI_SS",
+     "/RUN",
+     "/SWCLK",
+     "/SWD",
+     "/USB_D+",
+     "/USB_D-",
+     "GND"
+    ],
+    "on_a_plane": []
+   },
+   "nudges": [],
+   "open": 24,
+   "out": "C:\\boards\\pcbx_out\\area_prove_mcu",
+   "rounds": [
+    {
+     "grow": 0,
+     "round": 1,
+     "stands": true,
+     "open": 24,
+     "exits_missed": 16,
+     "nudges_tried": 0,
+     "nudges_made": 0
+    }
+   ],
+   "schema": 1,
+   "skipped": [],
+   "state": "not_proven",
+   "waits": []
+  }
+ }
+}

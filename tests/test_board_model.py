@@ -818,12 +818,38 @@ class FillThroughSave(unittest.TestCase):
 
 class Guard(unittest.TestCase):
     def test_holdout_boards_are_refused(self):
-        held = sorted((ROOT / "boards" / "_holdout").rglob("*.kicad_pcb"))
-        self.assertEqual(len(held), 2)
-        for path in held:
+        """v2: the two holdout boards are NOT in the tree (HOLDOUT.md); the guard refuses a file whose SHA-256 is in
+        the list, and any file under a folder named _holdout or holdout. A file with a listed hash cannot be made, so
+        a stand-in list in a scratch folder names a copy of a free board."""
+        import hashlib
+        import json
+        import shutil
+        import tempfile
+        self.assertEqual(sorted((ROOT / "boards" / "_holdout").rglob("*.kicad_pcb")), [])
+        listed = json.loads((ROOT / "boards" / "holdout_hashes.json").read_text(encoding="utf-8"))["sha256"]
+        self.assertTrue(listed)
+        self.assertTrue(all(len(digest) == 64 and set(digest) <= set("0123456789abcdef") for digest in listed))
+        free = ROOT / "boards" / "h743_fc" / "H743_FC.kicad_pcb"
+        self.assertFalse(holdout.is_holdout(free))
+        saved = (holdout.HASH_FILE, holdout._hashes)
+        with tempfile.TemporaryDirectory(prefix="guard_") as scratch:
+            copy = Path(scratch) / "stand_in.kicad_pcb"
+            shutil.copyfile(ROOT / "bench" / "boards" / "synth_led_2layer" / "route" / "synth_led_2layer.kicad_pcb", copy)
+            stand_in = Path(scratch) / "holdout_hashes.json"
+            stand_in.write_text(json.dumps({"sha256": [hashlib.sha256(copy.read_bytes()).hexdigest()]}), encoding="utf-8")
+            try:
+                holdout.HASH_FILE, holdout._hashes = stand_in, None
+                self.assertTrue(holdout.is_holdout(copy))
+                with self.assertRaises(holdout.HoldoutError):
+                    Board.load(copy)
+                self.assertFalse(holdout.is_holdout(free))
+            finally:
+                holdout.HASH_FILE, holdout._hashes = saved
+            named = Path(scratch) / "_holdout" / "x.kicad_pcb"
+            named.parent.mkdir()
+            shutil.copyfile(copy, named)
             with self.assertRaises(holdout.HoldoutError):
-                Board.load(path)
-        self.assertFalse(holdout.is_holdout(ROOT / "boards" / "h743_fc" / "H743_FC.kicad_pcb"))
+                Board.load(named)
 
     def test_without_the_list_of_hashes_nothing_is_opened(self):
         """Where boards/ exists (the ES tree, a benchmark snapshot) a missing list must not open the guard."""

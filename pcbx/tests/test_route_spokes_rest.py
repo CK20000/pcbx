@@ -17,6 +17,11 @@ for KiCad's report, for pcbx.place.mend (BUILDER-C's, tested there) and for the 
     skipped for the next; a spoke along the pour's own spoke gets its row in deviations.csv when it stays, and only
     then.
 
+B-327 (inside L-759, no switch of its own): the book of served pads is read by (pad, layer) with L-759, and a pad its
+FIRST step served that KiCad still names starved here is asked once more by this step - whose rule keeps it or not, never
+a third time. What became of the first step's spoke is read on the accepted board (`gone`: a judgement's answer took it
+off - esc_rev1.place, night 3; `stands`; `not known`) and said in the row (`first_step`) and in every line about the pad.
+
 B-321R (switch L-734, on top of L-722; the last class of this file) - the width rules.json gives THE PAD'S
 CONNECTION: the pad's own current where it has one, else the pad's NECK where rules.json names one (N-016 (5)), and
 only then the net's; and every starved pad that is left without a spoke is named with the reason that is true of
@@ -145,6 +150,234 @@ class TheStarvedThermalsThatAreLeft(unittest.TestCase):
         self.assertEqual((left["open_before"], left["open_after"]), (18, 18))
         self.assertEqual(left["spokes"], [{"pad": "C6.2", "net": "GND", "layer": "F.Cu", "how": "to C14.2", "width_mm": 0.3,
                                           "rules_mm": 0.0, "amps": None, "read_as": "a conductor of the net", "tracks": 1}])
+
+    def test_a_pad_served_on_another_layer_gets_its_spoke_on_this_one_with_l_759_and_none_without(self):
+        """B-327: KiCad counts a thermal relief per layer. The book of served pads is read by (pad, layer) with L-759 -
+        whose first step serves a pad before the critical nets - and by the pad's name without it, as it was."""
+        settled = {"verdict": verdict(True, 1), "longest": 12.0}
+        self.state.update(spoked={"C6.2"}, spoked_on={("C6.2", "B.Cu")})      # every switch off (this class): the kept path
+        result, settle = self.ask(settled, again=verdict(True, 0))
+        self.assertIsNone(result)                                             # served for good, by its name
+        settle.assert_not_called()
+        self.assertEqual(self.state["spoked_on"], {("C6.2", "B.Cu")})
+        with mock.patch("pcbx.improve.on", side_effect=lambda change: change == "L-759"):
+            self.state = {"asked": 2, "spoked": {"C6.2"}, "spoked_on": {("C6.2", "B.Cu")}}
+            result, settle = self.ask(settled, again=verdict(True, 0))        # the report names the pad on F.Cu: another relief
+            settle.assert_called_once()
+            self.assertIsNotNone(result)
+            self.assertEqual(self.state["spoked_on"], {("C6.2", "B.Cu"), ("C6.2", "F.Cu")})
+            self.state = {"asked": 2, "spoked": {"C6.2"}, "spoked_on": {("C6.2", "F.Cu")}}
+            result, settle = self.ask(settled, again=verdict(True, 0))        # ... and on the layer it has its spoke: left
+            self.assertIsNone(result)
+            settle.assert_not_called()
+
+    @staticmethod
+    def served_by_the_first_step(copper=("first-spoke",)) -> dict:
+        """The state as `lay` leaves it where L-759's first step laid C6.2's spoke on F.Cu before the critical nets
+        (`copper`: the uuids of the tracks it laid for that relief - the book's own, not in run.json)."""
+        return {"asked": 2, "spoked": {"C6.2"}, "spoked_on": {("C6.2", "F.Cu")}, "spokes_first_served": {("C6.2", "F.Cu")},
+                "spokes_first_copper": {("C6.2", "F.Cu"): set(copper)} if copper else {}}
+
+    @staticmethod
+    def the_accepted_board_holds(*uuids) -> None:
+        """The tracks of the board the judge accepted, as the step loads it (`Board.load` is this class's stand-in)."""
+        tracks = []
+        for name in uuids:
+            track = mock.Mock()
+            track.uuid = name
+            tracks.append(track)
+        route_run.Board.load.return_value.tracks = tracks
+        route_run.Board.load.return_value.vias = []
+
+    def logged(self) -> str:
+        return " | ".join(str(call.args[0]) for call in self.run.log.call_args_list)
+
+    def test_a_first_spoke_that_a_judgement_took_off_is_laid_anew_at_the_end_and_never_a_third_time(self):
+        """B-327, the second half (esc_rev1.place, night 3: TP13.1's spoke of the first step went with a judgement's
+        answer, the book kept the pad, the result had no track at it). The end step serves such a pad as one it has not
+        served; the board says that the first spoke is gone, and the log and the row say it."""
+        settled = {"verdict": verdict(True, 1), "longest": 12.0}
+        with mock.patch("pcbx.improve.on", side_effect=lambda change: change == "L-759"):
+            self.state = self.served_by_the_first_step()
+            self.the_accepted_board_holds("a track of the critical nets")     # ... and not the first step's
+            result, settle = self.ask(settled, again=verdict(True, 0))
+            settle.assert_called_once()
+            self.assertIsNotNone(result)                                      # 1 -> 0 and nothing more: the step's own rule
+            self.board.undo.assert_not_called()
+            self.assertEqual(self.state["spoked_again"], {("C6.2", "F.Cu")})
+            row = self.state["spokes_left"]["spokes"][0]
+            self.assertEqual((row["first_step"], row["first_step_tracks"]), ("gone", ["first-spoke"]))      # by uuid: a reader
+            #                                                                   can look for it in the result's file himself
+            self.assertNotIn("ended_nearer", row)                             # that word is L-747's, and no nearer end was asked
+            self.assertIn("in the place of its manual spoke of the first step, which a judgement's answer took off (B-327)", self.logged())
+            self.assertIn("and it is kept (C6.2; the first step's spoke had gone with a judgement's answer for C6.2; B-327)", self.logged())
+            self.run.reset_mock()
+            self.run.time_left.return_value = 500.0
+            result, settle = self.ask(settled, again=verdict(True, 0))        # KiCad names it once more: served by this step
+            self.assertIsNone(result)
+            settle.assert_not_called()
+            self.transaction.return_value.lay.assert_called_once()            # ... the one spoke of the first asking, no third
+
+    def test_a_first_spoke_that_stands_and_is_not_counted_gets_the_end_steps_beside_it(self):
+        settled = {"verdict": verdict(True, 1), "longest": 12.0}
+        with mock.patch("pcbx.improve.on", side_effect=lambda change: change == "L-759"):
+            self.state = self.served_by_the_first_step()
+            self.the_accepted_board_holds("first-spoke", "a track of the critical nets")
+            result, settle = self.ask(settled, again=verdict(True, 0))
+        settle.assert_called_once()
+        self.assertIsNotNone(result)
+        self.assertEqual(self.state["spokes_left"]["spokes"][0]["first_step"], "stands")
+        self.assertEqual(self.state["spoked_again"], {("C6.2", "F.Cu")})
+        self.assertIn("beside its manual spoke of the first step, which KiCad does not count as the second (B-327)", self.logged())
+        self.assertIn("and it is kept (C6.2; B-327)", self.logged())
+
+    def test_where_that_spoke_is_not_kept_the_log_says_what_the_pad_has(self):
+        settled = {"verdict": verdict(True, 1), "longest": 12.0, "rounds": 2}
+        on = {"L-759"}
+        with mock.patch("pcbx.improve.on", side_effect=lambda change: change in on):
+            # the first spoke stands: the pad keeps it, and may be asked where the step comes again
+            self.state = self.served_by_the_first_step()
+            self.the_accepted_board_holds("first-spoke")
+            result, settle = self.ask(settled, again=verdict(True, 1))        # KiCad counts the pad starved as before
+            settle.assert_called_once()
+            self.assertIsNone(result)
+            self.board.undo.assert_called_once_with(self.board.mark.return_value)     # back to the END step's own mark, no further
+            self.assertNotIn("spoked_again", self.state)
+            self.assertEqual((self.state["spoked"], self.state["spoked_on"]), ({"C6.2"}, {("C6.2", "F.Cu")}))     # the book as it was
+            self.assertIn("1 of them had a manual spoke of the first step (B-327); it stands as it stood for C6.2", self.logged())
+            result, settle = self.ask(settled, again=verdict(True, 0))        # not kept is not served: asked again, kept now
+            settle.assert_called_once()
+            self.assertIsNotNone(result)
+            self.assertEqual(self.state["spoked_again"], {("C6.2", "F.Cu")})
+            # the first spoke had gone: the pad has NONE - said in the log, and with L-734 in `without`
+            on.add("L-734")
+            self.run.reset_mock()
+            self.run.time_left.return_value = 500.0
+            self.state = self.served_by_the_first_step()
+            self.the_accepted_board_holds()
+            result, settle = self.ask(settled, again=verdict(True, 1))
+            self.assertIsNone(result)
+            self.assertIn("1 of them had a manual spoke of the first step (B-327); it had gone with a judgement's answer for C6.2 - no "
+                          "spoke stands for such a pad now", self.logged())
+            self.assertEqual(self.state["spokes_left"]["without"],
+                             ["C6.2: its spoke went again (KiCad counts 1 starved thermal relief(s) as before) - its manual spoke of the "
+                              "first step had gone with a judgement's answer: the pad has none (B-327)"])
+
+    def test_the_same_track_as_the_first_steps_is_there_already_and_no_judgement_is_asked(self):
+        self.transaction.return_value.commit.return_value = []                # Transaction.lay lays a piece once
+        with mock.patch("pcbx.improve.on", side_effect=lambda change: change == "L-759"):
+            self.state = self.served_by_the_first_step()
+            self.the_accepted_board_holds("first-spoke")
+            result, settle = self.ask({"verdict": verdict(True, 1), "longest": 12.0})
+        self.assertIsNone(result)
+        settle.assert_not_called()
+        self.assertNotIn("spoked_again", self.state)
+        told = "the track from the pad to its pour is there already - its manual spoke of the first step stands, and KiCad does not " \
+               "count it as the second (B-327)"
+        self.assertIn(f"C6.2: {told}", self.state["spokes_left"]["why"])
+        self.assertIn(f"left without a spoke - {told}", self.logged())        # said without L-734 too: the SAME track was found
+
+    def test_a_spoke_this_step_laid_in_its_place_that_goes_too_is_laid_once_more_never_while_one_stands(self):
+        """A spoke laid at the checkpoint is as exposed to a later judgement's answer as the first step's: the book has the
+        copper that serves the relief NOW, and the relief is asked again only where none of it stands."""
+        settled = {"verdict": verdict(True, 1), "longest": 12.0}
+        again_spoke = mock.Mock()
+        again_spoke.uuid = "again-spoke"
+        self.transaction.return_value.commit.return_value = [again_spoke]
+        with mock.patch("pcbx.improve.on", side_effect=lambda change: change == "L-759"):
+            self.state = self.served_by_the_first_step()
+            self.the_accepted_board_holds()                                   # the first step's spoke had gone
+            result, _settle = self.ask(settled, again=verdict(True, 0))       # the checkpoint's asking: laid anew, kept
+            self.assertIsNotNone(result)
+            self.assertEqual(self.state["spokes_first_copper"], {("C6.2", "F.Cu"): {"again-spoke"}})      # what serves it now
+            self.the_accepted_board_holds("again-spoke")                      # it stands: KiCad naming the pad changes nothing
+            result, settle = self.ask(settled, again=verdict(True, 0))
+            self.assertIsNone(result)
+            settle.assert_not_called()
+            self.the_accepted_board_holds("some other track")                 # a later judgement's answer took it off too
+            self.run.reset_mock()
+            self.run.time_left.return_value = 500.0
+            result, settle = self.ask(settled, again=verdict(True, 0))
+            settle.assert_called_once()
+            self.assertIsNotNone(result)
+            row = self.state["spokes_left"]["spokes"][0]
+            self.assertEqual((row["first_step"], row["first_step_tracks"], row["served_again_before"]), ("gone", ["again-spoke"], True))
+            self.assertIn("in the place of its manual spoke of an earlier asking of this step, which a judgement's answer took off "
+                          "(B-327)", self.logged())
+            self.assertEqual(self.transaction.return_value.lay.call_count, 2)     # the checkpoint's and this one: no third between
+
+    def test_what_became_of_the_first_spoke_is_read_on_the_board_or_said_as_not_known(self):
+        pad = self.pad
+        book = {"spokes_first_copper": {("C6.2", "F.Cu"): {"a", "b"}}}
+        self.assertEqual(route_run._first_spoke_now(book, pad, "F.Cu", {"b", "z"}), "stands")       # one of its tracks is enough
+        self.assertEqual(route_run._first_spoke_now(book, pad, "F.Cu", {"z"}), "gone")
+        self.assertEqual(route_run._first_spoke_now(book, pad, "F.Cu", set()), "gone")
+        self.assertEqual(route_run._first_spoke_now(book, pad, "F.Cu", None), "not known")          # the board could not be read
+        self.assertEqual(route_run._first_spoke_now(book, pad, "B.Cu", {"a"}), "not known")         # no copper booked for that layer
+        self.assertEqual(route_run._first_spoke_now({}, pad, "F.Cu", {"a"}), "not known")
+        self.assertEqual(sorted(route_run.FIRST_SPOKE), ["gone", "not known", "stands"])
+        board = mock.Mock()
+        self.assertIsNone(route_run._copper_on(board))                        # (a stand-in's `tracks` is no list)
+        board.tracks, board.vias = [mock.Mock(uuid="a"), mock.Mock(uuid="b")], [mock.Mock(uuid="v")]
+        self.assertEqual(route_run._copper_on(board), {"a", "b", "v"})        # a relief can be served by a via
+        # in the step: a book without the copper (a state of a tree before this) - served all the same, and said so
+        with mock.patch("pcbx.improve.on", side_effect=lambda change: change == "L-759"):
+            self.state = self.served_by_the_first_step(copper=())
+            self.the_accepted_board_holds("first-spoke")
+            result, _settle = self.ask({"verdict": verdict(True, 1), "longest": 12.0}, again=verdict(True, 0))
+        self.assertIsNotNone(result)
+        self.assertEqual(self.state["spokes_left"]["spokes"][0]["first_step"], "not known")
+        self.assertIn("it had a manual spoke of the first step and KiCad still counted it starved (B-327)", self.logged())
+
+    def test_no_first_step_no_second_asking(self):
+        """Without L-759 no first step has served a pad: `spokes_first_served` is not in the state, a pad that has its spoke
+        is left as it was, and no switch is asked for it (the class's setUp answers every switch with off)."""
+        self.state.update(spoked={"C6.2"}, spoked_on={("C6.2", "F.Cu")})
+        with mock.patch("pcbx.improve.on", return_value=False) as asked:
+            result, settle = self.ask({"verdict": verdict(True, 1), "longest": 12.0}, again=verdict(True, 0))
+        self.assertIsNone(result)
+        settle.assert_not_called()
+        self.transaction.assert_not_called()
+        self.assertEqual([call.args[0] for call in asked.call_args_list], ["L-734"])     # the one switch the step asks, as before
+        self.assertNotIn("spoked_again", self.state)
+        self.assertEqual(self.state["spokes_left"]["without"],
+                         ["a pad whose spokes end on an island of its pour, or that has its manual spoke already"])
+        self.assertFalse(route_run._once_more(self.state, self.pad, "F.Cu"))
+        self.assertFalse(route_run._once_more({"spokes_first_served": {("C6.2", "B.Cu")}}, self.pad, "F.Cu"))     # another layer
+        self.assertTrue(route_run._once_more({"spokes_first_served": {("C6.2", "F.Cu")}}, self.pad, "F.Cu"))
+        self.assertFalse(route_run._once_more({"spokes_first_served": {("C6.2", "F.Cu")}, "spoked_again": {("C6.2", "F.Cu")}},
+                                              self.pad, "F.Cu"))
+
+    def test_such_a_pad_on_an_island_of_its_pour_is_asked_of_the_via_and_says_what_it_has_where_none_stands(self):
+        report = json.loads((TMP / "report.json").read_text(encoding="utf-8"))
+        report["violations"][0]["description"] = "Thermal relief connection to zone incomplete " \
+            "(layer F.Cu; 1 spokes connected to isolated island)"                 # KiCad's own words for such a pad
+        (TMP / "island_once_more.json").write_text(json.dumps(report), encoding="utf-8")
+        settled = {"verdict": dict(verdict(True, 1), after_report=str(TMP / "island_once_more.json")), "longest": 12.0}
+        with mock.patch("pcbx.improve.on", side_effect=lambda change: change in ("L-759", "L-734")):       # no via asked
+            self.state = self.served_by_the_first_step()
+            self.the_accepted_board_holds("first-spoke")
+            result, settle = self.ask(settled)
+        self.assertIsNone(result)
+        settle.assert_not_called()
+        self.assertEqual(self.state["spokes_left"]["without"],
+                         ["C6.2: its spokes end on an island of its pour - one more track onto that island joins it to nothing more"
+                          + route_run.FIRST_SPOKE["stands"]])
+        via = mock.Mock(x=1.0, y=1.5, size=0.6, drill=0.3)
+        joined = {"vias": [via], "at": [(1.0, 1.5)], "why": ""}
+        with mock.patch("pcbx.improve.on", side_effect=lambda change: change in ("L-759", "V2-ISLAND-VIA")), \
+                mock.patch("pcbx.route.islands.join_pad", return_value=joined) as join_pad:
+            self.state = self.served_by_the_first_step()
+            self.the_accepted_board_holds()                                   # the first spoke had gone
+            result, settle = self.ask(settled, again=verdict(True, 0))
+        join_pad.assert_called_once()
+        settle.assert_called_once()
+        self.assertIsNotNone(result)
+        row = self.state["spokes_left"]["spokes"][0]
+        self.assertEqual((row["read_as"], row["vias"], row["first_step"], row["first_step_tracks"]),
+                         ("a via, no spoke", 1, "gone", ["first-spoke"]))
+        self.assertEqual(self.state["spoked_again"], {("C6.2", "F.Cu")})
+        self.transaction.assert_not_called()                                  # a via, no track
 
     def test_else_the_spokes_go_and_the_accepted_board_stands(self):
         for again, why in ((verdict(False, 0), "the judge refuses"),                  # the judge refuses the board with them

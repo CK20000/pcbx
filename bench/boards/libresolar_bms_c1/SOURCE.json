@@ -1,0 +1,30 @@
+{
+ "name": "libresolar_bms_c1",
+ "what": "benchmark input of pcbx, derived from an open hardware design of somebody else: data beside the tool, no part of pcbx; the licence below is the design's own and holds for these files",
+ "origin": {
+  "project": "Libre Solar BMS C1 - a battery management system",
+  "author": "Libre Solar (the repository's owner; the commit's author: Martin Jäger)",
+  "link": "https://github.com/LibreSolar/bms-c1",
+  "commit": "7c2dcc1c4f266ce2a977c386ddaa4319f1ed1095",
+  "link_at_the_commit": "https://github.com/LibreSolar/bms-c1/tree/7c2dcc1c4f266ce2a977c386ddaa4319f1ed1095"
+ },
+ "licence": {
+  "licence": "CERN-OHL-W v2 for the hardware (the documentation: CC BY-SA 4.0)",
+  "files": [
+   "LICENCE"
+  ],
+  "said_in": [
+   "LICENCE, first line: CERN Open Hardware Licence Version 2 - Weakly Reciprocal",
+   "README: The hardware is licensed under the [CERN Open Hardware Licence Version 2 - Weakly Reciprocal](LICENCE).",
+   "README: Documentation is licensed under the [Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) License](https://creativecommons.org/licenses/by-sa/4.0/)."
+  ],
+  "note": null
+ },
+ "changed": {
+  "place": "as the route input, and every movable part taken off the board (front side, 0 degrees, in rows to the right of the outline, unlocked); fixed parts keep their place and are locked; zones that cover less than 60 % of the board outline are removed, board-wide planes and all rule areas stay",
+  "route": "the designer's placement, with every track, via and teardrop removed and the zone fills dropped; zones and rule areas stay as the designer drew them"
+ },
+ "changed_by": "tools/make_benchmark.py of pcbx, from the copy in boards/ (not in the repository)",
+ "read": "2026-12-06 - CHECKER-V of the pcbx swarm (task K-520, the owner's order of 2026-12-06 11:23); boards/libresolar_bms_c1/SOURCE.json has the whole record",
+ "second_reading": null
+}

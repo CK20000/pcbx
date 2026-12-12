@@ -1,0 +1,25 @@
+{
+ "schema": 1,
+ "id": "area_blocks_document",
+ "feature": "F6",
+ "source": {"from": "bench/boards/synth_led_2layer/place", "board": "boards/synth_led_2layer", "whose": "the owner's own: a synthetic fixture of his earlier project", "licence": null, "changed": {}},
+ "what": "a command of a v2 group (area blocks): one JSON document",
+ "expect": "pass",
+ "input": "in/synth_led_2layer.kicad_pcb",
+ "switch": "V2-JSON-STDOUT",
+ "command": [
+  "area",
+  "blocks",
+  "{board}"
+ ],
+ "exit_codes": [
+  0
+ ],
+ "result": "",
+ "time_limit_s": 300,
+ "measures": [
+  {
+   "kind": "one_document"
+  }
+ ]
+}

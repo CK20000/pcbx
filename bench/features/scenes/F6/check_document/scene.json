@@ -1,0 +1,27 @@
+{
+ "schema": 1,
+ "id": "check_document",
+ "feature": "F6",
+ "source": {"from": "boards/synth_led_2layer", "board": "boards/synth_led_2layer", "whose": "the owner's own: a synthetic fixture of his earlier project", "licence": null, "changed": {}},
+ "what": "pcbx check on the designer's routed board: one JSON document with the counts (exit code 0 or 1)",
+ "expect": "pass",
+ "input": "in/synth_led_2layer.kicad_pcb",
+ "switch": "V2-JSON-STDOUT",
+ "command": [
+  "check",
+  "{board}",
+  "--out",
+  "{out}"
+ ],
+ "exit_codes": [
+  0,
+  1
+ ],
+ "result": "",
+ "time_limit_s": 420,
+ "measures": [
+  {
+   "kind": "one_document"
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "name": "video_4layer",
+ "what": "benchmark input of pcbx, derived from an open hardware design of somebody else: data beside the tool, no part of pcbx; the licence below is the design's own and holds for these files",
+ "origin": {
+  "project": "KiCad demo project demos/video",
+  "author": "the KiCad project's demo files (authors as each file's title block and KiCad's AUTHORS.txt name them)",
+  "link": "https://gitlab.com/kicad/code/kicad/-/tree/9.0.6/demos/video",
+  "repository": "https://gitlab.com/kicad/code/kicad",
+  "tag": "9.0.6"
+ },
+ "licence": {
+  "licence": "CC BY-SA 4.0",
+  "file": "LICENSE.CC-BY-SA-4.0",
+  "sha256": "00ba11b9a22d453aed299954eaca389d8efef441a4673d84e2dc4ae10ebc7ca5",
+  "said_in": "KiCad's LICENSE.README at tag 9.0.6: 'Licensed under CC BY-SA 4.0: - All the demo files provided in demos/*' (the demo folder has no licence file of its own); the text is KiCad's LICENSE.CC-BY-SA-4.0"
+ },
+ "changed": {
+  "place": "as the route input, and every movable part taken off the board (front side, 0 degrees, in rows to the right of the outline, unlocked); fixed parts keep their place and are locked; zones that cover less than 60 % of the board outline are removed, board-wide planes and all rule areas stay",
+  "route": "the designer's placement, with every track, via and teardrop removed and the zone fills dropped; zones and rule areas stay as the designer drew them"
+ },
+ "changed_by": "tools/make_benchmark.py of pcbx, from the copy in boards/ (not in the repository)",
+ "read": "2026-12-09 by the COORDINATOR of the pcbx v2 swarm, at the source through GitLab's API (repository/files/<path>/raw?ref=<tag>); the board's files compared by sha256 with the tag",
+ "second_reading": null
+}

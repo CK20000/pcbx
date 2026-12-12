@@ -1,0 +1,94 @@
+{
+ "schema": 1,
+ "board": "area_neck",
+ "areas": [
+  {
+   "schema": 1,
+   "id": "neck",
+   "name": "two halves joined by a neck 1.1 mm high round C7",
+   "polygon": [
+    [
+     106.5,
+     100.5
+    ],
+    [
+     120.0,
+     100.5
+    ],
+    [
+     120.0,
+     119.45
+    ],
+    [
+     130.0,
+     119.45
+    ],
+    [
+     130.0,
+     100.5
+    ],
+    [
+     159.5,
+     100.5
+    ],
+    [
+     159.5,
+     139.5
+    ],
+    [
+     130.0,
+     139.5
+    ],
+    [
+     130.0,
+     120.55
+    ],
+    [
+     120.0,
+     120.55
+    ],
+    [
+     120.0,
+     139.5
+    ],
+    [
+     106.5,
+     139.5
+    ]
+   ],
+   "holes": [],
+   "layers": [
+    "F.Cu"
+   ],
+   "sides": [
+    "F"
+   ],
+   "parts": [
+    "C7",
+    "R1",
+    "U1"
+   ],
+   "selection": {
+    "blocks": [],
+    "sheets": [],
+    "refs": [
+     "C7",
+     "R1",
+     "U1"
+    ],
+    "symbols": [],
+    "component_classes": []
+   },
+   "source": {
+    "kind": "json"
+   },
+   "reservations": {
+    "channels": [],
+    "via_sites": []
+   },
+   "pins": [],
+   "proof": null,
+   "locked": false
+  }
+ ]
+}

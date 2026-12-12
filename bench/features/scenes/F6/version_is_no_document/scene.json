@@ -1,0 +1,26 @@
+{
+ "schema": 1,
+ "id": "version_is_no_document",
+ "feature": "F6",
+ "source": {"from": "bench/boards/synth_led_2layer/route", "board": "boards/synth_led_2layer", "whose": "the owner's own: a synthetic fixture of his earlier project", "licence": null, "changed": {}},
+ "what": "NEGATIVE: `pcbx --version` prints its text as ever - that is no JSON document, and the measure must say so",
+ "expect": "fail",
+ "input": "in/synth_led_2layer.kicad_pcb",
+ "switch": "V2-JSON-STDOUT",
+ "command": [
+  "--version"
+ ],
+ "exit_codes": [
+  0
+ ],
+ "result": "",
+ "time_limit_s": 300,
+ "measures": [
+  {
+   "kind": "one_document"
+  }
+ ],
+ "expect_failing": [
+  "one_json_document"
+ ]
+}

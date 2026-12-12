@@ -1,0 +1,20 @@
+[
+ {
+  "file": "final_gain_1",
+  "caption": "foc_g431.route: v1.0.0 of the same night first (47.3 % routed, 11 DRC errors, 0 hard rules broken), v2 second (62.24 % routed, 1 DRC error, 0 hard rules broken) - +14.94 points of routed %",
+  "before": "results/runs/fin3_v1_foc_g431_route/foc_g431.route/out/foc_g431.kicad_pcb",
+  "after": "results/runs/fin3_v2_foc_g431_route/foc_g431.route/out/foc_g431.kicad_pcb"
+ },
+ {
+  "file": "final_gain_2",
+  "caption": "esc_rev1.place: v1.0.0 of the same night first (58.2 % routed, 6 DRC errors, 1 hard rule broken), v2 second (67.21 % routed, 0 DRC errors, 0 hard rules broken) - +9.01 points of routed %",
+  "before": "results/runs/fin2_v1_esc_rev1_place/esc_rev1.place/out/foc_g431_rev1.kicad_pcb",
+  "after": "results/runs/fin2_v2_esc_rev1_place/esc_rev1.place/out/foc_g431_rev1.kicad_pcb"
+ },
+ {
+  "file": "final_gain_3",
+  "caption": "pw_foc_drive.route: v1.0.0's floor first (95.83 % routed, 0 DRC errors, 0 hard rules broken), v2 second (98.96 % routed, 0 DRC errors, 0 hard rules broken) - +3.13 points of routed %",
+  "before": "results/runs/floor_a/pw_foc_drive.route/out/FOC drive v2.1.kicad_pcb",
+  "after": "results/runs/fin_v2_pw_foc_drive_route/pw_foc_drive.route/out/FOC drive v2.1.kicad_pcb"
+ }
+]

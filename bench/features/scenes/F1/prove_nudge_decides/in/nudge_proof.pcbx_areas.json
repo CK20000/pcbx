@@ -1,0 +1,62 @@
+{
+ "schema": 1,
+ "board": "nudge_proof",
+ "areas": [
+  {
+   "schema": 1,
+   "id": "neck",
+   "name": "the two halves of the board",
+   "polygon": [
+    [
+     106.5,
+     100.5
+    ],
+    [
+     159.5,
+     100.5
+    ],
+    [
+     159.5,
+     139.5
+    ],
+    [
+     106.5,
+     139.5
+    ]
+   ],
+   "holes": [],
+   "layers": [
+    "F.Cu"
+   ],
+   "sides": [
+    "F"
+   ],
+   "parts": [
+    "C7",
+    "R1",
+    "U1"
+   ],
+   "selection": {
+    "blocks": [],
+    "sheets": [],
+    "refs": [
+     "C7",
+     "R1",
+     "U1"
+    ],
+    "symbols": [],
+    "component_classes": []
+   },
+   "source": {
+    "kind": "json"
+   },
+   "reservations": {
+    "channels": [],
+    "via_sites": []
+   },
+   "pins": [],
+   "proof": null,
+   "locked": false
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "name": "public_motormonster",
+ "what": "benchmark input of pcbx, derived from an open hardware design of somebody else: data beside the tool, no part of pcbx; the licence below is the design's own and holds for these files",
+ "origin": {
+  "project": "motormonster",
+  "author": "as the licence file names",
+  "link": "https://github.com/CarVac/MotorMonster",
+  "commit": "ff22eadab0ff"
+ },
+ "licence": {
+  "licence": "CERN-OHL-S-2.0",
+  "files": [
+   "LICENSE"
+  ],
+  "said_in": "the source's own licence file (v1's LICENSES.md, the table of public boards)"
+ },
+ "changed": {
+  "place": "as the route input, and every movable part taken off the board (front side, 0 degrees, in rows to the right of the outline, unlocked); fixed parts keep their place and are locked; zones that cover less than 60 % of the board outline are removed, board-wide planes and all rule areas stay",
+  "route": "the designer's placement, with every track, via and teardrop removed and the zone fills dropped; zones and rule areas stay as the designer drew them"
+ },
+ "changed_by": "tools/make_benchmark.py of pcbx, from the copy in boards/ (not in the repository)",
+ "read": "v1 of pcbx (LICENSES.md at the tag v1.0.0); not read again in v2 yet",
+ "second_reading": null
+}

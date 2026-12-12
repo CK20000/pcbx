@@ -5,3 +5,10 @@ _runs/
 tmp/
 vendor/
 *.exe
+ux/work/
+# kept out of git on purpose (v1's two holdout boards, seen now; the swarm's coordinator, 2026-12-10)
+bench/boards/sensor_board/
+bench/boards/tinytapeout_rp2040/
+# holdout board run logs: never opened or published
+results/holdout/baseline/*/check.json
+results/holdout/baseline/*/log.txt

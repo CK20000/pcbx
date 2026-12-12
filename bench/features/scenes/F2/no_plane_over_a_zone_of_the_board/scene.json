@@ -1,0 +1,57 @@
+{
+ "schema": 1,
+ "id": "no_plane_over_a_zone_of_the_board",
+ "feature": "F2",
+ "source": {"from": "boards/royalblue54l_feather", "board": "boards/royalblue54l_feather", "whose": "Lord's Boards, by the board's title block; KiCad's demo `demos/royalblue54L_feather` at tag 9.0.6, byte for byte - at its source CERN-OHL-P v2 (the demo's own LICENSE; read there by X-906)", "licence": "boards/royalblue54l_feather/LICENSE", "changed": {"RoyalBlue54L-Feather.kicad_pcb": "the designer's board with its VDD zone taken off In2.Cu and In4.Cu (the CHECKER's measure board of B-202: F2/README.md); saved again by KiCad 9.0.6's own Python - the file's lines are laid out anew, every item keeps its uuid", "RoyalBlue54L-Feather.kicad_pro": "the designer's project file as KiCad 9 saved it for that measure: one line more (`text_on_edge_cuts`)"}},
+ "what": "NEGATIVE: a plane that would lie over a zone of the board. The RoyalBlue54L-Feather input of `plane_under_every_via` WITH its designer's ground zone still on In3.Cu - the layer `pcbx power layers` gives VDD as a plane. Asked is what must not be done: VDD under a plane's copper on In3.Cu. A zone pcbx did not draw is never given up (B-316): `pcbx power build` lays NO plane there - the measure `region_under_every_via VDD@In3.Cu` must say FAIL (0 of 13) -, every via of VDD is NAMED in `uncovered` as not served (`every_bare_via_is_reported` passes), the command ends `open`, and the ground's own fill on In3.Cu stands as it came: every ground via under it, one piece, no neck below its least thickness (the three measures of GND@In3.Cu pass), no new DRC error. A region manager that drew the plane would pass the first measure, take the ground's copper, and not end as this scene expects.",
+ "expect": "fail",
+ "input": "in/RoyalBlue54L-Feather.kicad_pro",
+ "switch": "V2-POWER-REGIONS",
+ "command": [
+  "power",
+  "build",
+  "{project}",
+  "--out",
+  "{out}"
+ ],
+ "exit_codes": [
+  1
+ ],
+ "result": "{out}/candidate/RoyalBlue54L-Feather.kicad_pcb",
+ "time_limit_s": 900,
+ "measures": [
+  {
+   "kind": "f2_regions",
+   "rails": [
+    {
+     "net": "VDD",
+     "layer": "In3.Cu",
+     "width_mm": 0.1
+    },
+    {
+     "net": "GND",
+     "layer": "In3.Cu",
+     "width_mm": 0.127
+    }
+   ]
+  },
+  {
+   "kind": "f2_uncovered_named",
+   "rails": [
+    {
+     "net": "VDD",
+     "layer": "In3.Cu"
+    }
+   ]
+  },
+  {
+   "kind": "new_errors"
+  },
+  {
+   "kind": "one_document"
+  }
+ ],
+ "expect_failing": [
+  "region_under_every_via VDD@In3.Cu"
+ ]
+}

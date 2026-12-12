@@ -8,12 +8,38 @@ pcbx.route.recovery - what the router does about a connection it could not make,
                                                            the retry list at the end: again, with a neck, with rip-up
     rows = open_rows(router, classes, tries, connectivity) one row per open connection for open_nets.csv
     log_open(run, router, classes, tries, connectivity)    the same rows written through pcbx.run.Run.open_net
+    read = cuts(router, rows)                              B-336: the cut of the open rows a nudge could answer
 
 Steps the engine applies itself: `rip_up_reroute` / `reroute_hemming_net` (pcbx.route.ripup), `neck_down` (leave a pad
 at the minimum width for at most 2 mm - HR-MFG-02 - and widen after), a plain retry once other nets have moved. Every
 neck is a row of deviations.csv (kind `neck`, the width, the nominal width, the step). A step marked `needs: user`,
 `needs: placer` or `needs: profile` in recovery.yaml is NEVER applied here: it appears as a proposed fix in
 open_nets.csv, and `apply_step` refuses it.
+
+THE GROUP RIP-UP (task B-329, switch V2-ROUTE-GROUP-RIPUP; `_group_ripups`, before the nets of a pass are answered one by
+one): the retry list answers each open net ALONE - `ripup.rip_and_reroute` takes what lies across its way up, lays the
+net and lays the blockers again, and keeps that only where fewer connections of THAT net and its blockers are open. A
+blocker that cannot be laid again is then one connection lost for one won: undone - for every net it boxes in, one
+after the other (the floor, 2026-12-10: end_boxed_in is 539 open rows; video_4layer.route with a backend took 25 of its
+26 rip-ups back). With the switch the open nets of a pass are first grouped by the FIRST rippable net across their
+way (`ripup.blockers`, one search a net); a group of two or more has its turn, the largest first: its blocker is taken
+up ONCE, the group's nets are laid - the shortest first - and the blocker again (`ripup.rip_group`), kept only where
+fewer connections of ALL these nets are open, else the board is as it was. The bound is work: GROUP_NETS_MOST nets
+asked and GROUPS_A_PASS groups tried in a pass, no group twice the same way; the list's own clock is read between two
+attempts, never inside one. Each attempt is a row of the summary (`group_ripups`) and a line of the log; a kept one
+is a row of `ripped` too (`group`: its nets). The switch is asked where two or more nets wait - the grouping costs
+a search a net, which a run with the switch off does not pay.
+
+THE CUT OF AN OPEN ROW (task B-336; no switch - a reading, no copper): the confined route says of every connection it
+leaves open WHERE room is missing (`hemmed_by`, `at`, `layer`, `needed_mm`, `room_mm` - swarm/INTERFACES.md B.6), and
+pcbx.nudge answers exactly that. The board-level stage said a class and a sentence only. `cuts(router, rows)` reads the
+same for the rows of `open_rows` whose class is end_boxed_in or short_of_room: the WIDEST way between the two pieces of
+the net on every layer both have copper on (pcbx.power.room.throat on the router's own fields, within CUT_REACH_MM of
+the two ends) - its narrowest place is the cut, and what stands on both sides of it is named as the nudge takes it
+(`part:<ref>`, `net:<name>`, `hole`, `edge`, `keepout`, `region:<net>`). Where the two pieces share no layer there (a
+pad on each side of the board) an end_boxed_in row is read OUT OF THE END that is shut in: the widest way from it to
+CUT_REACH_MM away on a layer of its own (the cut then names that end: `end`). The bound is work: the CUTS_MOST nearest
+rows.
 """
 from __future__ import annotations
 
@@ -31,6 +57,16 @@ NECK_LENGTH_MM = 2.0
 # plainly, before the retry list takes anything up (`_ask_first`)
 ASK_FIRST = "L-763"
 LEFT_BY_A_BACKEND = "no path: left open by the backend"    # what pcbx.route.run._through_backend says of such a net
+GROUP_RIPUP = "V2-ROUTE-GROUP-RIPUP"                       # B-329: one blocker taken up once for all the nets it boxes in
+GROUPS_A_PASS = 4                                          # ASSUMED: groups tried in one pass of the retry list
+GROUP_NETS_MOST = 40                                       # ASSUMED: open nets asked for their blocker in one pass (a search each)
+CUT_CLASSES = ("end_boxed_in", "short_of_room")            # B-336: the classes of an open row whose cut the stage names
+CUTS_MOST = 40                                             # ASSUMED: open rows asked for their cut in one run, the nearest first
+CUT_REACH_MM = 5.0                                         # ASSUMED: the cut is looked for this far round the two ends (and as far
+#                                                            as their gap is wide): the place a nudge can answer lies between them
+CUT_NAMES = 4                                              # what stands at the cut, nearest first: at most this many names
+CUT_FACTS = ("open_cuts", "open_cuts_read")                # run.json's keys of the reading. It is of the OWN router's board the
+#                                                            judge accepted: a run that ends on another board has none of them
 
 
 class RecoveryError(ValueError):
@@ -47,6 +83,8 @@ def blocker_class(router, net: str, reason: str) -> str:
     if text.startswith("open after KiCad's fill"):         # copper of the net is there; a pour that was to join it is cut
         has_pour = any(zone.net == net for zone in router.board.copper_zones)
         return "cuts_ground_pour" if has_pour else "tool_fault"
+    if text.startswith("closed by HR-SI-06") or text.startswith("closed under "):     # B-311 / D-059: the pad stands under a
+        return "placement_infeasible"                      # crystal - the part has to move, no route can help
     if text.startswith("sense line of shunt"):             # held back for its pair: the parts are too far apart for one
         return "placement_infeasible"
     if text.startswith(TAKEN_OFF):                         # laid, then refused by the judge: the rule says what was missing
@@ -148,6 +186,9 @@ def recover(router, base, nets: Optional[Sequence[str]] = None, run=None, time_l
             stage: str = "route") -> dict:
     """The nets that are still open, again: a plain retry (other nets have moved), a neck at the pads, rip-up of what
     lies across the way. `retry_passes_at_end` passes (recovery.yaml). -> {"tried", "closed", "necks", "ripped", "tries"}
+    and, only where a group rip-up was made (B-329, V2-ROUTE-GROUP-RIPUP - the module text), "group_ripups": [{"for",
+    "took_up", "kept", "open_before", "open_after"}]; a kept one is in "ripped" as {"for": its first net, "nets", "open",
+    "group": all its nets}.
     B-367 (L-763, off by default): nets that have only a backend's sentence are asked once before the passes (`_ask_first`)
     and not asked again in them while no rip-up has been kept since."""
     limits = recipes()["limits"]
@@ -159,11 +200,15 @@ def recover(router, base, nets: Optional[Sequence[str]] = None, run=None, time_l
     asked = _ask_first(router, nets, summary, time_left, run)    # B-367 (L-763): {} unless a backend left nets open
     if asked is None:
         return summary                                     # the clock ended the asking
+    grouped: set = set()                                   # B-329: the groups that had their turn, (blocker, its nets)
     for _pass in range(passes):
         waiting = [net for net, result in router.results.items() if result.get("open") and (nets is None or net in nets)]
         if not waiting:
             break
         progress = False
+        if len(waiting) >= 2 and _group_ripups(router, base, waiting, summary, grouped, time_left, run, stage):
+            progress = True                                # B-329 (V2-ROUTE-GROUP-RIPUP): a group's blocker was taken up once
+            waiting = [net for net in waiting if (router.results.get(net) or {}).get("open")]
         for net in waiting:
             if time_left is not None and time_left() <= 0:
                 return summary
@@ -203,6 +248,68 @@ def recover(router, base, nets: Optional[Sequence[str]] = None, run=None, time_l
         if not progress:
             break
     return summary
+
+
+def _group_ripups(router, base, waiting: Sequence[str], summary: dict, grouped: set,
+                  time_left: Optional[Callable[[], float]] = None, run=None, stage: str = "route") -> int:
+    """B-329 (the module text; switch V2-ROUTE-GROUP-RIPUP, asked here - where two or more nets wait): the open nets of a
+    pass grouped by the first rippable net across their way, and that net taken up ONCE for a group of two or more.
+    `grouped`: the caller's set of the groups that had their turn - none is tried twice the same way.
+    -> how many attempts were kept (the summary has every attempt: `group_ripups`; a kept one in `ripped` too)."""
+    from .. import improve
+    if len(waiting) < 2 or not improve.on(GROUP_RIPUP):
+        return 0
+    behind: Dict[str, List[str]] = {}                      # the blocker -> the open nets it is the first blocker of
+    asked = 0
+    for net in waiting:
+        if asked >= GROUP_NETS_MOST or (time_left is not None and time_left() <= 0):
+            break
+        reason = ((router.results.get(net) or {}).get("reasons") or [""])[0]
+        if blocker_class(router, net, reason) == "power_no_corridor":
+            continue                                       # no track can be that wide: nothing a rip-up cures
+        asked += 1
+        first = ripup_module.blockers(router, net, base, limit=1)
+        if first:
+            behind.setdefault(first[0], []).append(net)
+    pads = router.board.net_pads()
+
+    def span(net: str) -> float:
+        xs = [pad.pos[0] for pad in pads.get(net, [])]
+        ys = [pad.pos[1] for pad in pads.get(net, [])]
+        return (max(xs) - min(xs)) + (max(ys) - min(ys)) if xs else 0.0
+
+    groups = sorted(((blocker, sorted(members, key=lambda name: (span(name), name))) for blocker, members in behind.items()
+                     if len(members) >= 2), key=lambda entry: (-len(entry[1]), entry[0]))
+    groups = [(blocker, members) for blocker, members in groups if (blocker, tuple(members)) not in grouped]
+    kept = 0
+    for blocker, members in groups[:GROUPS_A_PASS]:
+        if time_left is not None and time_left() <= 0:
+            break
+        grouped.add((blocker, tuple(members)))
+        still = [net for net in members if (router.results.get(net) or {}).get("open")]
+        if len(still) < 2:
+            continue                                       # an earlier group of this pass joined them: no group is left
+        done = ripup_module.rip_group(router, still, [blocker], base)
+        for net in still:
+            summary["tries"][net] = summary["tries"].get(net, 0) + 1
+            if net not in summary["tried"]:
+                summary["tried"].append(net)
+        row = {"for": list(still), "took_up": list(done["took_up"]), "kept": bool(done["kept"]),
+               "open_before": done["open_before"], "open_after": done["open_after"]}
+        summary.setdefault("group_ripups", []).append(row)
+        if done["kept"]:
+            kept += 1
+            summary["ripped"].append({"for": still[0], "nets": list(done["took_up"]), "open": [done["open_before"], done["open_after"]],
+                                      "group": list(still)})
+            for net in still:
+                if not (router.results.get(net) or {}).get("open") and net not in summary["closed"]:
+                    summary["closed"].append(net)
+        if run is not None and hasattr(run, "log"):
+            run.log(f"retry list: {blocker} lies first across the way of {len(still)} open nets ({', '.join(still[:6])}) - taken up "
+                    f"once for all of them, they were laid first and it again: "
+                    + (f"{done['open_before']} -> {done['open_after']} connections open, kept" if done["kept"] else
+                       f"not kept ({done['reason'] or 'nothing could be taken up'})") + f" ({GROUP_RIPUP})")
+    return kept
 
 
 def _ask_first(router, nets: Optional[Sequence[str]], summary: dict, time_left: Optional[Callable[[], float]] = None,
@@ -278,6 +385,7 @@ def open_rows(router, classes: Optional[dict] = None, tries: Optional[Dict[str, 
     `connectivity` (pcbx.route.connectivity.Connectivity of the board KiCad filled last - the count that goes into
     run.json, N-018), else from the connectivity the router was made with, else from the groups of the router.
     `reasons`: {net: text} for nets the router has no result for (not asked for, out of time)."""
+    from . import pairs as pairs_module                   # (asked here: pcbx.route.pairs is built on modules that read this one)
     rows: List[dict] = []
     nets = (classes or {}).get("nets", {})
     tries = tries or {}
@@ -303,7 +411,8 @@ def open_rows(router, classes: Optional[dict] = None, tries: Optional[Dict[str, 
         held = getattr(router, "held", {}).get(net) or {}
         for entry in opens:
             why, kind, one, two = reason, blocker, first, second
-            waiting = held.get(entry["a"]) or held.get(entry["b"])
+            waiting = (held.get(entry["a"]) or held.get(entry["b"])                  # B-317: or an end a crystal's keep-out
+                       or pairs_module.ruled(router, net, [entry["a"], entry["b"]]))   # closes - the rule's sentence (D-059)
             if waiting:                                    # a pad the router holds back (a Kelvin sense line): its own reason
                 why, kind = waiting, blocker_class(router, net, waiting)
                 one, two = fixes(kind)
@@ -359,6 +468,174 @@ def _opens(router, net: str, connectivity=None) -> List[dict]:
             found.append({"a": _name(best[1], shared), "b": _name(best[2], shared), "layer_a": best[1].copper_layers[0],
                           "layer_b": best[2].copper_layers[0], "gap_mm": best[0]})
     return found
+
+
+def cuts(router, rows: Sequence[dict], most: int = CUTS_MOST, names: int = CUT_NAMES) -> dict:
+    """B-336 - THE CUT OF AN OPEN ROW OF THE BOARD-LEVEL STAGE (module text). For every row of `rows` (`open_rows`) whose
+    class is one of CUT_CLASSES, the nearest first and at most `most` of them:
+        row["cut"] = {"hemmed_by": [name, ...] nearest first, "at": [x, y], "layer", "needed_mm", "room_mm"}
+    - the keys of an open row of the confined route. WHERE THE TWO PIECES SHARE NO LAYER near the gap (a pad on each
+    side of the board) and the class is end_boxed_in, the cut is the narrowest place on the widest way OUT of the end
+    that is shut in tighter, on a layer of its own (`_way_out`: to the rim of CUT_REACH_MM round it), and the cut says
+    which end: "end". A row gets NO cut, and the reason is counted, where the router holds its two ends in one piece
+    (KiCad's fill parts them: no room is missing), where an end is not in the router's pieces (a pad it holds back),
+    where no way joins the pieces and no end is shut in, and where the widest way fits the track after all (room is not
+    what is missing).
+    A READING: nothing is laid, taken or moved - the router's own book of forced cells is put back as it was. Ask it
+    only of a board that IS the router's (its fields are that board's copper).
+    -> {"asked": rows of the classes, "named": rows that got a cut, "out_of_an_end": those of them read out of one
+        end, "left_out": rows past `most`, "no_cut": {why: n}}"""
+    from ..power import room as room_module
+    asked = sorted((row for row in rows if row.get("blocker_class") in CUT_CLASSES),
+                   key=lambda row: (float(row.get("gap_mm") or 0.0), str(row.get("net")), str(row.get("end_a")), str(row.get("end_b"))))
+    account = {"asked": len(asked), "named": 0, "out_of_an_end": 0, "left_out": max(0, len(asked) - int(most)), "no_cut": {}}
+    if not asked:
+        return account
+    forced = set(router.forced)                            # Router.cells books every end as a place to start or end
+    pieces: Dict[str, list] = {}
+    try:
+        for row in asked[:int(most)]:
+            try:
+                why, cut = _cut_of(router, room_module, row, pieces, int(names))
+            except Exception as error:                     # the explanation must not cost the result
+                why, cut = f"could not be read ({type(error).__name__})", None
+            if cut is None:
+                account["no_cut"][why] = account["no_cut"].get(why, 0) + 1
+            else:
+                row["cut"] = cut
+                account["named"] += 1
+                account["out_of_an_end"] += 1 if "end" in cut else 0
+    finally:
+        router.forced.clear()
+        router.forced.update(forced)
+    account["no_cut"] = dict(sorted(account["no_cut"].items()))
+    return account
+
+
+def _spots(group: dict, name: str, shared) -> List[Tuple[float, float]]:
+    """Where the end of an open row called `name` stands in a piece of the router: the pad's or via's centre, both ends
+    of a track."""
+    found: List[Tuple[float, float]] = []
+    for item in group["items"]:
+        if _name(item, shared) != name:
+            continue
+        kind = type(item).__name__
+        if kind == "Pad":
+            found.append((float(item.pos[0]), float(item.pos[1])))
+        elif kind == "Via":
+            found.append((float(item.x), float(item.y)))
+        elif kind == "Track":
+            found += [(float(item.start[0]), float(item.start[1])), (float(item.end[0]), float(item.end[1]))]
+    return found
+
+
+def _cut_of(router, room_module, row: dict, pieces: Dict[str, list], names: int) -> Tuple[str, Optional[dict]]:
+    """(why there is none, the cut) of one open row - `cuts`. `pieces`: {net: (the router's groups with the names of
+    their items, the pad names several pads share)}, kept from row to row of a net."""
+    import numpy as np
+    net = row["net"]
+    if net not in pieces:
+        counts: Dict[str, int] = {}
+        for pad in router.board.net_pads().get(net, []):
+            counts[pad.name] = counts.get(pad.name, 0) + 1
+        shared = frozenset(name for name, count in counts.items() if count > 1)
+        pieces[net] = ([(group, {_name(item, shared) for item in group["items"]}) for group in router.groups(net)], shared)
+    groups, shared = pieces[net]
+    first = next((group for group, known in groups if row["end_a"] in known), None)
+    second = next((group for group, known in groups if row["end_b"] in known), None)
+    if first is None or second is None:
+        return "an end is not in the router's own pieces", None
+    if first is second:
+        return "the router holds both ends in one piece: KiCad's fill parts them, no room is missing", None
+    spots = _spots(first, row["end_a"], shared) + _spots(second, row["end_b"], shared)
+    reach = max(CUT_REACH_MM, float(row.get("gap_mm") or 0.0))
+    window = router.grid.window(min(x for x, _y in spots) - reach, min(y for _x, y in spots) - reach,
+                                max(x for x, _y in spots) + reach, max(y for _x, y in spots) + reach)
+    if window is None:
+        return "its ends lie outside the router's grid", None
+    iy0, iy1, ix0, ix1 = window
+    allowed = np.zeros(router.grid.shape, dtype=bool)
+    allowed[iy0:iy1, ix0:ix1] = True
+    parameters = router.parameters(net)
+    clearance = float(parameters["clearance"])
+    ours, theirs = router.cells(first), router.cells(second)
+    best = None
+    for number, layer in enumerate(router.layers):
+        if layer not in parameters["allowed"]:
+            continue
+        starts = sorted({(key[1], key[2]) for key in ours if key[0] == number and iy0 <= key[1] < iy1 and ix0 <= key[2] < ix1})
+        goals = sorted({(key[1], key[2]) for key in theirs if key[0] == number and iy0 <= key[1] < iy1 and ix0 <= key[2] < ix1})
+        if not starts or not goals:
+            continue
+        half = float(parameters["widths"][number]) / 2.0
+        found = room_module.throat(router.fields, router.board, net, number, clearance, half, starts, goals, allowed=allowed,
+                                   most=names)
+        if found is None:
+            continue
+        if best is None or (found["room_half_mm"] if found["room_half_mm"] is not None else float("inf")) > \
+                (best["room_half_mm"] if best["room_half_mm"] is not None else float("inf")):
+            best = found                                   # the layer on which the widest way is widest (confined._cut)
+    shut = None
+    if best is None and row.get("blocker_class") == "end_boxed_in":
+        # the two pieces share no layer near the gap (a pad on each side of the board): the class says an END is shut
+        # in - the cut is then the narrowest place on the widest way OUT of that end on a layer of its own
+        ways = [(name, _way_out(router, room_module, net, cells, _spots(group, name, shared), parameters, names))
+                for name, group, cells in ((row["end_a"], first, ours), (row["end_b"], second, theirs))]
+        closed = [(found["room_half_mm"], name, found) for name, found in ways if found is not None and not found["open"]]
+        if closed:
+            _room, shut, best = min(closed, key=lambda entry: (entry[0], entry[1]))      # the end that is shut in tighter
+        elif any(found is not None for _name_, found in ways):
+            return "the widest way out of each end fits the track: room is not what is missing", None
+    if best is None:
+        return "its two pieces share no layer near the gap, or no way joins them there", None
+    if best["open"]:
+        return "the widest way between its pieces fits the track: room is not what is missing", None
+    cut = {"hemmed_by": list(best["between"]), "at": best["at"], "layer": best["layer"],
+           "needed_mm": best["needed_mm"], "room_mm": best["room_mm"]}
+    if shut is not None:
+        cut["end"] = shut                                  # (one key more than the confined route's: WHICH end is shut in)
+    return "", cut
+
+
+def _way_out(router, room_module, net: str, cells: dict, spots: Sequence[Tuple[float, float]], parameters: dict,
+             names: int) -> Optional[dict]:
+    """The widest way OUT of an end of a net: from the copper of its piece near the end to the rim of a window of
+    CUT_REACH_MM round it, on every allowed layer the piece has copper on - the layer on which it is widest
+    (pcbx.power.room.throat's answer: its narrowest place, the room there, what stands on both sides). None: the piece
+    itself reaches the rim on a layer (the end is not shut in there), or it has no copper in the window."""
+    import numpy as np
+    if not spots:
+        return None
+    window = router.grid.window(min(x for x, _y in spots) - CUT_REACH_MM, min(y for _x, y in spots) - CUT_REACH_MM,
+                                max(x for x, _y in spots) + CUT_REACH_MM, max(y for _x, y in spots) + CUT_REACH_MM)
+    if window is None:
+        return None
+    iy0, iy1, ix0, ix1 = window
+    if iy1 - iy0 < 3 or ix1 - ix0 < 3:
+        return None
+    allowed = np.zeros(router.grid.shape, dtype=bool)
+    allowed[iy0:iy1, ix0:ix1] = True
+    rim = sorted({(iy, ix) for iy in (iy0, iy1 - 1) for ix in range(ix0, ix1)}
+                 | {(iy, ix) for ix in (ix0, ix1 - 1) for iy in range(iy0, iy1)})
+    on_the_rim = set(rim)
+    clearance = float(parameters["clearance"])
+    best = None
+    for number, layer in enumerate(router.layers):
+        if layer not in parameters["allowed"]:
+            continue
+        starts = sorted({(key[1], key[2]) for key in cells if key[0] == number and iy0 <= key[1] < iy1 and ix0 <= key[2] < ix1})
+        if not starts:
+            continue
+        if any(cell in on_the_rim for cell in starts):
+            return None                                    # its own copper leads out of the window on this layer
+        half = float(parameters["widths"][number]) / 2.0
+        found = room_module.throat(router.fields, router.board, net, number, clearance, half, starts, rim, allowed=allowed,
+                                   most=names)
+        if found is None or found["at"] is None:
+            continue
+        if best is None or found["room_half_mm"] > best["room_half_mm"]:
+            best = found
+    return best
 
 
 def log_open(run, router, classes: Optional[dict] = None, tries: Optional[Dict[str, int]] = None, connectivity=None,

@@ -1,0 +1,1487 @@
+{
+ "what": "C-618 (switch V2-PAIR-CLEARANCE-IN-FORCE): the differential pairs of every ROUTE row of the benchmark (bench/manifest.json and bench/manifest_v2.json; a place row of the same board has the same nets, classes and stack-up) as `pcbx rules` solves them without the switch (`off`) and with it (`on`: 'the same' where width and gap do not change). With the switch the gap of a SOLVED pair is at least the clearance in force for its two nets - the larger of rules.json's clearance_mm of each net and of the project's rule between the two; a pair geometry the project itself gives (solved: false) is kept either way.",
+ "made": "2026-12-08, BUILDER-C: work/BUILDER-C/scratch/c618/pairs_of_the_rows.py on a copy of the tree with C-618's two files (jobs BUILDER-C_c618_pairs_part_0_20261208-083914 and BUILDER-C_c618_pairs_part_1_20261208-083918); every run is `python -m pcbx rules <a copy of the row's stage input> --out <folder>`, the second with PCBX_TRY=V2-PAIR-CLEARANCE-IN-FORCE",
+ "summary": {
+  "rows": 39,
+  "rows_with_a_pair": 23,
+  "pairs": 68,
+  "solved": 56,
+  "changed": 12,
+  "problems": 0,
+  "rows_with_a_pair_that_changes": {
+   "cynthion.route": 6,
+   "libresolar_bms_c1.route": 1,
+   "pico_ice.route": 2,
+   "public_motormonster.route": 3
+  },
+  "solved_pairs_with_a_gap_below_the_clearance_of_their_nets": {
+   "off": 12,
+   "on": 0
+  }
+ },
+ "rows": {
+  "aioc.route": {
+   "input": "bench/boards/aioc/route/k1-aioc.kicad_pcb",
+   "pairs": [
+    {
+     "p": "/USB-DP",
+     "n": "/USB-DN",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.2,
+      0.2
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 1.605,
+      "gap_mm": 0.89,
+      "z_diff_ohm": 89.95,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    }
+   ]
+  },
+  "automation.route": {
+   "input": "bench/boards/automation/route/automation.kicad_pcb",
+   "pairs": [
+    {
+     "p": "Net-(J10-Pin_1)",
+     "n": "Net-(J5-Pin_2)",
+     "kind": "rs485",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.2,
+      0.2
+     ],
+     "solved": false,
+     "off": {
+      "width_mm": 0.2,
+      "gap_mm": 0.2,
+      "z_diff_ohm": null,
+      "basis": "the board file has no stack-up: impedance cannot be computed; class width and clearance are used"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "USB.D+",
+     "n": "USB.D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.2,
+      0.2
+     ],
+     "solved": false,
+     "off": {
+      "width_mm": 0.2,
+      "gap_mm": 0.2,
+      "z_diff_ohm": null,
+      "basis": "the board file has no stack-up: impedance cannot be computed; class width and clearance are used"
+     },
+     "on": "the same"
+    }
+   ]
+  },
+  "buspirate5.route": {
+   "input": "bench/boards/buspirate5/route/REV10a.kicad_pcb",
+   "pairs": [
+    {
+     "p": "USB_D+",
+     "n": "USB_D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.15,
+      0.15
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.665,
+      "gap_mm": 0.38,
+      "z_diff_ohm": 90.02,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    }
+   ]
+  },
+  "catsniffer.route": {
+   "input": "bench/boards/catsniffer/route/CatSniffer.kicad_pcb",
+   "pairs": [
+    {
+     "p": "/D+",
+     "n": "/D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.15,
+      0.15
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.665,
+      "gap_mm": 0.38,
+      "z_diff_ohm": 90.02,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "Net-(U3-USB_DP)",
+     "n": "Net-(U3-USB_DM)",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.15,
+      0.15
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.665,
+      "gap_mm": 0.38,
+      "z_diff_ohm": 90.02,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    }
+   ]
+  },
+  "complex_hierarchy.route": {
+   "input": "bench/boards/complex_hierarchy/route/complex_hierarchy.kicad_pcb",
+   "pairs": []
+  },
+  "corne_cherry.route": {
+   "input": "bench/boards/corne_cherry/route/corne-cherry.kicad_pcb",
+   "pairs": [
+    {
+     "p": "/right/D+",
+     "n": "/right/D-",
+     "kind": "usb",
+     "layer": "B.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.19,
+      0.19
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 2.195,
+      "gap_mm": 1.21,
+      "z_diff_ohm": 90.04,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/left/D+",
+     "n": "/left/D-",
+     "kind": "usb",
+     "layer": "B.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.19,
+      0.19
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 2.195,
+      "gap_mm": 1.21,
+      "z_diff_ohm": 90.04,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "Net-(U1-USB_DP)",
+     "n": "Net-(U1-USB_DM)",
+     "kind": "usb",
+     "layer": "B.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.19,
+      0.19
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 2.195,
+      "gap_mm": 1.21,
+      "z_diff_ohm": 90.04,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "Net-(rU1-USB_DP)",
+     "n": "Net-(rU1-USB_DM)",
+     "kind": "usb",
+     "layer": "B.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.19,
+      0.19
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 2.195,
+      "gap_mm": 1.21,
+      "z_diff_ohm": 90.04,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    }
+   ]
+  },
+  "cynthion.route": {
+   "input": "bench/boards/cynthion/route/cynthion.kicad_pcb",
+   "pairs": [
+    {
+     "p": "/AUX Port/AUX_D+",
+     "n": "/AUX Port/AUX_D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.127,
+      0.127
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.125,
+      "gap_mm": 0.1,
+      "z_diff_ohm": 90.21,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": {
+      "width_mm": 0.14,
+      "gap_mm": 0.127,
+      "z_diff_ohm": 89.39,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.127 mm (ASSUMED rule) - 0.127 mm is the clearance in force for the pair's two nets (the profile's least is 0.1 mm)"
+     }
+    },
+    {
+     "p": "/CONTROL Port/CONTROL_D+",
+     "n": "/CONTROL Port/CONTROL_D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.127,
+      0.127
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.125,
+      "gap_mm": 0.1,
+      "z_diff_ohm": 90.21,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": {
+      "width_mm": 0.14,
+      "gap_mm": 0.127,
+      "z_diff_ohm": 89.39,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.127 mm (ASSUMED rule) - 0.127 mm is the clearance in force for the pair's two nets (the profile's least is 0.1 mm)"
+     }
+    },
+    {
+     "p": "/TARGET Port/TARGET_A_D+",
+     "n": "/TARGET Port/TARGET_A_D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.127,
+      0.1
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.125,
+      "gap_mm": 0.1,
+      "z_diff_ohm": 90.21,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": {
+      "width_mm": 0.14,
+      "gap_mm": 0.127,
+      "z_diff_ohm": 89.39,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.127 mm (ASSUMED rule) - 0.127 mm is the clearance in force for the pair's two nets (the profile's least is 0.1 mm)"
+     }
+    },
+    {
+     "p": "/TARGET Port/TARGET_C_D+",
+     "n": "/TARGET Port/TARGET_C_D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.127,
+      0.127
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.125,
+      "gap_mm": 0.1,
+      "z_diff_ohm": 90.21,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": {
+      "width_mm": 0.14,
+      "gap_mm": 0.127,
+      "z_diff_ohm": 89.39,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.127 mm (ASSUMED rule) - 0.127 mm is the clearance in force for the pair's two nets (the profile's least is 0.1 mm)"
+     }
+    },
+    {
+     "p": "/AUX Port/AUX PHY/PHY_D+",
+     "n": "/AUX Port/AUX PHY/PHY_D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.127,
+      0.127
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.125,
+      "gap_mm": 0.1,
+      "z_diff_ohm": 90.21,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": {
+      "width_mm": 0.14,
+      "gap_mm": 0.127,
+      "z_diff_ohm": 89.39,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.127 mm (ASSUMED rule) - 0.127 mm is the clearance in force for the pair's two nets (the profile's least is 0.1 mm)"
+     }
+    },
+    {
+     "p": "/CONTROL Port/CONTROL PHY/PHY_D+",
+     "n": "/CONTROL Port/CONTROL PHY/PHY_D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.127,
+      0.127
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.125,
+      "gap_mm": 0.1,
+      "z_diff_ohm": 90.21,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": {
+      "width_mm": 0.14,
+      "gap_mm": 0.127,
+      "z_diff_ohm": 89.39,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.127 mm (ASSUMED rule) - 0.127 mm is the clearance in force for the pair's two nets (the profile's least is 0.1 mm)"
+     }
+    },
+    {
+     "p": "/TARGET Port/TARGET PHY/PHY_D+",
+     "n": "/TARGET Port/TARGET PHY/PHY_D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.1,
+      0.1
+     ],
+     "solved": false,
+     "off": {
+      "width_mm": 0.127,
+      "gap_mm": 0.127,
+      "z_diff_ohm": 94.09,
+      "basis": "pair geometry of the project (net class or custom rule): kept"
+     },
+     "on": "the same"
+    }
+   ]
+  },
+  "ecc83_tube_amp.route": {
+   "input": "bench/boards/ecc83_tube_amp/route/ecc83-pp.kicad_pcb",
+   "pairs": []
+  },
+  "esc_rev1.route": {
+   "input": "bench/boards/esc_rev1/route/foc_g431_rev1.kicad_pcb",
+   "pairs": []
+  },
+  "foc_g431.route": {
+   "input": "bench/boards/foc_g431/route/foc_g431.kicad_pcb",
+   "pairs": []
+  },
+  "glasgow_revc3.route": {
+   "input": "bench/boards/glasgow_revc3/route/glasgow.kicad_pcb",
+   "pairs": [
+    {
+     "p": "/USB_P",
+     "n": "/USB_N",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.1499,
+      0.1499
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.665,
+      "gap_mm": 0.38,
+      "z_diff_ohm": 90.02,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    }
+   ]
+  },
+  "h743_fc.route": {
+   "input": "bench/boards/h743_fc/route/H743_FC.kicad_pcb",
+   "pairs": [
+    {
+     "p": "/IO/CANH",
+     "n": "/IO/CANL",
+     "kind": "can",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.1,
+      0.1
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.1,
+      "gap_mm": 0.195,
+      "z_diff_ohm": 119.99,
+      "basis": "solved for 120 ohm at the least width 0.1 mm: the gap is widened until the pair reaches the target (at s = 0.8 h it would need a narrower track than can be made)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/USB_DP",
+     "n": "/USB_DM",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.1,
+      0.1
+     ],
+     "solved": false,
+     "off": {
+      "width_mm": 0.3,
+      "gap_mm": 0.18,
+      "z_diff_ohm": 61.02,
+      "basis": "pair geometry of the project (net class or custom rule): kept"
+     },
+     "on": "the same"
+    }
+   ]
+  },
+  "hackrf_one.route": {
+   "input": "bench/boards/hackrf_one/route/hackrf-one.kicad_pcb",
+   "pairs": [
+    {
+     "p": "/mcu/usb/power/DP",
+     "n": "/mcu/usb/power/DM",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.127,
+      0.127
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.265,
+      "gap_mm": 0.17,
+      "z_diff_ohm": 90.02,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "Net-(J1-Pad3)",
+     "n": "Net-(J1-Pad2)",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.127,
+      0.127
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.265,
+      "gap_mm": 0.17,
+      "z_diff_ohm": 90.02,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    }
+   ]
+  },
+  "libresolar_bms_c1.route": {
+   "input": "bench/boards/libresolar_bms_c1/route/bms-c1.kicad_pcb",
+   "pairs": [
+    {
+     "p": "/CAN_H",
+     "n": "/CAN_L",
+     "kind": "can",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.2,
+      0.2
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.1,
+      "gap_mm": 0.43,
+      "z_diff_ohm": 119.97,
+      "basis": "solved for 120 ohm at the least width 0.1 mm: the gap is widened until the pair reaches the target (at s = 0.8 h it would need a narrower track than can be made)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/ESP32-C3 MCU/USB_D+",
+     "n": "/ESP32-C3 MCU/USB_D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.2,
+      0.2
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.12,
+      "gap_mm": 0.11,
+      "z_diff_ohm": 89.67,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": {
+      "width_mm": 0.16,
+      "gap_mm": 0.2,
+      "z_diff_ohm": 90.63,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.2 mm (ASSUMED rule) - 0.2 mm is the clearance in force for the pair's two nets (the profile's least is 0.1 mm)"
+     }
+    }
+   ]
+  },
+  "lumenpnp_mobo.route": {
+   "input": "bench/boards/lumenpnp_mobo/route/mobo.kicad_pcb",
+   "pairs": [
+    {
+     "p": "/Microcontroller/USB_D+",
+     "n": "/Microcontroller/USB_D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.2,
+      0.2
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.665,
+      "gap_mm": 0.38,
+      "z_diff_ohm": 90.02,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    }
+   ]
+  },
+  "moteus_x1.route": {
+   "input": "bench/boards/moteus_x1/route/moteus_x1.kicad_pcb",
+   "pairs": [
+    {
+     "p": "/CAN/CAN_P",
+     "n": "/CAN/CAN_N",
+     "kind": "can",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.1524,
+      0.1524
+     ],
+     "solved": false,
+     "off": {
+      "width_mm": 0.2159,
+      "gap_mm": 0.1524,
+      "z_diff_ohm": 93.87,
+      "basis": "pair geometry of the project (net class or custom rule): kept"
+     },
+     "on": "the same"
+    }
+   ]
+  },
+  "multichannel_mixer.route": {
+   "input": "bench/boards/multichannel_mixer/route/multichannel_mixer.kicad_pcb",
+   "pairs": []
+  },
+  "olimex_esp32_poe.route": {
+   "input": "bench/boards/olimex_esp32_poe/route/ESP32-PoE_Rev_M2.kicad_pcb",
+   "pairs": [
+    {
+     "p": "/D+",
+     "n": "/D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.1524,
+      0.1524
+     ],
+     "solved": false,
+     "off": {
+      "width_mm": 0.20066,
+      "gap_mm": 0.2286,
+      "z_diff_ohm": 133.86,
+      "basis": "pair geometry of the project (net class or custom rule): kept"
+     },
+     "on": "the same"
+    }
+   ]
+  },
+  "pic_programmer.route": {
+   "input": "bench/boards/pic_programmer/route/pic_programmer.kicad_pcb",
+   "pairs": []
+  },
+  "pico_ice.route": {
+   "input": "bench/boards/pico_ice/route/pico-ice.kicad_pcb",
+   "pairs": [
+    {
+     "p": "/USB_D+",
+     "n": "/USB_D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.127,
+      0.127
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.125,
+      "gap_mm": 0.1,
+      "z_diff_ohm": 90.21,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": {
+      "width_mm": 0.14,
+      "gap_mm": 0.127,
+      "z_diff_ohm": 89.39,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.127 mm (ASSUMED rule) - 0.127 mm is the clearance in force for the pair's two nets (the profile's least is 0.1 mm)"
+     }
+    },
+    {
+     "p": "/USB_P",
+     "n": "/USB_N",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.127,
+      0.127
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.125,
+      "gap_mm": 0.1,
+      "z_diff_ohm": 90.21,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": {
+      "width_mm": 0.14,
+      "gap_mm": 0.127,
+      "z_diff_ohm": 89.39,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.127 mm (ASSUMED rule) - 0.127 mm is the clearance in force for the pair's two nets (the profile's least is 0.1 mm)"
+     }
+    }
+   ]
+  },
+  "public_devobordo.route": {
+   "input": "bench/boards/public_devobordo/route/devboard.kicad_pcb",
+   "pairs": [
+    {
+     "p": "USB_D+",
+     "n": "USB_D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.2,
+      0.2
+     ],
+     "solved": false,
+     "off": {
+      "width_mm": 0.2,
+      "gap_mm": 0.2,
+      "z_diff_ohm": null,
+      "basis": "the board file has no stack-up: impedance cannot be computed; class width and clearance are used"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "Net-(U1-USB_DP)",
+     "n": "Net-(U1-USB_DM)",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.2,
+      0.2
+     ],
+     "solved": false,
+     "off": {
+      "width_mm": 0.2,
+      "gap_mm": 0.2,
+      "z_diff_ohm": null,
+      "basis": "the board file has no stack-up: impedance cannot be computed; class width and clearance are used"
+     },
+     "on": "the same"
+    }
+   ]
+  },
+  "public_motormonster.route": {
+   "input": "bench/boards/public_motormonster/route/MotorMonster.kicad_pcb",
+   "pairs": [
+    {
+     "p": "D+",
+     "n": "D-",
+     "kind": "usb",
+     "layer": "B.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.2,
+      0.2
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.1,
+      "gap_mm": 0.105,
+      "z_diff_ohm": 89.73,
+      "basis": "solved for 90 ohm at the least width 0.1 mm: the gap is widened until the pair reaches the target (at s = 0.8 h it would need a narrower track than can be made)"
+     },
+     "on": {
+      "width_mm": 0.13,
+      "gap_mm": 0.2,
+      "z_diff_ohm": 89.92,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.2 mm (ASSUMED rule) - 0.2 mm is the clearance in force for the pair's two nets (the profile's least is 0.1 mm)"
+     }
+    },
+    {
+     "p": "DBUS+",
+     "n": "DBUS-",
+     "kind": "usb",
+     "layer": "B.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.2,
+      0.2
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.1,
+      "gap_mm": 0.105,
+      "z_diff_ohm": 89.73,
+      "basis": "solved for 90 ohm at the least width 0.1 mm: the gap is widened until the pair reaches the target (at s = 0.8 h it would need a narrower track than can be made)"
+     },
+     "on": {
+      "width_mm": 0.13,
+      "gap_mm": 0.2,
+      "z_diff_ohm": 89.92,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.2 mm (ASSUMED rule) - 0.2 mm is the clearance in force for the pair's two nets (the profile's least is 0.1 mm)"
+     }
+    },
+    {
+     "p": "/D_+",
+     "n": "/D_-",
+     "kind": "usb",
+     "layer": "B.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.2,
+      0.2
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.1,
+      "gap_mm": 0.105,
+      "z_diff_ohm": 89.73,
+      "basis": "solved for 90 ohm at the least width 0.1 mm: the gap is widened until the pair reaches the target (at s = 0.8 h it would need a narrower track than can be made)"
+     },
+     "on": {
+      "width_mm": 0.13,
+      "gap_mm": 0.2,
+      "z_diff_ohm": 89.92,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.2 mm (ASSUMED rule) - 0.2 mm is the clearance in force for the pair's two nets (the profile's least is 0.1 mm)"
+     }
+    }
+   ]
+  },
+  "public_rp2040_minimal.route": {
+   "input": "bench/boards/public_rp2040_minimal/route/RP2040_minimal.kicad_pcb",
+   "pairs": [
+    {
+     "p": "/USB_D+",
+     "n": "/USB_D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.15,
+      0.15
+     ],
+     "solved": false,
+     "off": {
+      "width_mm": 0.8,
+      "gap_mm": 0.15,
+      "z_diff_ohm": 104.63,
+      "basis": "pair geometry of the project (net class or custom rule): kept"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "Net-(U3-USB_DP)",
+     "n": "Net-(U3-USB_DM)",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.15,
+      0.15
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 2.195,
+      "gap_mm": 1.21,
+      "z_diff_ohm": 90.04,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    }
+   ]
+  },
+  "pw_foc_drive.route": {
+   "input": "bench/boards/pw_foc_drive/route/FOC drive v2.1.kicad_pcb",
+   "pairs": []
+  },
+  "pw_test1.route": {
+   "input": "bench/boards/pw_test1/route/test1.kicad_pcb",
+   "pairs": []
+  },
+  "pw_test2.route": {
+   "input": "bench/boards/pw_test2/route/test2.kicad_pcb",
+   "pairs": []
+  },
+  "royalblue54l_feather.route": {
+   "input": "bench/boards/royalblue54l_feather/route/RoyalBlue54L-Feather.kicad_pcb",
+   "pairs": [
+    {
+     "p": "/Debugger/D+",
+     "n": "/Debugger/D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.2032,
+      0.2032
+     ],
+     "solved": false,
+     "off": {
+      "width_mm": 0.125,
+      "gap_mm": 0.2032,
+      "z_diff_ohm": 99.26,
+      "basis": "pair geometry of the project (net class or custom rule): kept"
+     },
+     "on": "the same"
+    }
+   ]
+  },
+  "sensor_board.route": {
+   "input": "bench/boards/sensor_board/route/sensor_board.kicad_pcb",
+   "pairs": []
+  },
+  "sparkfun_xrp.route": {
+   "input": "bench/boards/sparkfun_xrp/route/SparkFun_XRP_Controller.kicad_pcb",
+   "pairs": [
+    {
+     "p": "USB_D+",
+     "n": "USB_D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.127,
+      0.127
+     ],
+     "solved": false,
+     "off": {
+      "width_mm": 0.13716,
+      "gap_mm": 0.127,
+      "z_diff_ohm": 89.98,
+      "basis": "pair geometry of the project (net class or custom rule): kept"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "USB_RP_D+",
+     "n": "USB_RP_D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.127,
+      0.127
+     ],
+     "solved": false,
+     "off": {
+      "width_mm": 0.13716,
+      "gap_mm": 0.127,
+      "z_diff_ohm": 89.98,
+      "basis": "pair geometry of the project (net class or custom rule): kept"
+     },
+     "on": "the same"
+    }
+   ]
+  },
+  "stickhub.route": {
+   "input": "bench/boards/stickhub/route/StickHub.kicad_pcb",
+   "pairs": [
+    {
+     "p": "/D+",
+     "n": "/D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.15,
+      0.15
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 2.195,
+      "gap_mm": 1.21,
+      "z_diff_ohm": 90.04,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/U1D+",
+     "n": "/U1D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.15,
+      0.15
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 2.195,
+      "gap_mm": 1.21,
+      "z_diff_ohm": 90.04,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/U2D+",
+     "n": "/U2D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.15,
+      0.15
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 2.195,
+      "gap_mm": 1.21,
+      "z_diff_ohm": 90.04,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/U3D+",
+     "n": "/U3D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.15,
+      0.15
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 2.195,
+      "gap_mm": 1.21,
+      "z_diff_ohm": 90.04,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/U4D+",
+     "n": "/U4D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.15,
+      0.15
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 2.195,
+      "gap_mm": 1.21,
+      "z_diff_ohm": 90.04,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/U5D+",
+     "n": "/U5D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.15,
+      0.15
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 2.195,
+      "gap_mm": 1.21,
+      "z_diff_ohm": 90.04,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/U6D+",
+     "n": "/U6D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.15,
+      0.15
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 2.195,
+      "gap_mm": 1.21,
+      "z_diff_ohm": 90.04,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/U7D+",
+     "n": "/U7D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.15,
+      0.15
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 2.195,
+      "gap_mm": 1.21,
+      "z_diff_ohm": 90.04,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    }
+   ]
+  },
+  "synth_g4_6layer.route": {
+   "input": "bench/boards/synth_g4_6layer/route/synth_g4_6layer.kicad_pcb",
+   "pairs": []
+  },
+  "synth_led_2layer.route": {
+   "input": "bench/boards/synth_led_2layer/route/synth_led_2layer.kicad_pcb",
+   "pairs": []
+  },
+  "synth_led_6layer.route": {
+   "input": "bench/boards/synth_led_6layer/route/synth_led_6layer.kicad_pcb",
+   "pairs": []
+  },
+  "synth_unknown_parts.route": {
+   "input": "bench/boards/synth_unknown_parts/route/synth_unknown_parts.kicad_pcb",
+   "pairs": []
+  },
+  "system76_launch.route": {
+   "input": "bench/boards/system76_launch/route/launch.kicad_pcb",
+   "pairs": [
+    {
+     "p": "/D+",
+     "n": "/D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.12,
+      0.12
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.665,
+      "gap_mm": 0.38,
+      "z_diff_ohm": 90.02,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/USB/AL_D+",
+     "n": "/USB/AL_D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.12,
+      0.12
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.665,
+      "gap_mm": 0.38,
+      "z_diff_ohm": 90.02,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/USB/AL_ESD_D+",
+     "n": "/USB/AL_ESD_D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.12,
+      0.12
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.665,
+      "gap_mm": 0.38,
+      "z_diff_ohm": 90.02,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/USB/AR_D+",
+     "n": "/USB/AR_D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.12,
+      0.12
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.665,
+      "gap_mm": 0.38,
+      "z_diff_ohm": 90.02,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/USB/AR_ESD_D+",
+     "n": "/USB/AR_ESD_D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.12,
+      0.12
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.665,
+      "gap_mm": 0.38,
+      "z_diff_ohm": 90.02,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/USB/CL_D+",
+     "n": "/USB/CL_D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.12,
+      0.12
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.665,
+      "gap_mm": 0.38,
+      "z_diff_ohm": 90.02,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/USB/CL_TX1D+",
+     "n": "/USB/CL_TX1D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.12,
+      0.12
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.665,
+      "gap_mm": 0.38,
+      "z_diff_ohm": 90.02,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/USB/CL_TX2D+",
+     "n": "/USB/CL_TX2D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.12,
+      0.12
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.665,
+      "gap_mm": 0.38,
+      "z_diff_ohm": 90.02,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/USB/CR_D+",
+     "n": "/USB/CR_D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.12,
+      0.12
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.665,
+      "gap_mm": 0.38,
+      "z_diff_ohm": 90.02,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/USB/CR_TX1D+",
+     "n": "/USB/CR_TX1D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.12,
+      0.12
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.665,
+      "gap_mm": 0.38,
+      "z_diff_ohm": 90.02,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/USB/CR_TX2D+",
+     "n": "/USB/CR_TX2D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.12,
+      0.12
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.665,
+      "gap_mm": 0.38,
+      "z_diff_ohm": 90.02,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/USB/UP_TX1D+",
+     "n": "/USB/UP_TX1D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.12,
+      0.12
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.665,
+      "gap_mm": 0.38,
+      "z_diff_ohm": 90.02,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/USB/UP_TX2D+",
+     "n": "/USB/UP_TX2D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.12,
+      0.12
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.665,
+      "gap_mm": 0.38,
+      "z_diff_ohm": 90.02,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/USB/UP_D0+",
+     "n": "/USB/UP_D0-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.12,
+      0.12
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.665,
+      "gap_mm": 0.38,
+      "z_diff_ohm": 90.02,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/USB/CR_D0+",
+     "n": "/USB/CR_D0-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.12,
+      0.12
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.665,
+      "gap_mm": 0.38,
+      "z_diff_ohm": 90.02,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/USB/CL_D0+",
+     "n": "/USB/CL_D0-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.12,
+      0.12
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.665,
+      "gap_mm": 0.38,
+      "z_diff_ohm": 90.02,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "/DR+",
+     "n": "/DR-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.12,
+      0.12
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.665,
+      "gap_mm": 0.38,
+      "z_diff_ohm": 90.02,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    }
+   ]
+  },
+  "thunderscope.route": {
+   "input": "bench/boards/thunderscope/route/Thunderscope_Rev5.3.kicad_pcb",
+   "pairs": []
+  },
+  "tinytapeout_rp2040.route": {
+   "input": "bench/boards/tinytapeout_rp2040/route/tinytapeout-demo.kicad_pcb",
+   "pairs": [
+    {
+     "p": "usb_d+",
+     "n": "usb_d-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.2,
+      0.2
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.1,
+      "gap_mm": 0.215,
+      "z_diff_ohm": 89.97,
+      "basis": "solved for 90 ohm at the least width 0.1 mm: the gap is widened until the pair reaches the target (at s = 0.8 h it would need a narrower track than can be made)"
+     },
+     "on": "the same"
+    }
+   ]
+  },
+  "ulx4m.route": {
+   "input": "bench/boards/ulx4m/route/ulx4m.kicad_pcb",
+   "pairs": [
+    {
+     "p": "USB_FPGA_D+",
+     "n": "USB_FPGA_D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.1,
+      0.1
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.365,
+      "gap_mm": 0.22,
+      "z_diff_ohm": 89.73,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "USB_FPGA_PULL_D+",
+     "n": "USB_FPGA_PULL_D-",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.1,
+      0.1
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.365,
+      "gap_mm": 0.22,
+      "z_diff_ohm": 89.73,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    },
+    {
+     "p": "USB_P",
+     "n": "USB_N",
+     "kind": "usb",
+     "layer": "F.Cu",
+     "clearance_mm_of_the_two_nets": [
+      0.1,
+      0.1
+     ],
+     "solved": true,
+     "off": {
+      "width_mm": 0.365,
+      "gap_mm": 0.22,
+      "z_diff_ohm": 89.73,
+      "basis": "solved for 90 ohm; gap: s = 0.8 h rounded to 0.01 mm, at least 0.1 mm (ASSUMED rule)"
+     },
+     "on": "the same"
+    }
+   ]
+  },
+  "video_4layer.route": {
+   "input": "bench/boards/video_4layer/route/video.kicad_pcb",
+   "pairs": []
+  }
+ }
+}

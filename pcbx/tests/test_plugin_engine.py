@@ -362,6 +362,8 @@ class TestRouteThroughThePlugin(unittest.TestCase):
         script = f"""
             import json, sys
             sys.path.insert(0, {str(PLUGIN)!r})
+            import wx
+            app = wx.App(False)                  # KiCad's Python aborts on a second register() without an application
             from pcbx_kicad import launcher
             job = launcher.run("route", {str(cls.board)!r}, home={str(ROOT)!r}, out={str(cls.folder / "plugin" / "out")!r}, timeout=900)
             print("JOB" + json.dumps({{"exit": job.exit_code, "argv": job.argv, "can_push": job.can_push(),

@@ -34,7 +34,8 @@ def lay(router, nets: Sequence[str], time_left: Optional[Callable[[], float]] = 
         retry_also: Sequence[str] = ()) -> dict:
     """The general nets on a router that exists: route_all, then the retry list. `retry_also`: nets laid earlier (supply
     nets of the critical stage) whose open connections go on the retry list as well.
-    -> {"routed_nets", "failed_nets", "tries": {net: n}, "closed": [...], "necks": n, "ripped": [...], "seconds"}"""
+    -> {"routed_nets", "failed_nets", "tries": {net: n}, "closed": [...], "necks": n, "ripped": [...], "seconds"} and,
+    only where the retry list made a group rip-up (B-329, V2-ROUTE-GROUP-RIPUP), "group_ripups": its attempts."""
     from .. import recovery as recovery_module, ripup as ripup_module
     started = time.time()
     base = ripup_module.Base(router)                       # what the rip-up may go back to: the board before these nets
@@ -46,7 +47,8 @@ def lay(router, nets: Sequence[str], time_left: Optional[Callable[[], float]] = 
     failed = sorted(net for net in nets if net not in router.results or router.results[net].get("open"))
     return {"routed_nets": routed, "failed_nets": failed, "tries": dict(recovered.get("tries", {})),
             "closed": list(recovered.get("closed", [])), "necks": int(recovered.get("necks", 0)),
-            "ripped": list(recovered.get("ripped", [])), "seconds": round(time.time() - started, 2)}
+            "ripped": list(recovered.get("ripped", [])), "seconds": round(time.time() - started, 2),
+            **({"group_ripups": list(recovered["group_ripups"])} if recovered.get("group_ripups") else {})}      # (B-329)
 
 
 def run(board_path, out_path, nets, protected, rules, layer_plan, time_limit_s, log_path) -> dict:

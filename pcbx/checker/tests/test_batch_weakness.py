@@ -288,6 +288,33 @@ class Analysis(unittest.TestCase):
         self.assertIn("| 2026-12-02T10:11:00 | 2026-12-02T10:11:40 | 640 | `a.route` | 413 |", text)
         self.assertIn("Least free memory of the PC seen during the run: 310 MB.", text)
 
+    def test_a_run_of_v2_says_that_memory_is_measured_and_nothing_is_ended_for_it(self):
+        """pcbx v2 (K-006): the runner has no memory limit; its run.json carries the peaks and no limit. The report
+        lists the large rows as before and says that nothing follows from the numbers."""
+        for row_id, peak in (("a.route", 412.6), ("b.route", 5120.4)):
+            path = self.folder.run / row_id / "row.json"
+            record = json.loads(path.read_text(encoding="utf-8"))
+            record.update(peak_memory_mb=peak, peak_memory_step="pcbx route")
+            write(path, record)
+        run = json.loads((self.folder.run / "run.json").read_text(encoding="utf-8"))
+        run["memory"] = {"measured": True, "sample_s": 2.0, "samples": 400, "peak_memory_mb": 5120.4, "peak_row": "b.route",
+                         "rows_peak_mb": {"a.route": 412.6, "b.route": 5120.4}, "free_min_mb": 310.0,
+                         "acts": "none: measured for the report only - no gate, no cap, no limit, no emergency stop"}
+        write(self.folder.run / "run.json", run)
+        data = self.folder.analyse()
+        memory = data["memory"]
+        self.assertEqual((memory["measured"], memory["rows_measured"], memory["free_limit_mb"]), (True, 2, None))
+        self.assertEqual([entry["row"] for entry in memory["above"]], ["b.route"])
+        self.assertEqual((memory["ended"], memory["short_outside"]), ([], []))
+        text = weakness.markdown(data)
+        self.assertIn("A row is listed when its peak is above 3072 MB - a threshold of this report alone: the runner "
+                      "starts, delays and ends nothing because of memory (pcbx v2: no memory rule). Least free memory "
+                      "of the PC seen during the run: 310 MB.", text)
+        self.assertNotIn("Only such a row is ended", text)
+        self.assertNotIn("ran out of memory", text)
+        self.assertIn("| `b.route` | 5120 | pcbx route | no | - | - |", text)
+        self.assertIn("1 rows held more than 3072 MB of memory: `b.route` 5120 MB - section 11.", text)
+
     def test_a_run_whose_rows_stay_below_the_limit_names_the_largest(self):
         for row_id, peak in (("a.route", 412.6), ("b.route", 950.0)):
             path = self.folder.run / row_id / "row.json"

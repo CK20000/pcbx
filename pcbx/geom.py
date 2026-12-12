@@ -300,6 +300,34 @@ def read_outline(lines: Sequence[Sequence[Pt]], tolerance: float = 0.01) -> dict
     return {"found": "not_closed", "detail": detail, "items": items, "loops": 0, "gap_mm": gap}
 
 
+# A drawing is a piece of a loop where at least this share of it runs along the loop - of its first RING_PIECE_MM
+# where it is longer (task C-001). A drawing that only crosses or touches the loop shares about twice the lattice
+# with it (0.02 mm), one that is a piece of it its whole length: the two numbers stand far from both.
+RING_PIECE_SHARE = 0.5
+RING_PIECE_MM = 1.0
+
+
+def along_ring(line: Sequence[Pt], ring, tolerance: float = 0.01) -> float:
+    """How much of `ring` - mm of its length - runs along `line`, within `tolerance` of it (task C-001). `ring` is
+    the boundary of a loop of `chain_loops`: the end points of its lines were snapped to the lattice of `tolerance`,
+    so a line that is a piece of the loop lies within that distance of it and gets about its own length here."""
+    if len(line) < 2:
+        return 0.0
+    path = LineString(line)
+    if not path.length > 0.0:
+        return 0.0
+    return float(ring.intersection(path.buffer(tolerance, quad_segs=4)).length)
+
+
+def on_ring(line: Sequence[Pt], ring, tolerance: float = 0.01) -> bool:
+    """Is `line` a piece of `ring` (see `along_ring`): RING_PIECE_SHARE of it - of its first RING_PIECE_MM, where
+    it is longer - runs along the ring?"""
+    if len(line) < 2:
+        return False
+    length = LineString(line).length
+    return length > 0.0 and along_ring(line, ring, tolerance) >= RING_PIECE_SHARE * min(length, RING_PIECE_MM)
+
+
 def polygon_from_ring(points: Sequence[Pt]):
     """A valid polygon from a KiCad point list. KiCad stores filled zone areas 'fractured' (holes joined to the
     outline by zero-width slits); buffer(0) turns such a ring into a polygon with real holes."""

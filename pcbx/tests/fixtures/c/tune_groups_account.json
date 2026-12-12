@@ -1,0 +1,785 @@
+{
+ "made": "C-743, 2026-12-10: three documents shaped as `pcbx tune groups` / `pcbx tune length` print them, for a board that does not exist ('hand': a pair inside, a pair with a line too short, a bus against its clock with a net too short and one too long, a length window, a pair with a net that is not routed through, a pair that is held to nothing). THE ACCOUNT WAS NOT WRITTEN BY HAND: `rows` and `_members` of pcbx/tune/standing.py (C-742) made it from the six groups and the fifteen lengths below, run in the night beside the file (the engine itself could not be imported there). The engine's own print of a real board is fixtures/c/tune_documents.json `launch_groups`, made again by make_tune_documents.py once C-742 is in the copy.",
+ "lengths_mm": {
+  "/A+": 24.111356,
+  "/A-": 24.05,
+  "/B+": 13.439114,
+  "/B-": 13.869449,
+  "/CLK": 8.0,
+  "/D0": 10.6,
+  "/D1": 5.0,
+  "/D2": 9.0,
+  "/W1": 19.5,
+  "/W2": 31.25,
+  "/W3": 25.0,
+  "/O+": 3.2,
+  "/O-": 12.0,
+  "/N+": 5.0,
+  "/N-": 6.0
+ },
+ "open": {
+  "/O+": 1
+ },
+ "documents": {
+  "hand_groups": {
+   "ok": true,
+   "command": "tune groups",
+   "version": "0.1.0",
+   "exit_code": 0,
+   "result": {
+    "board": "hand",
+    "groups": [
+     {
+      "id": "pair /A+ /A-",
+      "kind": "pair_skew",
+      "interface": "test",
+      "what": "a test group",
+      "nets": [
+       "/A+",
+       "/A-"
+      ],
+      "base": null,
+      "tolerance_mm": 0.15,
+      "window_mm": null,
+      "rule": true,
+      "rule_name": "pcbx skew /A+ /A-",
+      "found_by": "made for the test",
+      "reason": {
+       "said": "a test's tolerance",
+       "formula": "",
+       "source": ""
+      }
+     },
+     {
+      "id": "pair /B+ /B-",
+      "kind": "pair_skew",
+      "interface": "test",
+      "what": "a test group",
+      "nets": [
+       "/B+",
+       "/B-"
+      ],
+      "base": null,
+      "tolerance_mm": 0.15,
+      "window_mm": null,
+      "rule": true,
+      "rule_name": "pcbx skew /B+ /B-",
+      "found_by": "made for the test",
+      "reason": {
+       "said": "a test's tolerance",
+       "formula": "",
+       "source": ""
+      }
+     },
+     {
+      "id": "group bus U1",
+      "kind": "group_skew",
+      "interface": "test",
+      "what": "a test group",
+      "nets": [
+       "/CLK",
+       "/D0",
+       "/D1",
+       "/D2"
+      ],
+      "base": "/CLK",
+      "tolerance_mm": 2.5,
+      "window_mm": null,
+      "rule": true,
+      "rule_name": "pcbx skew /CLK /D0 /D1 /D2",
+      "found_by": "made for the test",
+      "reason": {
+       "said": "a test's tolerance",
+       "formula": "",
+       "source": ""
+      },
+      "compared": "base"
+     },
+     {
+      "id": "length /W1 /W2 /W3",
+      "kind": "length",
+      "interface": "test",
+      "what": "a test group",
+      "nets": [
+       "/W1",
+       "/W2",
+       "/W3"
+      ],
+      "base": null,
+      "tolerance_mm": null,
+      "window_mm": {
+       "min": 20.0,
+       "max": 30.0
+      },
+      "rule": true,
+      "rule_name": "pcbx length /W1 /W2 /W3",
+      "found_by": "made for the test",
+      "reason": {
+       "said": "a test's tolerance",
+       "formula": "",
+       "source": ""
+      }
+     },
+     {
+      "id": "pair /O+ /O-",
+      "kind": "pair_skew",
+      "interface": "test",
+      "what": "a test group",
+      "nets": [
+       "/O+",
+       "/O-"
+      ],
+      "base": null,
+      "tolerance_mm": 0.15,
+      "window_mm": null,
+      "rule": true,
+      "rule_name": "pcbx skew /O+ /O-",
+      "found_by": "made for the test",
+      "reason": {
+       "said": "a test's tolerance",
+       "formula": "",
+       "source": ""
+      }
+     },
+     {
+      "id": "pair /N+ /N-",
+      "kind": "pair_skew",
+      "interface": "test",
+      "what": "a test group",
+      "nets": [
+       "/N+",
+       "/N-"
+      ],
+      "base": null,
+      "tolerance_mm": 250.0,
+      "window_mm": null,
+      "rule": false,
+      "rule_name": null,
+      "found_by": "made for the test",
+      "reason": {
+       "said": "a test's tolerance",
+       "formula": "",
+       "source": ""
+      },
+      "too_small": "the tolerance (250 mm) is longer than the board: no rule could ever fail"
+     }
+    ],
+    "with_rule": 5,
+    "unnamed": [],
+    "parameters": [],
+    "account": {
+     "use_height": true,
+     "groups_inside": 1,
+     "groups_outside": 3,
+     "groups_with_an_open_net": 1,
+     "rows": [
+      {
+       "id": "pair /A+ /A-",
+       "kind": "pair_skew",
+       "lengths_mm": {
+        "/A+": 24.1114,
+        "/A-": 24.05
+       },
+       "open": [],
+       "ok": true,
+       "missing": [],
+       "tolerance_mm": 0.15,
+       "spread_mm": 0.0614,
+       "target_net": "/A+",
+       "target_mm": 24.111356,
+       "nets": [
+        {
+         "net": "/A+",
+         "length_mm": 24.111356,
+         "skew_mm": 0.0,
+         "state": "target",
+         "by_mm": 0.0
+        },
+        {
+         "net": "/A-",
+         "length_mm": 24.05,
+         "skew_mm": -0.0614,
+         "state": "inside",
+         "by_mm": 0.0
+        }
+       ]
+      },
+      {
+       "id": "pair /B+ /B-",
+       "kind": "pair_skew",
+       "lengths_mm": {
+        "/B+": 13.4391,
+        "/B-": 13.8694
+       },
+       "open": [],
+       "ok": false,
+       "missing": [
+        {
+         "net": "/B+",
+         "missing_mm": 0.2803
+        }
+       ],
+       "tolerance_mm": 0.15,
+       "spread_mm": 0.4303,
+       "target_net": "/B-",
+       "target_mm": 13.869449,
+       "nets": [
+        {
+         "net": "/B+",
+         "length_mm": 13.439114,
+         "skew_mm": -0.4303,
+         "state": "short",
+         "by_mm": 0.2803
+        },
+        {
+         "net": "/B-",
+         "length_mm": 13.869449,
+         "skew_mm": 0.0,
+         "state": "target",
+         "by_mm": 0.0
+        }
+       ]
+      },
+      {
+       "id": "group bus U1",
+       "kind": "group_skew",
+       "lengths_mm": {
+        "/CLK": 8.0,
+        "/D0": 10.6,
+        "/D1": 5.0,
+        "/D2": 9.0
+       },
+       "open": [],
+       "ok": false,
+       "missing": [
+        {
+         "net": "/D1",
+         "missing_mm": 0.5
+        }
+       ],
+       "tolerance_mm": 2.5,
+       "spread_mm": 5.6,
+       "compared": "base",
+       "base": "/CLK",
+       "over": [
+        {
+         "net": "/D0",
+         "over_mm": 0.1
+        }
+       ],
+       "target_net": "/CLK",
+       "target_mm": 8.0,
+       "nets": [
+        {
+         "net": "/CLK",
+         "length_mm": 8.0,
+         "skew_mm": 0.0,
+         "state": "target",
+         "by_mm": 0.0
+        },
+        {
+         "net": "/D0",
+         "length_mm": 10.6,
+         "skew_mm": 2.6,
+         "state": "long",
+         "by_mm": 0.1
+        },
+        {
+         "net": "/D1",
+         "length_mm": 5.0,
+         "skew_mm": -3.0,
+         "state": "short",
+         "by_mm": 0.5
+        },
+        {
+         "net": "/D2",
+         "length_mm": 9.0,
+         "skew_mm": 1.0,
+         "state": "inside",
+         "by_mm": 0.0
+        }
+       ]
+      },
+      {
+       "id": "length /W1 /W2 /W3",
+       "kind": "length",
+       "lengths_mm": {
+        "/W1": 19.5,
+        "/W2": 31.25,
+        "/W3": 25.0
+       },
+       "open": [],
+       "ok": false,
+       "missing": [
+        {
+         "net": "/W1",
+         "missing_mm": 0.5
+        }
+       ],
+       "window_mm": {
+        "min": 20.0,
+        "max": 30.0
+       },
+       "over": [
+        {
+         "net": "/W2",
+         "over_mm": 1.25
+        }
+       ],
+       "target_net": null,
+       "target_mm": null,
+       "nets": [
+        {
+         "net": "/W1",
+         "length_mm": 19.5,
+         "skew_mm": null,
+         "state": "short",
+         "by_mm": 0.5
+        },
+        {
+         "net": "/W2",
+         "length_mm": 31.25,
+         "skew_mm": null,
+         "state": "long",
+         "by_mm": 1.25
+        },
+        {
+         "net": "/W3",
+         "length_mm": 25.0,
+         "skew_mm": null,
+         "state": "inside",
+         "by_mm": 0.0
+        }
+       ]
+      },
+      {
+       "id": "pair /O+ /O-",
+       "kind": "pair_skew",
+       "lengths_mm": {
+        "/O+": 3.2,
+        "/O-": 12.0
+       },
+       "open": [
+        "/O+"
+       ],
+       "ok": null,
+       "missing": [
+        {
+         "net": "/O+",
+         "missing_mm": 8.65
+        }
+       ],
+       "tolerance_mm": 0.15,
+       "spread_mm": 8.8,
+       "target_net": null,
+       "target_mm": null,
+       "nets": [
+        {
+         "net": "/O+",
+         "length_mm": 3.2,
+         "skew_mm": null,
+         "state": "open",
+         "by_mm": null
+        },
+        {
+         "net": "/O-",
+         "length_mm": 12.0,
+         "skew_mm": null,
+         "state": "unmeasured",
+         "by_mm": null
+        }
+       ]
+      }
+     ],
+     "not_held": [
+      {
+       "id": "pair /N+ /N-",
+       "why": "it has no rule: its reason says why"
+      }
+     ]
+    }
+   },
+   "warnings": [],
+   "errors": []
+  },
+  "hand_groups_held": {
+   "ok": true,
+   "command": "tune groups",
+   "version": "0.1.0",
+   "exit_code": 0,
+   "result": {
+    "board": "hand",
+    "groups": [
+     {
+      "id": "pair /A+ /A-",
+      "kind": "pair_skew",
+      "interface": "test",
+      "what": "a test group",
+      "nets": [
+       "/A+",
+       "/A-"
+      ],
+      "base": null,
+      "tolerance_mm": 0.15,
+      "window_mm": null,
+      "rule": true,
+      "rule_name": "pcbx skew /A+ /A-",
+      "found_by": "made for the test",
+      "reason": {
+       "said": "a test's tolerance",
+       "formula": "",
+       "source": ""
+      }
+     },
+     {
+      "id": "pair /B+ /B-",
+      "kind": "pair_skew",
+      "interface": "test",
+      "what": "a test group",
+      "nets": [
+       "/B+",
+       "/B-"
+      ],
+      "base": null,
+      "tolerance_mm": 0.15,
+      "window_mm": null,
+      "rule": true,
+      "rule_name": "pcbx skew /B+ /B-",
+      "found_by": "made for the test",
+      "reason": {
+       "said": "a test's tolerance",
+       "formula": "",
+       "source": ""
+      }
+     },
+     {
+      "id": "group bus U1",
+      "kind": "group_skew",
+      "interface": "test",
+      "what": "a test group",
+      "nets": [
+       "/CLK",
+       "/D0",
+       "/D1",
+       "/D2"
+      ],
+      "base": "/CLK",
+      "tolerance_mm": 2.5,
+      "window_mm": null,
+      "rule": true,
+      "rule_name": "pcbx skew /CLK /D0 /D1 /D2",
+      "found_by": "made for the test",
+      "reason": {
+       "said": "a test's tolerance",
+       "formula": "",
+       "source": ""
+      },
+      "compared": "base"
+     },
+     {
+      "id": "length /W1 /W2 /W3",
+      "kind": "length",
+      "interface": "test",
+      "what": "a test group",
+      "nets": [
+       "/W1",
+       "/W2",
+       "/W3"
+      ],
+      "base": null,
+      "tolerance_mm": null,
+      "window_mm": {
+       "min": 20.0,
+       "max": 30.0
+      },
+      "rule": true,
+      "rule_name": "pcbx length /W1 /W2 /W3",
+      "found_by": "made for the test",
+      "reason": {
+       "said": "a test's tolerance",
+       "formula": "",
+       "source": ""
+      }
+     },
+     {
+      "id": "pair /O+ /O-",
+      "kind": "pair_skew",
+      "interface": "test",
+      "what": "a test group",
+      "nets": [
+       "/O+",
+       "/O-"
+      ],
+      "base": null,
+      "tolerance_mm": 0.15,
+      "window_mm": null,
+      "rule": true,
+      "rule_name": "pcbx skew /O+ /O-",
+      "found_by": "made for the test",
+      "reason": {
+       "said": "a test's tolerance",
+       "formula": "",
+       "source": ""
+      }
+     }
+    ],
+    "with_rule": 5,
+    "unnamed": [],
+    "parameters": [],
+    "account": {
+     "use_height": true,
+     "groups_inside": 1,
+     "groups_outside": 3,
+     "groups_with_an_open_net": 1,
+     "rows": [
+      {
+       "id": "pair /A+ /A-",
+       "kind": "pair_skew",
+       "lengths_mm": {
+        "/A+": 24.1114,
+        "/A-": 24.05
+       },
+       "open": [],
+       "ok": true,
+       "missing": [],
+       "tolerance_mm": 0.15,
+       "spread_mm": 0.0614,
+       "target_net": "/A+",
+       "target_mm": 24.111356,
+       "nets": [
+        {
+         "net": "/A+",
+         "length_mm": 24.111356,
+         "skew_mm": 0.0,
+         "state": "target",
+         "by_mm": 0.0
+        },
+        {
+         "net": "/A-",
+         "length_mm": 24.05,
+         "skew_mm": -0.0614,
+         "state": "inside",
+         "by_mm": 0.0
+        }
+       ]
+      },
+      {
+       "id": "pair /B+ /B-",
+       "kind": "pair_skew",
+       "lengths_mm": {
+        "/B+": 13.4391,
+        "/B-": 13.8694
+       },
+       "open": [],
+       "ok": false,
+       "missing": [
+        {
+         "net": "/B+",
+         "missing_mm": 0.2803
+        }
+       ],
+       "tolerance_mm": 0.15,
+       "spread_mm": 0.4303,
+       "target_net": "/B-",
+       "target_mm": 13.869449,
+       "nets": [
+        {
+         "net": "/B+",
+         "length_mm": 13.439114,
+         "skew_mm": -0.4303,
+         "state": "short",
+         "by_mm": 0.2803
+        },
+        {
+         "net": "/B-",
+         "length_mm": 13.869449,
+         "skew_mm": 0.0,
+         "state": "target",
+         "by_mm": 0.0
+        }
+       ]
+      },
+      {
+       "id": "group bus U1",
+       "kind": "group_skew",
+       "lengths_mm": {
+        "/CLK": 8.0,
+        "/D0": 10.6,
+        "/D1": 5.0,
+        "/D2": 9.0
+       },
+       "open": [],
+       "ok": false,
+       "missing": [
+        {
+         "net": "/D1",
+         "missing_mm": 0.5
+        }
+       ],
+       "tolerance_mm": 2.5,
+       "spread_mm": 5.6,
+       "compared": "base",
+       "base": "/CLK",
+       "over": [
+        {
+         "net": "/D0",
+         "over_mm": 0.1
+        }
+       ],
+       "target_net": "/CLK",
+       "target_mm": 8.0,
+       "nets": [
+        {
+         "net": "/CLK",
+         "length_mm": 8.0,
+         "skew_mm": 0.0,
+         "state": "target",
+         "by_mm": 0.0
+        },
+        {
+         "net": "/D0",
+         "length_mm": 10.6,
+         "skew_mm": 2.6,
+         "state": "long",
+         "by_mm": 0.1
+        },
+        {
+         "net": "/D1",
+         "length_mm": 5.0,
+         "skew_mm": -3.0,
+         "state": "short",
+         "by_mm": 0.5
+        },
+        {
+         "net": "/D2",
+         "length_mm": 9.0,
+         "skew_mm": 1.0,
+         "state": "inside",
+         "by_mm": 0.0
+        }
+       ]
+      },
+      {
+       "id": "length /W1 /W2 /W3",
+       "kind": "length",
+       "lengths_mm": {
+        "/W1": 19.5,
+        "/W2": 31.25,
+        "/W3": 25.0
+       },
+       "open": [],
+       "ok": false,
+       "missing": [
+        {
+         "net": "/W1",
+         "missing_mm": 0.5
+        }
+       ],
+       "window_mm": {
+        "min": 20.0,
+        "max": 30.0
+       },
+       "over": [
+        {
+         "net": "/W2",
+         "over_mm": 1.25
+        }
+       ],
+       "target_net": null,
+       "target_mm": null,
+       "nets": [
+        {
+         "net": "/W1",
+         "length_mm": 19.5,
+         "skew_mm": null,
+         "state": "short",
+         "by_mm": 0.5
+        },
+        {
+         "net": "/W2",
+         "length_mm": 31.25,
+         "skew_mm": null,
+         "state": "long",
+         "by_mm": 1.25
+        },
+        {
+         "net": "/W3",
+         "length_mm": 25.0,
+         "skew_mm": null,
+         "state": "inside",
+         "by_mm": 0.0
+        }
+       ]
+      },
+      {
+       "id": "pair /O+ /O-",
+       "kind": "pair_skew",
+       "lengths_mm": {
+        "/O+": 3.2,
+        "/O-": 12.0
+       },
+       "open": [
+        "/O+"
+       ],
+       "ok": null,
+       "missing": [
+        {
+         "net": "/O+",
+         "missing_mm": 8.65
+        }
+       ],
+       "tolerance_mm": 0.15,
+       "spread_mm": 8.8,
+       "target_net": null,
+       "target_mm": null,
+       "nets": [
+        {
+         "net": "/O+",
+         "length_mm": 3.2,
+         "skew_mm": null,
+         "state": "open",
+         "by_mm": null
+        },
+        {
+         "net": "/O-",
+         "length_mm": 12.0,
+         "skew_mm": null,
+         "state": "unmeasured",
+         "by_mm": null
+        }
+       ]
+      }
+     ],
+     "not_held": []
+    }
+   },
+   "warnings": [],
+   "errors": []
+  },
+  "hand_length": {
+   "ok": true,
+   "command": "tune length",
+   "version": "0.1.0",
+   "exit_code": 0,
+   "result": {
+    "board": "hand",
+    "use_height": true,
+    "nets": 2,
+    "lengths": {
+     "/N+": {
+      "total_mm": 5.0
+     },
+     "/N-": {
+      "total_mm": 6.0
+     }
+    },
+    "total_mm": {
+     "/N+": 5.0,
+     "/N-": 6.0
+    }
+   },
+   "warnings": [],
+   "errors": []
+  }
+ }
+}

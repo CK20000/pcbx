@@ -365,7 +365,10 @@ class TheCommandsStop(TmpCase):
                     printed = stderr.splitlines()
                     self.assertEqual(printed[0], SENTENCE)                       # the FIRST line printed, word for word
                     self.assertEqual(len(printed), 2, stderr)
-                    self.assertEqual(stdout, "")
+                    if cli.json_on():                                            # task C-604: the ONE JSON document, alone
+                        self.assertEqual((json.loads(stdout)["exit_code"], stdout.count("\n")), (5, 1))
+                    else:
+                        self.assertEqual(stdout, "")
                     self.assertNotIn("Traceback", stderr)
 
                     run = json.loads((out / "run.json").read_text(encoding="utf-8"))
@@ -487,7 +490,13 @@ class OnePlaceAndNoOtherCommand(TmpCase):
             for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
                 if re.search(r"\bneed_outline\(", line) and not line.lstrip().startswith("def "):
                     calls.append(("/".join(inside), line.split("#")[0].strip()))
-        self.assertEqual(calls, [("place/run.py", "need_outline(project.board())")])
+        # the commands that MOVE PARTS ask it, each before its first step and through the one function (pcbx.run:
+        # nobody makes that check again): `pcbx place` and `pcbx all` (pcbx.place.run) - and, in v2, `pcbx area place`
+        # / `area prove` (pcbx.area.cli, tasks A-102 and A-103) and `pcbx nudge open` (pcbx.nudge.cli, task A-501),
+        # each with the exit code 5 `no_outline`. A fourth caller is a new command that moves parts: it is named here
+        self.assertEqual(calls, [("area/cli.py", "need_outline(project.board())"),
+                                 ("nudge/cli.py", "need_outline(project.board())"),
+                                 ("place/run.py", "need_outline(project.board())")])
         first = [line.strip() for line in inspect.getsource(place_run._stage).splitlines()[:3]]
         self.assertEqual(first[1], "project = run.work")
         self.assertTrue(first[2].startswith("need_outline(project.board())"), first)       # before the stage's first step

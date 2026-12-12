@@ -1,0 +1,25 @@
+{
+ "schema": 1,
+ "id": "params_document",
+ "feature": "F6",
+ "source": {"from": "bench/boards/synth_led_2layer/route", "board": "boards/synth_led_2layer", "whose": "the owner's own: a synthetic fixture of his earlier project", "licence": null, "changed": {}},
+ "what": "pcbx params on a small board: every value with its reason in one JSON document, and the check finds nothing",
+ "expect": "pass",
+ "input": "in/synth_led_2layer.kicad_pcb",
+ "switch": "V2-PARAMS",
+ "command": [
+  "params",
+  "{board}",
+  "--check"
+ ],
+ "exit_codes": [
+  0
+ ],
+ "result": "",
+ "time_limit_s": 300,
+ "measures": [
+  {
+   "kind": "one_document"
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+{
+ "schema": 1,
+ "id": "the_route_tunes_a_superspeed_pair",
+ "feature": "F4",
+ "source": {"from": null, "board": "boards/stickhub", "whose": "Stefan Hamminga (https://rbts.co), by the board's title block; KiCad's demo `demos/stickhub` at tag 9.0.6, byte for byte - at its source CC BY-NC-SA 4.0 with a commercial-use exemption 1.0.0, NON-COMMERCIAL (the demo's own LICENSE.md; read there by X-906); share-alike: a changed copy carries the same licence", "licence": "boards/stickhub/LICENSE.md", "changed": {"ss_pair.kicad_pcb": "written by hand for the scene", "ss_pair.kicad_pro": "StickHub's project file with its name and its sheet list changed - design settings, no design"}},
+ "what": "THE STEP INSIDE `pcbx route` (switch V2-MEANDERS). A board of the scene's own, 30 x 20 mm, four copper layers with a ground plane on In1.Cu: two parts 18 mm apart and two USB 3 SuperSpeed pairs between them (/USB3_SSTX_P / _N, /USB3_SSRX_P / _N) - at the second part one pad of each pair stands 0.9 mm farther out, so the router's own copper comes out about 0.9 mm apart in length where pcbx's figure for a SuperSpeed pair on this stack-up is 0.15 mm (0.85 ps, TI SPRAAR7 appendix A / TI SLLU149, at 5.5891 ps/mm on F.Cu). `pcbx route` lays the four nets, the step lengthens the shorter line of each pair by low bumps BEFORE the judge is asked, and the board that is published has both pairs inside 0.15 mm BY KiCad's OWN COUNT under the scene's own skew rules. No part moved, no new DRC error, one document.",
+ "expect": "pass",
+ "input": "in/ss_pair.kicad_pro",
+ "switch": "V2-LENGTH-TUNE,V2-MEANDERS",
+ "command": [
+  "route",
+  "{project}",
+  "--out",
+  "{out}",
+  "--no-images",
+  "--time-limit",
+  "300"
+ ],
+ "exit_codes": [
+  0
+ ],
+ "result": "{out}/ss_pair.kicad_pcb",
+ "time_limit_s": 900,
+ "measures": [
+  {
+   "kind": "one_document"
+  },
+  {
+   "kind": "f4_lengths",
+   "groups": [
+    {
+     "id": "sstx",
+     "kind": "pair_skew",
+     "nets": [
+      "/USB3_SSTX_P",
+      "/USB3_SSTX_N"
+     ],
+     "tolerance_mm": 0.15
+    },
+    {
+     "id": "ssrx",
+     "kind": "pair_skew",
+     "nets": [
+      "/USB3_SSRX_P",
+      "/USB3_SSRX_N"
+     ],
+     "tolerance_mm": 0.15
+    }
+   ]
+  },
+  {
+   "kind": "parts_kept",
+   "may_move": []
+  },
+  {
+   "kind": "new_errors"
+  }
+ ]
+}

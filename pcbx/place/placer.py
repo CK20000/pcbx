@@ -90,6 +90,7 @@ from .. import improve
 from . import loop as loop_module
 from .model import PlaceError
 
+MEMORY_SWITCH = "V2-PLACE-NO-MEMORY-STOP"    # v2, task A-010 (D-004: no memory rules): `_memory_over` measures and never stops
 FINE_PITCH_PADS = 32               # HR-METHOD-03: "every other fine-pitch IC with more than 32 pins" (the rule's own number)
 REGION_MIN_A = 1.0                 # a supply net above this gets a region on the power layer (pcbx.route.critical, CASE-036)
 WAY_REACH_MM = escape_module.LANE_REACH_MM   # L-703: how far from the middle of a pin its way out is kept free - what
@@ -237,6 +238,14 @@ def ways_out(model, anchor: str, rules: Optional[dict] = None, margin: float = 0
     return out
 
 
+def keep_noise_off(router, classes: dict, parts=(), repeat=None) -> int:
+    """B-413 (HR-SI-05 in a router's fields; v1's B-351): pcbx.route.noise.keep_noise_off under the name the last
+    stage looks for here (pcbx.route.run `_noise_keeper`, and the router it makes anew). The module is loaded when
+    a router asks, not with the placer. -> the number of sensitive parts that are kept off."""
+    from ..route import noise
+    return noise.keep_noise_off(router, classes, parts, repeat)
+
+
 @dataclass
 class Settings:
     """The numbers of the placer. ASSUMED unless a source is named; none is tuned to a benchmark board."""
@@ -350,6 +359,7 @@ class Placer:
         self._held_in: Optional[tuple] = None                # ... (the router whose fields hold ways now, their entries there)
         self.corridors: List[dict] = []
         self._corridors_said = False
+        self._noise_said: tuple = ()                         # B-413: the sensitive parts the log has named as kept off
         self.router_seconds = 0.0
         self.fill_seconds = 0.0
         self._fills = 0
@@ -877,6 +887,12 @@ class Placer:
         router = Router(board, self._rules_of(board), rules, plan, in_pad=self.in_pad)
         self._last_build = time.perf_counter() - begun
         router.keep_out_crystals(self.classes)
+        # B-413 (HR-SI-05; v1's B-351): the noisy nets keep 3.0 mm from the pads of the sensitive parts that stand when this
+        # block is routed - asked, and said, only where there is such a part and such a net (pcbx.route.noise)
+        kept_off = keep_noise_off(router, self.classes, [ref for ref in loop.model.movable if loop.model.is_placed(ref)])
+        if kept_off and router.noise_off.parts != self._noise_said:
+            self._noise_said = router.noise_off.parts
+            self.say(f"{block['id']}: {router.noise_off.said}")
         router.need_reference(self.classes)
         held = self._hold_ways(router, board, block)          # L-703: the ways out of fanned-out pins (none without the switch)
         if held:
@@ -1008,7 +1024,10 @@ class Placer:
     def _memory_over(self) -> bool:
         """Does the process hold more memory than the routing of blocks may take (the limit of the last stage,
         pcbx.route.run.MEMORY_LIMIT_MB / PCBX_MEMORY_LIMIT_MB; the PC ends a process above 3 GB, D-148)? Once over,
-        the blocks that follow are placed and left to the final routing."""
+        the blocks that follow are placed and left to the final routing.
+        v2 (task A-010, switch V2-PLACE-NO-MEMORY-STOP; decision D-004 of the v2 swarm: no memory rules): with the
+        switch on the answer is always NO - what the process holds is measured and reported (`memory_peak_mb`) and
+        no block's routing is given up for it."""
         if self.memory_stopped_at is not None:
             return True
         from ..route import run as route_run
@@ -1017,6 +1036,8 @@ class Placer:
         if held is None:
             return False
         self.memory_peak_mb = max(self.memory_peak_mb, held)
+        if improve.on(MEMORY_SWITCH):                         # a measure, never a stop
+            return False
         if held > self._memory_limit():
             self.memory_stopped_at = held
             self.say(f"memory: the process holds {held:.0f} MB, more than the {self._memory_limit():.0f} MB the blocks may "

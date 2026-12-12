@@ -1,0 +1,29 @@
+{
+ "name": "catsniffer",
+ "what": "benchmark input of pcbx, derived from an open hardware design of somebody else: data beside the tool, no part of pcbx; the licence below is the design's own and holds for these files",
+ "origin": {
+  "project": "CatSniffer v3 (the board's title block: Cat-Stick, rev v3.2)",
+  "author": "Electronic Cats",
+  "link": "https://github.com/ElectronicCats/CatSniffer",
+  "commit": "f7af615e3b0ca536b1702b3f2f26acada651d687",
+  "link_at_the_commit": "https://github.com/ElectronicCats/CatSniffer/tree/f7af615e3b0ca536b1702b3f2f26acada651d687"
+ },
+ "licence": {
+  "licence": "CERN OHL v1.2 (the hardware)",
+  "files": [
+   "LICENSE.md"
+  ],
+  "said_in": [
+   "README.md, section License: Hardware released under an CERN Open Hardware Licence v1.2",
+   "LICENSE.md, first line: CERN Open Hardware Licence v1.2"
+  ],
+  "note": "Hardware and firmware are licensed apart (the firmware: GNU AGPL v3.0); the repository's licence file is the hardware's."
+ },
+ "changed": {
+  "place": "as the route input, and every movable part taken off the board (front side, 0 degrees, in rows to the right of the outline, unlocked); fixed parts keep their place and are locked; zones that cover less than 60 % of the board outline are removed, board-wide planes and all rule areas stay",
+  "route": "the designer's placement, with every track, via and teardrop removed and the zone fills dropped; zones and rule areas stay as the designer drew them"
+ },
+ "changed_by": "tools/make_benchmark.py of pcbx, from the copy in boards/ (not in the repository)",
+ "read": "2026-12-07 - CHECKER of the pcbx v2 swarm (task K-005: more open-licence boards for the NEW set); boards/catsniffer/SOURCE.json has the whole record",
+ "second_reading": null
+}

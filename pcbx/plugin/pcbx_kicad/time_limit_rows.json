@@ -1,0 +1,524 @@
+{
+ "what": "the benchmark's measured rows behind the plugin's time limit (pcbx_kicad.time_limit, task C-757)",
+ "made_by": "python tools/time_limit_rows.py",
+ "from": {
+  "results/floor.json": {
+   "written": "2026-12-08T05:53:01+05:30",
+   "engine": "v1.0.0"
+  },
+  "bench/manifest.json + bench/manifest_v2.json": "stage, footprints, copper_layers, time_limit_s, input",
+  "connections": "per net its pads less one, summed, counted in each row's input board"
+ },
+ "rows": [
+  {
+   "row": "aioc.place",
+   "command": "all",
+   "connections": 112,
+   "parts": 50,
+   "layers": 2,
+   "seconds": 285.3,
+   "limit_s": 3600,
+   "board": true
+  },
+  {
+   "row": "aioc.route",
+   "command": "route",
+   "connections": 112,
+   "parts": 50,
+   "layers": 2,
+   "seconds": 1121.2,
+   "limit_s": 1800,
+   "board": true
+  },
+  {
+   "row": "automation.place",
+   "command": "all",
+   "connections": 349,
+   "parts": 143,
+   "layers": 2,
+   "seconds": 6614.3,
+   "limit_s": 7200,
+   "board": true
+  },
+  {
+   "row": "automation.route",
+   "command": "route",
+   "connections": 349,
+   "parts": 143,
+   "layers": 2,
+   "seconds": 2593.2,
+   "limit_s": 3600,
+   "board": true
+  },
+  {
+   "row": "complex_hierarchy.place",
+   "command": "all",
+   "connections": 112,
+   "parts": 68,
+   "layers": 2,
+   "seconds": 271.8,
+   "limit_s": 3600,
+   "board": true
+  },
+  {
+   "row": "complex_hierarchy.route",
+   "command": "route",
+   "connections": 112,
+   "parts": 68,
+   "layers": 2,
+   "seconds": 214.0,
+   "limit_s": 1800,
+   "board": true
+  },
+  {
+   "row": "corne_cherry.place",
+   "command": "all",
+   "connections": 490,
+   "parts": 180,
+   "layers": 2,
+   "seconds": 3569.0,
+   "limit_s": 3600,
+   "board": true
+  },
+  {
+   "row": "corne_cherry.route",
+   "command": "route",
+   "connections": 490,
+   "parts": 180,
+   "layers": 2,
+   "seconds": 1560.4,
+   "limit_s": 1800,
+   "board": true
+  },
+  {
+   "row": "ecc83_tube_amp.place",
+   "command": "all",
+   "connections": 20,
+   "parts": 15,
+   "layers": 2,
+   "seconds": 48.5,
+   "limit_s": 1200,
+   "board": true
+  },
+  {
+   "row": "ecc83_tube_amp.route",
+   "command": "route",
+   "connections": 20,
+   "parts": 15,
+   "layers": 2,
+   "seconds": 50.8,
+   "limit_s": 600,
+   "board": true
+  },
+  {
+   "row": "esc_rev1.place",
+   "command": "all",
+   "connections": 244,
+   "parts": 120,
+   "layers": 6,
+   "seconds": 3413.7,
+   "limit_s": 3600,
+   "board": true
+  },
+  {
+   "row": "esc_rev1.route",
+   "command": "route",
+   "connections": 244,
+   "parts": 120,
+   "layers": 6,
+   "seconds": 1256.0,
+   "limit_s": 1800,
+   "board": true
+  },
+  {
+   "row": "foc_g431.place",
+   "command": "all",
+   "connections": 241,
+   "parts": 112,
+   "layers": 4,
+   "seconds": 2849.6,
+   "limit_s": 3600,
+   "board": true
+  },
+  {
+   "row": "foc_g431.route",
+   "command": "route",
+   "connections": 241,
+   "parts": 112,
+   "layers": 4,
+   "seconds": 1523.6,
+   "limit_s": 1800,
+   "board": true
+  },
+  {
+   "row": "h743_fc.place",
+   "command": "all",
+   "connections": 508,
+   "parts": 216,
+   "layers": 8,
+   "seconds": 3523.3,
+   "limit_s": 7200,
+   "board": true
+  },
+  {
+   "row": "h743_fc.route",
+   "command": "route",
+   "connections": 508,
+   "parts": 216,
+   "layers": 8,
+   "seconds": 2262.9,
+   "limit_s": 3600,
+   "board": true
+  },
+  {
+   "row": "lumenpnp_mobo.place",
+   "command": "all",
+   "connections": 875,
+   "parts": 399,
+   "layers": 4,
+   "seconds": 3660.1,
+   "limit_s": 3600,
+   "board": false
+  },
+  {
+   "row": "lumenpnp_mobo.route",
+   "command": "route",
+   "connections": 875,
+   "parts": 399,
+   "layers": 4,
+   "seconds": 1860.1,
+   "limit_s": 1800,
+   "board": false
+  },
+  {
+   "row": "multichannel_mixer.place",
+   "command": "all",
+   "connections": 200,
+   "parts": 114,
+   "layers": 2,
+   "seconds": 1148.0,
+   "limit_s": 3600,
+   "board": true
+  },
+  {
+   "row": "multichannel_mixer.route",
+   "command": "route",
+   "connections": 200,
+   "parts": 114,
+   "layers": 2,
+   "seconds": 1294.7,
+   "limit_s": 1800,
+   "board": true
+  },
+  {
+   "row": "pic_programmer.place",
+   "command": "all",
+   "connections": 125,
+   "parts": 63,
+   "layers": 2,
+   "seconds": 883.8,
+   "limit_s": 3600,
+   "board": true
+  },
+  {
+   "row": "pic_programmer.route",
+   "command": "route",
+   "connections": 125,
+   "parts": 63,
+   "layers": 2,
+   "seconds": 958.7,
+   "limit_s": 1800,
+   "board": true
+  },
+  {
+   "row": "public_devobordo.place",
+   "command": "all",
+   "connections": 140,
+   "parts": 40,
+   "layers": 2,
+   "seconds": 373.4,
+   "limit_s": 1200,
+   "board": true
+  },
+  {
+   "row": "public_devobordo.route",
+   "command": "route",
+   "connections": 140,
+   "parts": 40,
+   "layers": 2,
+   "seconds": 441.1,
+   "limit_s": 600,
+   "board": true
+  },
+  {
+   "row": "public_motormonster.place",
+   "command": "all",
+   "connections": 267,
+   "parts": 83,
+   "layers": 4,
+   "seconds": 2060.6,
+   "limit_s": 3600,
+   "board": true
+  },
+  {
+   "row": "public_motormonster.route",
+   "command": "route",
+   "connections": 267,
+   "parts": 83,
+   "layers": 4,
+   "seconds": 661.1,
+   "limit_s": 1800,
+   "board": true
+  },
+  {
+   "row": "public_rp2040_minimal.place",
+   "command": "all",
+   "connections": 163,
+   "parts": 34,
+   "layers": 2,
+   "seconds": 585.2,
+   "limit_s": 1200,
+   "board": true
+  },
+  {
+   "row": "public_rp2040_minimal.route",
+   "command": "route",
+   "connections": 163,
+   "parts": 34,
+   "layers": 2,
+   "seconds": 464.3,
+   "limit_s": 600,
+   "board": true
+  },
+  {
+   "row": "pw_foc_drive.place",
+   "command": "all",
+   "connections": 96,
+   "parts": 50,
+   "layers": 2,
+   "seconds": 290.8,
+   "limit_s": 3600,
+   "board": true
+  },
+  {
+   "row": "pw_foc_drive.route",
+   "command": "route",
+   "connections": 96,
+   "parts": 50,
+   "layers": 2,
+   "seconds": 310.8,
+   "limit_s": 1800,
+   "board": true
+  },
+  {
+   "row": "pw_test1.route",
+   "command": "route",
+   "connections": 10,
+   "parts": 6,
+   "layers": 2,
+   "seconds": 15.4,
+   "limit_s": 600,
+   "board": true
+  },
+  {
+   "row": "pw_test2.route",
+   "command": "route",
+   "connections": 8,
+   "parts": 13,
+   "layers": 2,
+   "seconds": 17.0,
+   "limit_s": 600,
+   "board": true
+  },
+  {
+   "row": "royalblue54l_feather.place",
+   "command": "all",
+   "connections": 294,
+   "parts": 71,
+   "layers": 8,
+   "seconds": 1947.2,
+   "limit_s": 3600,
+   "board": true
+  },
+  {
+   "row": "royalblue54l_feather.route",
+   "command": "route",
+   "connections": 294,
+   "parts": 71,
+   "layers": 8,
+   "seconds": 657.1,
+   "limit_s": 1800,
+   "board": true
+  },
+  {
+   "row": "sensor_board.place",
+   "command": "all",
+   "connections": 149,
+   "parts": 64,
+   "layers": 2,
+   "seconds": 639.9,
+   "limit_s": 3600,
+   "board": true
+  },
+  {
+   "row": "sensor_board.route",
+   "command": "route",
+   "connections": 149,
+   "parts": 64,
+   "layers": 2,
+   "seconds": 841.8,
+   "limit_s": 1800,
+   "board": true
+  },
+  {
+   "row": "stickhub.place",
+   "command": "all",
+   "connections": 226,
+   "parts": 94,
+   "layers": 2,
+   "seconds": 553.9,
+   "limit_s": 3600,
+   "board": true
+  },
+  {
+   "row": "stickhub.route",
+   "command": "route",
+   "connections": 226,
+   "parts": 94,
+   "layers": 2,
+   "seconds": 1192.3,
+   "limit_s": 1800,
+   "board": true
+  },
+  {
+   "row": "synth_g4_6layer.place",
+   "command": "all",
+   "connections": 33,
+   "parts": 17,
+   "layers": 6,
+   "seconds": 62.2,
+   "limit_s": 1200,
+   "board": true
+  },
+  {
+   "row": "synth_g4_6layer.route",
+   "command": "route",
+   "connections": 33,
+   "parts": 17,
+   "layers": 6,
+   "seconds": 27.4,
+   "limit_s": 600,
+   "board": true
+  },
+  {
+   "row": "synth_led_2layer.place",
+   "command": "all",
+   "connections": 9,
+   "parts": 7,
+   "layers": 2,
+   "seconds": 19.3,
+   "limit_s": 1200,
+   "board": true
+  },
+  {
+   "row": "synth_led_2layer.route",
+   "command": "route",
+   "connections": 9,
+   "parts": 7,
+   "layers": 2,
+   "seconds": 39.9,
+   "limit_s": 600,
+   "board": true
+  },
+  {
+   "row": "synth_led_6layer.place",
+   "command": "all",
+   "connections": 9,
+   "parts": 7,
+   "layers": 6,
+   "seconds": 22.6,
+   "limit_s": 1200,
+   "board": true
+  },
+  {
+   "row": "synth_led_6layer.route",
+   "command": "route",
+   "connections": 9,
+   "parts": 7,
+   "layers": 6,
+   "seconds": 17.4,
+   "limit_s": 600,
+   "board": true
+  },
+  {
+   "row": "synth_unknown_parts.route",
+   "command": "route",
+   "connections": 8,
+   "parts": 4,
+   "layers": 2,
+   "seconds": 26.4,
+   "limit_s": 600,
+   "board": true
+  },
+  {
+   "row": "system76_launch.place",
+   "command": "all",
+   "connections": 1103,
+   "parts": 385,
+   "layers": 4,
+   "seconds": 9.5,
+   "limit_s": 3600,
+   "board": false
+  },
+  {
+   "row": "system76_launch.route",
+   "command": "route",
+   "connections": 1103,
+   "parts": 385,
+   "layers": 4,
+   "seconds": 1860.0,
+   "limit_s": 1800,
+   "board": false
+  },
+  {
+   "row": "tinytapeout_rp2040.place",
+   "command": "all",
+   "connections": 636,
+   "parts": 309,
+   "layers": 4,
+   "seconds": 6.7,
+   "limit_s": 7200,
+   "board": false
+  },
+  {
+   "row": "tinytapeout_rp2040.route",
+   "command": "route",
+   "connections": 636,
+   "parts": 309,
+   "layers": 4,
+   "seconds": 1863.6,
+   "limit_s": 3600,
+   "board": true
+  },
+  {
+   "row": "video_4layer.place",
+   "command": "all",
+   "connections": 1458,
+   "parts": 189,
+   "layers": 4,
+   "seconds": 7135.7,
+   "limit_s": 7200,
+   "board": true
+  },
+  {
+   "row": "video_4layer.route",
+   "command": "route",
+   "connections": 1458,
+   "parts": 189,
+   "layers": 4,
+   "seconds": 3469.5,
+   "limit_s": 3600,
+   "board": true
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "name": "thunderscope",
+ "what": "benchmark input of pcbx, derived from an open hardware design of somebody else: data beside the tool, no part of pcbx; the licence below is the design's own and holds for these files",
+ "origin": {
+  "project": "ThunderScope, hardware revision 5.3",
+  "author": "EEVengers (the root licence's copyright line; Aleksa Bjelogrlic: the commit's author)",
+  "link": "https://github.com/EEVengers/ThunderScope",
+  "commit": "df2b845927f9aaa0bbc296d6ddcba9503024664d",
+  "link_at_the_commit": "https://github.com/EEVengers/ThunderScope/tree/df2b845927f9aaa0bbc296d6ddcba9503024664d"
+ },
+ "licence": {
+  "licence": "CERN-OHL-P v2 (the hardware)",
+  "files": [
+   "LICENSE",
+   "LICENSE_HARDWARE"
+  ],
+  "said_in": [
+   "Hardware/LICENSE, first line: CERN Open Hardware Licence Version 2 - Permissive",
+   "LICENSE (the repository's root), first lines: MIT License / Copyright (c) 2021 EEVengers"
+  ],
+  "note": "Hardware and software are licensed apart: the folder Hardware/ carries CERN-OHL-P v2, the repository's root MIT."
+ },
+ "changed": {
+  "place": "as the route input, and every movable part taken off the board (front side, 0 degrees, in rows to the right of the outline, unlocked); fixed parts keep their place and are locked; zones that cover less than 60 % of the board outline are removed, board-wide planes and all rule areas stay",
+  "route": "the designer's placement, with every track, via and teardrop removed and the zone fills dropped; zones and rule areas stay as the designer drew them"
+ },
+ "changed_by": "tools/make_benchmark.py of pcbx, from the copy in boards/ (not in the repository)",
+ "read": "2026-12-07 - CHECKER of the pcbx v2 swarm (task K-005: more open-licence boards for the NEW set); boards/thunderscope/SOURCE.json has the whole record",
+ "second_reading": null
+}

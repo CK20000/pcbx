@@ -1,0 +1,89 @@
+{
+ "schema": 1,
+ "id": "regions_share_a_layer",
+ "feature": "F2",
+ "source": {"from": "boards/h743_fc", "board": "boards/h743_fc", "whose": "the owner's own design", "licence": null, "changed": {"H743_FC.kicad_pcb": "the owner's board with nine supply zones taken off the inner layers (the CHECKER's measure board of B-202: F2/README.md) - 2991 lines of the file gone, none new"}},
+ "what": "Several rails share ONE layer as regions. The owner's H743_FC (eight copper layers), the designer's zones of the supply rails taken off the inner layers and his vias left where they stand: `pcbx power build` shapes a region per rail on In3.Cu from the rail's vias. Measured on KiCad's own fill for the four rails whose every via can be reached (/5V_BEC 18 vias, /VBAT_PAD 20, /5V_SYS 15, /Power/10V_RAW 7): each via lies under its rail's copper, each region is one piece with no neck below the zone's least thickness; the two vias of the other rails that no region can reach are named in `uncovered`; KiCad's DRC finds no error the input does not have. (Exit code 1 is taken: the command says `open` for the two vias it names and for necks - the necks against their currents are F2-3's own scenes.)",
+ "expect": "pass",
+ "input": "in/H743_FC.kicad_pro",
+ "switch": "V2-POWER-REGIONS",
+ "command": [
+  "power",
+  "build",
+  "{project}",
+  "--out",
+  "{out}"
+ ],
+ "exit_codes": [
+  0,
+  1
+ ],
+ "result": "{out}/candidate/H743_FC.kicad_pcb",
+ "time_limit_s": 1200,
+ "measures": [
+  {
+   "kind": "f2_regions",
+   "rails": [
+    {
+     "net": "/5V_BEC",
+     "layer": "In3.Cu",
+     "width_mm": 0.2
+    },
+    {
+     "net": "/VBAT_PAD",
+     "layer": "In3.Cu",
+     "width_mm": 0.2
+    },
+    {
+     "net": "/5V_SYS",
+     "layer": "In3.Cu",
+     "width_mm": 0.2
+    },
+    {
+     "net": "/Power/10V_RAW",
+     "layer": "In3.Cu",
+     "width_mm": 0.2
+    }
+   ]
+  },
+  {
+   "kind": "f2_uncovered_named",
+   "rails": [
+    {
+     "net": "/10V_VTX",
+     "layer": "In3.Cu"
+    },
+    {
+     "net": "/3V3_MCU",
+     "layer": "In3.Cu"
+    },
+    {
+     "net": "/5V_BEC",
+     "layer": "In3.Cu"
+    },
+    {
+     "net": "/5V_SYS",
+     "layer": "In3.Cu"
+    },
+    {
+     "net": "/Power/10V_RAW",
+     "layer": "In3.Cu"
+    },
+    {
+     "net": "/Power/5V_AUX",
+     "layer": "In3.Cu"
+    },
+    {
+     "net": "/VBAT_PAD",
+     "layer": "In3.Cu"
+    }
+   ]
+  },
+  {
+   "kind": "new_errors"
+  },
+  {
+   "kind": "one_document"
+  }
+ ]
+}

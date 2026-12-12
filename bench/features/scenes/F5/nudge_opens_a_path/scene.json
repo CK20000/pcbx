@@ -1,0 +1,43 @@
+{
+ "schema": 1,
+ "id": "nudge_opens_a_path",
+ "feature": "F5",
+ "source": {"from": "pcbx/tests/fixtures/a", "board": null, "whose": "pcbx's own", "licence": null, "changed": {}},
+ "what": "PATH FIRST, SPACE SECOND. A board of two halves joined by a neck 2.22 mm high: U1 stands on the left half, R1 on the right one, and the one connection of the net /SENSE (U1.7 - R1.1) has to pass the neck, where the capacitor C7 stands on the front (C6 on the back). Beside C7 less is free than the track of /SENSE with its clearances needs, so the router leaves the connection open. `pcbx nudge open --net /SENSE` moves C7 by what is missing and routes the net: KiCad counts fewer open connections of /SENSE than on the input, C7 moved no farther than the owner's limit for a two-pad part (1.0 mm: the registry's nudge.passive_max, knowledge/preferences.yaml placement.nudges.passive_move_max_mm) and was neither turned nor flipped, no other part moved, and KiCad's DRC names no error the input does not have.",
+ "expect": "pass",
+ "input": "in/nudge_blocked.kicad_pro",
+ "switch": "V2-NUDGE,V2-ROUTE-CONFINED",
+ "command": [
+  "nudge",
+  "open",
+  "{project}",
+  "--net",
+  "/SENSE",
+  "--out",
+  "{out}"
+ ],
+ "exit_codes": [
+  0
+ ],
+ "result": "{out}/nudge_blocked.kicad_pcb",
+ "time_limit_s": 600,
+ "measures": [
+  {
+   "kind": "one_document"
+  },
+  {
+   "kind": "f5_moves",
+   "limit_mm": 1.0,
+   "may_move": [
+    "C7"
+   ],
+   "net": "/SENSE"
+  },
+  {
+   "kind": "parts_kept",
+   "may_move": [
+    "C7"
+   ]
+  }
+ ]
+}

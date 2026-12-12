@@ -1,0 +1,5374 @@
+{
+ "ok": true,
+ "command": "floor compare",
+ "run": "fin",
+ "runs": [
+  "fin",
+  "fin2",
+  "fin3",
+  "fin4"
+ ],
+ "label": "FINAL (v2.0.0 = 666c0ea)",
+ "set": "full",
+ "engine": "D:\\vector\\ES2\\work\\CHECKER\\v_fin3",
+ "try": null,
+ "jobs": 6,
+ "judge": "4fdf86d135e4",
+ "scorer": null,
+ "rejudged_from": "fin",
+ "read": "the frozen judge's second reading (<run>.rejudged)",
+ "floor": {
+  "engine": "v1.0.0",
+  "run": "floor_a",
+  "jobs": 4,
+  "judge": "7e9967c114b1",
+  "references": {
+   "v1.0.0 of the same night": 51,
+   "the floor's own board judged again by the frozen judge": 24
+  }
+ },
+ "rows_compared": 75,
+ "above": [
+  "tinytapeout_rp2040.place",
+  "h743_fc.place",
+  "esc_rev1.place",
+  "foc_g431.place",
+  "h743_fc.route",
+  "royalblue54l_feather.place",
+  "lumenpnp_mobo.route",
+  "system76_launch.route",
+  "foc_g431.route",
+  "aioc.route",
+  "public_devobordo.route",
+  "pw_foc_drive.route",
+  "aioc.place"
+ ],
+ "same": 31,
+ "below_floor": [],
+ "not_compared": [
+  "video_4layer.place",
+  "automation.place",
+  "lumenpnp_mobo.place",
+  "corne_cherry.place",
+  "video_4layer.route",
+  "automation.route",
+  "system76_launch.place",
+  "tinytapeout_rp2040.route",
+  "buspirate5.place",
+  "cynthion.place",
+  "glasgow_revc3.place",
+  "hackrf_one.place",
+  "libresolar_bms_c1.place",
+  "moteus_x1.place",
+  "olimex_esp32_poe.place",
+  "pico_ice.place",
+  "sparkfun_xrp.place",
+  "thunderscope.place",
+  "ulx4m.place",
+  "buspirate5.route",
+  "catsniffer.route",
+  "cynthion.route",
+  "glasgow_revc3.route",
+  "hackrf_one.route",
+  "libresolar_bms_c1.route",
+  "moteus_x1.route",
+  "olimex_esp32_poe.route",
+  "pico_ice.route",
+  "sparkfun_xrp.route",
+  "thunderscope.route",
+  "ulx4m.route"
+ ],
+ "score_fell": [],
+ "cautions": [
+  "20 row(s) have a side that did not end: hackrf_one.place, libresolar_bms_c1.place, moteus_x1.place, olimex_esp32_poe.place, pico_ice.place, sparkfun_xrp.place, thunderscope.place, ulx4m.place, buspirate5.route, catsniffer.route, cynthion.route, glasgow_revc3.route, hackrf_one.route, libresolar_bms_c1.route, moteus_x1.route, olimex_esp32_poe.route, pico_ice.route, sparkfun_xrp.route, thunderscope.route, ulx4m.route"
+ ],
+ "verdict": "NOT SAID",
+ "means": {
+  "rows_with_both": 41,
+  "routed_pct_reference": 87.04,
+  "routed_pct_v2": 87.87,
+  "fully_routed_reference": 15,
+  "fully_routed_v2": 15
+ },
+ "designers": {
+  "rows": 41,
+  "which": "compared rows with a board on both sides and a judged original (results/baseline/<row>/score.json)",
+  "routed_pct_mean": {
+   "designers": 93.38,
+   "reference_v1": 87.04,
+   "v2": 87.87
+  },
+  "score_mean": {
+   "designers": 81.51,
+   "reference_v1": 81.42,
+   "v2": 82.97
+  },
+  "row_names": [
+   "h743_fc.place",
+   "esc_rev1.place",
+   "foc_g431.place",
+   "h743_fc.route",
+   "public_motormonster.place",
+   "royalblue54l_feather.place",
+   "corne_cherry.route",
+   "foc_g431.route",
+   "multichannel_mixer.route",
+   "esc_rev1.route",
+   "stickhub.route",
+   "multichannel_mixer.place",
+   "aioc.route",
+   "pic_programmer.route",
+   "pic_programmer.place",
+   "sensor_board.route",
+   "public_motormonster.route",
+   "royalblue54l_feather.route",
+   "sensor_board.place",
+   "public_rp2040_minimal.place",
+   "stickhub.place",
+   "public_devobordo.route",
+   "public_rp2040_minimal.route",
+   "public_devobordo.place",
+   "pw_foc_drive.route",
+   "aioc.place",
+   "complex_hierarchy.place",
+   "pw_foc_drive.place",
+   "complex_hierarchy.route",
+   "ecc83_tube_amp.place",
+   "ecc83_tube_amp.route",
+   "pw_test1.route",
+   "pw_test2.route",
+   "synth_g4_6layer.place",
+   "synth_g4_6layer.route",
+   "synth_led_2layer.place",
+   "synth_led_2layer.route",
+   "synth_led_6layer.place",
+   "synth_led_6layer.route",
+   "synth_unknown_parts.route",
+   "catsniffer.place"
+  ]
+ },
+ "feature_scenes": {
+  "run": "fin3_features",
+  "scenes": "all",
+  "ended": "2026-12-12T04:01:47+05:30",
+  "exit": 0,
+  "read_from": "results/features.json",
+  "file_run": "fin3_features",
+  "ok": true,
+  "scenes_run": 37,
+  "features": {
+   "F1": {
+    "state": "pass",
+    "scenes": 9,
+    "negative_scenes": 4,
+    "not_as_expected": []
+   },
+   "F2": {
+    "state": "pass",
+    "scenes": 6,
+    "negative_scenes": 2,
+    "not_as_expected": []
+   },
+   "F3": {
+    "state": "pass",
+    "scenes": 3,
+    "negative_scenes": 1,
+    "not_as_expected": []
+   },
+   "F4": {
+    "state": "pass",
+    "scenes": 5,
+    "negative_scenes": 1,
+    "not_as_expected": []
+   },
+   "F5": {
+    "state": "pass",
+    "scenes": 3,
+    "negative_scenes": 1,
+    "not_as_expected": []
+   },
+   "F6": {
+    "state": "pass",
+    "scenes": 11,
+    "negative_scenes": 1,
+    "not_as_expected": []
+   }
+  }
+ },
+ "not_again": {
+  "rows": [
+   "video_4layer.place",
+   "automation.place",
+   "lumenpnp_mobo.place",
+   "corne_cherry.place",
+   "video_4layer.route",
+   "automation.route",
+   "system76_launch.place",
+   "tinytapeout_rp2040.route",
+   "buspirate5.place",
+   "cynthion.place",
+   "glasgow_revc3.place"
+  ],
+  "lists": [
+   "D:\\vector\\ES2\\work\\BUILDER-A\\final_pair\\acted_rows.txt",
+   "D:\\vector\\ES2\\work\\BUILDER-A\\final_pair\\acted_rows_bundle.txt",
+   "D:\\vector\\ES2\\work\\BUILDER-B\\research\\final_rows\\acted_rows.txt"
+  ],
+  "why": "measured only on the frozen tree, five more switches on"
+ },
+ "second_pass": {
+  "plans": [
+   "fin2",
+   "fin3",
+   "fin4"
+  ],
+  "head": [
+   "D:\\vector\\ES2\\work\\CHECKER\\v_fin2",
+   "D:\\vector\\ES2\\work\\CHECKER\\v_fin3"
+  ],
+  "rows_replaced": [
+   "tinytapeout_rp2040.place",
+   "h743_fc.place",
+   "esc_rev1.place",
+   "foc_g431.place",
+   "h743_fc.route",
+   "corne_cherry.route",
+   "foc_g431.route",
+   "esc_rev1.route",
+   "stickhub.route",
+   "aioc.route",
+   "public_motormonster.route",
+   "royalblue54l_feather.route",
+   "public_rp2040_minimal.place",
+   "stickhub.place",
+   "public_devobordo.route",
+   "public_rp2040_minimal.route",
+   "public_devobordo.place",
+   "aioc.place",
+   "catsniffer.place"
+  ],
+  "rows_not_ended": []
+ },
+ "floor_again": {
+  "folder": "floor_a_fin.rejudged",
+  "judge": "4fdf86d135e4",
+  "rows_held_against_it": 24
+ },
+ "floor_rows_read_otherwise": [],
+ "written": "2026-12-12T05:30:10+05:30",
+ "rows": [
+  {
+   "row": "video_4layer.place",
+   "state": "not_compared",
+   "by": null,
+   "why": "measured only on the frozen tree, five more switches on: a switch un-kept after FINAL acted on this row and it was not run again on the head",
+   "floor": {
+    "routed_pct": 0.0,
+    "placed_pct": 94.92,
+    "unconnected": 499,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 21.664,
+    "time_s": 7160.2,
+    "result": true,
+    "why": null,
+    "open_true": 1069
+   },
+   "run": null,
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "open_connections": {
+    "floor": 1069,
+    "run": 943,
+    "list_full_on": [
+     "floor",
+     "run"
+    ],
+    "band": 0.0
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_video_4layer_place",
+     "read_from": "fin_v2_video_4layer_place.rejudged",
+     "finished": true,
+     "seconds": 7144.4,
+     "time_limit_s": 7200,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "3fdc718138f27f389c3de10111098c1335b7f04e7cf6ac562cd0b391b7a60b62",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin_v1_video_4layer_place",
+     "read_from": "fin_v1_video_4layer_place.rejudged",
+     "finished": true,
+     "seconds": 7160.2,
+     "time_limit_s": 7200,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "cd4b504fb7d6a9f34c2e9128a1f8c80752ce644def83e01d10fca8c7788c2b90",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "above",
+    "by": "routed_pct",
+    "why": "open connections 1011 -> 943 (KiCad's own count; its list is full at 499 on the floor and the run, routed % says nothing there); NAMED, no verdict: the score fell (score 25.926 -> 21.849 (band 0.0))"
+   },
+   "run_id": "fin_v2_video_4layer_place.rejudged",
+   "reference_run_id": "fin_v1_video_4layer_place.rejudged",
+   "from": "fin",
+   "first_pass": {
+    "state": "above",
+    "why": "open connections 1069 -> 943 (KiCad's own count; its list is full at 499 on the floor and the run, routed % says nothing there); placed_pct 94.92 -> 100.0; NAMED, no verdict: the score rose (score 21.664 -> 21.849 (band 0.0))",
+    "reference": "v1.0.0 of the same night",
+    "run": {
+     "routed_pct": 0.0,
+     "placed_pct": 100.0,
+     "unconnected": 499,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 21.849,
+     "time_s": 7144.4,
+     "result": true,
+     "why": null,
+     "open_true": 943
+    },
+    "floor": {
+     "routed_pct": 0.0,
+     "placed_pct": 94.92,
+     "unconnected": 499,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 21.664,
+     "time_s": 7160.2,
+     "result": true,
+     "why": null,
+     "open_true": 1069
+    }
+   }
+  },
+  {
+   "row": "automation.place",
+   "state": "not_compared",
+   "by": null,
+   "why": "measured only on the frozen tree, five more switches on: a switch un-kept after FINAL acted on this row and it was not run again on the head",
+   "floor": {
+    "routed_pct": 79.42,
+    "placed_pct": 100.0,
+    "unconnected": 71,
+    "drc_errors": 2,
+    "hard_breaks": 0,
+    "score": 64.451,
+    "time_s": 7126.0,
+    "result": true,
+    "why": null
+   },
+   "run": null,
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_automation_place",
+     "read_from": "fin_v2_automation_place.rejudged",
+     "finished": true,
+     "seconds": 7210.3,
+     "time_limit_s": 7200,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "49feaac7b258699b3a1c935c071bebe4c31021738a24ee124c84642e0f0fb2b2",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin_v1_automation_place",
+     "read_from": "fin_v1_automation_place.rejudged",
+     "finished": true,
+     "seconds": 7126.0,
+     "time_limit_s": 7200,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "cb89b56bee761ee46a370c32c4d4a3eeb48113f93487d0ca0b4027891ebb60b8",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "below",
+    "by": "routed_pct",
+    "why": "routed_pct 88.12 -> 87.83 (band 0.0); NAMED, no verdict: the score fell (score 70.748 -> 70.622 (band 0.0))"
+   },
+   "run_id": "fin_v2_automation_place.rejudged",
+   "reference_run_id": "fin_v1_automation_place.rejudged",
+   "from": "fin",
+   "first_pass": {
+    "state": "above",
+    "why": "routed_pct 79.42 -> 87.83 (band 0.0); NAMED, no verdict: the score rose (score 64.451 -> 70.622 (band 0.0))",
+    "reference": "v1.0.0 of the same night",
+    "run": {
+     "routed_pct": 87.83,
+     "placed_pct": 100.0,
+     "unconnected": 42,
+     "drc_errors": 2,
+     "hard_breaks": 0,
+     "score": 70.622,
+     "time_s": 7210.3,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": 79.42,
+     "placed_pct": 100.0,
+     "unconnected": 71,
+     "drc_errors": 2,
+     "hard_breaks": 0,
+     "score": 64.451,
+     "time_s": 7126.0,
+     "result": true,
+     "why": null
+    }
+   }
+  },
+  {
+   "row": "tinytapeout_rp2040.place",
+   "state": "above",
+   "by": "result",
+   "why": "a judged, valid board where v1.0.0 has none (no board (exit code 5))",
+   "floor": {
+    "routed_pct": null,
+    "placed_pct": null,
+    "unconnected": null,
+    "drc_errors": null,
+    "hard_breaks": null,
+    "score": null,
+    "time_s": 7.6,
+    "result": false,
+    "why": "no board (exit code 5)"
+   },
+   "run": {
+    "routed_pct": 85.17,
+    "placed_pct": 100.0,
+    "unconnected": 74,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 79.153,
+    "time_s": 3604.9,
+    "result": true,
+    "why": null
+   },
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin4_v2_tinytapeout_rp2040_place",
+     "read_from": "fin4_v2_tinytapeout_rp2040_place.rejudged",
+     "finished": true,
+     "seconds": 3604.9,
+     "time_limit_s": 7200,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "ea40a4876ffae25ad3324f360443d05b74fb64ea913805594d9e16ede3c30c4d",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin4_v1_tinytapeout_rp2040_place",
+     "read_from": "fin4_v1_tinytapeout_rp2040_place.rejudged",
+     "finished": true,
+     "seconds": 7.6,
+     "time_limit_s": 7200,
+     "ended_at_limit": false,
+     "exit_code": 5,
+     "board_sha256": null,
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "above",
+    "by": "result",
+    "why": "a judged, valid board where v1.0.0 has none (no board (exit code 5))"
+   },
+   "run_id": "fin4_v2_tinytapeout_rp2040_place.rejudged",
+   "reference_run_id": "fin4_v1_tinytapeout_rp2040_place.rejudged",
+   "from": "fin4",
+   "from_note": "run on the head 666c0ea (work\\CHECKER\\v_fin3; tag final-candidate-3, 38 kept) beside v1.0.0 at one clock",
+   "first_pass": {
+    "state": "above",
+    "why": "a judged, valid board where v1.0.0 has none (no board (exit code 5))",
+    "reference": "v1.0.0 of the same night",
+    "run": {
+     "routed_pct": 84.77,
+     "placed_pct": 100.0,
+     "unconnected": 76,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 78.962,
+     "time_s": 3911.0,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": null,
+     "placed_pct": null,
+     "unconnected": null,
+     "drc_errors": null,
+     "hard_breaks": null,
+     "score": null,
+     "time_s": 6.2,
+     "result": false,
+     "why": "no board (exit code 5)"
+    }
+   }
+  },
+  {
+   "row": "lumenpnp_mobo.place",
+   "state": "not_compared",
+   "by": null,
+   "why": "measured only on the frozen tree, five more switches on: a switch un-kept after FINAL acted on this row and it was not run again on the head",
+   "floor": {
+    "routed_pct": null,
+    "placed_pct": null,
+    "unconnected": null,
+    "drc_errors": null,
+    "hard_breaks": null,
+    "score": null,
+    "time_s": 3660.2,
+    "result": false,
+    "why": "ended at its time limit, no board"
+   },
+   "run": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_lumenpnp_mobo_place",
+     "read_from": "fin_v2_lumenpnp_mobo_place.rejudged",
+     "finished": true,
+     "seconds": 3660.1,
+     "time_limit_s": 3600,
+     "ended_at_limit": true,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin_v1_lumenpnp_mobo_place",
+     "read_from": "fin_v1_lumenpnp_mobo_place.rejudged",
+     "finished": true,
+     "seconds": 3660.2,
+     "time_limit_s": 3600,
+     "ended_at_limit": true,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "same",
+    "by": "result",
+    "why": "no valid result, as on the floor (ended at its time limit, no board)"
+   },
+   "run_id": "fin_v2_lumenpnp_mobo_place.rejudged",
+   "reference_run_id": "fin_v1_lumenpnp_mobo_place.rejudged",
+   "from": "fin",
+   "first_pass": {
+    "state": "same",
+    "why": "no valid result, as on the floor (ended at its time limit, no board)",
+    "reference": "v1.0.0 of the same night",
+    "run": {
+     "routed_pct": null,
+     "placed_pct": null,
+     "unconnected": null,
+     "drc_errors": null,
+     "hard_breaks": null,
+     "score": null,
+     "time_s": 3660.1,
+     "result": false,
+     "why": "ended at its time limit, no board"
+    },
+    "floor": {
+     "routed_pct": null,
+     "placed_pct": null,
+     "unconnected": null,
+     "drc_errors": null,
+     "hard_breaks": null,
+     "score": null,
+     "time_s": 3660.2,
+     "result": false,
+     "why": "ended at its time limit, no board"
+    }
+   },
+   "worse": [],
+   "better": [],
+   "score": null
+  },
+  {
+   "row": "corne_cherry.place",
+   "state": "not_compared",
+   "by": null,
+   "why": "measured only on the frozen tree, five more switches on: a switch un-kept after FINAL acted on this row and it was not run again on the head",
+   "floor": {
+    "routed_pct": 0.0,
+    "placed_pct": 0.0,
+    "unconnected": 481,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 23.643,
+    "time_s": 3564.2,
+    "result": true,
+    "why": null
+   },
+   "run": null,
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_corne_cherry_place",
+     "read_from": "fin_v2_corne_cherry_place.rejudged",
+     "finished": true,
+     "seconds": 3599.3,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "dfb9024556a749102860d3b48bcecfb9b13cb669d653bedbef697c1126d2c12c",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin_v1_corne_cherry_place",
+     "read_from": "fin_v1_corne_cherry_place.rejudged",
+     "finished": true,
+     "seconds": 3564.2,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "dfb9024556a749102860d3b48bcecfb9b13cb669d653bedbef697c1126d2c12c",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same"
+   },
+   "run_id": "fin_v2_corne_cherry_place.rejudged",
+   "reference_run_id": "fin_v1_corne_cherry_place.rejudged",
+   "from": "fin",
+   "first_pass": {
+    "state": "same",
+    "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+    "reference": "v1.0.0 of the same night",
+    "run": {
+     "routed_pct": 0.0,
+     "placed_pct": 0.0,
+     "unconnected": 481,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 23.643,
+     "time_s": 3599.3,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": 0.0,
+     "placed_pct": 0.0,
+     "unconnected": 481,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 23.643,
+     "time_s": 3564.2,
+     "result": true,
+     "why": null
+    }
+   }
+  },
+  {
+   "row": "h743_fc.place",
+   "state": "above",
+   "by": "routed_pct",
+   "why": "routed_pct 73.59 -> 75.4 (band 0.0); NAMED, no verdict: the score rose (score 67.531 -> 69.377 (band 0.0))",
+   "floor": {
+    "routed_pct": 73.59,
+    "placed_pct": 96.13,
+    "unconnected": 131,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 67.531,
+    "time_s": 4323.6,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 75.4,
+    "placed_pct": 96.13,
+    "unconnected": 122,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 69.377,
+    "time_s": 4743.4,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [
+    "routed_pct"
+   ],
+   "score": "rose",
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin2_v2_h743_fc_place",
+     "read_from": "fin2_v2_h743_fc_place.rejudged",
+     "finished": true,
+     "seconds": 4743.4,
+     "time_limit_s": 7200,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "ce3abe92fa2866bd172a80d2efefa248cb7d079ba85351f60aa2f62714c783e7",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin2_v1_h743_fc_place",
+     "read_from": "fin2_v1_h743_fc_place.rejudged",
+     "finished": true,
+     "seconds": 4323.6,
+     "time_limit_s": 7200,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "0af2a215091c8851b473bb05b1d49f1f8f9e9dac3956e5f7b5da0269645f02fb",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "above",
+    "by": "routed_pct",
+    "why": "routed_pct 73.59 -> 75.4 (band 0.0); NAMED, no verdict: the score rose (score 67.531 -> 69.377 (band 0.0))"
+   },
+   "run_id": "fin2_v2_h743_fc_place.rejudged",
+   "reference_run_id": "fin2_v1_h743_fc_place.rejudged",
+   "from": "fin2",
+   "from_note": "run on 14cf116 (39 kept: V2-BUNDLE-ESCAPE still in); the head that ships is 666c0ea (38 kept: that switch out). A route row does not ask the switch; h743_fc.place: its one try with the bundle is taken back in the log; esc_rev1.place: its log lays no bundle",
+   "first_pass": {
+    "state": "below",
+    "why": "routed_pct 73.59 -> 70.56 (band 0.0); placed_pct 96.13 -> 94.84; NAMED, no verdict: the score fell (score 67.531 -> 65.814 (band 0.0))",
+    "reference": "the floor's own board judged again by the frozen judge",
+    "run": {
+     "routed_pct": 70.56,
+     "placed_pct": 94.84,
+     "unconnected": 146,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 65.814,
+     "time_s": 3029.0,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": 73.59,
+     "placed_pct": 96.13,
+     "unconnected": 131,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 67.531,
+     "time_s": 3523.3,
+     "result": true,
+     "why": null
+    }
+   }
+  },
+  {
+   "row": "video_4layer.route",
+   "state": "not_compared",
+   "by": null,
+   "why": "measured only on the frozen tree, five more switches on: a switch un-kept after FINAL acted on this row and it was not run again on the head",
+   "floor": {
+    "routed_pct": 0.0,
+    "placed_pct": 100.0,
+    "unconnected": 499,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 23.51,
+    "time_s": 3581.0,
+    "result": true,
+    "why": null,
+    "open_true": 1019
+   },
+   "run": null,
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "open_connections": {
+    "floor": 1019,
+    "run": 1019,
+    "list_full_on": [
+     "floor",
+     "run"
+    ],
+    "band": 0.0
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_video_4layer_route",
+     "read_from": "fin_v2_video_4layer_route.rejudged",
+     "finished": true,
+     "seconds": 3585.9,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "d3378b881b6d4c42525b66443d0fcbe3252088bdf7247ba2df5336ec01080d68",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin_v1_video_4layer_route",
+     "read_from": "fin_v1_video_4layer_route.rejudged",
+     "finished": true,
+     "seconds": 3581.0,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "d3378b881b6d4c42525b66443d0fcbe3252088bdf7247ba2df5336ec01080d68",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, open connections 1019 -> 1019 inside the row's band (KiCad's own count; its list is full at 499, routed % says nothing there)"
+   },
+   "run_id": "fin_v2_video_4layer_route.rejudged",
+   "reference_run_id": "fin_v1_video_4layer_route.rejudged",
+   "from": "fin",
+   "first_pass": {
+    "state": "same",
+    "why": "hard rules and DRC errors the same, open connections 1019 -> 1019 inside the row's band (KiCad's own count; its list is full at 499, routed % says nothing there)",
+    "reference": "v1.0.0 of the same night",
+    "run": {
+     "routed_pct": 0.0,
+     "placed_pct": 100.0,
+     "unconnected": 499,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 23.51,
+     "time_s": 3585.9,
+     "result": true,
+     "why": null,
+     "open_true": 1019
+    },
+    "floor": {
+     "routed_pct": 0.0,
+     "placed_pct": 100.0,
+     "unconnected": 499,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 23.51,
+     "time_s": 3581.0,
+     "result": true,
+     "why": null,
+     "open_true": 1019
+    }
+   }
+  },
+  {
+   "row": "automation.route",
+   "state": "not_compared",
+   "by": null,
+   "why": "measured only on the frozen tree, five more switches on: a switch un-kept after FINAL acted on this row and it was not run again on the head",
+   "floor": {
+    "routed_pct": 48.99,
+    "placed_pct": 100.0,
+    "unconnected": 176,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 55.131,
+    "time_s": 3584.9,
+    "result": true,
+    "why": null
+   },
+   "run": null,
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_automation_route",
+     "read_from": "fin_v2_automation_route.rejudged",
+     "finished": true,
+     "seconds": 3592.2,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "8dc1ddd5b5af2ab8a7ca3957567e6d4d38227112bcd8e48d88daccf8ed363243",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin_v1_automation_route",
+     "read_from": "fin_v1_automation_route.rejudged",
+     "finished": true,
+     "seconds": 3584.9,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "8dc1ddd5b5af2ab8a7ca3957567e6d4d38227112bcd8e48d88daccf8ed363243",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "below",
+    "by": "routed_pct",
+    "why": "routed_pct 84.64 -> 48.99 (band 0.0); NAMED, no verdict: the score fell (score 73.972 -> 55.131 (band 0.0))"
+   },
+   "run_id": "fin_v2_automation_route.rejudged",
+   "reference_run_id": "fin_v1_automation_route.rejudged",
+   "from": "fin",
+   "first_pass": {
+    "state": "same",
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "reference": "v1.0.0 of the same night",
+    "run": {
+     "routed_pct": 48.99,
+     "placed_pct": 100.0,
+     "unconnected": 176,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 55.131,
+     "time_s": 3592.2,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": 48.99,
+     "placed_pct": 100.0,
+     "unconnected": 176,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 55.131,
+     "time_s": 3584.9,
+     "result": true,
+     "why": null
+    }
+   }
+  },
+  {
+   "row": "esc_rev1.place",
+   "state": "above",
+   "by": "hard_breaks",
+   "why": "hard_breaks 1 -> 0; drc_errors 6 -> 0; routed_pct 58.2 -> 67.21 (band 0.0); NAMED, no verdict: the score rose (score 50.108 -> 70.845 (band 0.0))",
+   "floor": {
+    "routed_pct": 58.2,
+    "placed_pct": 100.0,
+    "unconnected": 102,
+    "drc_errors": 6,
+    "hard_breaks": 1,
+    "score": 50.108,
+    "time_s": 2686.9,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 67.21,
+    "placed_pct": 100.0,
+    "unconnected": 80,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 70.845,
+    "time_s": 2410.9,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [
+    "hard_breaks",
+    "drc_errors",
+    "routed_pct"
+   ],
+   "score": "rose",
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin2_v2_esc_rev1_place",
+     "read_from": "fin2_v2_esc_rev1_place.rejudged",
+     "finished": true,
+     "seconds": 2410.9,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "2b193681e898bc58a97847c98a292cb29c0e85571a2e07f155c2859f975eb0dd",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin2_v1_esc_rev1_place",
+     "read_from": "fin2_v1_esc_rev1_place.rejudged",
+     "finished": true,
+     "seconds": 2686.9,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "db8c6618f8a1ee33ed69ad63a13a395ae508d4383f6c5dfdc28b0be7d0917c1d",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "above",
+    "by": "drc_errors",
+    "why": "drc_errors 1 -> 0; routed_pct 52.87 -> 67.21 (band 0.0); placed_pct 99.0 -> 100.0; NAMED, no verdict: the score rose (score 50.561 -> 70.845 (band 0.0))"
+   },
+   "run_id": "fin2_v2_esc_rev1_place.rejudged",
+   "reference_run_id": "fin2_v1_esc_rev1_place.rejudged",
+   "from": "fin2",
+   "from_note": "run on 14cf116 (39 kept: V2-BUNDLE-ESCAPE still in); the head that ships is 666c0ea (38 kept: that switch out). A route row does not ask the switch; h743_fc.place: its one try with the bundle is taken back in the log; esc_rev1.place: its log lays no bundle",
+   "first_pass": {
+    "state": "below",
+    "why": "drc_errors 0 -> 6; routed_pct 59.43 -> 48.77 (band 0.0); NAMED, no verdict: the score fell (score 63.879 -> 40.852 (band 0.0))",
+    "reference": "v1.0.0 of the same night",
+    "run": {
+     "routed_pct": 48.77,
+     "placed_pct": 99.0,
+     "unconnected": 125,
+     "drc_errors": 6,
+     "hard_breaks": 0,
+     "score": 40.852,
+     "time_s": 2342.4,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": 59.43,
+     "placed_pct": 99.0,
+     "unconnected": 99,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 63.879,
+     "time_s": 3376.8,
+     "result": true,
+     "why": null
+    }
+   }
+  },
+  {
+   "row": "foc_g431.place",
+   "state": "above",
+   "by": "routed_pct",
+   "why": "routed_pct 70.95 -> 71.78 (band 0.0); NAMED, no verdict: the score rose (score 68.715 -> 69.979 (band 0.0))",
+   "floor": {
+    "routed_pct": 70.95,
+    "placed_pct": 100.0,
+    "unconnected": 70,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 68.715,
+    "time_s": 2196.9,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 71.78,
+    "placed_pct": 100.0,
+    "unconnected": 68,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 69.979,
+    "time_s": 1207.1,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [
+    "routed_pct"
+   ],
+   "score": "rose",
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin3_v2_foc_g431_place",
+     "read_from": "fin3_v2_foc_g431_place.rejudged",
+     "finished": true,
+     "seconds": 1207.1,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "51b17146374bb5f778b632390a40b3f7394dcb5124ce9b054511a14c06dd6357",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin3_v1_foc_g431_place",
+     "read_from": "fin3_v1_foc_g431_place.rejudged",
+     "finished": true,
+     "seconds": 2196.9,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "8981d125293ad646fd9cc758503098cbdefaf4913955685bf07a43822c92eed4",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "above",
+    "by": "routed_pct",
+    "why": "routed_pct 70.12 -> 71.78 (band 0.0); NAMED, no verdict: the score rose (score 68.236 -> 69.979 (band 0.0))"
+   },
+   "run_id": "fin3_v2_foc_g431_place.rejudged",
+   "reference_run_id": "fin3_v1_foc_g431_place.rejudged",
+   "from": "fin3",
+   "from_note": "run on the head 666c0ea (work\\CHECKER\\v_fin3; tag final-candidate-3, 38 kept) beside v1.0.0 at one clock",
+   "first_pass": {
+    "state": "above",
+    "why": "routed_pct 70.12 -> 71.78 (band 0.0); NAMED, no verdict: the score rose (score 68.236 -> 69.979 (band 0.0))",
+    "reference": "the floor's own board judged again by the frozen judge",
+    "run": {
+     "routed_pct": 71.78,
+     "placed_pct": 100.0,
+     "unconnected": 68,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 69.979,
+     "time_s": 1186.9,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": 70.12,
+     "placed_pct": 100.0,
+     "unconnected": 72,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 68.236,
+     "time_s": 2849.6,
+     "result": true,
+     "why": null
+    }
+   }
+  },
+  {
+   "row": "h743_fc.route",
+   "state": "above",
+   "by": "routed_pct",
+   "why": "routed_pct 77.22 -> 77.82 (band 0.0); NAMED, no verdict: the score rose (score 77.507 -> 78.349 (band 0.0))",
+   "floor": {
+    "routed_pct": 77.22,
+    "placed_pct": 100.0,
+    "unconnected": 113,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 77.507,
+    "time_s": 2717.1,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 77.82,
+    "placed_pct": 100.0,
+    "unconnected": 110,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 78.349,
+    "time_s": 2482.9,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [
+    "routed_pct"
+   ],
+   "score": "rose",
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin2_v2_h743_fc_route",
+     "read_from": "fin2_v2_h743_fc_route.rejudged",
+     "finished": true,
+     "seconds": 2482.9,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "2cadfa1eb5f5d491904210dd4951dd65ece2b0ac51706e7c02e41962d84a5606",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin2_v1_h743_fc_route",
+     "read_from": "fin2_v1_h743_fc_route.rejudged",
+     "finished": true,
+     "seconds": 2717.1,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "c446588cb366b0450434653d4fc3746df8600c163ca9ed38320a5330aa26e102",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "above",
+    "by": "routed_pct",
+    "why": "routed_pct 77.22 -> 77.82 (band 0.0); NAMED, no verdict: the score rose (score 77.507 -> 78.349 (band 0.0))"
+   },
+   "run_id": "fin2_v2_h743_fc_route.rejudged",
+   "reference_run_id": "fin2_v1_h743_fc_route.rejudged",
+   "from": "fin2",
+   "from_note": "run on 14cf116 (39 kept: V2-BUNDLE-ESCAPE still in); the head that ships is 666c0ea (38 kept: that switch out). A route row does not ask the switch; h743_fc.place: its one try with the bundle is taken back in the log; esc_rev1.place: its log lays no bundle",
+   "first_pass": {
+    "state": "below",
+    "why": "routed_pct 77.22 -> 75.81 (band 0.0); NAMED, no verdict: the score fell (score 77.507 -> 77.009 (band 0.0))",
+    "reference": "the floor's own board judged again by the frozen judge",
+    "run": {
+     "routed_pct": 75.81,
+     "placed_pct": 100.0,
+     "unconnected": 120,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 77.009,
+     "time_s": 1747.9,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": 77.22,
+     "placed_pct": 100.0,
+     "unconnected": 113,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 77.507,
+     "time_s": 2262.9,
+     "result": true,
+     "why": null
+    }
+   }
+  },
+  {
+   "row": "system76_launch.place",
+   "state": "not_compared",
+   "by": null,
+   "why": "measured only on the frozen tree, five more switches on: a switch un-kept after FINAL acted on this row and it was not run again on the head",
+   "floor": {
+    "routed_pct": null,
+    "placed_pct": null,
+    "unconnected": null,
+    "drc_errors": null,
+    "hard_breaks": null,
+    "score": null,
+    "time_s": 10.3,
+    "result": false,
+    "why": "no board (exit code 5)"
+   },
+   "run": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_system76_launch_place",
+     "read_from": "fin_v2_system76_launch_place.rejudged",
+     "finished": true,
+     "seconds": 3402.9,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "a697f8479e67f8023bd33b040c73200b14809d91bfe5b972247a5780bc9ef88f",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin_v1_system76_launch_place",
+     "read_from": "fin_v1_system76_launch_place.rejudged",
+     "finished": true,
+     "seconds": 10.3,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 5,
+     "board_sha256": null,
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "above",
+    "by": "result",
+    "why": "a judged, valid board where v1.0.0 has none (no board (exit code 5))"
+   },
+   "run_id": "fin_v2_system76_launch_place.rejudged",
+   "reference_run_id": "fin_v1_system76_launch_place.rejudged",
+   "from": "fin",
+   "first_pass": {
+    "state": "above",
+    "why": "a judged, valid board where v1.0.0 has none (no board (exit code 5))",
+    "reference": "v1.0.0 of the same night",
+    "run": {
+     "routed_pct": 14.88,
+     "placed_pct": 100.0,
+     "unconnected": 915,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 32.798,
+     "time_s": 3402.9,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": null,
+     "placed_pct": null,
+     "unconnected": null,
+     "drc_errors": null,
+     "hard_breaks": null,
+     "score": null,
+     "time_s": 10.3,
+     "result": false,
+     "why": "no board (exit code 5)"
+    }
+   },
+   "worse": [],
+   "better": [],
+   "score": null
+  },
+  {
+   "row": "public_motormonster.place",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 81.78,
+    "placed_pct": 100.0,
+    "unconnected": 45,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 74.816,
+    "time_s": 2060.6,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 81.78,
+    "placed_pct": 100.0,
+    "unconnected": 45,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 74.816,
+    "time_s": 1759.0,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "the floor's own board judged again by the frozen judge",
+   "part": "A",
+   "ended": true,
+   "floor_judged_again": {
+    "from": "floor_a_fin.rejudged",
+    "judge": "4fdf86d135e4",
+    "stored_to_again": {}
+   },
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_public_motormonster_place",
+     "read_from": "fin_v2_public_motormonster_place.rejudged",
+     "finished": true,
+     "seconds": 1759.0,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "2ff5c4db605249b985a85a5581bc2725c99e481251f8fab47e83d81376db67ad",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_public_motormonster_place.rejudged",
+   "reference_run_id": "floor_a_fin.rejudged",
+   "from": "fin"
+  },
+  {
+   "row": "royalblue54l_feather.place",
+   "state": "above",
+   "by": "routed_pct",
+   "why": "routed_pct 74.11 -> 75.0 (band 0.0); NAMED, no verdict: the score rose (score 70.825 -> 73.617 (band 0.0))",
+   "floor": {
+    "routed_pct": 74.11,
+    "placed_pct": 100.0,
+    "unconnected": 58,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 70.825,
+    "time_s": 1947.2,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 75.0,
+    "placed_pct": 100.0,
+    "unconnected": 56,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 73.617,
+    "time_s": 1385.2,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [
+    "routed_pct"
+   ],
+   "score": "rose",
+   "reference": "the floor's own board judged again by the frozen judge",
+   "part": "A",
+   "ended": true,
+   "floor_judged_again": {
+    "from": "floor_a_fin.rejudged",
+    "judge": "4fdf86d135e4",
+    "stored_to_again": {}
+   },
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_royalblue54l_feather_place",
+     "read_from": "fin_v2_royalblue54l_feather_place.rejudged",
+     "finished": true,
+     "seconds": 1385.2,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "3c737a4337ee4280b24a310d5d1409701eba366d20a5da4f62bfcc1c766fe608",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_royalblue54l_feather_place.rejudged",
+   "reference_run_id": "floor_a_fin.rejudged",
+   "from": "fin"
+  },
+  {
+   "row": "lumenpnp_mobo.route",
+   "state": "above",
+   "by": "result",
+   "why": "a judged, valid board where v1.0.0 has none (ended at its time limit, no board)",
+   "floor": {
+    "routed_pct": null,
+    "placed_pct": null,
+    "unconnected": null,
+    "drc_errors": null,
+    "hard_breaks": null,
+    "score": null,
+    "time_s": 1860.1,
+    "result": false,
+    "why": "ended at its time limit, no board"
+   },
+   "run": {
+    "routed_pct": 43.17,
+    "placed_pct": 100.0,
+    "unconnected": 462,
+    "drc_errors": 12,
+    "hard_breaks": 0,
+    "score": 30.915,
+    "time_s": 244.5,
+    "result": true,
+    "why": null
+   },
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_lumenpnp_mobo_route",
+     "read_from": "fin_v2_lumenpnp_mobo_route.rejudged",
+     "finished": true,
+     "seconds": 244.5,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "322399adfc2718f068deb46559de3b23373aceb0952bf14acbf94b4d9bb77016",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin_v1_lumenpnp_mobo_route",
+     "read_from": "fin_v1_lumenpnp_mobo_route.rejudged",
+     "finished": true,
+     "seconds": 1860.1,
+     "time_limit_s": 1800,
+     "ended_at_limit": true,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "above",
+    "by": "result",
+    "why": "a judged, valid board where v1.0.0 has none (ended at its time limit, no board)"
+   },
+   "run_id": "fin_v2_lumenpnp_mobo_route.rejudged",
+   "reference_run_id": "fin_v1_lumenpnp_mobo_route.rejudged",
+   "from": "fin"
+  },
+  {
+   "row": "system76_launch.route",
+   "state": "above",
+   "by": "result",
+   "why": "a judged, valid board where v1.0.0 has none (ended at its time limit, no board)",
+   "floor": {
+    "routed_pct": null,
+    "placed_pct": null,
+    "unconnected": null,
+    "drc_errors": null,
+    "hard_breaks": null,
+    "score": null,
+    "time_s": 1860.1,
+    "result": false,
+    "why": "ended at its time limit, no board"
+   },
+   "run": {
+    "routed_pct": 32.0,
+    "placed_pct": 100.0,
+    "unconnected": 731,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 46.389,
+    "time_s": 1505.5,
+    "result": true,
+    "why": null
+   },
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_system76_launch_route",
+     "read_from": "fin_v2_system76_launch_route.rejudged",
+     "finished": true,
+     "seconds": 1505.5,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "fd14751add316cbe7f1be6da2fcd088642bd5552a12629161ecb28fc61ac10a6",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin_v1_system76_launch_route",
+     "read_from": "fin_v1_system76_launch_route.rejudged",
+     "finished": true,
+     "seconds": 1860.1,
+     "time_limit_s": 1800,
+     "ended_at_limit": true,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "above",
+    "by": "result",
+    "why": "a judged, valid board where v1.0.0 has none (ended at its time limit, no board)"
+   },
+   "run_id": "fin_v2_system76_launch_route.rejudged",
+   "reference_run_id": "fin_v1_system76_launch_route.rejudged",
+   "from": "fin"
+  },
+  {
+   "row": "tinytapeout_rp2040.route",
+   "state": "not_compared",
+   "by": null,
+   "why": "measured only on the frozen tree, five more switches on: a switch un-kept after FINAL acted on this row and it was not run again on the head",
+   "floor": {
+    "routed_pct": 85.57,
+    "placed_pct": 100.0,
+    "unconnected": 72,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 81.145,
+    "time_s": 1863.6,
+    "result": true,
+    "why": null
+   },
+   "run": null,
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "the floor's own board judged again by the frozen judge",
+   "part": "A",
+   "ended": true,
+   "floor_judged_again": {
+    "from": "floor_a_fin.rejudged",
+    "judge": "4fdf86d135e4",
+    "stored_to_again": {}
+   },
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_tinytapeout_rp2040_route",
+     "read_from": "fin_v2_tinytapeout_rp2040_route.rejudged",
+     "finished": true,
+     "seconds": 2575.9,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "34096b4d8e82766cc56c5e8ce17756281c0ea94eb3bd792db31c5c1a6bcab9e9",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_tinytapeout_rp2040_route.rejudged",
+   "reference_run_id": "floor_a_fin.rejudged",
+   "from": "fin",
+   "first_pass": {
+    "state": "above",
+    "why": "routed_pct 85.57 -> 87.58 (band 0.0); NAMED, no verdict: the score rose (score 81.145 -> 82.173 (band 0.0))",
+    "reference": "the floor's own board judged again by the frozen judge",
+    "run": {
+     "routed_pct": 87.58,
+     "placed_pct": 100.0,
+     "unconnected": 62,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 82.173,
+     "time_s": 2575.9,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": 85.57,
+     "placed_pct": 100.0,
+     "unconnected": 72,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 81.145,
+     "time_s": 1863.6,
+     "result": true,
+     "why": null
+    }
+   }
+  },
+  {
+   "row": "corne_cherry.route",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 74.07,
+    "placed_pct": 100.0,
+    "unconnected": 125,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 68.893,
+    "time_s": 1639.8,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 74.07,
+    "placed_pct": 100.0,
+    "unconnected": 125,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 68.893,
+    "time_s": 1129.1,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin2_v2_corne_cherry_route",
+     "read_from": "fin2_v2_corne_cherry_route.rejudged",
+     "finished": true,
+     "seconds": 1129.1,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "715503978f671ada3c453478ebbd6a007b491a4475ff8588ee0ce0516896f794",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin2_v1_corne_cherry_route",
+     "read_from": "fin2_v1_corne_cherry_route.rejudged",
+     "finished": true,
+     "seconds": 1639.8,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "715503978f671ada3c453478ebbd6a007b491a4475ff8588ee0ce0516896f794",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band"
+   },
+   "run_id": "fin2_v2_corne_cherry_route.rejudged",
+   "reference_run_id": "fin2_v1_corne_cherry_route.rejudged",
+   "from": "fin2",
+   "from_note": "run on 14cf116 (39 kept: V2-BUNDLE-ESCAPE still in); the head that ships is 666c0ea (38 kept: that switch out). A route row does not ask the switch; h743_fc.place: its one try with the bundle is taken back in the log; esc_rev1.place: its log lays no bundle",
+   "first_pass": {
+    "state": "below",
+    "why": "routed_pct 74.07 -> 73.86 (band 0.0); NAMED, no verdict: the score fell (score 68.893 -> 68.774 (band 0.0))",
+    "reference": "v1.0.0 of the same night",
+    "run": {
+     "routed_pct": 73.86,
+     "placed_pct": 100.0,
+     "unconnected": 126,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 68.774,
+     "time_s": 1586.1,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": 74.07,
+     "placed_pct": 100.0,
+     "unconnected": 125,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 68.893,
+     "time_s": 1396.2,
+     "result": true,
+     "why": null
+    }
+   }
+  },
+  {
+   "row": "foc_g431.route",
+   "state": "above",
+   "by": "drc_errors",
+   "why": "drc_errors 11 -> 1; routed_pct 47.3 -> 62.24 (band 0.0); NAMED, no verdict: the score rose (score 37.186 -> 54.075 (band 0.0))",
+   "floor": {
+    "routed_pct": 47.3,
+    "placed_pct": 100.0,
+    "unconnected": 127,
+    "drc_errors": 11,
+    "hard_breaks": 0,
+    "score": 37.186,
+    "time_s": 1545.1,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 62.24,
+    "placed_pct": 100.0,
+    "unconnected": 91,
+    "drc_errors": 1,
+    "hard_breaks": 0,
+    "score": 54.075,
+    "time_s": 1221.3,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [
+    "drc_errors",
+    "routed_pct"
+   ],
+   "score": "rose",
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin3_v2_foc_g431_route",
+     "read_from": "fin3_v2_foc_g431_route.rejudged",
+     "finished": true,
+     "seconds": 1221.3,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "95337f16abf055df59c2959631fc31a062b8738fedcf85e2b2656404cd1713d1",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin3_v1_foc_g431_route",
+     "read_from": "fin3_v1_foc_g431_route.rejudged",
+     "finished": true,
+     "seconds": 1545.1,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "a6199b759de62f189aefcea239be26bdaa06992384af07a87a6517cc3928e68b",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "above",
+    "by": "drc_errors",
+    "why": "drc_errors 11 -> 1; routed_pct 47.3 -> 62.24 (band 0.0); NAMED, no verdict: the score rose (score 37.186 -> 54.075 (band 0.0))"
+   },
+   "run_id": "fin3_v2_foc_g431_route.rejudged",
+   "reference_run_id": "fin3_v1_foc_g431_route.rejudged",
+   "from": "fin3",
+   "from_note": "run on the head 666c0ea (work\\CHECKER\\v_fin3; tag final-candidate-3, 38 kept) beside v1.0.0 at one clock",
+   "first_pass": {
+    "state": "above",
+    "why": "drc_errors 11 -> 0; NAMED, no verdict: the score rose (score 37.186 -> 50.936 (band 0.0))",
+    "reference": "v1.0.0 of the same night",
+    "run": {
+     "routed_pct": 47.3,
+     "placed_pct": 100.0,
+     "unconnected": 127,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 50.936,
+     "time_s": 1706.5,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": 47.3,
+     "placed_pct": 100.0,
+     "unconnected": 127,
+     "drc_errors": 11,
+     "hard_breaks": 0,
+     "score": 37.186,
+     "time_s": 1649.5,
+     "result": true,
+     "why": null
+    }
+   }
+  },
+  {
+   "row": "multichannel_mixer.route",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 91.913,
+    "time_s": 1294.7,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 91.263,
+    "time_s": 1339.0,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.65,
+    "measured": true
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "the floor's own board judged again by the frozen judge",
+   "part": "A",
+   "ended": true,
+   "floor_judged_again": {
+    "from": "floor_a_fin.rejudged",
+    "judge": "4fdf86d135e4",
+    "stored_to_again": {}
+   },
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_multichannel_mixer_route",
+     "read_from": "fin_v2_multichannel_mixer_route.rejudged",
+     "finished": true,
+     "seconds": 1339.0,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "exit_code": 0,
+     "board_sha256": "aff10eb31edf81fd287303f7872802ae97a75216853646b2eb5a357e4d2de571",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_multichannel_mixer_route.rejudged",
+   "reference_run_id": "floor_a_fin.rejudged",
+   "from": "fin"
+  },
+  {
+   "row": "esc_rev1.route",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 65.16,
+    "placed_pct": 100.0,
+    "unconnected": 85,
+    "drc_errors": 42,
+    "hard_breaks": 0,
+    "score": 48.272,
+    "time_s": 853.3,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 65.16,
+    "placed_pct": 100.0,
+    "unconnected": 85,
+    "drc_errors": 42,
+    "hard_breaks": 0,
+    "score": 48.272,
+    "time_s": 672.9,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin3_v2_esc_rev1_route",
+     "read_from": "fin3_v2_esc_rev1_route.rejudged",
+     "finished": true,
+     "seconds": 672.9,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "baf908b2f04a84734af85f05e3c3ba76ac6a0f2c6e89d27390e05c520ee1fabf",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin3_v1_esc_rev1_route",
+     "read_from": "fin3_v1_esc_rev1_route.rejudged",
+     "finished": true,
+     "seconds": 853.3,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "eea417476e7e845c4e94b55b32043e5d09e58ff9fdf6c36bc65c177acbe38bdc",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band"
+   },
+   "run_id": "fin3_v2_esc_rev1_route.rejudged",
+   "reference_run_id": "fin3_v1_esc_rev1_route.rejudged",
+   "from": "fin3",
+   "from_note": "run on the head 666c0ea (work\\CHECKER\\v_fin3; tag final-candidate-3, 38 kept) beside v1.0.0 at one clock",
+   "first_pass": {
+    "state": "same",
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "reference": "the floor's own board judged again by the frozen judge",
+    "run": {
+     "routed_pct": 65.16,
+     "placed_pct": 100.0,
+     "unconnected": 85,
+     "drc_errors": 42,
+     "hard_breaks": 0,
+     "score": 48.272,
+     "time_s": 832.9,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": 65.16,
+     "placed_pct": 100.0,
+     "unconnected": 85,
+     "drc_errors": 42,
+     "hard_breaks": 0,
+     "score": 48.272,
+     "time_s": 1256.0,
+     "result": true,
+     "why": null
+    }
+   }
+  },
+  {
+   "row": "stickhub.route",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 82.74,
+    "placed_pct": 100.0,
+    "unconnected": 39,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 74.888,
+    "time_s": 1211.3,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 82.74,
+    "placed_pct": 100.0,
+    "unconnected": 39,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 74.888,
+    "time_s": 1204.4,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin2_v2_stickhub_route",
+     "read_from": "fin2_v2_stickhub_route.rejudged",
+     "finished": true,
+     "seconds": 1204.4,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "9e232ce7ebcee94908a2a4e01adb13df90d9863302d68c60006750f29c9b02ac",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin2_v1_stickhub_route",
+     "read_from": "fin2_v1_stickhub_route.rejudged",
+     "finished": true,
+     "seconds": 1211.3,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "9e232ce7ebcee94908a2a4e01adb13df90d9863302d68c60006750f29c9b02ac",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band"
+   },
+   "run_id": "fin2_v2_stickhub_route.rejudged",
+   "reference_run_id": "fin2_v1_stickhub_route.rejudged",
+   "from": "fin2",
+   "from_note": "run on 14cf116 (39 kept: V2-BUNDLE-ESCAPE still in); the head that ships is 666c0ea (38 kept: that switch out). A route row does not ask the switch; h743_fc.place: its one try with the bundle is taken back in the log; esc_rev1.place: its log lays no bundle",
+   "first_pass": {
+    "state": "below",
+    "why": "routed_pct 82.74 -> 81.42 (band 0.0); NAMED, no verdict: the score fell (score 74.888 -> 72.788 (band 0.0))",
+    "reference": "the floor's own board judged again by the frozen judge",
+    "run": {
+     "routed_pct": 81.42,
+     "placed_pct": 100.0,
+     "unconnected": 42,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 72.788,
+     "time_s": 1159.6,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": 82.74,
+     "placed_pct": 100.0,
+     "unconnected": 39,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 74.888,
+     "time_s": 1192.3,
+     "result": true,
+     "why": null
+    }
+   }
+  },
+  {
+   "row": "multichannel_mixer.place",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 97.5,
+    "placed_pct": 100.0,
+    "unconnected": 5,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 93.368,
+    "time_s": 1148.0,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 97.5,
+    "placed_pct": 100.0,
+    "unconnected": 5,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 93.368,
+    "time_s": 955.5,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "the floor's own board judged again by the frozen judge",
+   "part": "A",
+   "ended": true,
+   "floor_judged_again": {
+    "from": "floor_a_fin.rejudged",
+    "judge": "4fdf86d135e4",
+    "stored_to_again": {}
+   },
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_multichannel_mixer_place",
+     "read_from": "fin_v2_multichannel_mixer_place.rejudged",
+     "finished": true,
+     "seconds": 955.5,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "43ce61cc9694f76213bc3a4483b032e95f76727ea63a8c00f80553f74a438f81",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_multichannel_mixer_place.rejudged",
+   "reference_run_id": "floor_a_fin.rejudged",
+   "from": "fin"
+  },
+  {
+   "row": "aioc.route",
+   "state": "above",
+   "by": "routed_pct",
+   "why": "routed_pct 81.48 -> 84.26 (band 0.0); NAMED, no verdict: the score rose (score 69.881 -> 74.081 (band 0.0))",
+   "floor": {
+    "routed_pct": 81.48,
+    "placed_pct": 100.0,
+    "unconnected": 20,
+    "drc_errors": 2,
+    "hard_breaks": 0,
+    "score": 69.881,
+    "time_s": 1206.1,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 84.26,
+    "placed_pct": 100.0,
+    "unconnected": 17,
+    "drc_errors": 2,
+    "hard_breaks": 0,
+    "score": 74.081,
+    "time_s": 1189.1,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [
+    "routed_pct"
+   ],
+   "score": "rose",
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin4_v2_aioc_route",
+     "read_from": "fin4_v2_aioc_route.rejudged",
+     "finished": true,
+     "seconds": 1189.1,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "052367d670ff1cc43314dfb37ab52e6323e5b9a9996c397df13072191d71ebd8",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin4_v1_aioc_route",
+     "read_from": "fin4_v1_aioc_route.rejudged",
+     "finished": true,
+     "seconds": 1206.1,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "a123ee51f76e086def6d6bfb8c34bc2537720e2c4ef24fb27376b3d5ddce4e57",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "above",
+    "by": "routed_pct",
+    "why": "routed_pct 81.48 -> 84.26 (band 0.0); NAMED, no verdict: the score rose (score 69.881 -> 74.081 (band 0.0))"
+   },
+   "run_id": "fin4_v2_aioc_route.rejudged",
+   "reference_run_id": "fin4_v1_aioc_route.rejudged",
+   "from": "fin4",
+   "from_note": "run on the head 666c0ea (work\\CHECKER\\v_fin3; tag final-candidate-3, 38 kept) beside v1.0.0 at one clock",
+   "first_pass": {
+    "state": "above",
+    "why": "routed_pct 81.48 -> 84.26 (band 0.0); NAMED, no verdict: the score rose (score 69.881 -> 74.081 (band 0.0))",
+    "reference": "the floor's own board judged again by the frozen judge",
+    "run": {
+     "routed_pct": 84.26,
+     "placed_pct": 100.0,
+     "unconnected": 17,
+     "drc_errors": 2,
+     "hard_breaks": 0,
+     "score": 74.081,
+     "time_s": 1195.9,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": 81.48,
+     "placed_pct": 100.0,
+     "unconnected": 20,
+     "drc_errors": 2,
+     "hard_breaks": 0,
+     "score": 69.881,
+     "time_s": 1121.2,
+     "result": true,
+     "why": null
+    }
+   }
+  },
+  {
+   "row": "pic_programmer.route",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band; NAMED, no verdict: the score rose (score 80.315 -> 80.346 (band 0.01))",
+   "floor": {
+    "routed_pct": 95.2,
+    "placed_pct": 100.0,
+    "unconnected": 6,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 80.315,
+    "time_s": 958.7,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 95.2,
+    "placed_pct": 100.0,
+    "unconnected": 6,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 80.346,
+    "time_s": 1011.4,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.01,
+    "measured": true
+   },
+   "worse": [],
+   "better": [],
+   "score": "rose",
+   "reference": "the floor's own board judged again by the frozen judge",
+   "part": "A",
+   "ended": true,
+   "floor_judged_again": {
+    "from": "floor_a_fin.rejudged",
+    "judge": "4fdf86d135e4",
+    "stored_to_again": {}
+   },
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_pic_programmer_route",
+     "read_from": "fin_v2_pic_programmer_route.rejudged",
+     "finished": true,
+     "seconds": 1011.4,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "9c361a8008cb7e816e37e292e43bd420948d6757e46cd4cf30ccc52294b117dc",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_pic_programmer_route.rejudged",
+   "reference_run_id": "floor_a_fin.rejudged",
+   "from": "fin"
+  },
+  {
+   "row": "pic_programmer.place",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 92.8,
+    "placed_pct": 100.0,
+    "unconnected": 9,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 83.2,
+    "time_s": 883.8,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 92.8,
+    "placed_pct": 100.0,
+    "unconnected": 9,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 83.2,
+    "time_s": 719.9,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "the floor's own board judged again by the frozen judge",
+   "part": "A",
+   "ended": true,
+   "floor_judged_again": {
+    "from": "floor_a_fin.rejudged",
+    "judge": "4fdf86d135e4",
+    "stored_to_again": {}
+   },
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_pic_programmer_place",
+     "read_from": "fin_v2_pic_programmer_place.rejudged",
+     "finished": true,
+     "seconds": 719.9,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "83e4a3ed9129e4a157c5f74369f46fec58f3d08ef39b102de08eadc780a3abc7",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_pic_programmer_place.rejudged",
+   "reference_run_id": "floor_a_fin.rejudged",
+   "from": "fin"
+  },
+  {
+   "row": "sensor_board.route",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 91.154,
+    "time_s": 841.8,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 91.154,
+    "time_s": 892.0,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "the floor's own board judged again by the frozen judge",
+   "part": "A",
+   "ended": true,
+   "floor_judged_again": {
+    "from": "floor_a_fin.rejudged",
+    "judge": "4fdf86d135e4",
+    "stored_to_again": {}
+   },
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_sensor_board_route",
+     "read_from": "fin_v2_sensor_board_route.rejudged",
+     "finished": true,
+     "seconds": 892.0,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "exit_code": 0,
+     "board_sha256": "7d24ad7ff27fb0ffdec39abbb0c2b028f430ad238d1670c07f8d1528ef60dc34",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_sensor_board_route.rejudged",
+   "reference_run_id": "floor_a_fin.rejudged",
+   "from": "fin"
+  },
+  {
+   "row": "public_motormonster.route",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 83.27,
+    "placed_pct": 100.0,
+    "unconnected": 41,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 73.488,
+    "time_s": 553.2,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 83.27,
+    "placed_pct": 100.0,
+    "unconnected": 41,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 73.488,
+    "time_s": 536.7,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin3_v2_public_motormonster_route",
+     "read_from": "fin3_v2_public_motormonster_route.rejudged",
+     "finished": true,
+     "seconds": 536.7,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "bb8bd5345639e717721795404274afdcabba8f2caf1d37b5437a148955b1552c",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin3_v1_public_motormonster_route",
+     "read_from": "fin3_v1_public_motormonster_route.rejudged",
+     "finished": true,
+     "seconds": 553.2,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "bb8bd5345639e717721795404274afdcabba8f2caf1d37b5437a148955b1552c",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band"
+   },
+   "run_id": "fin3_v2_public_motormonster_route.rejudged",
+   "reference_run_id": "fin3_v1_public_motormonster_route.rejudged",
+   "from": "fin3",
+   "from_note": "run on the head 666c0ea (work\\CHECKER\\v_fin3; tag final-candidate-3, 38 kept) beside v1.0.0 at one clock",
+   "first_pass": {
+    "state": "same",
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "reference": "the floor's own board judged again by the frozen judge",
+    "run": {
+     "routed_pct": 83.27,
+     "placed_pct": 100.0,
+     "unconnected": 41,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 73.488,
+     "time_s": 684.7,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": 83.27,
+     "placed_pct": 100.0,
+     "unconnected": 41,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 73.488,
+     "time_s": 661.1,
+     "result": true,
+     "why": null
+    }
+   }
+  },
+  {
+   "row": "royalblue54l_feather.route",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 75.89,
+    "placed_pct": 100.0,
+    "unconnected": 54,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 73.213,
+    "time_s": 533.7,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 75.89,
+    "placed_pct": 100.0,
+    "unconnected": 54,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 73.213,
+    "time_s": 566.7,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin3_v2_royalblue54l_feather_route",
+     "read_from": "fin3_v2_royalblue54l_feather_route.rejudged",
+     "finished": true,
+     "seconds": 566.7,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "99395ed3eda0a1b6632c8422c523d5261f4eaea25c61440df107628fdd8eb1a2",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin3_v1_royalblue54l_feather_route",
+     "read_from": "fin3_v1_royalblue54l_feather_route.rejudged",
+     "finished": true,
+     "seconds": 533.7,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "99395ed3eda0a1b6632c8422c523d5261f4eaea25c61440df107628fdd8eb1a2",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band"
+   },
+   "run_id": "fin3_v2_royalblue54l_feather_route.rejudged",
+   "reference_run_id": "fin3_v1_royalblue54l_feather_route.rejudged",
+   "from": "fin3",
+   "from_note": "run on the head 666c0ea (work\\CHECKER\\v_fin3; tag final-candidate-3, 38 kept) beside v1.0.0 at one clock",
+   "first_pass": {
+    "state": "same",
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "reference": "the floor's own board judged again by the frozen judge",
+    "run": {
+     "routed_pct": 75.89,
+     "placed_pct": 100.0,
+     "unconnected": 54,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 73.213,
+     "time_s": 641.0,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": 75.89,
+     "placed_pct": 100.0,
+     "unconnected": 54,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 73.213,
+     "time_s": 657.1,
+     "result": true,
+     "why": null
+    }
+   }
+  },
+  {
+   "row": "sensor_board.place",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 97.32,
+    "placed_pct": 100.0,
+    "unconnected": 4,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 90.487,
+    "time_s": 639.9,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 97.32,
+    "placed_pct": 100.0,
+    "unconnected": 4,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 90.487,
+    "time_s": 706.3,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "the floor's own board judged again by the frozen judge",
+   "part": "A",
+   "ended": true,
+   "floor_judged_again": {
+    "from": "floor_a_fin.rejudged",
+    "judge": "4fdf86d135e4",
+    "stored_to_again": {}
+   },
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_sensor_board_place",
+     "read_from": "fin_v2_sensor_board_place.rejudged",
+     "finished": true,
+     "seconds": 706.3,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "e608c018eba05f251581f4382b64f7d2d15e5445d4b43108afc7fa0577b0273b",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_sensor_board_place.rejudged",
+   "reference_run_id": "floor_a_fin.rejudged",
+   "from": "fin"
+  },
+  {
+   "row": "public_rp2040_minimal.place",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 77.7,
+    "placed_pct": 100.0,
+    "unconnected": 33,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 72.061,
+    "time_s": 739.4,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 77.7,
+    "placed_pct": 100.0,
+    "unconnected": 33,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 72.061,
+    "time_s": 751.5,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin3_v2_public_rp2040_minimal_place",
+     "read_from": "fin3_v2_public_rp2040_minimal_place.rejudged",
+     "finished": true,
+     "seconds": 751.5,
+     "time_limit_s": 1200,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "e2de6535fb1e99f16afa7606af27e85278f14d6cb54f08c7aa5155114c9c4996",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin3_v1_public_rp2040_minimal_place",
+     "read_from": "fin3_v1_public_rp2040_minimal_place.rejudged",
+     "finished": true,
+     "seconds": 739.4,
+     "time_limit_s": 1200,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "7a124787c3b8275ff7992694289a9cd1b93e6658c7bea3611d09137892920df7",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "above",
+    "by": "routed_pct",
+    "why": "routed_pct 77.03 -> 77.7 (band 0.0); NAMED, no verdict: the score rose (score 71.671 -> 72.061 (band 0.0))"
+   },
+   "run_id": "fin3_v2_public_rp2040_minimal_place.rejudged",
+   "reference_run_id": "fin3_v1_public_rp2040_minimal_place.rejudged",
+   "from": "fin3",
+   "from_note": "run on the head 666c0ea (work\\CHECKER\\v_fin3; tag final-candidate-3, 38 kept) beside v1.0.0 at one clock",
+   "first_pass": {
+    "state": "above",
+    "why": "routed_pct 77.03 -> 87.84 (band 0.0); NAMED, no verdict: the score rose (score 71.671 -> 74.325 (band 0.0))",
+    "reference": "the floor's own board judged again by the frozen judge",
+    "run": {
+     "routed_pct": 87.84,
+     "placed_pct": 100.0,
+     "unconnected": 18,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 74.325,
+     "time_s": 610.9,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": 77.03,
+     "placed_pct": 100.0,
+     "unconnected": 34,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 71.671,
+     "time_s": 585.2,
+     "result": true,
+     "why": null
+    }
+   }
+  },
+  {
+   "row": "stickhub.place",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 78.76,
+    "placed_pct": 100.0,
+    "unconnected": 48,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 73.481,
+    "time_s": 474.5,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 78.76,
+    "placed_pct": 100.0,
+    "unconnected": 48,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 73.481,
+    "time_s": 473.6,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin3_v2_stickhub_place",
+     "read_from": "fin3_v2_stickhub_place.rejudged",
+     "finished": true,
+     "seconds": 473.6,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "f085c31ec92557c319a9fe23f67ec955d8848baf96f659025ffa348963f2105c",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin3_v1_stickhub_place",
+     "read_from": "fin3_v1_stickhub_place.rejudged",
+     "finished": true,
+     "seconds": 474.5,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "f085c31ec92557c319a9fe23f67ec955d8848baf96f659025ffa348963f2105c",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same"
+   },
+   "run_id": "fin3_v2_stickhub_place.rejudged",
+   "reference_run_id": "fin3_v1_stickhub_place.rejudged",
+   "from": "fin3",
+   "from_note": "run on the head 666c0ea (work\\CHECKER\\v_fin3; tag final-candidate-3, 38 kept) beside v1.0.0 at one clock",
+   "first_pass": {
+    "state": "same",
+    "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+    "reference": "the floor's own board judged again by the frozen judge",
+    "run": {
+     "routed_pct": 78.76,
+     "placed_pct": 100.0,
+     "unconnected": 48,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 73.481,
+     "time_s": 466.9,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": 78.76,
+     "placed_pct": 100.0,
+     "unconnected": 48,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 73.481,
+     "time_s": 553.9,
+     "result": true,
+     "why": null
+    }
+   }
+  },
+  {
+   "row": "public_devobordo.route",
+   "state": "above",
+   "by": "drc_errors",
+   "why": "drc_errors 1 -> 0; NAMED, no verdict: the score rose (score 65.818 -> 73.318 (band 1.593))",
+   "floor": {
+    "routed_pct": 73.53,
+    "placed_pct": 100.0,
+    "unconnected": 36,
+    "drc_errors": 1,
+    "hard_breaks": 0,
+    "score": 65.818,
+    "time_s": 353.5,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 73.53,
+    "placed_pct": 100.0,
+    "unconnected": 36,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 73.318,
+    "time_s": 378.3,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 1.47,
+    "score": 1.593,
+    "measured": true
+   },
+   "worse": [],
+   "better": [
+    "drc_errors"
+   ],
+   "score": "rose",
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin3_v2_public_devobordo_route",
+     "read_from": "fin3_v2_public_devobordo_route.rejudged",
+     "finished": true,
+     "seconds": 378.3,
+     "time_limit_s": 600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "243308378de1ad68613821e9a1d1d96a59699d399740a022a547a07f6990aaee",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin3_v1_public_devobordo_route",
+     "read_from": "fin3_v1_public_devobordo_route.rejudged",
+     "finished": true,
+     "seconds": 353.5,
+     "time_limit_s": 600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "afb4c85243e2dcd579e32a0ad6687bd43307c91fc59e82bf0b8de5af48dc3a01",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "above",
+    "by": "drc_errors",
+    "why": "drc_errors 1 -> 0; NAMED, no verdict: the score rose (score 63.513 -> 73.318 (band 1.593))"
+   },
+   "run_id": "fin3_v2_public_devobordo_route.rejudged",
+   "reference_run_id": "fin3_v1_public_devobordo_route.rejudged",
+   "from": "fin3",
+   "from_note": "run on the head 666c0ea (work\\CHECKER\\v_fin3; tag final-candidate-3, 38 kept) beside v1.0.0 at one clock",
+   "first_pass": {
+    "state": "above",
+    "why": "drc_errors 1 -> 0; NAMED, no verdict: the score rose (score 63.513 -> 72.897 (band 1.593))",
+    "reference": "the floor's own board judged again by the frozen judge",
+    "run": {
+     "routed_pct": 73.53,
+     "placed_pct": 100.0,
+     "unconnected": 36,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 72.897,
+     "time_s": 464.9,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": 74.26,
+     "placed_pct": 100.0,
+     "unconnected": 35,
+     "drc_errors": 1,
+     "hard_breaks": 0,
+     "score": 63.513,
+     "time_s": 441.1,
+     "result": true,
+     "why": null
+    }
+   }
+  },
+  {
+   "row": "public_rp2040_minimal.route",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 87.84,
+    "placed_pct": 100.0,
+    "unconnected": 18,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 80.202,
+    "time_s": 441.7,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 87.84,
+    "placed_pct": 100.0,
+    "unconnected": 18,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 80.202,
+    "time_s": 462.3,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin3_v2_public_rp2040_minimal_route",
+     "read_from": "fin3_v2_public_rp2040_minimal_route.rejudged",
+     "finished": true,
+     "seconds": 462.3,
+     "time_limit_s": 600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "8cbc9bfa40c49151e5c361c71d43420bd01ae895b4071816189a095667e738cb",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin3_v1_public_rp2040_minimal_route",
+     "read_from": "fin3_v1_public_rp2040_minimal_route.rejudged",
+     "finished": true,
+     "seconds": 441.7,
+     "time_limit_s": 600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "67a15590ce31f449872379c63363850adf52546840c6a0b3fe68953931693e15",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band"
+   },
+   "run_id": "fin3_v2_public_rp2040_minimal_route.rejudged",
+   "reference_run_id": "fin3_v1_public_rp2040_minimal_route.rejudged",
+   "from": "fin3",
+   "from_note": "run on the head 666c0ea (work\\CHECKER\\v_fin3; tag final-candidate-3, 38 kept) beside v1.0.0 at one clock",
+   "first_pass": {
+    "state": "same",
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "reference": "the floor's own board judged again by the frozen judge",
+    "run": {
+     "routed_pct": 87.84,
+     "placed_pct": 100.0,
+     "unconnected": 18,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 80.202,
+     "time_s": 335.9,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": 87.84,
+     "placed_pct": 100.0,
+     "unconnected": 18,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 80.202,
+     "time_s": 464.3,
+     "result": true,
+     "why": null
+    }
+   }
+  },
+  {
+   "row": "public_devobordo.place",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 74.26,
+    "placed_pct": 100.0,
+    "unconnected": 35,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 72.836,
+    "time_s": 290.5,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 74.26,
+    "placed_pct": 100.0,
+    "unconnected": 35,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 72.836,
+    "time_s": 293.9,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin3_v2_public_devobordo_place",
+     "read_from": "fin3_v2_public_devobordo_place.rejudged",
+     "finished": true,
+     "seconds": 293.9,
+     "time_limit_s": 1200,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "cc91eebfa99709e38dfd59eb975ccb75b1345b7ebf0e97a45943acce9cd77f41",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin3_v1_public_devobordo_place",
+     "read_from": "fin3_v1_public_devobordo_place.rejudged",
+     "finished": true,
+     "seconds": 290.5,
+     "time_limit_s": 1200,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "cc91eebfa99709e38dfd59eb975ccb75b1345b7ebf0e97a45943acce9cd77f41",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same"
+   },
+   "run_id": "fin3_v2_public_devobordo_place.rejudged",
+   "reference_run_id": "fin3_v1_public_devobordo_place.rejudged",
+   "from": "fin3",
+   "from_note": "run on the head 666c0ea (work\\CHECKER\\v_fin3; tag final-candidate-3, 38 kept) beside v1.0.0 at one clock",
+   "first_pass": {
+    "state": "above",
+    "why": "routed_pct 74.26 -> 81.62 (band 0.0); NAMED, no verdict: the score rose (score 72.836 -> 76.446 (band 0.0))",
+    "reference": "the floor's own board judged again by the frozen judge",
+    "run": {
+     "routed_pct": 81.62,
+     "placed_pct": 100.0,
+     "unconnected": 25,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 76.446,
+     "time_s": 463.6,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": 74.26,
+     "placed_pct": 100.0,
+     "unconnected": 35,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 72.836,
+     "time_s": 373.4,
+     "result": true,
+     "why": null
+    }
+   }
+  },
+  {
+   "row": "pw_foc_drive.route",
+   "state": "above",
+   "by": "routed_pct",
+   "why": "routed_pct 95.83 -> 98.96 (band 0.0); NAMED, no verdict: the score rose (score 88.814 -> 89.479 (band 0.0))",
+   "floor": {
+    "routed_pct": 95.83,
+    "placed_pct": 100.0,
+    "unconnected": 4,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 88.814,
+    "time_s": 310.8,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 98.96,
+    "placed_pct": 100.0,
+    "unconnected": 1,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 89.479,
+    "time_s": 797.8,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   },
+   "worse": [],
+   "better": [
+    "routed_pct"
+   ],
+   "score": "rose",
+   "reference": "the floor's own board judged again by the frozen judge",
+   "part": "A",
+   "ended": true,
+   "floor_judged_again": {
+    "from": "floor_a_fin.rejudged",
+    "judge": "4fdf86d135e4",
+    "stored_to_again": {}
+   },
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_pw_foc_drive_route",
+     "read_from": "fin_v2_pw_foc_drive_route.rejudged",
+     "finished": true,
+     "seconds": 797.8,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "d7e65cdd6d0d3fca0ab284d9ab3c5aa32ad809c7921c15353c8c3af8ff1d6506",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_pw_foc_drive_route.rejudged",
+   "reference_run_id": "floor_a_fin.rejudged",
+   "from": "fin"
+  },
+  {
+   "row": "aioc.place",
+   "state": "above",
+   "by": "drc_errors",
+   "why": "drc_errors 1 -> 0; NAMED, no verdict: the score rose (score 69.329 -> 76.829 (band 0.0))",
+   "floor": {
+    "routed_pct": 77.78,
+    "placed_pct": 100.0,
+    "unconnected": 24,
+    "drc_errors": 1,
+    "hard_breaks": 0,
+    "score": 69.329,
+    "time_s": 248.1,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 77.78,
+    "placed_pct": 100.0,
+    "unconnected": 24,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 76.829,
+    "time_s": 252.1,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   },
+   "worse": [],
+   "better": [
+    "drc_errors"
+   ],
+   "score": "rose",
+   "reference": "v1.0.0 of the same night",
+   "part": "A",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin4_v2_aioc_place",
+     "read_from": "fin4_v2_aioc_place.rejudged",
+     "finished": true,
+     "seconds": 252.1,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "98425dffdd016e66733f9314b9e909761e886526ad6a5ab2de72832f94c9594a",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin4_v1_aioc_place",
+     "read_from": "fin4_v1_aioc_place.rejudged",
+     "finished": true,
+     "seconds": 248.1,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "452e34b3dae19ef639871151efd420ea43f0166adb953f0745dd400d2f4ae84e",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "against_the_stored_floor": {
+    "state": "above",
+    "by": "drc_errors",
+    "why": "drc_errors 1 -> 0; NAMED, no verdict: the score rose (score 69.329 -> 76.829 (band 0.0))"
+   },
+   "run_id": "fin4_v2_aioc_place.rejudged",
+   "reference_run_id": "fin4_v1_aioc_place.rejudged",
+   "from": "fin4",
+   "from_note": "run on the head 666c0ea (work\\CHECKER\\v_fin3; tag final-candidate-3, 38 kept) beside v1.0.0 at one clock",
+   "first_pass": {
+    "state": "above",
+    "why": "drc_errors 1 -> 0; NAMED, no verdict: the score rose (score 69.329 -> 76.829 (band 0.0))",
+    "reference": "the floor's own board judged again by the frozen judge",
+    "run": {
+     "routed_pct": 77.78,
+     "placed_pct": 100.0,
+     "unconnected": 24,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 76.829,
+     "time_s": 380.7,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": 77.78,
+     "placed_pct": 100.0,
+     "unconnected": 24,
+     "drc_errors": 1,
+     "hard_breaks": 0,
+     "score": 69.329,
+     "time_s": 285.3,
+     "result": true,
+     "why": null
+    }
+   }
+  },
+  {
+   "row": "complex_hierarchy.place",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 92.858,
+    "time_s": 271.8,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 92.858,
+    "time_s": 286.4,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "the floor's own board judged again by the frozen judge",
+   "part": "A",
+   "ended": true,
+   "floor_judged_again": {
+    "from": "floor_a_fin.rejudged",
+    "judge": "4fdf86d135e4",
+    "stored_to_again": {}
+   },
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_complex_hierarchy_place",
+     "read_from": "fin_v2_complex_hierarchy_place.rejudged",
+     "finished": true,
+     "seconds": 286.4,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 0,
+     "board_sha256": "e88de18e52a319d5a9a2e20bbb89579f87b905f9a0acea6541a1a23eaa1a59c4",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_complex_hierarchy_place.rejudged",
+   "reference_run_id": "floor_a_fin.rejudged",
+   "from": "fin"
+  },
+  {
+   "row": "pw_foc_drive.place",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 96.88,
+    "placed_pct": 100.0,
+    "unconnected": 3,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 86.947,
+    "time_s": 290.8,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 96.88,
+    "placed_pct": 100.0,
+    "unconnected": 3,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 86.947,
+    "time_s": 278.3,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "the floor's own board judged again by the frozen judge",
+   "part": "A",
+   "ended": true,
+   "floor_judged_again": {
+    "from": "floor_a_fin.rejudged",
+    "judge": "4fdf86d135e4",
+    "stored_to_again": {}
+   },
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_pw_foc_drive_place",
+     "read_from": "fin_v2_pw_foc_drive_place.rejudged",
+     "finished": true,
+     "seconds": 278.3,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "6ea517897cd3e06cf60110a774f2b2e960cf76ed7fd3f5211bb6b26cd7e2b1d4",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_pw_foc_drive_place.rejudged",
+   "reference_run_id": "floor_a_fin.rejudged",
+   "from": "fin"
+  },
+  {
+   "row": "complex_hierarchy.route",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 90.19,
+    "time_s": 214.0,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 90.19,
+    "time_s": 246.9,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "the floor's own board judged again by the frozen judge",
+   "part": "A",
+   "ended": true,
+   "floor_judged_again": {
+    "from": "floor_a_fin.rejudged",
+    "judge": "4fdf86d135e4",
+    "stored_to_again": {}
+   },
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_complex_hierarchy_route",
+     "read_from": "fin_v2_complex_hierarchy_route.rejudged",
+     "finished": true,
+     "seconds": 246.9,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "exit_code": 0,
+     "board_sha256": "63657b17e1200fb3aa3c3796879c90f7de7e8231406ce761626f9bd4d8dfb9f7",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_complex_hierarchy_route.rejudged",
+   "reference_run_id": "floor_a_fin.rejudged",
+   "from": "fin"
+  },
+  {
+   "row": "ecc83_tube_amp.place",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 96.459,
+    "time_s": 48.5,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 96.459,
+    "time_s": 60.8,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "the floor's own board judged again by the frozen judge",
+   "part": "A",
+   "ended": true,
+   "floor_judged_again": {
+    "from": "floor_a_fin.rejudged",
+    "judge": "4fdf86d135e4",
+    "stored_to_again": {}
+   },
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_ecc83_tube_amp_place",
+     "read_from": "fin_v2_ecc83_tube_amp_place.rejudged",
+     "finished": true,
+     "seconds": 60.8,
+     "time_limit_s": 1200,
+     "ended_at_limit": false,
+     "exit_code": 0,
+     "board_sha256": "562fcf414d45ede31871dd52c8316f11d2de83ba64a8331292380e9eeb1acf02",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_ecc83_tube_amp_place.rejudged",
+   "reference_run_id": "floor_a_fin.rejudged",
+   "from": "fin"
+  },
+  {
+   "row": "ecc83_tube_amp.route",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 97.501,
+    "time_s": 50.8,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 97.501,
+    "time_s": 58.3,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "the floor's own board judged again by the frozen judge",
+   "part": "A",
+   "ended": true,
+   "floor_judged_again": {
+    "from": "floor_a_fin.rejudged",
+    "judge": "4fdf86d135e4",
+    "stored_to_again": {}
+   },
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_ecc83_tube_amp_route",
+     "read_from": "fin_v2_ecc83_tube_amp_route.rejudged",
+     "finished": true,
+     "seconds": 58.3,
+     "time_limit_s": 600,
+     "ended_at_limit": false,
+     "exit_code": 0,
+     "board_sha256": "af686d378e6bf51327458452958779e067665da3f64378a91328237ede785e55",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_ecc83_tube_amp_route.rejudged",
+   "reference_run_id": "floor_a_fin.rejudged",
+   "from": "fin"
+  },
+  {
+   "row": "pw_test1.route",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 15.4,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 22.5,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "the floor's own board judged again by the frozen judge",
+   "part": "A",
+   "ended": true,
+   "floor_judged_again": {
+    "from": "floor_a_fin.rejudged",
+    "judge": "4fdf86d135e4",
+    "stored_to_again": {}
+   },
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_pw_test1_route",
+     "read_from": "fin_v2_pw_test1_route.rejudged",
+     "finished": true,
+     "seconds": 22.5,
+     "time_limit_s": 600,
+     "ended_at_limit": false,
+     "exit_code": 0,
+     "board_sha256": "1709b0a80e801cfc9b0151e7e0813f718f9ad945c31a6003dab601f7c43aad8d",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_pw_test1_route.rejudged",
+   "reference_run_id": "floor_a_fin.rejudged",
+   "from": "fin"
+  },
+  {
+   "row": "pw_test2.route",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 17.0,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 23.2,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "the floor's own board judged again by the frozen judge",
+   "part": "A",
+   "ended": true,
+   "floor_judged_again": {
+    "from": "floor_a_fin.rejudged",
+    "judge": "4fdf86d135e4",
+    "stored_to_again": {}
+   },
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_pw_test2_route",
+     "read_from": "fin_v2_pw_test2_route.rejudged",
+     "finished": true,
+     "seconds": 23.2,
+     "time_limit_s": 600,
+     "ended_at_limit": false,
+     "exit_code": 0,
+     "board_sha256": "310f7888d7cc94896d2a843e249ceb23fc1e952c75267141ffd3ff3891e4738c",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_pw_test2_route.rejudged",
+   "reference_run_id": "floor_a_fin.rejudged",
+   "from": "fin"
+  },
+  {
+   "row": "synth_g4_6layer.place",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 99.166,
+    "time_s": 62.2,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 99.166,
+    "time_s": 68.8,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "the floor's own board judged again by the frozen judge",
+   "part": "A",
+   "ended": true,
+   "floor_judged_again": {
+    "from": "floor_a_fin.rejudged",
+    "judge": "4fdf86d135e4",
+    "stored_to_again": {}
+   },
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_synth_g4_6layer_place",
+     "read_from": "fin_v2_synth_g4_6layer_place.rejudged",
+     "finished": true,
+     "seconds": 68.8,
+     "time_limit_s": 1200,
+     "ended_at_limit": false,
+     "exit_code": 0,
+     "board_sha256": "12080d0e320a11eb9518995d90c0f39e49fab606c6b111bca4c7b3cccf390cc2",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_synth_g4_6layer_place.rejudged",
+   "reference_run_id": "floor_a_fin.rejudged",
+   "from": "fin"
+  },
+  {
+   "row": "synth_g4_6layer.route",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 95.0,
+    "time_s": 27.4,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 95.0,
+    "time_s": 35.1,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "the floor's own board judged again by the frozen judge",
+   "part": "A",
+   "ended": true,
+   "floor_judged_again": {
+    "from": "floor_a_fin.rejudged",
+    "judge": "4fdf86d135e4",
+    "stored_to_again": {}
+   },
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_synth_g4_6layer_route",
+     "read_from": "fin_v2_synth_g4_6layer_route.rejudged",
+     "finished": true,
+     "seconds": 35.1,
+     "time_limit_s": 600,
+     "ended_at_limit": false,
+     "exit_code": 0,
+     "board_sha256": "f82bb6ac79f528af22ee7173605d634c887dba16736f021f7a39565f8bbb4987",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_synth_g4_6layer_route.rejudged",
+   "reference_run_id": "floor_a_fin.rejudged",
+   "from": "fin"
+  },
+  {
+   "row": "synth_led_2layer.place",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 99.444,
+    "time_s": 19.3,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 99.444,
+    "time_s": 28.0,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "the floor's own board judged again by the frozen judge",
+   "part": "A",
+   "ended": true,
+   "floor_judged_again": {
+    "from": "floor_a_fin.rejudged",
+    "judge": "4fdf86d135e4",
+    "stored_to_again": {}
+   },
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_synth_led_2layer_place",
+     "read_from": "fin_v2_synth_led_2layer_place.rejudged",
+     "finished": true,
+     "seconds": 28.0,
+     "time_limit_s": 1200,
+     "ended_at_limit": false,
+     "exit_code": 0,
+     "board_sha256": "05a6e5062cd6aeab3cfd53f4f57044683d47dced2dcec2880c8d85b81043ef16",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_synth_led_2layer_place.rejudged",
+   "reference_run_id": "floor_a_fin.rejudged",
+   "from": "fin"
+  },
+  {
+   "row": "synth_led_2layer.route",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 99.444,
+    "time_s": 39.9,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 99.444,
+    "time_s": 45.6,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "the floor's own board judged again by the frozen judge",
+   "part": "A",
+   "ended": true,
+   "floor_judged_again": {
+    "from": "floor_a_fin.rejudged",
+    "judge": "4fdf86d135e4",
+    "stored_to_again": {}
+   },
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_synth_led_2layer_route",
+     "read_from": "fin_v2_synth_led_2layer_route.rejudged",
+     "finished": true,
+     "seconds": 45.6,
+     "time_limit_s": 600,
+     "ended_at_limit": false,
+     "exit_code": 0,
+     "board_sha256": "0bba7f2960bd72c7ad7dd3c3441966e403646c97cba0dbde6c6a1c6882147451",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_synth_led_2layer_route.rejudged",
+   "reference_run_id": "floor_a_fin.rejudged",
+   "from": "fin"
+  },
+  {
+   "row": "synth_led_6layer.place",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 22.6,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 32.9,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "the floor's own board judged again by the frozen judge",
+   "part": "A",
+   "ended": true,
+   "floor_judged_again": {
+    "from": "floor_a_fin.rejudged",
+    "judge": "4fdf86d135e4",
+    "stored_to_again": {}
+   },
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_synth_led_6layer_place",
+     "read_from": "fin_v2_synth_led_6layer_place.rejudged",
+     "finished": true,
+     "seconds": 32.9,
+     "time_limit_s": 1200,
+     "ended_at_limit": false,
+     "exit_code": 0,
+     "board_sha256": "2cf17e74dcc90e98cec7c404a61fc9f8d4f8796214dac37dddef4a6658d4eccd",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_synth_led_6layer_place.rejudged",
+   "reference_run_id": "floor_a_fin.rejudged",
+   "from": "fin"
+  },
+  {
+   "row": "synth_led_6layer.route",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 17.4,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 25.1,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "the floor's own board judged again by the frozen judge",
+   "part": "A",
+   "ended": true,
+   "floor_judged_again": {
+    "from": "floor_a_fin.rejudged",
+    "judge": "4fdf86d135e4",
+    "stored_to_again": {}
+   },
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_synth_led_6layer_route",
+     "read_from": "fin_v2_synth_led_6layer_route.rejudged",
+     "finished": true,
+     "seconds": 25.1,
+     "time_limit_s": 600,
+     "ended_at_limit": false,
+     "exit_code": 0,
+     "board_sha256": "21dd4b2b1b6286ab7bd68f6cce028d7a410a32e31751d1126781dffab9a016e5",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_synth_led_6layer_route.rejudged",
+   "reference_run_id": "floor_a_fin.rejudged",
+   "from": "fin"
+  },
+  {
+   "row": "synth_unknown_parts.route",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 26.4,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 32.0,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "the floor's own board judged again by the frozen judge",
+   "part": "A",
+   "ended": true,
+   "floor_judged_again": {
+    "from": "floor_a_fin.rejudged",
+    "judge": "4fdf86d135e4",
+    "stored_to_again": {}
+   },
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_synth_unknown_parts_route",
+     "read_from": "fin_v2_synth_unknown_parts_route.rejudged",
+     "finished": true,
+     "seconds": 32.0,
+     "time_limit_s": 600,
+     "ended_at_limit": false,
+     "exit_code": 0,
+     "board_sha256": "0de4963b05a656a54af84aa341f2636c52d11af72220362030a53461ddc804a8",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_synth_unknown_parts_route.rejudged",
+   "reference_run_id": "floor_a_fin.rejudged",
+   "from": "fin"
+  },
+  {
+   "row": "buspirate5.place",
+   "state": "not_compared",
+   "by": null,
+   "why": "measured only on the frozen tree, five more switches on: a switch un-kept after FINAL acted on this row and it was not run again on the head",
+   "floor": {
+    "routed_pct": 80.34,
+    "placed_pct": 100.0,
+    "unconnected": 127,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 75.598,
+    "time_s": 2715.7,
+    "result": true,
+    "why": null
+   },
+   "run": null,
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "B",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_buspirate5_place",
+     "read_from": "fin_v2_buspirate5_place.rejudged",
+     "finished": true,
+     "seconds": 2916.4,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "f5c5bb6d90fdc19367c7f62b0eb0e68dc1e21e9fd2cccdfe5ae34099ef9acc2a",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin_v1_buspirate5_place",
+     "read_from": "fin_v1_buspirate5_place.rejudged",
+     "finished": true,
+     "seconds": 2715.7,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "a161dbfb5e1ea55e3cca939629280f2ea9fa978f9a07a00b2b78093304cb7f79",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_buspirate5_place.rejudged",
+   "reference_run_id": "fin_v1_buspirate5_place.rejudged",
+   "from": "fin",
+   "first_pass": {
+    "state": "below",
+    "why": "routed_pct 80.34 -> 79.57 (band 0.0); NAMED, no verdict: the score fell (score 75.598 -> 73.192 (band 0.0))",
+    "reference": "v1.0.0 of the same night",
+    "run": {
+     "routed_pct": 79.57,
+     "placed_pct": 100.0,
+     "unconnected": 132,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 73.192,
+     "time_s": 2916.4,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": 80.34,
+     "placed_pct": 100.0,
+     "unconnected": 127,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 75.598,
+     "time_s": 2715.7,
+     "result": true,
+     "why": null
+    }
+   }
+  },
+  {
+   "row": "catsniffer.place",
+   "state": "same",
+   "by": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 77.42,
+    "placed_pct": 100.0,
+    "unconnected": 56,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 72.976,
+    "time_s": 1892.1,
+    "result": true,
+    "why": null
+   },
+   "run": {
+    "routed_pct": 77.42,
+    "placed_pct": 100.0,
+    "unconnected": 56,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 72.976,
+    "time_s": 1938.4,
+    "result": true,
+    "why": null
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "B",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin2_noesc_catsniffer_place",
+     "read_from": "fin2_noesc_catsniffer_place.rejudged",
+     "finished": true,
+     "seconds": 1938.4,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "b09eda74e64563d73451d796c20a0341b1fc06d9b09e309c889a7db59124d493",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin2_v1_catsniffer_place",
+     "read_from": "fin2_v1_catsniffer_place.rejudged",
+     "finished": true,
+     "seconds": 1892.1,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "f3d8b542324cd6257749fdff22d1331abaeba345cc038a3e126f038124bf7632",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin2_noesc_catsniffer_place.rejudged",
+   "reference_run_id": "fin2_v1_catsniffer_place.rejudged",
+   "from": "fin2",
+   "from_note": "the side `noesc` (work\\CHECKER\\v_fin2_be: 14cf116 less V2-BUNDLE-ESCAPE = the head 666c0ea, the same engine files) beside v1.0.0 at one second",
+   "first_pass": {
+    "state": "below",
+    "why": "routed_pct 77.42 -> 69.35 (band 0.0); NAMED, no verdict: the score fell (score 72.976 -> 66.176 (band 0.0))",
+    "reference": "v1.0.0 of the same night",
+    "run": {
+     "routed_pct": 69.35,
+     "placed_pct": 100.0,
+     "unconnected": 76,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 66.176,
+     "time_s": 1588.2,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": 77.42,
+     "placed_pct": 100.0,
+     "unconnected": 56,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 72.976,
+     "time_s": 1026.1,
+     "result": true,
+     "why": null
+    }
+   }
+  },
+  {
+   "row": "cynthion.place",
+   "state": "not_compared",
+   "by": null,
+   "why": "measured only on the frozen tree, five more switches on: a switch un-kept after FINAL acted on this row and it was not run again on the head",
+   "floor": {
+    "routed_pct": 59.75,
+    "placed_pct": 100.0,
+    "unconnected": 392,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 64.689,
+    "time_s": 3626.4,
+    "result": true,
+    "why": null
+   },
+   "run": null,
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "B",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_cynthion_place",
+     "read_from": "fin_v2_cynthion_place.rejudged",
+     "finished": true,
+     "seconds": 3651.6,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "4c15566daf333a866eb72d357792960d8979607945584aef3bf9a0f895ec89db",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin_v1_cynthion_place",
+     "read_from": "fin_v1_cynthion_place.rejudged",
+     "finished": true,
+     "seconds": 3626.4,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "a7c9cd055e5a75f89fc61ee6bb97212b5fe90cad069dd122f4da826b121c0d30",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_cynthion_place.rejudged",
+   "reference_run_id": "fin_v1_cynthion_place.rejudged",
+   "from": "fin",
+   "first_pass": {
+    "state": "below",
+    "why": "routed_pct 59.75 -> 58.83 (band 0.0); NAMED, no verdict: the score fell (score 64.689 -> 63.525 (band 0.0))",
+    "reference": "v1.0.0 of the same night",
+    "run": {
+     "routed_pct": 58.83,
+     "placed_pct": 100.0,
+     "unconnected": 401,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 63.525,
+     "time_s": 3651.6,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": 59.75,
+     "placed_pct": 100.0,
+     "unconnected": 392,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 64.689,
+     "time_s": 3626.4,
+     "result": true,
+     "why": null
+    }
+   }
+  },
+  {
+   "row": "glasgow_revc3.place",
+   "state": "not_compared",
+   "by": null,
+   "why": "measured only on the frozen tree, five more switches on: a switch un-kept after FINAL acted on this row and it was not run again on the head",
+   "floor": {
+    "routed_pct": 73.0,
+    "placed_pct": 100.0,
+    "unconnected": 219,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 68.943,
+    "time_s": 3405.9,
+    "result": true,
+    "why": null
+   },
+   "run": null,
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   },
+   "worse": [],
+   "better": [],
+   "score": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "B",
+   "ended": true,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_glasgow_revc3_place",
+     "read_from": "fin_v2_glasgow_revc3_place.rejudged",
+     "finished": true,
+     "seconds": 3301.5,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "9e7b490107a86cbd11502404a88681f986a4e01c0428f73a84f665f3ac4da186",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    },
+    "v1": {
+     "run_id": "fin_v1_glasgow_revc3_place",
+     "read_from": "fin_v1_glasgow_revc3_place.rejudged",
+     "finished": true,
+     "seconds": 3405.9,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "exit_code": 1,
+     "board_sha256": "568312a7db3a3d3d6ac26383974455c54237c11c94d9ddb367bbedf2c745a829",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765"
+    }
+   },
+   "run_id": "fin_v2_glasgow_revc3_place.rejudged",
+   "reference_run_id": "fin_v1_glasgow_revc3_place.rejudged",
+   "from": "fin",
+   "first_pass": {
+    "state": "below",
+    "why": "routed_pct 73.0 -> 71.64 (band 0.0); NAMED, no verdict: the score fell (score 68.943 -> 68.099 (band 0.0))",
+    "reference": "v1.0.0 of the same night",
+    "run": {
+     "routed_pct": 71.64,
+     "placed_pct": 100.0,
+     "unconnected": 230,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 68.099,
+     "time_s": 3301.5,
+     "result": true,
+     "why": null
+    },
+    "floor": {
+     "routed_pct": 73.0,
+     "placed_pct": 100.0,
+     "unconnected": 219,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 68.943,
+     "time_s": 3405.9,
+     "result": true,
+     "why": null
+    }
+   }
+  },
+  {
+   "row": "hackrf_one.place",
+   "state": "not_compared",
+   "by": null,
+   "why": "the run did not run this row",
+   "floor": null,
+   "run": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "B",
+   "ended": false,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_hackrf_one_place",
+     "read_from": "fin_v2_hackrf_one_place",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    },
+    "v1": {
+     "run_id": "fin_v1_hackrf_one_place",
+     "read_from": "fin_v1_hackrf_one_place",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    }
+   },
+   "run_id": "fin_v2_hackrf_one_place",
+   "reference_run_id": "fin_v1_hackrf_one_place",
+   "from": "fin"
+  },
+  {
+   "row": "libresolar_bms_c1.place",
+   "state": "not_compared",
+   "by": null,
+   "why": "the run did not run this row",
+   "floor": null,
+   "run": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "B",
+   "ended": false,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_libresolar_bms_c1_place",
+     "read_from": "fin_v2_libresolar_bms_c1_place",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    },
+    "v1": {
+     "run_id": "fin_v1_libresolar_bms_c1_place",
+     "read_from": "fin_v1_libresolar_bms_c1_place",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    }
+   },
+   "run_id": "fin_v2_libresolar_bms_c1_place",
+   "reference_run_id": "fin_v1_libresolar_bms_c1_place",
+   "from": "fin"
+  },
+  {
+   "row": "moteus_x1.place",
+   "state": "not_compared",
+   "by": null,
+   "why": "the run did not run this row",
+   "floor": null,
+   "run": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "B",
+   "ended": false,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_moteus_x1_place",
+     "read_from": "fin_v2_moteus_x1_place",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    },
+    "v1": {
+     "run_id": "fin_v1_moteus_x1_place",
+     "read_from": "fin_v1_moteus_x1_place",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    }
+   },
+   "run_id": "fin_v2_moteus_x1_place",
+   "reference_run_id": "fin_v1_moteus_x1_place",
+   "from": "fin"
+  },
+  {
+   "row": "olimex_esp32_poe.place",
+   "state": "not_compared",
+   "by": null,
+   "why": "the run did not run this row",
+   "floor": null,
+   "run": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "B",
+   "ended": false,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_olimex_esp32_poe_place",
+     "read_from": "fin_v2_olimex_esp32_poe_place",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    },
+    "v1": {
+     "run_id": "fin_v1_olimex_esp32_poe_place",
+     "read_from": "fin_v1_olimex_esp32_poe_place",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    }
+   },
+   "run_id": "fin_v2_olimex_esp32_poe_place",
+   "reference_run_id": "fin_v1_olimex_esp32_poe_place",
+   "from": "fin"
+  },
+  {
+   "row": "pico_ice.place",
+   "state": "not_compared",
+   "by": null,
+   "why": "the run did not run this row",
+   "floor": null,
+   "run": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "B",
+   "ended": false,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_pico_ice_place",
+     "read_from": "fin_v2_pico_ice_place",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    },
+    "v1": {
+     "run_id": "fin_v1_pico_ice_place",
+     "read_from": "fin_v1_pico_ice_place",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    }
+   },
+   "run_id": "fin_v2_pico_ice_place",
+   "reference_run_id": "fin_v1_pico_ice_place",
+   "from": "fin"
+  },
+  {
+   "row": "sparkfun_xrp.place",
+   "state": "not_compared",
+   "by": null,
+   "why": "the run did not run this row",
+   "floor": null,
+   "run": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "B",
+   "ended": false,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_sparkfun_xrp_place",
+     "read_from": "fin_v2_sparkfun_xrp_place",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    },
+    "v1": {
+     "run_id": "fin_v1_sparkfun_xrp_place",
+     "read_from": "fin_v1_sparkfun_xrp_place",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    }
+   },
+   "run_id": "fin_v2_sparkfun_xrp_place",
+   "reference_run_id": "fin_v1_sparkfun_xrp_place",
+   "from": "fin"
+  },
+  {
+   "row": "thunderscope.place",
+   "state": "not_compared",
+   "by": null,
+   "why": "the run did not run this row",
+   "floor": null,
+   "run": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "B",
+   "ended": false,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_thunderscope_place",
+     "read_from": "fin_v2_thunderscope_place",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    },
+    "v1": {
+     "run_id": "fin_v1_thunderscope_place",
+     "read_from": "fin_v1_thunderscope_place",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    }
+   },
+   "run_id": "fin_v2_thunderscope_place",
+   "reference_run_id": "fin_v1_thunderscope_place",
+   "from": "fin"
+  },
+  {
+   "row": "ulx4m.place",
+   "state": "not_compared",
+   "by": null,
+   "why": "the run did not run this row",
+   "floor": null,
+   "run": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "B",
+   "ended": false,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_ulx4m_place",
+     "read_from": "fin_v2_ulx4m_place",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    },
+    "v1": {
+     "run_id": "fin_v1_ulx4m_place",
+     "read_from": "fin_v1_ulx4m_place",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    }
+   },
+   "run_id": "fin_v2_ulx4m_place",
+   "reference_run_id": "fin_v1_ulx4m_place",
+   "from": "fin"
+  },
+  {
+   "row": "buspirate5.route",
+   "state": "not_compared",
+   "by": null,
+   "why": "the run did not run this row",
+   "floor": null,
+   "run": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "B",
+   "ended": false,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_buspirate5_route",
+     "read_from": "fin_v2_buspirate5_route",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    },
+    "v1": {
+     "run_id": "fin_v1_buspirate5_route",
+     "read_from": "fin_v1_buspirate5_route",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    }
+   },
+   "run_id": "fin_v2_buspirate5_route",
+   "reference_run_id": "fin_v1_buspirate5_route",
+   "from": "fin"
+  },
+  {
+   "row": "catsniffer.route",
+   "state": "not_compared",
+   "by": null,
+   "why": "the run did not run this row",
+   "floor": null,
+   "run": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "B",
+   "ended": false,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_catsniffer_route",
+     "read_from": "fin_v2_catsniffer_route",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    },
+    "v1": {
+     "run_id": "fin_v1_catsniffer_route",
+     "read_from": "fin_v1_catsniffer_route",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    }
+   },
+   "run_id": "fin_v2_catsniffer_route",
+   "reference_run_id": "fin_v1_catsniffer_route",
+   "from": "fin"
+  },
+  {
+   "row": "cynthion.route",
+   "state": "not_compared",
+   "by": null,
+   "why": "the run did not run this row",
+   "floor": null,
+   "run": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "B",
+   "ended": false,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_cynthion_route",
+     "read_from": "fin_v2_cynthion_route",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    },
+    "v1": {
+     "run_id": "fin_v1_cynthion_route",
+     "read_from": "fin_v1_cynthion_route",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    }
+   },
+   "run_id": "fin_v2_cynthion_route",
+   "reference_run_id": "fin_v1_cynthion_route",
+   "from": "fin"
+  },
+  {
+   "row": "glasgow_revc3.route",
+   "state": "not_compared",
+   "by": null,
+   "why": "the run did not run this row",
+   "floor": null,
+   "run": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "B",
+   "ended": false,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_glasgow_revc3_route",
+     "read_from": "fin_v2_glasgow_revc3_route",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    },
+    "v1": {
+     "run_id": "fin_v1_glasgow_revc3_route",
+     "read_from": "fin_v1_glasgow_revc3_route",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    }
+   },
+   "run_id": "fin_v2_glasgow_revc3_route",
+   "reference_run_id": "fin_v1_glasgow_revc3_route",
+   "from": "fin"
+  },
+  {
+   "row": "hackrf_one.route",
+   "state": "not_compared",
+   "by": null,
+   "why": "the run did not run this row",
+   "floor": null,
+   "run": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "B",
+   "ended": false,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_hackrf_one_route",
+     "read_from": "fin_v2_hackrf_one_route",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    },
+    "v1": {
+     "run_id": "fin_v1_hackrf_one_route",
+     "read_from": "fin_v1_hackrf_one_route",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    }
+   },
+   "run_id": "fin_v2_hackrf_one_route",
+   "reference_run_id": "fin_v1_hackrf_one_route",
+   "from": "fin"
+  },
+  {
+   "row": "libresolar_bms_c1.route",
+   "state": "not_compared",
+   "by": null,
+   "why": "the run did not run this row",
+   "floor": null,
+   "run": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "B",
+   "ended": false,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_libresolar_bms_c1_route",
+     "read_from": "fin_v2_libresolar_bms_c1_route",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    },
+    "v1": {
+     "run_id": "fin_v1_libresolar_bms_c1_route",
+     "read_from": "fin_v1_libresolar_bms_c1_route",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    }
+   },
+   "run_id": "fin_v2_libresolar_bms_c1_route",
+   "reference_run_id": "fin_v1_libresolar_bms_c1_route",
+   "from": "fin"
+  },
+  {
+   "row": "moteus_x1.route",
+   "state": "not_compared",
+   "by": null,
+   "why": "the run did not run this row",
+   "floor": null,
+   "run": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "B",
+   "ended": false,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_moteus_x1_route",
+     "read_from": "fin_v2_moteus_x1_route",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    },
+    "v1": {
+     "run_id": "fin_v1_moteus_x1_route",
+     "read_from": "fin_v1_moteus_x1_route",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    }
+   },
+   "run_id": "fin_v2_moteus_x1_route",
+   "reference_run_id": "fin_v1_moteus_x1_route",
+   "from": "fin"
+  },
+  {
+   "row": "olimex_esp32_poe.route",
+   "state": "not_compared",
+   "by": null,
+   "why": "the run did not run this row",
+   "floor": null,
+   "run": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "B",
+   "ended": false,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_olimex_esp32_poe_route",
+     "read_from": "fin_v2_olimex_esp32_poe_route",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    },
+    "v1": {
+     "run_id": "fin_v1_olimex_esp32_poe_route",
+     "read_from": "fin_v1_olimex_esp32_poe_route",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    }
+   },
+   "run_id": "fin_v2_olimex_esp32_poe_route",
+   "reference_run_id": "fin_v1_olimex_esp32_poe_route",
+   "from": "fin"
+  },
+  {
+   "row": "pico_ice.route",
+   "state": "not_compared",
+   "by": null,
+   "why": "the run did not run this row",
+   "floor": null,
+   "run": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "B",
+   "ended": false,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_pico_ice_route",
+     "read_from": "fin_v2_pico_ice_route",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    },
+    "v1": {
+     "run_id": "fin_v1_pico_ice_route",
+     "read_from": "fin_v1_pico_ice_route",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    }
+   },
+   "run_id": "fin_v2_pico_ice_route",
+   "reference_run_id": "fin_v1_pico_ice_route",
+   "from": "fin"
+  },
+  {
+   "row": "sparkfun_xrp.route",
+   "state": "not_compared",
+   "by": null,
+   "why": "the run did not run this row",
+   "floor": null,
+   "run": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "B",
+   "ended": false,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_sparkfun_xrp_route",
+     "read_from": "fin_v2_sparkfun_xrp_route",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    },
+    "v1": {
+     "run_id": "fin_v1_sparkfun_xrp_route",
+     "read_from": "fin_v1_sparkfun_xrp_route",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    }
+   },
+   "run_id": "fin_v2_sparkfun_xrp_route",
+   "reference_run_id": "fin_v1_sparkfun_xrp_route",
+   "from": "fin"
+  },
+  {
+   "row": "thunderscope.route",
+   "state": "not_compared",
+   "by": null,
+   "why": "the run did not run this row",
+   "floor": null,
+   "run": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "B",
+   "ended": false,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_thunderscope_route",
+     "read_from": "fin_v2_thunderscope_route",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    },
+    "v1": {
+     "run_id": "fin_v1_thunderscope_route",
+     "read_from": "fin_v1_thunderscope_route",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    }
+   },
+   "run_id": "fin_v2_thunderscope_route",
+   "reference_run_id": "fin_v1_thunderscope_route",
+   "from": "fin"
+  },
+  {
+   "row": "ulx4m.route",
+   "state": "not_compared",
+   "by": null,
+   "why": "the run did not run this row",
+   "floor": null,
+   "run": null,
+   "reference": "v1.0.0 of the same night",
+   "part": "B",
+   "ended": false,
+   "sides": {
+    "v2": {
+     "run_id": "fin_v2_ulx4m_route",
+     "read_from": "fin_v2_ulx4m_route",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    },
+    "v1": {
+     "run_id": "fin_v1_ulx4m_route",
+     "read_from": "fin_v1_ulx4m_route",
+     "finished": false,
+     "seconds": null,
+     "time_limit_s": null,
+     "ended_at_limit": null,
+     "exit_code": null,
+     "board_sha256": null,
+     "judge_sha256": null
+    }
+   },
+   "run_id": "fin_v2_ulx4m_route",
+   "reference_run_id": "fin_v1_ulx4m_route",
+   "from": "fin"
+  }
+ ]
+}

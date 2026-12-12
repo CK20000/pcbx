@@ -1,0 +1,48 @@
+{
+ "schema": 1,
+ "id": "a_zone_of_the_board_stands",
+ "feature": "F2",
+ "what": "A zone pcbx did not draw is never given up (B-316). The input of `no_plane_over_a_zone_of_the_board`: RoyalBlue54L-Feather with its designer's ground zone on In3.Cu, the layer `pcbx power layers` gives VDD as a plane. `pcbx power build` lays nothing over it: on KiCad's fill of the result the ground's fill on In3.Cu is ONE piece with every ground via and through-hole pad under it and no neck below the zone's least thickness (0.127 mm) - as it came -, every via of VDD is NAMED in `uncovered` (the rail is said as not served: the command ends `open`), KiCad's DRC finds no error the input does not have, and the command prints one document. This scene FORCES what the negative scene beside it can only report.",
+ "expect": "pass",
+ "input": "../no_plane_over_a_zone_of_the_board/in/RoyalBlue54L-Feather.kicad_pro",
+ "switch": "V2-POWER-REGIONS",
+ "command": [
+  "power",
+  "build",
+  "{project}",
+  "--out",
+  "{out}"
+ ],
+ "exit_codes": [
+  1
+ ],
+ "result": "{out}/candidate/RoyalBlue54L-Feather.kicad_pcb",
+ "time_limit_s": 900,
+ "measures": [
+  {
+   "kind": "f2_regions",
+   "rails": [
+    {
+     "net": "GND",
+     "layer": "In3.Cu",
+     "width_mm": 0.127
+    }
+   ]
+  },
+  {
+   "kind": "f2_uncovered_named",
+   "rails": [
+    {
+     "net": "VDD",
+     "layer": "In3.Cu"
+    }
+   ]
+  },
+  {
+   "kind": "new_errors"
+  },
+  {
+   "kind": "one_document"
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+pcbx from a fresh clone - commit 007307b61f (1856 tracked files), 2026-12-12T11:06:14+05:30, 0.6 minutes
+1. THE CLONE's BYTES (git's core.autocrlf: true; .gitattributes: yes): 1856 files as in the working folder, 0 with other line ends, 0 with other content; of the benchmark's 573 pinned stage inputs 569 have the pinned bytes, 0 other bytes, 4 are not in the clone (4 of them of v1's two holdout boards, out of git on purpose) - 4 of 75 rows touched
+2. THE ENVIRONMENT (Python 3.12.0): installed from the network (the README's `pip install -r requirements.txt`) [the network: exit 0 in 24.2 s]; pcbx's root: NOT THE CLONE - the clone is not its own root: pcbx.ROOT is D:\vector\ES2 - nothing is run in it (pcbx takes the first parent with knowledge/ and boards/; boards/holdout_hashes.json is not in the working folder to lay in)
+3. A COMMAND OF THE README: NOT RUN
+4. A COMMAND OF THE README: NOT RUN
+5. A COMMAND OF THE README: NOT RUN
+6. `run_tests.py --quick`: NOT RUN
+7. NOT GREEN IN THE CLONE: NOT RUN
+8. NOT TRACKED AND NAMED BY TRACKED CODE: nothing
+9. WHAT NEEDS THE NETWORK: `pip install -r requirements.txt` (vendor/wheels is not tracked); nothing else was asked of it

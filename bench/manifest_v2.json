@@ -1,0 +1,4196 @@
+{
+ "schema": 1,
+ "created": "2026-12-07T01:26:00+05:30",
+ "kicad": "KiCad 9.0.6 (D:\\KiCad\\bin\\kicad-cli.exe)",
+ "what": "The rows pcbx v2 adds to v1's 39 rows of bench/manifest.json (which stays v1's: the engine's tests walk it). Built by tools/make_benchmark.py with the same frozen rule from the boards of bench/boards_v2.json; the four rows of sensor_board and tinytapeout_rp2040 are v1's holdout rows, seen now, with v1's own inputs (v1_id: their id in v1's final evaluation). bench/score.py, the runner and the tables read manifest.json and then this file: one benchmark of all rows.",
+ "rows": [
+  {
+   "id": "sensor_board.route",
+   "board": "sensor_board",
+   "stage": "route",
+   "tier": 2,
+   "time_limit_s": 1800,
+   "input": "bench/boards/sensor_board/route/sensor_board.kicad_pcb",
+   "input_sha256": "8922e409ec612f8cc6f6c8bdd782b7ac99a47e872c048b68d7a80518e534f144",
+   "reference": "boards/sensor_board/sensor_board.kicad_pcb",
+   "reference_sha256": "48c2fd00cdd6c3508893f1b4a8b2e2232c7a0052f397c73b93ec5507c89859ff",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 756,
+    "vias": 104,
+    "teardrops": 1,
+    "fills": 11
+   },
+   "footprints": 64,
+   "nets": 59,
+   "copper_layers": 2,
+   "connections_total": 149,
+   "unconnected_filled": 101,
+   "inherent_errors": {},
+   "errors_filled": {},
+   "files": [
+    {
+     "path": "bench/boards/sensor_board/route/sensor_board.kicad_pcb",
+     "size": 439779,
+     "sha256": "8922e409ec612f8cc6f6c8bdd782b7ac99a47e872c048b68d7a80518e534f144"
+    }
+   ],
+   "built": "2026-12-06T19:22:32+05:30",
+   "v1_id": "holdout_sensor_board.route"
+  },
+  {
+   "id": "sensor_board.place",
+   "board": "sensor_board",
+   "stage": "place",
+   "tier": 2,
+   "time_limit_s": 3600,
+   "input": "bench/boards/sensor_board/place/sensor_board.kicad_pcb",
+   "input_sha256": "a410edf8a9f2fb1f9a24becbee219b9bf2306392cfcc221590a9e480759c84ae",
+   "reference": "boards/sensor_board/sensor_board.kicad_pcb",
+   "reference_sha256": "48c2fd00cdd6c3508893f1b4a8b2e2232c7a0052f397c73b93ec5507c89859ff",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 756,
+    "vias": 104,
+    "teardrops": 1,
+    "fills": 11
+   },
+   "zones_removed": 1,
+   "fixed": [
+    "",
+    "",
+    "J1",
+    "J10",
+    "J11",
+    "J12",
+    "J13",
+    "J14",
+    "J15",
+    "J16",
+    "J17",
+    "J2",
+    "J3",
+    "J4",
+    "J5",
+    "J6",
+    "J7",
+    "J8",
+    "J9",
+    "REF**",
+    "REF**"
+   ],
+   "movable": 43,
+   "footprints": 64,
+   "nets": 59,
+   "copper_layers": 2,
+   "connections_total": 149,
+   "unconnected_filled": 133,
+   "inherent_errors": {},
+   "errors_filled": {},
+   "files": [
+    {
+     "path": "bench/boards/sensor_board/place/sensor_board.kicad_pcb",
+     "size": 435501,
+     "sha256": "a410edf8a9f2fb1f9a24becbee219b9bf2306392cfcc221590a9e480759c84ae"
+    }
+   ],
+   "built": "2026-12-06T19:22:38+05:30",
+   "v1_id": "holdout_sensor_board.place"
+  },
+  {
+   "id": "tinytapeout_rp2040.route",
+   "board": "tinytapeout_rp2040",
+   "stage": "route",
+   "tier": 3,
+   "time_limit_s": 3600,
+   "input": "bench/boards/tinytapeout_rp2040/route/tinytapeout-demo.kicad_pcb",
+   "input_sha256": "fa662eaeb585baaddb53a6c8ad81a53d0fcc0423f92b3e6f38aed67a9ee27961",
+   "reference": "boards/tinytapeout_rp2040/tinytapeout-demo.kicad_pcb",
+   "reference_sha256": "0d26bf9b6d561e32cf610d428541d6433e60b45e1838f34f73467e25b9144814",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 2143,
+    "vias": 405,
+    "teardrops": 0,
+    "fills": 104
+   },
+   "footprints": 309,
+   "nets": 114,
+   "copper_layers": 4,
+   "connections_total": 499,
+   "unconnected_filled": 352,
+   "inherent_errors": {
+    "courtyards_overlap": 8,
+    "copper_edge_clearance": 40
+   },
+   "errors_filled": {
+    "courtyards_overlap": 8,
+    "copper_edge_clearance": 40,
+    "starved_thermal": 41
+   },
+   "files": [
+    {
+     "path": "bench/boards/tinytapeout_rp2040/route/tinytapeout-demo.kicad_pcb",
+     "size": 2013126,
+     "sha256": "fa662eaeb585baaddb53a6c8ad81a53d0fcc0423f92b3e6f38aed67a9ee27961"
+    }
+   ],
+   "built": "2026-12-06T19:23:03+05:30",
+   "v1_id": "holdout_tinytapeout_rp2040.route"
+  },
+  {
+   "id": "tinytapeout_rp2040.place",
+   "board": "tinytapeout_rp2040",
+   "stage": "place",
+   "tier": 3,
+   "time_limit_s": 7200,
+   "input": "bench/boards/tinytapeout_rp2040/place/tinytapeout-demo.kicad_pcb",
+   "input_sha256": "ad720964f2cac9161296f8ee377a20e1c5f51e3e920c43d64013ce85a786cf45",
+   "reference": "boards/tinytapeout_rp2040/tinytapeout-demo.kicad_pcb",
+   "reference_sha256": "0d26bf9b6d561e32cf610d428541d6433e60b45e1838f34f73467e25b9144814",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 2143,
+    "vias": 405,
+    "teardrops": 0,
+    "fills": 104
+   },
+   "zones_removed": 0,
+   "fixed": [
+    "FID1",
+    "FID2",
+    "FID3",
+    "G***",
+    "G***",
+    "G***",
+    "G***",
+    "J1",
+    "J10",
+    "J11",
+    "J12",
+    "J13",
+    "J14",
+    "J15",
+    "J16",
+    "J17",
+    "J18",
+    "J2",
+    "J3",
+    "J4",
+    "J5",
+    "J6",
+    "J7",
+    "J8",
+    "J9",
+    "REF**",
+    "REF**",
+    "REF**",
+    "SW1",
+    "SW2",
+    "SW3",
+    "SW4",
+    "TP1",
+    "TTLOGO",
+    "Z2ALOGO",
+    "kibuzzard-63FE0D11"
+   ],
+   "movable": 273,
+   "footprints": 309,
+   "nets": 114,
+   "copper_layers": 4,
+   "connections_total": 499,
+   "unconnected_filled": 442,
+   "inherent_errors": {
+    "courtyards_overlap": 7,
+    "copper_edge_clearance": 21
+   },
+   "errors_filled": {
+    "courtyards_overlap": 7,
+    "copper_edge_clearance": 21,
+    "starved_thermal": 34
+   },
+   "files": [
+    {
+     "path": "bench/boards/tinytapeout_rp2040/place/tinytapeout-demo.kicad_pcb",
+     "size": 2051055,
+     "sha256": "ad720964f2cac9161296f8ee377a20e1c5f51e3e920c43d64013ce85a786cf45"
+    }
+   ],
+   "built": "2026-12-06T19:23:25+05:30",
+   "v1_id": "holdout_tinytapeout_rp2040.place"
+  },
+  {
+   "id": "aioc.route",
+   "board": "aioc",
+   "stage": "route",
+   "tier": 2,
+   "time_limit_s": 1800,
+   "input": "bench/boards/aioc/route/k1-aioc.kicad_pcb",
+   "input_sha256": "03a7f320c6740f5bd679aafbd113afa3a1285d811d4b4938a43513f43f83c27a",
+   "reference": "boards/aioc/k1-aioc.kicad_pcb",
+   "reference_sha256": "1fca9cf0b62d256a2809b5ed71af22c771a323218821ddbaf2da858bc68f7c69",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 487,
+    "vias": 88,
+    "teardrops": 0,
+    "fills": 22
+   },
+   "footprints": 50,
+   "nets": 61,
+   "copper_layers": 2,
+   "connections_total": 108,
+   "unconnected_filled": 77,
+   "inherent_errors": {
+    "hole_clearance": 8,
+    "footprint_type_mismatch": 1
+   },
+   "errors_filled": {
+    "hole_clearance": 8,
+    "footprint_type_mismatch": 1,
+    "starved_thermal": 3,
+    "solder_mask_bridge": 2
+   },
+   "files": [
+    {
+     "path": "bench/boards/aioc/route/fp-lib-table",
+     "size": 116,
+     "sha256": "38a3708559138044333ce4df25d4e14603ec271e502419100b0fa0c36e6f4ec9"
+    },
+    {
+     "path": "bench/boards/aioc/route/k1-aioc.kicad_pcb",
+     "size": 222468,
+     "sha256": "03a7f320c6740f5bd679aafbd113afa3a1285d811d4b4938a43513f43f83c27a"
+    },
+    {
+     "path": "bench/boards/aioc/route/k1-aioc.kicad_pro",
+     "size": 9540,
+     "sha256": "e21df3920f79836c79363461c79a215998c6d9f2a8c6d873d7969090b457ca4c"
+    },
+    {
+     "path": "bench/boards/aioc/route/k1-aioc.kicad_sch",
+     "size": 176324,
+     "sha256": "cff256e384e0fe830dd25b267960fa5ee57b3f59707111a8663fd3b4b2fcf019"
+    },
+    {
+     "path": "bench/boards/aioc/route/sym-lib-table",
+     "size": 120,
+     "sha256": "377b04593818eba51874a08e90f565ac5c0d9c16304ceb4b5ece5471488f74fe"
+    }
+   ],
+   "built": "2026-12-07T01:25:39+05:30"
+  },
+  {
+   "id": "aioc.place",
+   "board": "aioc",
+   "stage": "place",
+   "tier": 2,
+   "time_limit_s": 3600,
+   "input": "bench/boards/aioc/place/k1-aioc.kicad_pcb",
+   "input_sha256": "e65ad1d993d7da30cd938bf8411d207add2f32899f6bd5da328dbdc4f7299f4e",
+   "reference": "boards/aioc/k1-aioc.kicad_pcb",
+   "reference_sha256": "1fca9cf0b62d256a2809b5ed71af22c771a323218821ddbaf2da858bc68f7c69",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 487,
+    "vias": 88,
+    "teardrops": 0,
+    "fills": 22
+   },
+   "zones_removed": 7,
+   "fixed": [
+    "H1",
+    "H2",
+    "J1",
+    "J2",
+    "REF**"
+   ],
+   "movable": 45,
+   "footprints": 50,
+   "nets": 61,
+   "copper_layers": 2,
+   "connections_total": 108,
+   "unconnected_filled": 102,
+   "inherent_errors": {
+    "hole_clearance": 8,
+    "footprint_type_mismatch": 1
+   },
+   "errors_filled": {
+    "hole_clearance": 8,
+    "footprint_type_mismatch": 1,
+    "starved_thermal": 2
+   },
+   "files": [
+    {
+     "path": "bench/boards/aioc/place/fp-lib-table",
+     "size": 116,
+     "sha256": "38a3708559138044333ce4df25d4e14603ec271e502419100b0fa0c36e6f4ec9"
+    },
+    {
+     "path": "bench/boards/aioc/place/k1-aioc.kicad_pcb",
+     "size": 276693,
+     "sha256": "e65ad1d993d7da30cd938bf8411d207add2f32899f6bd5da328dbdc4f7299f4e"
+    },
+    {
+     "path": "bench/boards/aioc/place/k1-aioc.kicad_pro",
+     "size": 9540,
+     "sha256": "e21df3920f79836c79363461c79a215998c6d9f2a8c6d873d7969090b457ca4c"
+    },
+    {
+     "path": "bench/boards/aioc/place/k1-aioc.kicad_sch",
+     "size": 176324,
+     "sha256": "cff256e384e0fe830dd25b267960fa5ee57b3f59707111a8663fd3b4b2fcf019"
+    },
+    {
+     "path": "bench/boards/aioc/place/sym-lib-table",
+     "size": 120,
+     "sha256": "377b04593818eba51874a08e90f565ac5c0d9c16304ceb4b5ece5471488f74fe"
+    }
+   ],
+   "built": "2026-12-07T01:25:55+05:30"
+  },
+  {
+   "id": "buspirate5.route",
+   "board": "buspirate5",
+   "stage": "route",
+   "tier": 3,
+   "time_limit_s": 1800,
+   "input": "bench/boards/buspirate5/route/REV10a.kicad_pcb",
+   "input_sha256": "1b88ee6d430fdb900bd861b2b09a2d36fd11546dfe0a578e8d12f5e4ffb97603",
+   "reference": "boards/buspirate5/REV10a.kicad_pcb",
+   "reference_sha256": "9b6ad556916bf5974da27bc6af76dca1cb4543e78071ba1d8403c60579a50030",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 2417,
+    "vias": 547,
+    "teardrops": 0,
+    "fills": 66
+   },
+   "footprints": 220,
+   "nets": 198,
+   "copper_layers": 4,
+   "connections_total": 499,
+   "unconnected_filled": 476,
+   "inherent_errors": {
+    "invalid_outline": 9
+   },
+   "errors_filled": {
+    "invalid_outline": 8
+   },
+   "files": [
+    {
+     "path": "bench/boards/buspirate5/route/bpu-current_limiter.kicad_sch",
+     "size": 122352,
+     "sha256": "c2d2612f9cbfcc6b2e1e17d1198f25ac54715ff89ff5a47d461550e7ebd51e3f"
+    },
+    {
+     "path": "bench/boards/buspirate5/route/bpu-iobufffer.kicad_sch",
+     "size": 203946,
+     "sha256": "98d5f35973b7e7540ed30c18ce3abc2061be12240cdac9e3b0364128df63e53d"
+    },
+    {
+     "path": "bench/boards/buspirate5/route/fp-lib-table",
+     "size": 1610,
+     "sha256": "7148629e16db5017be312c06af1326f374a84385e1dad645f9bfdb909a14c73d"
+    },
+    {
+     "path": "bench/boards/buspirate5/route/IO-expand-595-mux.kicad_sch",
+     "size": 274141,
+     "sha256": "f72dfa350d0d633acf130e243753829e19ff80265ea4aee4bd24cd923a0b5186"
+    },
+    {
+     "path": "bench/boards/buspirate5/route/leds.kicad_sch",
+     "size": 122955,
+     "sha256": "fdc03521f2983d20c0187e700ed4b30520ed60b9ee36d7fffa99bff2e53233ec"
+    },
+    {
+     "path": "bench/boards/buspirate5/route/micro-rp2040.kicad_sch",
+     "size": 181534,
+     "sha256": "7f7bdc098ea92d1be4be56fc6b5cbcece9eebd7a4c71610e5940fdf221b07cfb"
+    },
+    {
+     "path": "bench/boards/buspirate5/route/REV10a.kicad_pcb",
+     "size": 886256,
+     "sha256": "1b88ee6d430fdb900bd861b2b09a2d36fd11546dfe0a578e8d12f5e4ffb97603"
+    },
+    {
+     "path": "bench/boards/buspirate5/route/REV10a.kicad_pro",
+     "size": 29153,
+     "sha256": "2420f6ff7760ad81b1bbe96ac145f2a886c4ff444ffc6d96e0cb1e97f97daa76"
+    },
+    {
+     "path": "bench/boards/buspirate5/route/REV10a.kicad_sch",
+     "size": 14728,
+     "sha256": "5c6511fb4d3d728e46ececabe7c36d562840b0158e1fcf6172f6a6c9fa601a62"
+    },
+    {
+     "path": "bench/boards/buspirate5/route/sym-lib-table",
+     "size": 2556,
+     "sha256": "151e9e616a7796b127d3248ac9b88ac495d5d8c743435e1258e1067ac5d8d0e3"
+    }
+   ],
+   "built": "2026-12-07T01:25:59+05:30",
+   "time_limit_tier_s": 3600,
+   "connections_true": 646
+  },
+  {
+   "id": "buspirate5.place",
+   "board": "buspirate5",
+   "stage": "place",
+   "tier": 3,
+   "time_limit_s": 3600,
+   "input": "bench/boards/buspirate5/place/REV10a.kicad_pcb",
+   "input_sha256": "1617ab9024e61acbdf95d2366f5d4730f514e9beb13e36217de96abb2bc784c2",
+   "reference": "boards/buspirate5/REV10a.kicad_pcb",
+   "reference_sha256": "9b6ad556916bf5974da27bc6af76dca1cb4543e78071ba1d8403c60579a50030",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 2417,
+    "vias": 547,
+    "teardrops": 0,
+    "fills": 66
+   },
+   "zones_removed": 11,
+   "fixed": [
+    "FID1",
+    "FID2",
+    "FID3",
+    "FID4",
+    "FID5",
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "J201",
+    "J202",
+    "J301",
+    "J302",
+    "LCD201",
+    "SW101",
+    "SW102",
+    "logo1"
+   ],
+   "movable": 203,
+   "footprints": 220,
+   "nets": 198,
+   "copper_layers": 4,
+   "connections_total": 499,
+   "unconnected_filled": 499,
+   "inherent_errors": {
+    "invalid_outline": 9
+   },
+   "errors_filled": {
+    "invalid_outline": 9
+   },
+   "files": [
+    {
+     "path": "bench/boards/buspirate5/place/bpu-current_limiter.kicad_sch",
+     "size": 122352,
+     "sha256": "c2d2612f9cbfcc6b2e1e17d1198f25ac54715ff89ff5a47d461550e7ebd51e3f"
+    },
+    {
+     "path": "bench/boards/buspirate5/place/bpu-iobufffer.kicad_sch",
+     "size": 203946,
+     "sha256": "98d5f35973b7e7540ed30c18ce3abc2061be12240cdac9e3b0364128df63e53d"
+    },
+    {
+     "path": "bench/boards/buspirate5/place/fp-lib-table",
+     "size": 1610,
+     "sha256": "7148629e16db5017be312c06af1326f374a84385e1dad645f9bfdb909a14c73d"
+    },
+    {
+     "path": "bench/boards/buspirate5/place/IO-expand-595-mux.kicad_sch",
+     "size": 274141,
+     "sha256": "f72dfa350d0d633acf130e243753829e19ff80265ea4aee4bd24cd923a0b5186"
+    },
+    {
+     "path": "bench/boards/buspirate5/place/leds.kicad_sch",
+     "size": 122955,
+     "sha256": "fdc03521f2983d20c0187e700ed4b30520ed60b9ee36d7fffa99bff2e53233ec"
+    },
+    {
+     "path": "bench/boards/buspirate5/place/micro-rp2040.kicad_sch",
+     "size": 181534,
+     "sha256": "7f7bdc098ea92d1be4be56fc6b5cbcece9eebd7a4c71610e5940fdf221b07cfb"
+    },
+    {
+     "path": "bench/boards/buspirate5/place/REV10a.kicad_pcb",
+     "size": 1140990,
+     "sha256": "1617ab9024e61acbdf95d2366f5d4730f514e9beb13e36217de96abb2bc784c2"
+    },
+    {
+     "path": "bench/boards/buspirate5/place/REV10a.kicad_pro",
+     "size": 29153,
+     "sha256": "2420f6ff7760ad81b1bbe96ac145f2a886c4ff444ffc6d96e0cb1e97f97daa76"
+    },
+    {
+     "path": "bench/boards/buspirate5/place/REV10a.kicad_sch",
+     "size": 14728,
+     "sha256": "5c6511fb4d3d728e46ececabe7c36d562840b0158e1fcf6172f6a6c9fa601a62"
+    },
+    {
+     "path": "bench/boards/buspirate5/place/sym-lib-table",
+     "size": 2556,
+     "sha256": "151e9e616a7796b127d3248ac9b88ac495d5d8c743435e1258e1067ac5d8d0e3"
+    }
+   ],
+   "built": "2026-12-07T01:26:27+05:30",
+   "time_limit_tier_s": 7200,
+   "connections_true": 646
+  },
+  {
+   "id": "corne_cherry.route",
+   "board": "corne_cherry",
+   "stage": "route",
+   "tier": 3,
+   "time_limit_s": 1800,
+   "input": "bench/boards/corne_cherry/route/corne-cherry.kicad_pcb",
+   "input_sha256": "6f8f012a2313f56e2bd0ee03f0b02025245793779702c7e0e96f7c6aaecb360c",
+   "reference": "boards/corne_cherry/corne-cherry.kicad_pcb",
+   "reference_sha256": "71538a202cb28882b9c9f7b6fe60bf402fb705703a29c59cd6ebb99b9edbb540",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 3027,
+    "vias": 452,
+    "teardrops": 921,
+    "fills": 13
+   },
+   "footprints": 180,
+   "nets": 158,
+   "copper_layers": 2,
+   "connections_total": 482,
+   "unconnected_filled": 450,
+   "inherent_errors": {
+    "footprint_type_mismatch": 8,
+    "solder_mask_bridge": 4
+   },
+   "errors_filled": {
+    "footprint_type_mismatch": 8,
+    "solder_mask_bridge": 4
+   },
+   "files": [
+    {
+     "path": "bench/boards/corne_cherry/route/corne-cherry.kicad_pcb",
+     "size": 823247,
+     "sha256": "6f8f012a2313f56e2bd0ee03f0b02025245793779702c7e0e96f7c6aaecb360c"
+    },
+    {
+     "path": "bench/boards/corne_cherry/route/corne-cherry.kicad_pro",
+     "size": 12113,
+     "sha256": "9fd875a6ebad522e540c3f7a0846ba8fdf274dd9e579e37501d0d52a8b100107"
+    },
+    {
+     "path": "bench/boards/corne_cherry/route/corne-cherry.kicad_sch",
+     "size": 1427,
+     "sha256": "44def9b8a08bb2ed10fc8240e2cb960275ce76dbba9cdaf6fceac683d8c3b439"
+    },
+    {
+     "path": "bench/boards/corne_cherry/route/fp-lib-table",
+     "size": 139,
+     "sha256": "4d36f5c649e1c65eb045311bd6f2cab635aea1bfff1e98e1a69acdde55265946"
+    },
+    {
+     "path": "bench/boards/corne_cherry/route/left.kicad_sch",
+     "size": 284226,
+     "sha256": "2dac669b8ec55a6aefe199b863cc087a0a5831bdc511fa7eb5068d0d8956461e"
+    },
+    {
+     "path": "bench/boards/corne_cherry/route/right.kicad_sch",
+     "size": 319727,
+     "sha256": "0a820084f4cd4cf498122490fd2831515708506f71782fec9698b1f3101edf47"
+    }
+   ],
+   "built": "2026-12-07T01:26:00+05:30",
+   "time_limit_tier_s": 3600
+  },
+  {
+   "id": "corne_cherry.place",
+   "board": "corne_cherry",
+   "stage": "place",
+   "tier": 3,
+   "time_limit_s": 3600,
+   "input": "bench/boards/corne_cherry/place/corne-cherry.kicad_pcb",
+   "input_sha256": "dfb9024556a749102860d3b48bcecfb9b13cb669d653bedbef697c1126d2c12c",
+   "reference": "boards/corne_cherry/corne-cherry.kicad_pcb",
+   "reference_sha256": "71538a202cb28882b9c9f7b6fe60bf402fb705703a29c59cd6ebb99b9edbb540",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 3027,
+    "vias": 452,
+    "teardrops": 921,
+    "fills": 13
+   },
+   "zones_removed": 4,
+   "fixed": [
+    "BT1",
+    "BT2",
+    "BT3",
+    "BT4",
+    "G***",
+    "G***",
+    "J1",
+    "J2",
+    "J3",
+    "J4",
+    "SW1",
+    "SW10",
+    "SW11",
+    "SW12",
+    "SW13",
+    "SW14",
+    "SW15",
+    "SW16",
+    "SW17",
+    "SW18",
+    "SW19",
+    "SW2",
+    "SW20",
+    "SW21",
+    "SW3",
+    "SW4",
+    "SW5",
+    "SW6",
+    "SW7",
+    "SW8",
+    "SW9",
+    "rBT1",
+    "rBT2",
+    "rBT3",
+    "rBT4"
+   ],
+   "movable": 145,
+   "footprints": 180,
+   "nets": 158,
+   "copper_layers": 2,
+   "connections_total": 481,
+   "unconnected_filled": 481,
+   "inherent_errors": {
+    "clearance": 19,
+    "shorting_items": 19,
+    "footprint_type_mismatch": 8,
+    "solder_mask_bridge": 67
+   },
+   "errors_filled": {
+    "clearance": 19,
+    "shorting_items": 19,
+    "footprint_type_mismatch": 8,
+    "solder_mask_bridge": 67
+   },
+   "files": [
+    {
+     "path": "bench/boards/corne_cherry/place/corne-cherry.kicad_pcb",
+     "size": 987575,
+     "sha256": "dfb9024556a749102860d3b48bcecfb9b13cb669d653bedbef697c1126d2c12c"
+    },
+    {
+     "path": "bench/boards/corne_cherry/place/corne-cherry.kicad_pro",
+     "size": 12113,
+     "sha256": "9fd875a6ebad522e540c3f7a0846ba8fdf274dd9e579e37501d0d52a8b100107"
+    },
+    {
+     "path": "bench/boards/corne_cherry/place/corne-cherry.kicad_sch",
+     "size": 1427,
+     "sha256": "44def9b8a08bb2ed10fc8240e2cb960275ce76dbba9cdaf6fceac683d8c3b439"
+    },
+    {
+     "path": "bench/boards/corne_cherry/place/fp-lib-table",
+     "size": 139,
+     "sha256": "4d36f5c649e1c65eb045311bd6f2cab635aea1bfff1e98e1a69acdde55265946"
+    },
+    {
+     "path": "bench/boards/corne_cherry/place/left.kicad_sch",
+     "size": 284226,
+     "sha256": "2dac669b8ec55a6aefe199b863cc087a0a5831bdc511fa7eb5068d0d8956461e"
+    },
+    {
+     "path": "bench/boards/corne_cherry/place/right.kicad_sch",
+     "size": 319727,
+     "sha256": "0a820084f4cd4cf498122490fd2831515708506f71782fec9698b1f3101edf47"
+    }
+   ],
+   "built": "2026-12-07T01:26:28+05:30",
+   "time_limit_tier_s": 7200
+  },
+  {
+   "id": "cynthion.route",
+   "board": "cynthion",
+   "stage": "route",
+   "tier": 3,
+   "time_limit_s": 1800,
+   "input": "bench/boards/cynthion/route/cynthion.kicad_pcb",
+   "input_sha256": "783482242f6230e9169dc8ea6f8ee70ddce7277e42253f733c5b365b0c2ea663",
+   "reference": "boards/cynthion/cynthion.kicad_pcb",
+   "reference_sha256": "51e978f0e3c02f1b22c6e8013f2d26b309a6724749f27b39abd932545bcd5313",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 3622,
+    "vias": 651,
+    "teardrops": 0,
+    "fills": 276
+   },
+   "footprints": 348,
+   "nets": 375,
+   "copper_layers": 6,
+   "connections_total": 499,
+   "unconnected_filled": 499,
+   "inherent_errors": {
+    "courtyards_overlap": 5,
+    "footprint_type_mismatch": 3
+   },
+   "errors_filled": {
+    "courtyards_overlap": 5,
+    "footprint_type_mismatch": 3,
+    "starved_thermal": 4
+   },
+   "files": [
+    {
+     "path": "bench/boards/cynthion/route/aux_port.kicad_sch",
+     "size": 47876,
+     "sha256": "ba41199ae5076115cc8b8cef40bb5cba714a2a5688b683639f5b48824feac5d1"
+    },
+    {
+     "path": "bench/boards/cynthion/route/bank0_1.kicad_sch",
+     "size": 133891,
+     "sha256": "ed277189de1fcb3117e19c8559eb65ced828071dc3849ca6217891a30288139a"
+    },
+    {
+     "path": "bench/boards/cynthion/route/bank2_3.kicad_sch",
+     "size": 138431,
+     "sha256": "df577460e9c1f77350d725f3a78a2d75b2f842efb79e101c2b6f1226e020e206"
+    },
+    {
+     "path": "bench/boards/cynthion/route/bank6_7.kicad_sch",
+     "size": 139999,
+     "sha256": "26049cd44464b8898b26d8b4db667662c5d90e8799b55bac9330cd9cd5d4c94f"
+    },
+    {
+     "path": "bench/boards/cynthion/route/bank8_configuration.kicad_sch",
+     "size": 129997,
+     "sha256": "0cfc0e6217cd4300f70613f17711e728965c74b113647f60380d423eac28f073"
+    },
+    {
+     "path": "bench/boards/cynthion/route/clock_misc.kicad_sch",
+     "size": 44051,
+     "sha256": "a5086a486346b3fa2a04e5f6c9e142e2a8184abef57d9ca287fae87550dd45a4"
+    },
+    {
+     "path": "bench/boards/cynthion/route/control_port.kicad_sch",
+     "size": 75192,
+     "sha256": "23f5a6e8d045101682b4f73b5b88eccdef1dd4d991e67867d9d9cd541fa1117c"
+    },
+    {
+     "path": "bench/boards/cynthion/route/cynthion.kicad_dru",
+     "size": 265,
+     "sha256": "ee8179bc25309d3dfdb3057a7599e54fd2453a9f5cb45c01d2372918e88e2ece"
+    },
+    {
+     "path": "bench/boards/cynthion/route/cynthion.kicad_pcb",
+     "size": 1520046,
+     "sha256": "783482242f6230e9169dc8ea6f8ee70ddce7277e42253f733c5b365b0c2ea663"
+    },
+    {
+     "path": "bench/boards/cynthion/route/cynthion.kicad_pro",
+     "size": 16231,
+     "sha256": "1d1cbbd8fce4ea0fcd8eed8a1927cf9194b6d6499594613fd96c82ca38f107d9"
+    },
+    {
+     "path": "bench/boards/cynthion/route/cynthion.kicad_sch",
+     "size": 41895,
+     "sha256": "eca9bda94e301f054081c860a184768a242c477a9da9aadd6825ba443cdd1d51"
+    },
+    {
+     "path": "bench/boards/cynthion/route/debugger.kicad_sch",
+     "size": 85536,
+     "sha256": "b6b012909b89f6b93d39469cad8fa12b9d703400203d91ce13df26e56033102f"
+    },
+    {
+     "path": "bench/boards/cynthion/route/expansion.kicad_sch",
+     "size": 94564,
+     "sha256": "8429985c232bf88ae7e240fef67af6e709e8aa0828c762884ae9b44b5450c938"
+    },
+    {
+     "path": "bench/boards/cynthion/route/fp-lib-table",
+     "size": 117,
+     "sha256": "c6cde1842d9227c61a08df241a8fbfa0fa37bae8ce1e6abc693d10318c35b5de"
+    },
+    {
+     "path": "bench/boards/cynthion/route/indicators_buttons.kicad_sch",
+     "size": 95000,
+     "sha256": "5aad4233e019967fa459b1bd1a0dc5a78db41f2ba01396f514f48705fd2d77be"
+    },
+    {
+     "path": "bench/boards/cynthion/route/libraries/fpgas_and_processors.kicad_sym",
+     "size": 51109,
+     "sha256": "e83065ff105cf512fffa8a250376c766d5f7528e5b3225d6c17425a4ac1ed781"
+    },
+    {
+     "path": "bench/boards/cynthion/route/libraries/support_hardware.kicad_sym",
+     "size": 34252,
+     "sha256": "e42d676ec4d8e0b06a1ec4ce0242df09ffe3928d77a9d7a808dc9106174801a7"
+    },
+    {
+     "path": "bench/boards/cynthion/route/libraries/usb.kicad_sym",
+     "size": 11675,
+     "sha256": "528264628c1182f51516781befe6fb87411d6e8f5996b23c7d61bd3d2b862c1a"
+    },
+    {
+     "path": "bench/boards/cynthion/route/power_distribution.kicad_sch",
+     "size": 242044,
+     "sha256": "5ba25ac233197ed2d3fea9ae421d8283d7695cb9970009fca0b25643f1d97b3a"
+    },
+    {
+     "path": "bench/boards/cynthion/route/power_supplies.kicad_sch",
+     "size": 252029,
+     "sha256": "4ea77b5a0fdfafd583f4c18b6597ad94ebc32d27be4beb5e634d79cc5d8bfe8a"
+    },
+    {
+     "path": "bench/boards/cynthion/route/ram.kicad_sch",
+     "size": 47681,
+     "sha256": "0a729d5fab259abce261e9671c0ab141cb3020164b7ddf36f2f1565f2758c0aa"
+    },
+    {
+     "path": "bench/boards/cynthion/route/sym-lib-table",
+     "size": 377,
+     "sha256": "f83e542fdfc7fae269499576f4a77f79ed115c1f2ac29ea81fc85f9751b13074"
+    },
+    {
+     "path": "bench/boards/cynthion/route/target_port.kicad_sch",
+     "size": 69284,
+     "sha256": "be58be3fe30b6ebcc69ba58b7a12b2b0fcc13be62f4f4782a07bb37a579919e4"
+    },
+    {
+     "path": "bench/boards/cynthion/route/type_c.kicad_sch",
+     "size": 69733,
+     "sha256": "ab3aa93f465372aaed6c6a3664dba6e112c76451418ceb3c0110c8ac084fdd9e"
+    },
+    {
+     "path": "bench/boards/cynthion/route/usb_phy.kicad_sch",
+     "size": 77335,
+     "sha256": "36c9429d6532fde1d566c064a2ae9a41627fa5996b28a6b8f2eb9b4618db09d7"
+    }
+   ],
+   "built": "2026-12-07T01:26:10+05:30",
+   "time_limit_tier_s": 3600,
+   "connections_true": 974
+  },
+  {
+   "id": "cynthion.place",
+   "board": "cynthion",
+   "stage": "place",
+   "tier": 3,
+   "time_limit_s": 3600,
+   "input": "bench/boards/cynthion/place/cynthion.kicad_pcb",
+   "input_sha256": "288b7ab0d5cc49ebd60ac36575630f8df00f6fada789b66e5222cfb1fea5fb5e",
+   "reference": "boards/cynthion/cynthion.kicad_pcb",
+   "reference_sha256": "51e978f0e3c02f1b22c6e8013f2d26b309a6724749f27b39abd932545bcd5313",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 3622,
+    "vias": 651,
+    "teardrops": 0,
+    "fills": 276
+   },
+   "zones_removed": 53,
+   "fixed": [
+    "FID1",
+    "FID2",
+    "FID3",
+    "FID4",
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "J1",
+    "J10",
+    "J11",
+    "J12",
+    "J13",
+    "J14",
+    "J15",
+    "J16",
+    "J2",
+    "J3",
+    "J4",
+    "J5",
+    "J6",
+    "J7",
+    "J8",
+    "SW1",
+    "SW2",
+    "SW3",
+    "TP1",
+    "TP10",
+    "TP11",
+    "TP12",
+    "TP14",
+    "TP15",
+    "TP16",
+    "TP17",
+    "TP18",
+    "TP19",
+    "TP2",
+    "TP20",
+    "TP21",
+    "TP22",
+    "TP23",
+    "TP24",
+    "TP26",
+    "TP27",
+    "TP28",
+    "TP3",
+    "TP30",
+    "TP31",
+    "TP32",
+    "TP34",
+    "TP35",
+    "TP36",
+    "TP37",
+    "TP38",
+    "TP39",
+    "TP4",
+    "TP40",
+    "TP41",
+    "TP43",
+    "TP47",
+    "TP49",
+    "TP5",
+    "TP52",
+    "TP53",
+    "TP54",
+    "TP55",
+    "TP6",
+    "TP7",
+    "TP8",
+    "TP9"
+   ],
+   "movable": 278,
+   "footprints": 348,
+   "nets": 375,
+   "copper_layers": 6,
+   "connections_total": 499,
+   "unconnected_filled": 499,
+   "inherent_errors": {
+    "courtyards_overlap": 2,
+    "footprint_type_mismatch": 3
+   },
+   "errors_filled": {
+    "courtyards_overlap": 2,
+    "footprint_type_mismatch": 3
+   },
+   "files": [
+    {
+     "path": "bench/boards/cynthion/place/aux_port.kicad_sch",
+     "size": 47876,
+     "sha256": "ba41199ae5076115cc8b8cef40bb5cba714a2a5688b683639f5b48824feac5d1"
+    },
+    {
+     "path": "bench/boards/cynthion/place/bank0_1.kicad_sch",
+     "size": 133891,
+     "sha256": "ed277189de1fcb3117e19c8559eb65ced828071dc3849ca6217891a30288139a"
+    },
+    {
+     "path": "bench/boards/cynthion/place/bank2_3.kicad_sch",
+     "size": 138431,
+     "sha256": "df577460e9c1f77350d725f3a78a2d75b2f842efb79e101c2b6f1226e020e206"
+    },
+    {
+     "path": "bench/boards/cynthion/place/bank6_7.kicad_sch",
+     "size": 139999,
+     "sha256": "26049cd44464b8898b26d8b4db667662c5d90e8799b55bac9330cd9cd5d4c94f"
+    },
+    {
+     "path": "bench/boards/cynthion/place/bank8_configuration.kicad_sch",
+     "size": 129997,
+     "sha256": "0cfc0e6217cd4300f70613f17711e728965c74b113647f60380d423eac28f073"
+    },
+    {
+     "path": "bench/boards/cynthion/place/clock_misc.kicad_sch",
+     "size": 44051,
+     "sha256": "a5086a486346b3fa2a04e5f6c9e142e2a8184abef57d9ca287fae87550dd45a4"
+    },
+    {
+     "path": "bench/boards/cynthion/place/control_port.kicad_sch",
+     "size": 75192,
+     "sha256": "23f5a6e8d045101682b4f73b5b88eccdef1dd4d991e67867d9d9cd541fa1117c"
+    },
+    {
+     "path": "bench/boards/cynthion/place/cynthion.kicad_dru",
+     "size": 265,
+     "sha256": "ee8179bc25309d3dfdb3057a7599e54fd2453a9f5cb45c01d2372918e88e2ece"
+    },
+    {
+     "path": "bench/boards/cynthion/place/cynthion.kicad_pcb",
+     "size": 1980757,
+     "sha256": "288b7ab0d5cc49ebd60ac36575630f8df00f6fada789b66e5222cfb1fea5fb5e"
+    },
+    {
+     "path": "bench/boards/cynthion/place/cynthion.kicad_pro",
+     "size": 16231,
+     "sha256": "1d1cbbd8fce4ea0fcd8eed8a1927cf9194b6d6499594613fd96c82ca38f107d9"
+    },
+    {
+     "path": "bench/boards/cynthion/place/cynthion.kicad_sch",
+     "size": 41895,
+     "sha256": "eca9bda94e301f054081c860a184768a242c477a9da9aadd6825ba443cdd1d51"
+    },
+    {
+     "path": "bench/boards/cynthion/place/debugger.kicad_sch",
+     "size": 85536,
+     "sha256": "b6b012909b89f6b93d39469cad8fa12b9d703400203d91ce13df26e56033102f"
+    },
+    {
+     "path": "bench/boards/cynthion/place/expansion.kicad_sch",
+     "size": 94564,
+     "sha256": "8429985c232bf88ae7e240fef67af6e709e8aa0828c762884ae9b44b5450c938"
+    },
+    {
+     "path": "bench/boards/cynthion/place/fp-lib-table",
+     "size": 117,
+     "sha256": "c6cde1842d9227c61a08df241a8fbfa0fa37bae8ce1e6abc693d10318c35b5de"
+    },
+    {
+     "path": "bench/boards/cynthion/place/indicators_buttons.kicad_sch",
+     "size": 95000,
+     "sha256": "5aad4233e019967fa459b1bd1a0dc5a78db41f2ba01396f514f48705fd2d77be"
+    },
+    {
+     "path": "bench/boards/cynthion/place/libraries/fpgas_and_processors.kicad_sym",
+     "size": 51109,
+     "sha256": "e83065ff105cf512fffa8a250376c766d5f7528e5b3225d6c17425a4ac1ed781"
+    },
+    {
+     "path": "bench/boards/cynthion/place/libraries/support_hardware.kicad_sym",
+     "size": 34252,
+     "sha256": "e42d676ec4d8e0b06a1ec4ce0242df09ffe3928d77a9d7a808dc9106174801a7"
+    },
+    {
+     "path": "bench/boards/cynthion/place/libraries/usb.kicad_sym",
+     "size": 11675,
+     "sha256": "528264628c1182f51516781befe6fb87411d6e8f5996b23c7d61bd3d2b862c1a"
+    },
+    {
+     "path": "bench/boards/cynthion/place/power_distribution.kicad_sch",
+     "size": 242044,
+     "sha256": "5ba25ac233197ed2d3fea9ae421d8283d7695cb9970009fca0b25643f1d97b3a"
+    },
+    {
+     "path": "bench/boards/cynthion/place/power_supplies.kicad_sch",
+     "size": 252029,
+     "sha256": "4ea77b5a0fdfafd583f4c18b6597ad94ebc32d27be4beb5e634d79cc5d8bfe8a"
+    },
+    {
+     "path": "bench/boards/cynthion/place/ram.kicad_sch",
+     "size": 47681,
+     "sha256": "0a729d5fab259abce261e9671c0ab141cb3020164b7ddf36f2f1565f2758c0aa"
+    },
+    {
+     "path": "bench/boards/cynthion/place/sym-lib-table",
+     "size": 377,
+     "sha256": "f83e542fdfc7fae269499576f4a77f79ed115c1f2ac29ea81fc85f9751b13074"
+    },
+    {
+     "path": "bench/boards/cynthion/place/target_port.kicad_sch",
+     "size": 69284,
+     "sha256": "be58be3fe30b6ebcc69ba58b7a12b2b0fcc13be62f4f4782a07bb37a579919e4"
+    },
+    {
+     "path": "bench/boards/cynthion/place/type_c.kicad_sch",
+     "size": 69733,
+     "sha256": "ab3aa93f465372aaed6c6a3664dba6e112c76451418ceb3c0110c8ac084fdd9e"
+    },
+    {
+     "path": "bench/boards/cynthion/place/usb_phy.kicad_sch",
+     "size": 77335,
+     "sha256": "36c9429d6532fde1d566c064a2ae9a41627fa5996b28a6b8f2eb9b4618db09d7"
+    }
+   ],
+   "built": "2026-12-07T01:26:41+05:30",
+   "time_limit_tier_s": 7200,
+   "connections_true": 974
+  },
+  {
+   "id": "hackrf_one.route",
+   "board": "hackrf_one",
+   "stage": "route",
+   "tier": 3,
+   "time_limit_s": 1800,
+   "input": "bench/boards/hackrf_one/route/hackrf-one.kicad_pcb",
+   "input_sha256": "9e9a7ab3ca7e9472a5fe66ce4616ff3745897caf7fc16e084814352292802dc1",
+   "reference": "boards/hackrf_one/hackrf-one.kicad_pcb",
+   "reference_sha256": "558d73553c7c2b2ae77dad541c87e671f3b2e982306f25e6fabed8d1e879e438",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 3817,
+    "vias": 498,
+    "teardrops": 0,
+    "fills": 6
+   },
+   "footprints": 437,
+   "nets": 379,
+   "copper_layers": 4,
+   "connections_total": 499,
+   "unconnected_filled": 499,
+   "inherent_errors": {
+    "padstack": 2,
+    "footprint_type_mismatch": 7
+   },
+   "errors_filled": {
+    "padstack": 2,
+    "footprint_type_mismatch": 7
+   },
+   "files": [
+    {
+     "path": "bench/boards/hackrf_one/route/74AUP2G58GU.kicad_sym",
+     "size": 2467,
+     "sha256": "300589be7f2fa33eab5ae134de6580734d5d2721987e917bd0d6fca004e4f214"
+    },
+    {
+     "path": "bench/boards/hackrf_one/route/baseband.kicad_sch",
+     "size": 391473,
+     "sha256": "4012494dc03e32505a5a5199c9c42852db6649b6ebd3b5f51284be34682bd1ec"
+    },
+    {
+     "path": "bench/boards/hackrf_one/route/fp-lib-table",
+     "size": 224,
+     "sha256": "83a4c23df8b3327a4f5afc54db01d828a76a20ea1619e0a057357d5755e19ca5"
+    },
+    {
+     "path": "bench/boards/hackrf_one/route/frontend.kicad_sch",
+     "size": 375992,
+     "sha256": "3e25bb217377f7fdfc4f98e647cf61edacd66ffb53c9416019be396567ba9f0f"
+    },
+    {
+     "path": "bench/boards/hackrf_one/route/hackrf-one.kicad_pcb",
+     "size": 1009850,
+     "sha256": "9e9a7ab3ca7e9472a5fe66ce4616ff3745897caf7fc16e084814352292802dc1"
+    },
+    {
+     "path": "bench/boards/hackrf_one/route/hackrf-one.kicad_pro",
+     "size": 10084,
+     "sha256": "38a976062a0fc88b4617605410e8ed5f71da87e7d8f544e9e3f61ef95b8efc35"
+    },
+    {
+     "path": "bench/boards/hackrf_one/route/hackrf-one.kicad_sch",
+     "size": 127056,
+     "sha256": "c9ee4e2b92119338a3f8029674482e6b920f3343a4577c56b34d45b85f281b08"
+    },
+    {
+     "path": "bench/boards/hackrf_one/route/mcu.kicad_sch",
+     "size": 562046,
+     "sha256": "de07470d47e1ab10fc6d69788aaff081043870711618897e0d83a8f0437666fa"
+    },
+    {
+     "path": "bench/boards/hackrf_one/route/sym-lib-table",
+     "size": 329,
+     "sha256": "4c9709ebcd064445b4aa01724929ab2fc5c8ac5d53a8976cad9f31ad6d386353"
+    }
+   ],
+   "built": "2026-12-07T01:25:55+05:30",
+   "time_limit_tier_s": 3600,
+   "connections_true": 1016
+  },
+  {
+   "id": "hackrf_one.place",
+   "board": "hackrf_one",
+   "stage": "place",
+   "tier": 3,
+   "time_limit_s": 3600,
+   "input": "bench/boards/hackrf_one/place/hackrf-one.kicad_pcb",
+   "input_sha256": "68fc3a20d9d6a9f04d02ce1261841b724deb6f4c78710e5409b163340635bc04",
+   "reference": "boards/hackrf_one/hackrf-one.kicad_pcb",
+   "reference_sha256": "558d73553c7c2b2ae77dad541c87e671f3b2e982306f25e6fabed8d1e879e438",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 3817,
+    "vias": 498,
+    "teardrops": 0,
+    "fills": 6
+   },
+   "zones_removed": 4,
+   "fixed": [
+    "FID1",
+    "FID2",
+    "J1",
+    "J10",
+    "J2",
+    "J4",
+    "J5",
+    "J6",
+    "J7",
+    "J8",
+    "J9",
+    "P13",
+    "P14",
+    "P15",
+    "P16",
+    "P17",
+    "P18",
+    "P19",
+    "P2",
+    "P20",
+    "P21",
+    "P22",
+    "P23",
+    "P24",
+    "P25",
+    "P26",
+    "P27",
+    "P28",
+    "P29",
+    "P3",
+    "P30",
+    "P31",
+    "P32",
+    "P33",
+    "P34",
+    "P35",
+    "P37",
+    "P38",
+    "P39",
+    "P4",
+    "P40",
+    "P41",
+    "P43",
+    "P44",
+    "P45",
+    "P46",
+    "P47",
+    "P48",
+    "P49",
+    "P5",
+    "P50",
+    "P51",
+    "P52",
+    "P53",
+    "P54",
+    "P55",
+    "P56",
+    "P57",
+    "P58",
+    "P59",
+    "P6",
+    "P60",
+    "P61",
+    "P62",
+    "P63",
+    "P64",
+    "P65",
+    "P66",
+    "P67",
+    "P68",
+    "P69",
+    "P7",
+    "P70",
+    "P71",
+    "P72",
+    "P73",
+    "P74",
+    "P75",
+    "P76",
+    "P77",
+    "P78",
+    "P79",
+    "P80",
+    "P81",
+    "P82",
+    "P83",
+    "P84",
+    "P85",
+    "P86",
+    "P87",
+    "P88",
+    "P89",
+    "P9",
+    "P90",
+    "P91",
+    "P92",
+    "SW1",
+    "SW2",
+    "TESTPOINT-30MIL-MASKONLY",
+    "TESTPOINT-30MIL-MASKONLY",
+    "TESTPOINT-30MIL-MASKONLY",
+    "TESTPOINT-30MIL-MASKONLY",
+    "TESTPOINT-30MIL-MASKONLY",
+    "TESTPOINT-30MIL-MASKONLY",
+    "TESTPOINT-30MIL-MASKONLY",
+    "TESTPOINT-30MIL-MASKONLY",
+    "TESTPOINT-30MIL-MASKONLY",
+    "TESTPOINT-30MIL-MASKONLY",
+    "TESTPOINT-30MIL-MASKONLY",
+    "TESTPOINT-30MIL-MASKONLY",
+    "TESTPOINT-30MIL-MASKONLY",
+    "TESTPOINT-30MIL-MASKONLY",
+    "TESTPOINT-30MIL-MASKONLY",
+    "TESTPOINT-30MIL-MASKONLY",
+    "TESTPOINT-30MIL-MASKONLY"
+   ],
+   "movable": 322,
+   "footprints": 437,
+   "nets": 379,
+   "copper_layers": 4,
+   "connections_total": 499,
+   "unconnected_filled": 499,
+   "inherent_errors": {
+    "padstack": 2,
+    "footprint_type_mismatch": 7
+   },
+   "errors_filled": {
+    "padstack": 2,
+    "footprint_type_mismatch": 7
+   },
+   "files": [
+    {
+     "path": "bench/boards/hackrf_one/place/74AUP2G58GU.kicad_sym",
+     "size": 2467,
+     "sha256": "300589be7f2fa33eab5ae134de6580734d5d2721987e917bd0d6fca004e4f214"
+    },
+    {
+     "path": "bench/boards/hackrf_one/place/baseband.kicad_sch",
+     "size": 391473,
+     "sha256": "4012494dc03e32505a5a5199c9c42852db6649b6ebd3b5f51284be34682bd1ec"
+    },
+    {
+     "path": "bench/boards/hackrf_one/place/fp-lib-table",
+     "size": 224,
+     "sha256": "83a4c23df8b3327a4f5afc54db01d828a76a20ea1619e0a057357d5755e19ca5"
+    },
+    {
+     "path": "bench/boards/hackrf_one/place/frontend.kicad_sch",
+     "size": 375992,
+     "sha256": "3e25bb217377f7fdfc4f98e647cf61edacd66ffb53c9416019be396567ba9f0f"
+    },
+    {
+     "path": "bench/boards/hackrf_one/place/hackrf-one.kicad_pcb",
+     "size": 1573035,
+     "sha256": "68fc3a20d9d6a9f04d02ce1261841b724deb6f4c78710e5409b163340635bc04"
+    },
+    {
+     "path": "bench/boards/hackrf_one/place/hackrf-one.kicad_pro",
+     "size": 10084,
+     "sha256": "38a976062a0fc88b4617605410e8ed5f71da87e7d8f544e9e3f61ef95b8efc35"
+    },
+    {
+     "path": "bench/boards/hackrf_one/place/hackrf-one.kicad_sch",
+     "size": 127056,
+     "sha256": "c9ee4e2b92119338a3f8029674482e6b920f3343a4577c56b34d45b85f281b08"
+    },
+    {
+     "path": "bench/boards/hackrf_one/place/mcu.kicad_sch",
+     "size": 562046,
+     "sha256": "de07470d47e1ab10fc6d69788aaff081043870711618897e0d83a8f0437666fa"
+    },
+    {
+     "path": "bench/boards/hackrf_one/place/sym-lib-table",
+     "size": 329,
+     "sha256": "4c9709ebcd064445b4aa01724929ab2fc5c8ac5d53a8976cad9f31ad6d386353"
+    }
+   ],
+   "built": "2026-12-07T01:26:21+05:30",
+   "time_limit_tier_s": 7200,
+   "connections_true": 1016
+  },
+  {
+   "id": "libresolar_bms_c1.route",
+   "board": "libresolar_bms_c1",
+   "stage": "route",
+   "tier": 3,
+   "time_limit_s": 1800,
+   "input": "bench/boards/libresolar_bms_c1/route/bms-c1.kicad_pcb",
+   "input_sha256": "ba8e0cea80ab0a7f4ca413fbc11460ba427d33a3fab3fcad134098778a841a69",
+   "reference": "boards/libresolar_bms_c1/bms-c1.kicad_pcb",
+   "reference_sha256": "e9da18c610ae379a185c97edc8ea0ab7d155d67807ca1d5dc02183acd1750aee",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 1097,
+    "vias": 805,
+    "teardrops": 0,
+    "fills": 117
+   },
+   "footprints": 210,
+   "nets": 142,
+   "copper_layers": 4,
+   "connections_total": 417,
+   "unconnected_filled": 290,
+   "inherent_errors": {},
+   "errors_filled": {},
+   "files": [
+    {
+     "path": "bench/boards/libresolar_bms_c1/route/bms-c1.kicad_pcb",
+     "size": 1385023,
+     "sha256": "ba8e0cea80ab0a7f4ca413fbc11460ba427d33a3fab3fcad134098778a841a69"
+    },
+    {
+     "path": "bench/boards/libresolar_bms_c1/route/bms-c1.kicad_pro",
+     "size": 17647,
+     "sha256": "f3185961541cdcb90f4c4f8e4746429177925503930332b341a8878c12b11e34"
+    },
+    {
+     "path": "bench/boards/libresolar_bms_c1/route/bms-c1.kicad_sch",
+     "size": 264295,
+     "sha256": "1f88ff1e1391db88278e801f97d9c6ddb50cdc17ada4877a01c5c06e5031b509"
+    },
+    {
+     "path": "bench/boards/libresolar_bms_c1/route/bq76952.kicad_sch",
+     "size": 259180,
+     "sha256": "a5a971f63bcabb93ccc73a2d4c06e22ef3cc30e0d2b25005031d4734e3b17dfc"
+    },
+    {
+     "path": "bench/boards/libresolar_bms_c1/route/esp32-c3.kicad_sch",
+     "size": 111547,
+     "sha256": "06db911cb94ccf0d6276f7ed67957788cb6bb8447f9d8304a8fb35aecba2deac"
+    },
+    {
+     "path": "bench/boards/libresolar_bms_c1/route/fp-lib-table",
+     "size": 265,
+     "sha256": "6ddefc0e5217d03531be4cefc448c1ecc1cb8d9bacbc212875fd5217ab8cf828"
+    },
+    {
+     "path": "bench/boards/libresolar_bms_c1/route/libre_solar.kicad_wks",
+     "size": 22715,
+     "sha256": "24a6f6f94060b2f8bd656b59b482037e07a6302af9bac8d10b6c52e6df203d5e"
+    },
+    {
+     "path": "bench/boards/libresolar_bms_c1/route/power-part.kicad_sch",
+     "size": 171530,
+     "sha256": "2ace1b2c201dbc99241e0fb5600de54a13cef1c7d08a2d8ab812447545c5343f"
+    },
+    {
+     "path": "bench/boards/libresolar_bms_c1/route/power_supply.kicad_sch",
+     "size": 66072,
+     "sha256": "c68cd758dba26456b63866f800b1f9a3d21a7dbbb64a86934f1d456e4943ade9"
+    },
+    {
+     "path": "bench/boards/libresolar_bms_c1/route/sym-lib-table",
+     "size": 284,
+     "sha256": "9c2c42dfb186963752265ecc67ffd4f382f41fbfdd3098d7d3defe3f3a9d7c17"
+    }
+   ],
+   "built": "2026-12-07T01:26:03+05:30",
+   "time_limit_tier_s": 3600
+  },
+  {
+   "id": "libresolar_bms_c1.place",
+   "board": "libresolar_bms_c1",
+   "stage": "place",
+   "tier": 3,
+   "time_limit_s": 3600,
+   "input": "bench/boards/libresolar_bms_c1/place/bms-c1.kicad_pcb",
+   "input_sha256": "5c779fc82b57584fa1fbc6fceff877f92fe2f6220e1bb38b2653143e6a44461b",
+   "reference": "boards/libresolar_bms_c1/bms-c1.kicad_pcb",
+   "reference_sha256": "e9da18c610ae379a185c97edc8ea0ab7d155d67807ca1d5dc02183acd1750aee",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 1097,
+    "vias": 805,
+    "teardrops": 0,
+    "fills": 117
+   },
+   "zones_removed": 59,
+   "fixed": [
+    "FID1",
+    "FID2",
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6",
+    "J1",
+    "J2",
+    "J3",
+    "J4",
+    "J5",
+    "J6",
+    "LOGO1",
+    "LOGO2",
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "REF**",
+    "TP1",
+    "TP10",
+    "TP12",
+    "TP13",
+    "TP14",
+    "TP15",
+    "TP16",
+    "TP17",
+    "TP18",
+    "TP19",
+    "TP2",
+    "TP20",
+    "TP21",
+    "TP22",
+    "TP23",
+    "TP24",
+    "TP25",
+    "TP26",
+    "TP27",
+    "TP28",
+    "TP29",
+    "TP3",
+    "TP30",
+    "TP31",
+    "TP32",
+    "TP4",
+    "TP5",
+    "TP6",
+    "TP7",
+    "TP8",
+    "TP9"
+   ],
+   "movable": 157,
+   "footprints": 210,
+   "nets": 142,
+   "copper_layers": 4,
+   "connections_total": 417,
+   "unconnected_filled": 404,
+   "inherent_errors": {},
+   "errors_filled": {},
+   "files": [
+    {
+     "path": "bench/boards/libresolar_bms_c1/place/bms-c1.kicad_pcb",
+     "size": 1423453,
+     "sha256": "5c779fc82b57584fa1fbc6fceff877f92fe2f6220e1bb38b2653143e6a44461b"
+    },
+    {
+     "path": "bench/boards/libresolar_bms_c1/place/bms-c1.kicad_pro",
+     "size": 17647,
+     "sha256": "f3185961541cdcb90f4c4f8e4746429177925503930332b341a8878c12b11e34"
+    },
+    {
+     "path": "bench/boards/libresolar_bms_c1/place/bms-c1.kicad_sch",
+     "size": 264295,
+     "sha256": "1f88ff1e1391db88278e801f97d9c6ddb50cdc17ada4877a01c5c06e5031b509"
+    },
+    {
+     "path": "bench/boards/libresolar_bms_c1/place/bq76952.kicad_sch",
+     "size": 259180,
+     "sha256": "a5a971f63bcabb93ccc73a2d4c06e22ef3cc30e0d2b25005031d4734e3b17dfc"
+    },
+    {
+     "path": "bench/boards/libresolar_bms_c1/place/esp32-c3.kicad_sch",
+     "size": 111547,
+     "sha256": "06db911cb94ccf0d6276f7ed67957788cb6bb8447f9d8304a8fb35aecba2deac"
+    },
+    {
+     "path": "bench/boards/libresolar_bms_c1/place/fp-lib-table",
+     "size": 265,
+     "sha256": "6ddefc0e5217d03531be4cefc448c1ecc1cb8d9bacbc212875fd5217ab8cf828"
+    },
+    {
+     "path": "bench/boards/libresolar_bms_c1/place/libre_solar.kicad_wks",
+     "size": 22715,
+     "sha256": "24a6f6f94060b2f8bd656b59b482037e07a6302af9bac8d10b6c52e6df203d5e"
+    },
+    {
+     "path": "bench/boards/libresolar_bms_c1/place/power-part.kicad_sch",
+     "size": 171530,
+     "sha256": "2ace1b2c201dbc99241e0fb5600de54a13cef1c7d08a2d8ab812447545c5343f"
+    },
+    {
+     "path": "bench/boards/libresolar_bms_c1/place/power_supply.kicad_sch",
+     "size": 66072,
+     "sha256": "c68cd758dba26456b63866f800b1f9a3d21a7dbbb64a86934f1d456e4943ade9"
+    },
+    {
+     "path": "bench/boards/libresolar_bms_c1/place/sym-lib-table",
+     "size": 284,
+     "sha256": "9c2c42dfb186963752265ecc67ffd4f382f41fbfdd3098d7d3defe3f3a9d7c17"
+    }
+   ],
+   "built": "2026-12-07T01:26:32+05:30",
+   "time_limit_tier_s": 7200
+  },
+  {
+   "id": "lumenpnp_mobo.route",
+   "board": "lumenpnp_mobo",
+   "stage": "route",
+   "tier": 3,
+   "time_limit_s": 1800,
+   "input": "bench/boards/lumenpnp_mobo/route/mobo.kicad_pcb",
+   "input_sha256": "322399adfc2718f068deb46559de3b23373aceb0952bf14acbf94b4d9bb77016",
+   "reference": "boards/lumenpnp_mobo/mobo.kicad_pcb",
+   "reference_sha256": "15f5f03ede22de79fd4db057af0d0afdf195f9bc60b6ae61b4d87d2a76d5aeda",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 2176,
+    "vias": 1010,
+    "teardrops": 0,
+    "fills": 145
+   },
+   "footprints": 399,
+   "nets": 262,
+   "copper_layers": 4,
+   "connections_total": 499,
+   "unconnected_filled": 462,
+   "inherent_errors": {},
+   "errors_filled": {
+    "starved_thermal": 12
+   },
+   "files": [
+    {
+     "path": "bench/boards/lumenpnp_mobo/route/fp-lib-table",
+     "size": 494,
+     "sha256": "bb7014d08ac0c10f9e9e7a295ce2d11a97db7f0722d61e3dceef3cfbb568df54"
+    },
+    {
+     "path": "bench/boards/lumenpnp_mobo/route/lighting.kicad_sch",
+     "size": 37411,
+     "sha256": "8cc8dbda996502fefa423490d1990b316e718b65a1a9fa269711f0200e922087"
+    },
+    {
+     "path": "bench/boards/lumenpnp_mobo/route/microcontroller.kicad_sch",
+     "size": 328964,
+     "sha256": "4d088e1db055e363d38eae0690b5b32a8f0a67e68b0e57e9fcc20c576e4ee437"
+    },
+    {
+     "path": "bench/boards/lumenpnp_mobo/route/mobo.kicad_pcb",
+     "size": 2346045,
+     "sha256": "322399adfc2718f068deb46559de3b23373aceb0952bf14acbf94b4d9bb77016"
+    },
+    {
+     "path": "bench/boards/lumenpnp_mobo/route/mobo.kicad_pro",
+     "size": 19668,
+     "sha256": "93e241d4260fc03829aa372d5261fcf64de2186712ed56170a1fe294c63cfa16"
+    },
+    {
+     "path": "bench/boards/lumenpnp_mobo/route/mobo.kicad_sch",
+     "size": 48654,
+     "sha256": "f53649ee580c0673637ab92b2f387f8f95efba54e5b3a9f8fa01167a7f815d7a"
+    },
+    {
+     "path": "bench/boards/lumenpnp_mobo/route/mosfet.kicad_sch",
+     "size": 45495,
+     "sha256": "9dc6724fe9cfab805649d70efe4827110490295ad5e6fa5684fe432b9ebc4d26"
+    },
+    {
+     "path": "bench/boards/lumenpnp_mobo/route/motor_driver.kicad_sch",
+     "size": 152888,
+     "sha256": "cca0118f7ab5709b1fed3262c18e5e6a242279350114da585ead64b754b2d0f7"
+    },
+    {
+     "path": "bench/boards/lumenpnp_mobo/route/power.kicad_sch",
+     "size": 204961,
+     "sha256": "a65b3cec443b535ea732ca8316150cdcc640c3c2da2cbe809d848020e1dcc354"
+    },
+    {
+     "path": "bench/boards/lumenpnp_mobo/route/RS485.kicad_sch",
+     "size": 46541,
+     "sha256": "3d7e1cc2810179ece46deb0eaaa86c0951c88c8fbdf9772c63544b89cb2c704f"
+    },
+    {
+     "path": "bench/boards/lumenpnp_mobo/route/sym-lib-table",
+     "size": 144,
+     "sha256": "5e6b36c61ad586d09510de5419c6f6597791e96bb343d11618d4090037929d42"
+    },
+    {
+     "path": "bench/boards/lumenpnp_mobo/route/usb.kicad_sch",
+     "size": 41464,
+     "sha256": "f161de4dc443bcb01295ab1bb886948b4fa15eb8439c92154c8f29619885e43f"
+    },
+    {
+     "path": "bench/boards/lumenpnp_mobo/route/vacuum_sensors.kicad_sch",
+     "size": 79815,
+     "sha256": "6bc031aa594c467b175a309440e97b3a13f5506253ce6a726c70171a460b0830"
+    }
+   ],
+   "built": "2026-12-07T01:26:24+05:30",
+   "time_limit_tier_s": 3600,
+   "connections_true": 813
+  },
+  {
+   "id": "lumenpnp_mobo.place",
+   "board": "lumenpnp_mobo",
+   "stage": "place",
+   "tier": 3,
+   "time_limit_s": 3600,
+   "input": "bench/boards/lumenpnp_mobo/place/mobo.kicad_pcb",
+   "input_sha256": "9ae866c3fe295ea756715b781dbd2f69fea48cd0180ad2eaebede43704920d3e",
+   "reference": "boards/lumenpnp_mobo/mobo.kicad_pcb",
+   "reference_sha256": "15f5f03ede22de79fd4db057af0d0afdf195f9bc60b6ae61b4d87d2a76d5aeda",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 2176,
+    "vias": 1010,
+    "teardrops": 0,
+    "fills": 145
+   },
+   "zones_removed": 80,
+   "fixed": [
+    "FID1",
+    "FID2",
+    "FID3",
+    "G1",
+    "G2",
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "J1",
+    "J10",
+    "J11",
+    "J13",
+    "J14",
+    "J15",
+    "J16",
+    "J17",
+    "J18",
+    "J19",
+    "J2",
+    "J20",
+    "J21",
+    "J22",
+    "J3",
+    "J4",
+    "J5",
+    "J6",
+    "J7",
+    "J8",
+    "J9",
+    "SW1",
+    "SW2",
+    "TP1",
+    "TP10",
+    "TP11",
+    "TP12",
+    "TP13",
+    "TP14",
+    "TP15",
+    "TP16",
+    "TP17",
+    "TP18",
+    "TP19",
+    "TP2",
+    "TP20",
+    "TP21",
+    "TP22",
+    "TP23",
+    "TP24",
+    "TP25",
+    "TP26",
+    "TP27",
+    "TP28",
+    "TP29",
+    "TP3",
+    "TP30",
+    "TP31",
+    "TP36",
+    "TP37",
+    "TP38",
+    "TP39",
+    "TP4",
+    "TP40",
+    "TP41",
+    "TP46",
+    "TP47",
+    "TP48",
+    "TP49",
+    "TP5",
+    "TP50",
+    "TP51",
+    "TP56",
+    "TP57",
+    "TP58",
+    "TP59",
+    "TP6",
+    "TP60",
+    "TP61",
+    "TP66",
+    "TP67",
+    "TP68",
+    "TP69",
+    "TP7",
+    "TP70",
+    "TP71",
+    "TP72",
+    "TP8",
+    "TP9",
+    "kibuzzard-65709CC6",
+    "kibuzzard-65709E62",
+    "kibuzzard-65848E86",
+    "kibuzzard-65848E91",
+    "kibuzzard-65848EB6",
+    "kibuzzard-65848FCC",
+    "kibuzzard-65848FD5",
+    "kibuzzard-65848FDC",
+    "kibuzzard-65848FE3",
+    "kibuzzard-65848FE9",
+    "kibuzzard-65848FEF",
+    "kibuzzard-6585C058",
+    "kibuzzard-6585C08F",
+    "kibuzzard-6585C0AF",
+    "kibuzzard-6585C0D3",
+    "kibuzzard-65DCF286",
+    "kibuzzard-65E2151D",
+    "kibuzzard-65E2155B",
+    "kibuzzard-65E2156F",
+    "kibuzzard-65E215D8",
+    "kibuzzard-65E215EC",
+    "kibuzzard-65E2408C",
+    "kibuzzard-65E2409D",
+    "kibuzzard-65E240B2",
+    "kibuzzard-65E24108",
+    "kibuzzard-65E24112",
+    "kibuzzard-65E24141",
+    "kibuzzard-65E241C9",
+    "kibuzzard-65E24FAE",
+    "kibuzzard-65E25035",
+    "kibuzzard-65E2504F",
+    "kibuzzard-65E25071",
+    "kibuzzard-65F1FEA3",
+    "kibuzzard-6606EA2E",
+    "kibuzzard-6606EA4F",
+    "kibuzzard-6606EA6E",
+    "kibuzzard-66071149",
+    "kibuzzard-660711AC"
+   ],
+   "movable": 273,
+   "footprints": 399,
+   "nets": 262,
+   "copper_layers": 4,
+   "connections_total": 499,
+   "unconnected_filled": 499,
+   "inherent_errors": {},
+   "errors_filled": {},
+   "files": [
+    {
+     "path": "bench/boards/lumenpnp_mobo/place/fp-lib-table",
+     "size": 494,
+     "sha256": "bb7014d08ac0c10f9e9e7a295ce2d11a97db7f0722d61e3dceef3cfbb568df54"
+    },
+    {
+     "path": "bench/boards/lumenpnp_mobo/place/lighting.kicad_sch",
+     "size": 37411,
+     "sha256": "8cc8dbda996502fefa423490d1990b316e718b65a1a9fa269711f0200e922087"
+    },
+    {
+     "path": "bench/boards/lumenpnp_mobo/place/microcontroller.kicad_sch",
+     "size": 328964,
+     "sha256": "4d088e1db055e363d38eae0690b5b32a8f0a67e68b0e57e9fcc20c576e4ee437"
+    },
+    {
+     "path": "bench/boards/lumenpnp_mobo/place/mobo.kicad_pcb",
+     "size": 2409150,
+     "sha256": "9ae866c3fe295ea756715b781dbd2f69fea48cd0180ad2eaebede43704920d3e"
+    },
+    {
+     "path": "bench/boards/lumenpnp_mobo/place/mobo.kicad_pro",
+     "size": 19668,
+     "sha256": "93e241d4260fc03829aa372d5261fcf64de2186712ed56170a1fe294c63cfa16"
+    },
+    {
+     "path": "bench/boards/lumenpnp_mobo/place/mobo.kicad_sch",
+     "size": 48654,
+     "sha256": "f53649ee580c0673637ab92b2f387f8f95efba54e5b3a9f8fa01167a7f815d7a"
+    },
+    {
+     "path": "bench/boards/lumenpnp_mobo/place/mosfet.kicad_sch",
+     "size": 45495,
+     "sha256": "9dc6724fe9cfab805649d70efe4827110490295ad5e6fa5684fe432b9ebc4d26"
+    },
+    {
+     "path": "bench/boards/lumenpnp_mobo/place/motor_driver.kicad_sch",
+     "size": 152888,
+     "sha256": "cca0118f7ab5709b1fed3262c18e5e6a242279350114da585ead64b754b2d0f7"
+    },
+    {
+     "path": "bench/boards/lumenpnp_mobo/place/power.kicad_sch",
+     "size": 204961,
+     "sha256": "a65b3cec443b535ea732ca8316150cdcc640c3c2da2cbe809d848020e1dcc354"
+    },
+    {
+     "path": "bench/boards/lumenpnp_mobo/place/RS485.kicad_sch",
+     "size": 46541,
+     "sha256": "3d7e1cc2810179ece46deb0eaaa86c0951c88c8fbdf9772c63544b89cb2c704f"
+    },
+    {
+     "path": "bench/boards/lumenpnp_mobo/place/sym-lib-table",
+     "size": 144,
+     "sha256": "5e6b36c61ad586d09510de5419c6f6597791e96bb343d11618d4090037929d42"
+    },
+    {
+     "path": "bench/boards/lumenpnp_mobo/place/usb.kicad_sch",
+     "size": 41464,
+     "sha256": "f161de4dc443bcb01295ab1bb886948b4fa15eb8439c92154c8f29619885e43f"
+    },
+    {
+     "path": "bench/boards/lumenpnp_mobo/place/vacuum_sensors.kicad_sch",
+     "size": 79815,
+     "sha256": "6bc031aa594c467b175a309440e97b3a13f5506253ce6a726c70171a460b0830"
+    }
+   ],
+   "built": "2026-12-07T01:26:55+05:30",
+   "time_limit_tier_s": 7200,
+   "connections_true": 813
+  },
+  {
+   "id": "system76_launch.route",
+   "board": "system76_launch",
+   "stage": "route",
+   "tier": 3,
+   "time_limit_s": 1800,
+   "input": "bench/boards/system76_launch/route/launch.kicad_pcb",
+   "input_sha256": "b205d616a20ae9ffa6981d948e5ed9c6868070ee0483f67f4654f6ff1acb4e26",
+   "reference": "boards/system76_launch/launch.kicad_pcb",
+   "reference_sha256": "2cae4fa3fbef3cf582acf23d441047c9caf4d336be3b1215ba2061f6eb6f80ba",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 3494,
+    "vias": 959,
+    "teardrops": 0,
+    "fills": 278
+   },
+   "footprints": 385,
+   "nets": 400,
+   "copper_layers": 4,
+   "connections_total": 499,
+   "unconnected_filled": 499,
+   "inherent_errors": {
+    "footprint_type_mismatch": 5
+   },
+   "errors_filled": {
+    "footprint_type_mismatch": 5,
+    "starved_thermal": 5
+   },
+   "files": [
+    {
+     "path": "bench/boards/system76_launch/route/fp-lib-table",
+     "size": 228,
+     "sha256": "61ac26e1b10bf229e34a24c3ab02f3b6e507d0ccbbec5cded1bda20e927e0334"
+    },
+    {
+     "path": "bench/boards/system76_launch/route/launch.kicad_dru",
+     "size": 575,
+     "sha256": "ab1f2b207bccc7bb6963f38543d5b176e776d4d7af899a9d64c25a5604d09c32"
+    },
+    {
+     "path": "bench/boards/system76_launch/route/launch.kicad_pcb",
+     "size": 2209522,
+     "sha256": "b205d616a20ae9ffa6981d948e5ed9c6868070ee0483f67f4654f6ff1acb4e26"
+    },
+    {
+     "path": "bench/boards/system76_launch/route/launch.kicad_pro",
+     "size": 12754,
+     "sha256": "c94fb57d11a9ff491b77e166b1e753a88481c394f3e065d2e8561b4739bb5bcc"
+    },
+    {
+     "path": "bench/boards/system76_launch/route/launch.kicad_sch",
+     "size": 561622,
+     "sha256": "a958f5030d9cbde34050bffec0412af582f9439d021c7fc2c08e80a117cb121e"
+    },
+    {
+     "path": "bench/boards/system76_launch/route/power.kicad_sch",
+     "size": 96890,
+     "sha256": "2939e4f0a1e1fbb57817444d803e86fcb0f15422529afd78c2c3a2ee8460e349"
+    },
+    {
+     "path": "bench/boards/system76_launch/route/sym-lib-table",
+     "size": 141,
+     "sha256": "04996dca4f9274eb115e87631f40c5959b3301f127abf2b3ae62b2919a8206cc"
+    },
+    {
+     "path": "bench/boards/system76_launch/route/USB.kicad_sch",
+     "size": 443302,
+     "sha256": "ce31ff1da1fb4ca135b7b3a3d427962a27fe7ca3cd40c7a5b5a38e1e2f856585"
+    }
+   ],
+   "built": "2026-12-07T01:26:15+05:30",
+   "time_limit_tier_s": 3600,
+   "connections_true": 1075
+  },
+  {
+   "id": "system76_launch.place",
+   "board": "system76_launch",
+   "stage": "place",
+   "tier": 3,
+   "time_limit_s": 3600,
+   "input": "bench/boards/system76_launch/place/launch.kicad_pcb",
+   "input_sha256": "3861d237e78e968c2d1e42e5c8027df89a050d931c770a77e83efa60cc150eb1",
+   "reference": "boards/system76_launch/launch.kicad_pcb",
+   "reference_sha256": "2cae4fa3fbef3cf582acf23d441047c9caf4d336be3b1215ba2061f6eb6f80ba",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 3494,
+    "vias": 959,
+    "teardrops": 0,
+    "fills": 278
+   },
+   "zones_removed": 203,
+   "fixed": [
+    "FID1",
+    "FID2",
+    "FID3",
+    "FID4",
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "H6",
+    "H7",
+    "H8",
+    "H9",
+    "J0",
+    "J1",
+    "J2",
+    "J3",
+    "J4",
+    "J5",
+    "J6",
+    "J7",
+    "LOGO1",
+    "SW1",
+    "TP1"
+   ],
+   "movable": 361,
+   "footprints": 385,
+   "nets": 400,
+   "copper_layers": 4,
+   "connections_total": 499,
+   "unconnected_filled": 499,
+   "inherent_errors": {
+    "footprint_type_mismatch": 5
+   },
+   "errors_filled": {
+    "footprint_type_mismatch": 5
+   },
+   "files": [
+    {
+     "path": "bench/boards/system76_launch/place/fp-lib-table",
+     "size": 228,
+     "sha256": "61ac26e1b10bf229e34a24c3ab02f3b6e507d0ccbbec5cded1bda20e927e0334"
+    },
+    {
+     "path": "bench/boards/system76_launch/place/launch.kicad_dru",
+     "size": 575,
+     "sha256": "ab1f2b207bccc7bb6963f38543d5b176e776d4d7af899a9d64c25a5604d09c32"
+    },
+    {
+     "path": "bench/boards/system76_launch/place/launch.kicad_pcb",
+     "size": 2607632,
+     "sha256": "3861d237e78e968c2d1e42e5c8027df89a050d931c770a77e83efa60cc150eb1"
+    },
+    {
+     "path": "bench/boards/system76_launch/place/launch.kicad_pro",
+     "size": 12754,
+     "sha256": "c94fb57d11a9ff491b77e166b1e753a88481c394f3e065d2e8561b4739bb5bcc"
+    },
+    {
+     "path": "bench/boards/system76_launch/place/launch.kicad_sch",
+     "size": 561622,
+     "sha256": "a958f5030d9cbde34050bffec0412af582f9439d021c7fc2c08e80a117cb121e"
+    },
+    {
+     "path": "bench/boards/system76_launch/place/power.kicad_sch",
+     "size": 96890,
+     "sha256": "2939e4f0a1e1fbb57817444d803e86fcb0f15422529afd78c2c3a2ee8460e349"
+    },
+    {
+     "path": "bench/boards/system76_launch/place/sym-lib-table",
+     "size": 141,
+     "sha256": "04996dca4f9274eb115e87631f40c5959b3301f127abf2b3ae62b2919a8206cc"
+    },
+    {
+     "path": "bench/boards/system76_launch/place/USB.kicad_sch",
+     "size": 443302,
+     "sha256": "ce31ff1da1fb4ca135b7b3a3d427962a27fe7ca3cd40c7a5b5a38e1e2f856585"
+    }
+   ],
+   "built": "2026-12-07T01:26:40+05:30",
+   "time_limit_tier_s": 7200,
+   "connections_true": 1075
+  },
+  {
+   "id": "glasgow_revc3.route",
+   "board": "glasgow_revc3",
+   "stage": "route",
+   "tier": 3,
+   "time_limit_s": 1800,
+   "input": "bench/boards/glasgow_revc3/route/glasgow.kicad_pcb",
+   "input_sha256": "23c0eb0c1a3361ada2e5638d6fa5f5e2d278ec1f833967618a6ece1d1a06ac3c",
+   "reference": "boards/glasgow_revc3/glasgow.kicad_pcb",
+   "reference_sha256": "74ef350bc764a48f750a17e71df6bba7364e0d7fbb48d5555e94afa0b0d97c4d",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 4715,
+    "vias": 416,
+    "teardrops": 0,
+    "fills": 32
+   },
+   "footprints": 272,
+   "nets": 251,
+   "copper_layers": 4,
+   "connections_total": 499,
+   "unconnected_filled": 499,
+   "inherent_errors": {
+    "footprint_type_mismatch": 4
+   },
+   "errors_filled": {
+    "footprint_type_mismatch": 4
+   },
+   "time_limit_tier_s": 3600,
+   "connections_true": 811,
+   "files": [
+    {
+     "path": "bench/boards/glasgow_revc3/route/fp-lib-table",
+     "size": 124,
+     "sha256": "1337beeda9663767ff8e381aa1f72087730bc490229bff8f2f39fe722fad1c6e"
+    },
+    {
+     "path": "bench/boards/glasgow_revc3/route/glasgow.kicad_pcb",
+     "size": 1590732,
+     "sha256": "23c0eb0c1a3361ada2e5638d6fa5f5e2d278ec1f833967618a6ece1d1a06ac3c"
+    },
+    {
+     "path": "bench/boards/glasgow_revc3/route/glasgow.kicad_pro",
+     "size": 13625,
+     "sha256": "71b492197836293287ef21694be698939b4469dc4f841f2ace86ef808a9bfc35"
+    },
+    {
+     "path": "bench/boards/glasgow_revc3/route/glasgow.kicad_sch",
+     "size": 389657,
+     "sha256": "c1012888c6128e1c48ce0aca270c4774bc4f3f64a04e92e7aa976f4ec624f73e"
+    },
+    {
+     "path": "bench/boards/glasgow_revc3/route/io_banks.kicad_sch",
+     "size": 256274,
+     "sha256": "871b27c026e42c34395cad7960fea74c229f6cbd80f43d022528c668cc731169"
+    },
+    {
+     "path": "bench/boards/glasgow_revc3/route/io_buffer.kicad_sch",
+     "size": 325139,
+     "sha256": "a93788808491110689d7516347938ef9a2724431e031c9e5e1a791665d01ab10"
+    },
+    {
+     "path": "bench/boards/glasgow_revc3/route/sym-lib-table",
+     "size": 129,
+     "sha256": "9aa2ebe818ad364b9dddf7d8e7ecac58c2cb8d6a60cbc4dba7c77b64523e364e"
+    }
+   ],
+   "built": "2026-12-07T10:57:40+05:30"
+  },
+  {
+   "id": "glasgow_revc3.place",
+   "board": "glasgow_revc3",
+   "stage": "place",
+   "tier": 3,
+   "time_limit_s": 3600,
+   "input": "bench/boards/glasgow_revc3/place/glasgow.kicad_pcb",
+   "input_sha256": "f981a5904a774ab8d6a2ede4e69fa7a205af43d0b15400e213c80697c3320e1e",
+   "reference": "boards/glasgow_revc3/glasgow.kicad_pcb",
+   "reference_sha256": "74ef350bc764a48f750a17e71df6bba7364e0d7fbb48d5555e94afa0b0d97c4d",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 4715,
+    "vias": 416,
+    "teardrops": 0,
+    "fills": 32
+   },
+   "zones_removed": 29,
+   "fixed": [
+    "C1",
+    "C15",
+    "C17",
+    "FID1",
+    "FID2",
+    "FID3",
+    "FID4",
+    "FID5",
+    "FID6",
+    "FID8",
+    "J1",
+    "J10",
+    "J2",
+    "J3",
+    "J4",
+    "J5",
+    "J6",
+    "J7",
+    "J8",
+    "J9",
+    "MK1",
+    "MK2",
+    "MK3",
+    "MK4",
+    "NONO_HANA",
+    "REF**",
+    "REF**",
+    "REF**",
+    "REF**",
+    "REF**",
+    "REF**",
+    "REF**",
+    "SW1",
+    "TP1",
+    "TP10",
+    "TP11",
+    "TP12",
+    "TP13",
+    "TP14",
+    "TP15",
+    "TP16",
+    "TP17",
+    "TP18",
+    "TP19",
+    "TP2",
+    "TP3",
+    "TP4",
+    "TP5",
+    "TP6",
+    "TP7",
+    "TP8",
+    "TP9",
+    "U2",
+    "U3"
+   ],
+   "movable": 218,
+   "footprints": 272,
+   "nets": 251,
+   "copper_layers": 4,
+   "connections_total": 499,
+   "unconnected_filled": 499,
+   "inherent_errors": {
+    "footprint_type_mismatch": 4
+   },
+   "errors_filled": {
+    "footprint_type_mismatch": 4
+   },
+   "time_limit_tier_s": 7200,
+   "connections_true": 811,
+   "files": [
+    {
+     "path": "bench/boards/glasgow_revc3/place/fp-lib-table",
+     "size": 124,
+     "sha256": "1337beeda9663767ff8e381aa1f72087730bc490229bff8f2f39fe722fad1c6e"
+    },
+    {
+     "path": "bench/boards/glasgow_revc3/place/glasgow.kicad_pcb",
+     "size": 2057516,
+     "sha256": "f981a5904a774ab8d6a2ede4e69fa7a205af43d0b15400e213c80697c3320e1e"
+    },
+    {
+     "path": "bench/boards/glasgow_revc3/place/glasgow.kicad_pro",
+     "size": 13625,
+     "sha256": "71b492197836293287ef21694be698939b4469dc4f841f2ace86ef808a9bfc35"
+    },
+    {
+     "path": "bench/boards/glasgow_revc3/place/glasgow.kicad_sch",
+     "size": 389657,
+     "sha256": "c1012888c6128e1c48ce0aca270c4774bc4f3f64a04e92e7aa976f4ec624f73e"
+    },
+    {
+     "path": "bench/boards/glasgow_revc3/place/io_banks.kicad_sch",
+     "size": 256274,
+     "sha256": "871b27c026e42c34395cad7960fea74c229f6cbd80f43d022528c668cc731169"
+    },
+    {
+     "path": "bench/boards/glasgow_revc3/place/io_buffer.kicad_sch",
+     "size": 325139,
+     "sha256": "a93788808491110689d7516347938ef9a2724431e031c9e5e1a791665d01ab10"
+    },
+    {
+     "path": "bench/boards/glasgow_revc3/place/sym-lib-table",
+     "size": 129,
+     "sha256": "9aa2ebe818ad364b9dddf7d8e7ecac58c2cb8d6a60cbc4dba7c77b64523e364e"
+    }
+   ],
+   "built": "2026-12-07T10:58:13+05:30"
+  },
+  {
+   "id": "thunderscope.route",
+   "board": "thunderscope",
+   "stage": "route",
+   "tier": 3,
+   "time_limit_s": 1800,
+   "input": "bench/boards/thunderscope/route/Thunderscope_Rev5.3.kicad_pcb",
+   "input_sha256": "6b3594d8427a9c6bca9ef55b7c15f19a2ac506082d5574938053fcad0875a16f",
+   "reference": "boards/thunderscope/Thunderscope_Rev5.3.kicad_pcb",
+   "reference_sha256": "85ee185d501c8cdf259ec8ca1a66cff1890dc803cb620bf9625499a1fea27b16",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 9180,
+    "vias": 3741,
+    "teardrops": 0,
+    "fills": 824
+   },
+   "footprints": 1022,
+   "nets": 632,
+   "copper_layers": 6,
+   "connections_total": 499,
+   "unconnected_filled": 499,
+   "inherent_errors": {
+    "length_out_of_range": 4
+   },
+   "errors_filled": {
+    "connection_width": 4,
+    "solder_mask_bridge": 1,
+    "length_out_of_range": 4
+   },
+   "time_limit_tier_s": 3600,
+   "connections_true": 2215,
+   "files": [
+    {
+     "path": "bench/boards/thunderscope/route/ACQ_FE_VREG.kicad_sch",
+     "size": 326232,
+     "sha256": "328e4dcbcf2b040c5c941d0318037095ceedcbe064db9f76195bf9a8eace061d"
+    },
+    {
+     "path": "bench/boards/thunderscope/route/ADC.kicad_sch",
+     "size": 180764,
+     "sha256": "ce871a82c884a8697c88a8ff0fbb95e31bbaf4a694596149110e5f61b2bc16ba"
+    },
+    {
+     "path": "bench/boards/thunderscope/route/ADC_Driver.kicad_sch",
+     "size": 81620,
+     "sha256": "818307bab8e253b9d3b64429307743578bbc09b8183c99056fa5d368c390be77"
+    },
+    {
+     "path": "bench/boards/thunderscope/route/CON_PCIe_X4.kicad_sch",
+     "size": 354229,
+     "sha256": "241d6d476ef2c6c35ab254b1a8f1ce2dd88ab044f168bb0bc39538246b393e44"
+    },
+    {
+     "path": "bench/boards/thunderscope/route/FE.kicad_sch",
+     "size": 201617,
+     "sha256": "2dc76e408992f2b2273f3db436a816a7a95f7c16446f1a0d13f4cff4a8b19751"
+    },
+    {
+     "path": "bench/boards/thunderscope/route/FE_Channel.kicad_sch",
+     "size": 894609,
+     "sha256": "eb8d85815cc87ebffcc1027bdb8fc87ed9083a0f620a1150dee5aff8cff11dd3"
+    },
+    {
+     "path": "bench/boards/thunderscope/route/fp-lib-table",
+     "size": 147,
+     "sha256": "0f32588d22e2438de528f087d68c2bd4935bd172f5beeed737d14fb49c9250ab"
+    },
+    {
+     "path": "bench/boards/thunderscope/route/FPGA.kicad_sch",
+     "size": 227903,
+     "sha256": "09d8e5e913c22fb49d664b7744561a04e4404a6d965d4ea7c8b0cc394a2f4730"
+    },
+    {
+     "path": "bench/boards/thunderscope/route/FPGA_Bank_IO.kicad_sch",
+     "size": 1387158,
+     "sha256": "fadc4a3090887f01be8d6098a2026b2cf2678ba909c5cec99f3de674e4b7d7b3"
+    },
+    {
+     "path": "bench/boards/thunderscope/route/FPGA_CFG_MGT.kicad_sch",
+     "size": 1719059,
+     "sha256": "b4980fdfb40cdb7cd1b826b0c41dc63a93beacc82fd7ea51db538ce0a4ec3a7b"
+    },
+    {
+     "path": "bench/boards/thunderscope/route/FPGA_PWR.kicad_sch",
+     "size": 2486901,
+     "sha256": "9fdf71ca9555a03b015732bae9efa8ac5bf653356ffcf2913021cc90a4bc200f"
+    },
+    {
+     "path": "bench/boards/thunderscope/route/FPGA_VREG.kicad_sch",
+     "size": 387910,
+     "sha256": "2d553ee9bad497cc150915c1e22f5ddb2b5a7ab17eed319d94311dfcb8903e1b"
+    },
+    {
+     "path": "bench/boards/thunderscope/route/M2_KEY_M.kicad_sch",
+     "size": 289817,
+     "sha256": "e1f5a5315e57c72ea4c954a8ad509544b259daba5ec2363b0d91a8909f718b81"
+    },
+    {
+     "path": "bench/boards/thunderscope/route/PLL.kicad_sch",
+     "size": 2049381,
+     "sha256": "8848116fc89ae9a89dcf38836a74a9fcc2129e844efa75e325a7826653e040ed"
+    },
+    {
+     "path": "bench/boards/thunderscope/route/Sheet_Template.kicad_wks",
+     "size": 2474,
+     "sha256": "26b7610e40d7f91038e1dd7e8f92e9ae441e06aefa593e010ba93745e48b5191"
+    },
+    {
+     "path": "bench/boards/thunderscope/route/sym-lib-table",
+     "size": 149,
+     "sha256": "71410866c3104039be40ccd9016bef83484e4c311e4bfac6f4c12272cea5060d"
+    },
+    {
+     "path": "bench/boards/thunderscope/route/Thunderscope_Rev5.3.kicad_dru",
+     "size": 5303,
+     "sha256": "af638a32775e1719bdde39bc3fca8a4c0db12dac3c68a84dd067d571a12593cd"
+    },
+    {
+     "path": "bench/boards/thunderscope/route/Thunderscope_Rev5.3.kicad_pcb",
+     "size": 11896094,
+     "sha256": "6b3594d8427a9c6bca9ef55b7c15f19a2ac506082d5574938053fcad0875a16f"
+    },
+    {
+     "path": "bench/boards/thunderscope/route/Thunderscope_Rev5.3.kicad_pro",
+     "size": 43958,
+     "sha256": "8f33b288ce550306ebcf7223bf74ecf5e1f6f0ed8b1dd0b7f749a99ef96d5610"
+    },
+    {
+     "path": "bench/boards/thunderscope/route/Thunderscope_Rev5.3.kicad_sch",
+     "size": 114040,
+     "sha256": "1a347d75e5fc87fcbc8f60f5b822b76c2b029a664359cac91cd8e336e5413884"
+    },
+    {
+     "path": "bench/boards/thunderscope/route/Thunderscope_Rev5.kicad_sym",
+     "size": 643006,
+     "sha256": "2e865efa47a7c1847d605824d4e02e557a48eddeada39f07be37b4892d710ca9"
+    }
+   ],
+   "built": "2026-12-07T11:00:06+05:30"
+  },
+  {
+   "id": "thunderscope.place",
+   "board": "thunderscope",
+   "stage": "place",
+   "tier": 3,
+   "time_limit_s": 3600,
+   "input": "bench/boards/thunderscope/place/Thunderscope_Rev5.3.kicad_pcb",
+   "input_sha256": "e9b51a8e06d4218a71fbf971f39bbddc9b5211aa17716d16fa6b06e03082f6e7",
+   "reference": "boards/thunderscope/Thunderscope_Rev5.3.kicad_pcb",
+   "reference_sha256": "85ee185d501c8cdf259ec8ca1a66cff1890dc803cb620bf9625499a1fea27b16",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 9180,
+    "vias": 3741,
+    "teardrops": 0,
+    "fills": 824
+   },
+   "zones_removed": 195,
+   "fixed": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "D1",
+    "FID1",
+    "FID2",
+    "FID3",
+    "FID4",
+    "FID5",
+    "FID6",
+    "FID7",
+    "FID8",
+    "G***",
+    "HS1",
+    "J1",
+    "J10",
+    "J1002_1",
+    "J1002_2",
+    "J1002_3",
+    "J1002_4",
+    "J11",
+    "J12",
+    "J13",
+    "J2",
+    "J3",
+    "J3_1",
+    "J3_2",
+    "J3_3",
+    "J3_4",
+    "J4",
+    "J4_1",
+    "J4_2",
+    "J4_3",
+    "J4_4",
+    "J5",
+    "J8",
+    "J9",
+    "P1",
+    "REF**",
+    "REF**",
+    "REF**",
+    "REF**",
+    "REF**",
+    "REF**",
+    "SHLD1001_1",
+    "SHLD1001_2",
+    "SHLD1001_3",
+    "SHLD1001_4",
+    "SO1",
+    "SO2",
+    "SO3",
+    "SYM1",
+    "TP1",
+    "TP10",
+    "TP1014_1",
+    "TP1014_2",
+    "TP1014_3",
+    "TP1014_4",
+    "TP1015_1",
+    "TP1015_2",
+    "TP1015_3",
+    "TP1015_4",
+    "TP1016_1",
+    "TP1016_2",
+    "TP1016_3",
+    "TP1016_4",
+    "TP1017_1",
+    "TP1017_2",
+    "TP1017_3",
+    "TP1017_4",
+    "TP1018_1",
+    "TP1018_2",
+    "TP1018_3",
+    "TP1018_4",
+    "TP11",
+    "TP12",
+    "TP13",
+    "TP14",
+    "TP15",
+    "TP16",
+    "TP17",
+    "TP18",
+    "TP19",
+    "TP2",
+    "TP20",
+    "TP21",
+    "TP22",
+    "TP23",
+    "TP24",
+    "TP25",
+    "TP26",
+    "TP27",
+    "TP28",
+    "TP29",
+    "TP3",
+    "TP30",
+    "TP31",
+    "TP32",
+    "TP33",
+    "TP34",
+    "TP35",
+    "TP36",
+    "TP37",
+    "TP38",
+    "TP39",
+    "TP4",
+    "TP40",
+    "TP41",
+    "TP42",
+    "TP43",
+    "TP44",
+    "TP45",
+    "TP46",
+    "TP47",
+    "TP48",
+    "TP49",
+    "TP5",
+    "TP50",
+    "TP51",
+    "TP52",
+    "TP53",
+    "TP54",
+    "TP55",
+    "TP56",
+    "TP57",
+    "TP58",
+    "TP59",
+    "TP6",
+    "TP60",
+    "TP61",
+    "TP62",
+    "TP63",
+    "TP64",
+    "TP65",
+    "TP66",
+    "TP67",
+    "TP68",
+    "TP69",
+    "TP7",
+    "TP70",
+    "TP71",
+    "TP72",
+    "TP73",
+    "TP74",
+    "TP75",
+    "TP76",
+    "TP77",
+    "TP78",
+    "TP79",
+    "TP8",
+    "TP80",
+    "TP81",
+    "TP82",
+    "TP83",
+    "TP84",
+    "TP85",
+    "TP86",
+    "TP9",
+    "U18",
+    "U19",
+    "U6"
+   ],
+   "movable": 778,
+   "footprints": 1022,
+   "nets": 632,
+   "copper_layers": 6,
+   "connections_total": 499,
+   "unconnected_filled": 499,
+   "inherent_errors": {
+    "length_out_of_range": 4
+   },
+   "errors_filled": {
+    "solder_mask_bridge": 1,
+    "length_out_of_range": 4
+   },
+   "time_limit_tier_s": 7200,
+   "connections_true": 2215,
+   "files": [
+    {
+     "path": "bench/boards/thunderscope/place/ACQ_FE_VREG.kicad_sch",
+     "size": 326232,
+     "sha256": "328e4dcbcf2b040c5c941d0318037095ceedcbe064db9f76195bf9a8eace061d"
+    },
+    {
+     "path": "bench/boards/thunderscope/place/ADC.kicad_sch",
+     "size": 180764,
+     "sha256": "ce871a82c884a8697c88a8ff0fbb95e31bbaf4a694596149110e5f61b2bc16ba"
+    },
+    {
+     "path": "bench/boards/thunderscope/place/ADC_Driver.kicad_sch",
+     "size": 81620,
+     "sha256": "818307bab8e253b9d3b64429307743578bbc09b8183c99056fa5d368c390be77"
+    },
+    {
+     "path": "bench/boards/thunderscope/place/CON_PCIe_X4.kicad_sch",
+     "size": 354229,
+     "sha256": "241d6d476ef2c6c35ab254b1a8f1ce2dd88ab044f168bb0bc39538246b393e44"
+    },
+    {
+     "path": "bench/boards/thunderscope/place/FE.kicad_sch",
+     "size": 201617,
+     "sha256": "2dc76e408992f2b2273f3db436a816a7a95f7c16446f1a0d13f4cff4a8b19751"
+    },
+    {
+     "path": "bench/boards/thunderscope/place/FE_Channel.kicad_sch",
+     "size": 894609,
+     "sha256": "eb8d85815cc87ebffcc1027bdb8fc87ed9083a0f620a1150dee5aff8cff11dd3"
+    },
+    {
+     "path": "bench/boards/thunderscope/place/fp-lib-table",
+     "size": 147,
+     "sha256": "0f32588d22e2438de528f087d68c2bd4935bd172f5beeed737d14fb49c9250ab"
+    },
+    {
+     "path": "bench/boards/thunderscope/place/FPGA.kicad_sch",
+     "size": 227903,
+     "sha256": "09d8e5e913c22fb49d664b7744561a04e4404a6d965d4ea7c8b0cc394a2f4730"
+    },
+    {
+     "path": "bench/boards/thunderscope/place/FPGA_Bank_IO.kicad_sch",
+     "size": 1387158,
+     "sha256": "fadc4a3090887f01be8d6098a2026b2cf2678ba909c5cec99f3de674e4b7d7b3"
+    },
+    {
+     "path": "bench/boards/thunderscope/place/FPGA_CFG_MGT.kicad_sch",
+     "size": 1719059,
+     "sha256": "b4980fdfb40cdb7cd1b826b0c41dc63a93beacc82fd7ea51db538ce0a4ec3a7b"
+    },
+    {
+     "path": "bench/boards/thunderscope/place/FPGA_PWR.kicad_sch",
+     "size": 2486901,
+     "sha256": "9fdf71ca9555a03b015732bae9efa8ac5bf653356ffcf2913021cc90a4bc200f"
+    },
+    {
+     "path": "bench/boards/thunderscope/place/FPGA_VREG.kicad_sch",
+     "size": 387910,
+     "sha256": "2d553ee9bad497cc150915c1e22f5ddb2b5a7ab17eed319d94311dfcb8903e1b"
+    },
+    {
+     "path": "bench/boards/thunderscope/place/M2_KEY_M.kicad_sch",
+     "size": 289817,
+     "sha256": "e1f5a5315e57c72ea4c954a8ad509544b259daba5ec2363b0d91a8909f718b81"
+    },
+    {
+     "path": "bench/boards/thunderscope/place/PLL.kicad_sch",
+     "size": 2049381,
+     "sha256": "8848116fc89ae9a89dcf38836a74a9fcc2129e844efa75e325a7826653e040ed"
+    },
+    {
+     "path": "bench/boards/thunderscope/place/Sheet_Template.kicad_wks",
+     "size": 2474,
+     "sha256": "26b7610e40d7f91038e1dd7e8f92e9ae441e06aefa593e010ba93745e48b5191"
+    },
+    {
+     "path": "bench/boards/thunderscope/place/sym-lib-table",
+     "size": 149,
+     "sha256": "71410866c3104039be40ccd9016bef83484e4c311e4bfac6f4c12272cea5060d"
+    },
+    {
+     "path": "bench/boards/thunderscope/place/Thunderscope_Rev5.3.kicad_dru",
+     "size": 5303,
+     "sha256": "af638a32775e1719bdde39bc3fca8a4c0db12dac3c68a84dd067d571a12593cd"
+    },
+    {
+     "path": "bench/boards/thunderscope/place/Thunderscope_Rev5.3.kicad_pcb",
+     "size": 11931703,
+     "sha256": "e9b51a8e06d4218a71fbf971f39bbddc9b5211aa17716d16fa6b06e03082f6e7"
+    },
+    {
+     "path": "bench/boards/thunderscope/place/Thunderscope_Rev5.3.kicad_pro",
+     "size": 43958,
+     "sha256": "8f33b288ce550306ebcf7223bf74ecf5e1f6f0ed8b1dd0b7f749a99ef96d5610"
+    },
+    {
+     "path": "bench/boards/thunderscope/place/Thunderscope_Rev5.3.kicad_sch",
+     "size": 114040,
+     "sha256": "1a347d75e5fc87fcbc8f60f5b822b76c2b029a664359cac91cd8e336e5413884"
+    },
+    {
+     "path": "bench/boards/thunderscope/place/Thunderscope_Rev5.kicad_sym",
+     "size": 643006,
+     "sha256": "2e865efa47a7c1847d605824d4e02e557a48eddeada39f07be37b4892d710ca9"
+    }
+   ],
+   "built": "2026-12-07T11:02:58+05:30"
+  },
+  {
+   "id": "moteus_x1.route",
+   "board": "moteus_x1",
+   "stage": "route",
+   "tier": 3,
+   "time_limit_s": 1800,
+   "input": "bench/boards/moteus_x1/route/moteus_x1.kicad_pcb",
+   "input_sha256": "2bd6171267b266cd7b317fb42b2c906112ddd5566ac2c49541a53208751add71",
+   "reference": "boards/moteus_x1/moteus_x1.kicad_pcb",
+   "reference_sha256": "a8057496b5cce8b57f831cf9bfbefd62e4eaf840334eb2237f5800a77dfe6242",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 1473,
+    "vias": 1087,
+    "teardrops": 0,
+    "fills": 149
+   },
+   "footprints": 187,
+   "nets": 130,
+   "copper_layers": 6,
+   "connections_total": 409,
+   "unconnected_filled": 263,
+   "inherent_errors": {
+    "courtyards_overlap": 1
+   },
+   "errors_filled": {
+    "courtyards_overlap": 1
+   },
+   "time_limit_tier_s": 3600,
+   "files": [
+    {
+     "path": "bench/boards/moteus_x1/route/aux1.kicad_sch",
+     "size": 77744,
+     "sha256": "e7977c24210eeb4a6ea7c6cb5b9116e8abc58654504c3a83abedaf4ce62fb4c1"
+    },
+    {
+     "path": "bench/boards/moteus_x1/route/aux2.kicad_sch",
+     "size": 60594,
+     "sha256": "5beebbcc553308008165b97118ebe2f2248c5a44a8279e4c7df4d6875f7ed20e"
+    },
+    {
+     "path": "bench/boards/moteus_x1/route/bulk_capacitance.kicad_sch",
+     "size": 92597,
+     "sha256": "bfa889c77f51ddd77f2c7cd108414cd10926098f423609ff7f67c2b8d71bacc6"
+    },
+    {
+     "path": "bench/boards/moteus_x1/route/can.kicad_sch",
+     "size": 37628,
+     "sha256": "ee4fb283cbf4c017f8ef6f8e1f7b36f69ce384e8e820535b0db39ca59b4ad40e"
+    },
+    {
+     "path": "bench/boards/moteus_x1/route/current_sense.kicad_sch",
+     "size": 18270,
+     "sha256": "70c7248b4182eb4c82cdebd9b9619ff99353a8b5fe16305720c1a822ad21495e"
+    },
+    {
+     "path": "bench/boards/moteus_x1/route/fan.kicad_sch",
+     "size": 17437,
+     "sha256": "5966ead81933baca95b2ba2c44c068a84b7b0c431ce5d28a7ebe3943d09d8081"
+    },
+    {
+     "path": "bench/boards/moteus_x1/route/fp-lib-table",
+     "size": 123,
+     "sha256": "93add9f357ae0a9a7c7693a4944d3b8cfe45509adc225ed66da76a466493b2de"
+    },
+    {
+     "path": "bench/boards/moteus_x1/route/gate_driver.kicad_sch",
+     "size": 54568,
+     "sha256": "c6b0cadbc749e6623f831fc2f3840b6894e278f07a79f27f9cef3457ba62e5d0"
+    },
+    {
+     "path": "bench/boards/moteus_x1/route/h_bridge.kicad_sch",
+     "size": 41173,
+     "sha256": "20565e163fddd72db32944715fdb48b056d28cc55df1744559cc17b891c51e8b"
+    },
+    {
+     "path": "bench/boards/moteus_x1/route/led_sense.kicad_sch",
+     "size": 16689,
+     "sha256": "3f326aca64f840200a7c41a5d28374d4654ffd411802de12691f11e2d2c9f7e4"
+    },
+    {
+     "path": "bench/boards/moteus_x1/route/mjbots.kicad_wks",
+     "size": 1513,
+     "sha256": "12468b15e2f6976c2356fe43eb2ae035e100e2b88110f0a2cc975b9ebe2c9dc7"
+    },
+    {
+     "path": "bench/boards/moteus_x1/route/moteus.kicad_sym",
+     "size": 121314,
+     "sha256": "d9d9a4dbfbeee82de9d3d7cdc0a5598605ed1d5dd1caab868aaff391ca0b18d7"
+    },
+    {
+     "path": "bench/boards/moteus_x1/route/moteus_x1.kicad_pcb",
+     "size": 1201686,
+     "sha256": "2bd6171267b266cd7b317fb42b2c906112ddd5566ac2c49541a53208751add71"
+    },
+    {
+     "path": "bench/boards/moteus_x1/route/moteus_x1.kicad_pro",
+     "size": 25467,
+     "sha256": "0fad3a17c2a634e554db5050afaabc9f78049e5ab64da5e4c8ddcf354cb7a0b0"
+    },
+    {
+     "path": "bench/boards/moteus_x1/route/moteus_x1.kicad_sch",
+     "size": 43006,
+     "sha256": "1705241bc272b308ee084c98f85c924d63b28dcad8511fa75495454c1b22f22d"
+    },
+    {
+     "path": "bench/boards/moteus_x1/route/power_input.kicad_sch",
+     "size": 133337,
+     "sha256": "9caf2c2f14a01b9b50d42a94b37a343243f9935dfecc6f2f62c9a21653a216e3"
+    },
+    {
+     "path": "bench/boards/moteus_x1/route/rs422.kicad_sch",
+     "size": 43365,
+     "sha256": "2f4c8f8987d5ec1ead3105ab60c483ddea83c205811ce3ca523f9548708c6f35"
+    },
+    {
+     "path": "bench/boards/moteus_x1/route/stm32g4.kicad_sch",
+     "size": 84500,
+     "sha256": "ef5f9de6c9307f070720c2b87b16a750dacdaa15681df71725f2f79b4e40da9d"
+    },
+    {
+     "path": "bench/boards/moteus_x1/route/sym-lib-table",
+     "size": 127,
+     "sha256": "53271508083bbbe0dea1b32b12aae9a07f0346b1ee1e103da07aa4e748af7928"
+    },
+    {
+     "path": "bench/boards/moteus_x1/route/vt_sense.kicad_sch",
+     "size": 29034,
+     "sha256": "8a49dc9ceb5f636ce1501ac68b89e60d11fa7ea97893f52271ff0efd787411fc"
+    }
+   ],
+   "built": "2026-12-07T10:57:34+05:30"
+  },
+  {
+   "id": "moteus_x1.place",
+   "board": "moteus_x1",
+   "stage": "place",
+   "tier": 3,
+   "time_limit_s": 3600,
+   "input": "bench/boards/moteus_x1/place/moteus_x1.kicad_pcb",
+   "input_sha256": "02306926a269153f662ed3a9b8755a42115f82f083feea02e30cae9b476b731a",
+   "reference": "boards/moteus_x1/moteus_x1.kicad_pcb",
+   "reference_sha256": "a8057496b5cce8b57f831cf9bfbefd62e4eaf840334eb2237f5800a77dfe6242",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 1473,
+    "vias": 1087,
+    "teardrops": 0,
+    "fills": 149
+   },
+   "zones_removed": 101,
+   "fixed": [
+    "J1",
+    "J3",
+    "J4",
+    "TP1",
+    "TP2",
+    "TP3",
+    "TP4"
+   ],
+   "movable": 180,
+   "footprints": 187,
+   "nets": 130,
+   "copper_layers": 6,
+   "connections_total": 415,
+   "unconnected_filled": 415,
+   "inherent_errors": {
+    "courtyards_overlap": 1,
+    "silk_over_copper": 8,
+    "silk_overlap": 4
+   },
+   "errors_filled": {
+    "courtyards_overlap": 1,
+    "silk_over_copper": 8,
+    "silk_overlap": 4
+   },
+   "time_limit_tier_s": 7200,
+   "files": [
+    {
+     "path": "bench/boards/moteus_x1/place/aux1.kicad_sch",
+     "size": 77744,
+     "sha256": "e7977c24210eeb4a6ea7c6cb5b9116e8abc58654504c3a83abedaf4ce62fb4c1"
+    },
+    {
+     "path": "bench/boards/moteus_x1/place/aux2.kicad_sch",
+     "size": 60594,
+     "sha256": "5beebbcc553308008165b97118ebe2f2248c5a44a8279e4c7df4d6875f7ed20e"
+    },
+    {
+     "path": "bench/boards/moteus_x1/place/bulk_capacitance.kicad_sch",
+     "size": 92597,
+     "sha256": "bfa889c77f51ddd77f2c7cd108414cd10926098f423609ff7f67c2b8d71bacc6"
+    },
+    {
+     "path": "bench/boards/moteus_x1/place/can.kicad_sch",
+     "size": 37628,
+     "sha256": "ee4fb283cbf4c017f8ef6f8e1f7b36f69ce384e8e820535b0db39ca59b4ad40e"
+    },
+    {
+     "path": "bench/boards/moteus_x1/place/current_sense.kicad_sch",
+     "size": 18270,
+     "sha256": "70c7248b4182eb4c82cdebd9b9619ff99353a8b5fe16305720c1a822ad21495e"
+    },
+    {
+     "path": "bench/boards/moteus_x1/place/fan.kicad_sch",
+     "size": 17437,
+     "sha256": "5966ead81933baca95b2ba2c44c068a84b7b0c431ce5d28a7ebe3943d09d8081"
+    },
+    {
+     "path": "bench/boards/moteus_x1/place/fp-lib-table",
+     "size": 123,
+     "sha256": "93add9f357ae0a9a7c7693a4944d3b8cfe45509adc225ed66da76a466493b2de"
+    },
+    {
+     "path": "bench/boards/moteus_x1/place/gate_driver.kicad_sch",
+     "size": 54568,
+     "sha256": "c6b0cadbc749e6623f831fc2f3840b6894e278f07a79f27f9cef3457ba62e5d0"
+    },
+    {
+     "path": "bench/boards/moteus_x1/place/h_bridge.kicad_sch",
+     "size": 41173,
+     "sha256": "20565e163fddd72db32944715fdb48b056d28cc55df1744559cc17b891c51e8b"
+    },
+    {
+     "path": "bench/boards/moteus_x1/place/led_sense.kicad_sch",
+     "size": 16689,
+     "sha256": "3f326aca64f840200a7c41a5d28374d4654ffd411802de12691f11e2d2c9f7e4"
+    },
+    {
+     "path": "bench/boards/moteus_x1/place/mjbots.kicad_wks",
+     "size": 1513,
+     "sha256": "12468b15e2f6976c2356fe43eb2ae035e100e2b88110f0a2cc975b9ebe2c9dc7"
+    },
+    {
+     "path": "bench/boards/moteus_x1/place/moteus.kicad_sym",
+     "size": 121314,
+     "sha256": "d9d9a4dbfbeee82de9d3d7cdc0a5598605ed1d5dd1caab868aaff391ca0b18d7"
+    },
+    {
+     "path": "bench/boards/moteus_x1/place/moteus_x1.kicad_pcb",
+     "size": 1163815,
+     "sha256": "02306926a269153f662ed3a9b8755a42115f82f083feea02e30cae9b476b731a"
+    },
+    {
+     "path": "bench/boards/moteus_x1/place/moteus_x1.kicad_pro",
+     "size": 25467,
+     "sha256": "0fad3a17c2a634e554db5050afaabc9f78049e5ab64da5e4c8ddcf354cb7a0b0"
+    },
+    {
+     "path": "bench/boards/moteus_x1/place/moteus_x1.kicad_sch",
+     "size": 43006,
+     "sha256": "1705241bc272b308ee084c98f85c924d63b28dcad8511fa75495454c1b22f22d"
+    },
+    {
+     "path": "bench/boards/moteus_x1/place/power_input.kicad_sch",
+     "size": 133337,
+     "sha256": "9caf2c2f14a01b9b50d42a94b37a343243f9935dfecc6f2f62c9a21653a216e3"
+    },
+    {
+     "path": "bench/boards/moteus_x1/place/rs422.kicad_sch",
+     "size": 43365,
+     "sha256": "2f4c8f8987d5ec1ead3105ab60c483ddea83c205811ce3ca523f9548708c6f35"
+    },
+    {
+     "path": "bench/boards/moteus_x1/place/stm32g4.kicad_sch",
+     "size": 84500,
+     "sha256": "ef5f9de6c9307f070720c2b87b16a750dacdaa15681df71725f2f79b4e40da9d"
+    },
+    {
+     "path": "bench/boards/moteus_x1/place/sym-lib-table",
+     "size": 127,
+     "sha256": "53271508083bbbe0dea1b32b12aae9a07f0346b1ee1e103da07aa4e748af7928"
+    },
+    {
+     "path": "bench/boards/moteus_x1/place/vt_sense.kicad_sch",
+     "size": 29034,
+     "sha256": "8a49dc9ceb5f636ce1501ac68b89e60d11fa7ea97893f52271ff0efd787411fc"
+    }
+   ],
+   "built": "2026-12-07T10:57:58+05:30"
+  },
+  {
+   "id": "olimex_esp32_poe.route",
+   "board": "olimex_esp32_poe",
+   "stage": "route",
+   "tier": 3,
+   "time_limit_s": 1800,
+   "input": "bench/boards/olimex_esp32_poe/route/ESP32-PoE_Rev_M2.kicad_pcb",
+   "input_sha256": "6c72d0cbc151c89a6049ee0e72d89ef00dfc4e0caeaa14ddeb457f17781e154c",
+   "reference": "boards/olimex_esp32_poe/ESP32-PoE_Rev_M2.kicad_pcb",
+   "reference_sha256": "7c9f634768ff4e8aee67b8f2f83d0495ab00e2f50209c5dd133a9f39e8bce9fa",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 2528,
+    "vias": 233,
+    "teardrops": 608,
+    "fills": 107
+   },
+   "footprints": 143,
+   "nets": 119,
+   "copper_layers": 4,
+   "connections_total": 331,
+   "unconnected_filled": 270,
+   "inherent_errors": {
+    "clearance": 3,
+    "shorting_items": 1,
+    "solder_mask_bridge": 4
+   },
+   "errors_filled": {
+    "clearance": 3,
+    "shorting_items": 1,
+    "starved_thermal": 14,
+    "solder_mask_bridge": 4
+   },
+   "time_limit_tier_s": 3600,
+   "files": [
+    {
+     "path": "bench/boards/olimex_esp32_poe/route/ESP32-PoE_Rev_M2.kicad_pcb",
+     "size": 690689,
+     "sha256": "6c72d0cbc151c89a6049ee0e72d89ef00dfc4e0caeaa14ddeb457f17781e154c"
+    },
+    {
+     "path": "bench/boards/olimex_esp32_poe/route/ESP32-PoE_Rev_M2.kicad_pro",
+     "size": 23672,
+     "sha256": "f10ffe6054c2b624ef8b05ff12cd513c6d177b816aa7d46bbdf8ffa5e1ddfb4d"
+    },
+    {
+     "path": "bench/boards/olimex_esp32_poe/route/ESP32-PoE_Rev_M2.kicad_sch",
+     "size": 656101,
+     "sha256": "d0804d05f8c9162df2ee2a03413409a8446c506aa6336f2967a72dc6525d1f0d"
+    }
+   ],
+   "built": "2026-12-07T10:58:59+05:30"
+  },
+  {
+   "id": "olimex_esp32_poe.place",
+   "board": "olimex_esp32_poe",
+   "stage": "place",
+   "tier": 3,
+   "time_limit_s": 3600,
+   "input": "bench/boards/olimex_esp32_poe/place/ESP32-PoE_Rev_M2.kicad_pcb",
+   "input_sha256": "22ad112cc46301877e1068bd9e30559763944641bd237d826e7184d88b215456",
+   "reference": "boards/olimex_esp32_poe/ESP32-PoE_Rev_M2.kicad_pcb",
+   "reference_sha256": "7c9f634768ff4e8aee67b8f2f83d0495ab00e2f50209c5dd133a9f39e8bce9fa",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 2528,
+    "vias": 233,
+    "teardrops": 608,
+    "fills": 107
+   },
+   "zones_removed": 16,
+   "fixed": [
+    "BAT1",
+    "CE",
+    "FID1",
+    "FID2",
+    "FID3",
+    "FID4",
+    "FID5",
+    "FID6",
+    "L4",
+    "LAN_CON1",
+    "Logo_OSHW",
+    "Logo_Olimex",
+    "MH1",
+    "MH2",
+    "MH3",
+    "MICRO_SD1",
+    "Sign_Antistatic",
+    "Sign_PB-Free",
+    "Sign_RecycleBin",
+    "U6",
+    "UEXT1",
+    "USB-UART1"
+   ],
+   "movable": 121,
+   "footprints": 143,
+   "nets": 119,
+   "copper_layers": 4,
+   "connections_total": 331,
+   "unconnected_filled": 321,
+   "inherent_errors": {
+    "clearance": 3,
+    "shorting_items": 1,
+    "solder_mask_bridge": 4
+   },
+   "errors_filled": {
+    "clearance": 3,
+    "shorting_items": 1,
+    "solder_mask_bridge": 4
+   },
+   "time_limit_tier_s": 7200,
+   "files": [
+    {
+     "path": "bench/boards/olimex_esp32_poe/place/ESP32-PoE_Rev_M2.kicad_pcb",
+     "size": 907537,
+     "sha256": "22ad112cc46301877e1068bd9e30559763944641bd237d826e7184d88b215456"
+    },
+    {
+     "path": "bench/boards/olimex_esp32_poe/place/ESP32-PoE_Rev_M2.kicad_pro",
+     "size": 23672,
+     "sha256": "f10ffe6054c2b624ef8b05ff12cd513c6d177b816aa7d46bbdf8ffa5e1ddfb4d"
+    },
+    {
+     "path": "bench/boards/olimex_esp32_poe/place/ESP32-PoE_Rev_M2.kicad_sch",
+     "size": 656101,
+     "sha256": "d0804d05f8c9162df2ee2a03413409a8446c506aa6336f2967a72dc6525d1f0d"
+    }
+   ],
+   "built": "2026-12-07T10:59:12+05:30"
+  },
+  {
+   "id": "ulx4m.route",
+   "board": "ulx4m",
+   "stage": "route",
+   "tier": 3,
+   "time_limit_s": 1800,
+   "input": "bench/boards/ulx4m/route/ulx4m.kicad_pcb",
+   "input_sha256": "5d829f67f8d58a91e7e2135c5bbb0e07a74783e889bf2d521af1f8112f98bd6a",
+   "reference": "boards/ulx4m/ulx4m.kicad_pcb",
+   "reference_sha256": "80c45873b821dedac92510d63a77326f8c4c780f7a4c5cccb90e57e0f6263884",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 8560,
+    "vias": 700,
+    "teardrops": 0,
+    "fills": 16
+   },
+   "footprints": 240,
+   "nets": 356,
+   "copper_layers": 6,
+   "connections_total": 499,
+   "unconnected_filled": 499,
+   "inherent_errors": {
+    "zones_intersect": 1,
+    "solder_mask_bridge": 1
+   },
+   "errors_filled": {
+    "zones_intersect": 1,
+    "solder_mask_bridge": 1
+   },
+   "time_limit_tier_s": 3600,
+   "connections_true": 792,
+   "files": [
+    {
+     "path": "bench/boards/ulx4m/route/blinkey.kicad_sch",
+     "size": 69069,
+     "sha256": "92ea7154fcf3e899649124fd3ba49599829a4f6981f1bf9c5e1c8e863cb16e23"
+    },
+    {
+     "path": "bench/boards/ulx4m/route/ddr3.kicad_sch",
+     "size": 66508,
+     "sha256": "dc4422f8cfbee2b17b16e4e2159f38b96f149a3b1e0ddac938b79d1db727017f"
+    },
+    {
+     "path": "bench/boards/ulx4m/route/empty.kicad_wks",
+     "size": 192,
+     "sha256": "faf4d07ce223ca0820c7ade80ff22fd1d354e6a8f2f68fd3c1b427c3ea5c1a12"
+    },
+    {
+     "path": "bench/boards/ulx4m/route/ethernet.kicad_sch",
+     "size": 92632,
+     "sha256": "80d3d86a560b37bc56eb21070cdd6afa33beed78cc6a33d8acf7f9d2d9397b56"
+    },
+    {
+     "path": "bench/boards/ulx4m/route/flash.kicad_sch",
+     "size": 201525,
+     "sha256": "e8cb6c4f2d7ecbb908dd735ac393ea8663a8b202f1670b9ef73505863bc699b1"
+    },
+    {
+     "path": "bench/boards/ulx4m/route/fp-lib-table",
+     "size": 4689,
+     "sha256": "fa0b1f8ce051fda0ff5ce442b788a3e5eacce6e970a3cb54f7d695fa5a58ddd9"
+    },
+    {
+     "path": "bench/boards/ulx4m/route/gpdi.kicad_sch",
+     "size": 247301,
+     "sha256": "662634edea36e7c489811f556c283335c6f09477750b45775a2e651f048cd24f"
+    },
+    {
+     "path": "bench/boards/ulx4m/route/gpio.kicad_sch",
+     "size": 389875,
+     "sha256": "7c0497f7dceb9e2e799b4f9682505cd0a5e5286a8050ac49e0fc164b5ca9c094"
+    },
+    {
+     "path": "bench/boards/ulx4m/route/power.kicad_sch",
+     "size": 421241,
+     "sha256": "86ae48e89dd17d9406e2cb663bef5833df2a0cd983a7b8881d7e051b28a06785"
+    },
+    {
+     "path": "bench/boards/ulx4m/route/ram.kicad_sch",
+     "size": 210291,
+     "sha256": "50d07fc390b3da6eac0967fa62eb31219c2cf591fa932646cbcc6648352280ce"
+    },
+    {
+     "path": "bench/boards/ulx4m/route/serdes.kicad_sch",
+     "size": 217059,
+     "sha256": "28891981e790a88c1ad921ebb4a5865270000e443ff35cb2b5d927058b8caf87"
+    },
+    {
+     "path": "bench/boards/ulx4m/route/sym-lib-table",
+     "size": 2853,
+     "sha256": "c61c3631f0fcf888cd6924a4cf43e3ea88c55c6cc5c8063902df8b93d2b2a755"
+    },
+    {
+     "path": "bench/boards/ulx4m/route/ulx4m-rescue.kicad_sym",
+     "size": 202410,
+     "sha256": "e83c3cf1bcecc66dd11b60bb79594cf8edd3dd64119ce44e618d621d940c6cb3"
+    },
+    {
+     "path": "bench/boards/ulx4m/route/ulx4m.kicad_pcb",
+     "size": 1497607,
+     "sha256": "5d829f67f8d58a91e7e2135c5bbb0e07a74783e889bf2d521af1f8112f98bd6a"
+    },
+    {
+     "path": "bench/boards/ulx4m/route/ulx4m.kicad_pro",
+     "size": 51504,
+     "sha256": "30ee1ce1c95ee537594a8666d35b7667da1f51ffc72ca3e9c36a3d5bab82ffa5"
+    },
+    {
+     "path": "bench/boards/ulx4m/route/ulx4m.kicad_sch",
+     "size": 35534,
+     "sha256": "239e8bf1b88c468fce5163815d7b0b55d7d918d899b2dc8846a1cb43183a24e1"
+    },
+    {
+     "path": "bench/boards/ulx4m/route/usb.kicad_sch",
+     "size": 270093,
+     "sha256": "44f24e0c4a6e067fead606296513af68bfc808252f3b2c88fb3fb4ad2a332b62"
+    }
+   ],
+   "built": "2026-12-07T11:03:32+05:30"
+  },
+  {
+   "id": "ulx4m.place",
+   "board": "ulx4m",
+   "stage": "place",
+   "tier": 3,
+   "time_limit_s": 3600,
+   "input": "bench/boards/ulx4m/place/ulx4m.kicad_pcb",
+   "input_sha256": "2a506cf2ac7010712ab78c7aefe1c0d7a9110fa27b91dfa91031343f26ddbca5",
+   "reference": "boards/ulx4m/ulx4m.kicad_pcb",
+   "reference_sha256": "80c45873b821dedac92510d63a77326f8c4c780f7a4c5cccb90e57e0f6263884",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 8560,
+    "vias": 700,
+    "teardrops": 0,
+    "fills": 16
+   },
+   "zones_removed": 8,
+   "fixed": [
+    "FI1",
+    "FI2",
+    "FI3",
+    "FI4",
+    "FI5",
+    "FI6",
+    "G***",
+    "G***",
+    "G***",
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "J1",
+    "J2",
+    "J3",
+    "J4",
+    "J5",
+    "J6",
+    "P1",
+    "REF**",
+    "RV2",
+    "RV3",
+    "SW1",
+    "radiona"
+   ],
+   "movable": 215,
+   "footprints": 240,
+   "nets": 356,
+   "copper_layers": 6,
+   "connections_total": 499,
+   "unconnected_filled": 499,
+   "inherent_errors": {
+    "clearance": 8,
+    "solder_mask_bridge": 9
+   },
+   "errors_filled": {
+    "clearance": 8,
+    "solder_mask_bridge": 9
+   },
+   "time_limit_tier_s": 7200,
+   "connections_true": 792,
+   "files": [
+    {
+     "path": "bench/boards/ulx4m/place/blinkey.kicad_sch",
+     "size": 69069,
+     "sha256": "92ea7154fcf3e899649124fd3ba49599829a4f6981f1bf9c5e1c8e863cb16e23"
+    },
+    {
+     "path": "bench/boards/ulx4m/place/ddr3.kicad_sch",
+     "size": 66508,
+     "sha256": "dc4422f8cfbee2b17b16e4e2159f38b96f149a3b1e0ddac938b79d1db727017f"
+    },
+    {
+     "path": "bench/boards/ulx4m/place/empty.kicad_wks",
+     "size": 192,
+     "sha256": "faf4d07ce223ca0820c7ade80ff22fd1d354e6a8f2f68fd3c1b427c3ea5c1a12"
+    },
+    {
+     "path": "bench/boards/ulx4m/place/ethernet.kicad_sch",
+     "size": 92632,
+     "sha256": "80d3d86a560b37bc56eb21070cdd6afa33beed78cc6a33d8acf7f9d2d9397b56"
+    },
+    {
+     "path": "bench/boards/ulx4m/place/flash.kicad_sch",
+     "size": 201525,
+     "sha256": "e8cb6c4f2d7ecbb908dd735ac393ea8663a8b202f1670b9ef73505863bc699b1"
+    },
+    {
+     "path": "bench/boards/ulx4m/place/fp-lib-table",
+     "size": 4689,
+     "sha256": "fa0b1f8ce051fda0ff5ce442b788a3e5eacce6e970a3cb54f7d695fa5a58ddd9"
+    },
+    {
+     "path": "bench/boards/ulx4m/place/gpdi.kicad_sch",
+     "size": 247301,
+     "sha256": "662634edea36e7c489811f556c283335c6f09477750b45775a2e651f048cd24f"
+    },
+    {
+     "path": "bench/boards/ulx4m/place/gpio.kicad_sch",
+     "size": 389875,
+     "sha256": "7c0497f7dceb9e2e799b4f9682505cd0a5e5286a8050ac49e0fc164b5ca9c094"
+    },
+    {
+     "path": "bench/boards/ulx4m/place/power.kicad_sch",
+     "size": 421241,
+     "sha256": "86ae48e89dd17d9406e2cb663bef5833df2a0cd983a7b8881d7e051b28a06785"
+    },
+    {
+     "path": "bench/boards/ulx4m/place/ram.kicad_sch",
+     "size": 210291,
+     "sha256": "50d07fc390b3da6eac0967fa62eb31219c2cf591fa932646cbcc6648352280ce"
+    },
+    {
+     "path": "bench/boards/ulx4m/place/serdes.kicad_sch",
+     "size": 217059,
+     "sha256": "28891981e790a88c1ad921ebb4a5865270000e443ff35cb2b5d927058b8caf87"
+    },
+    {
+     "path": "bench/boards/ulx4m/place/sym-lib-table",
+     "size": 2853,
+     "sha256": "c61c3631f0fcf888cd6924a4cf43e3ea88c55c6cc5c8063902df8b93d2b2a755"
+    },
+    {
+     "path": "bench/boards/ulx4m/place/ulx4m-rescue.kicad_sym",
+     "size": 202410,
+     "sha256": "e83c3cf1bcecc66dd11b60bb79594cf8edd3dd64119ce44e618d621d940c6cb3"
+    },
+    {
+     "path": "bench/boards/ulx4m/place/ulx4m.kicad_pcb",
+     "size": 1496037,
+     "sha256": "2a506cf2ac7010712ab78c7aefe1c0d7a9110fa27b91dfa91031343f26ddbca5"
+    },
+    {
+     "path": "bench/boards/ulx4m/place/ulx4m.kicad_pro",
+     "size": 51504,
+     "sha256": "30ee1ce1c95ee537594a8666d35b7667da1f51ffc72ca3e9c36a3d5bab82ffa5"
+    },
+    {
+     "path": "bench/boards/ulx4m/place/ulx4m.kicad_sch",
+     "size": 35534,
+     "sha256": "239e8bf1b88c468fce5163815d7b0b55d7d918d899b2dc8846a1cb43183a24e1"
+    },
+    {
+     "path": "bench/boards/ulx4m/place/usb.kicad_sch",
+     "size": 270093,
+     "sha256": "44f24e0c4a6e067fead606296513af68bfc808252f3b2c88fb3fb4ad2a332b62"
+    }
+   ],
+   "built": "2026-12-07T11:04:05+05:30"
+  },
+  {
+   "id": "catsniffer.route",
+   "board": "catsniffer",
+   "stage": "route",
+   "tier": 2,
+   "time_limit_s": 1800,
+   "input": "bench/boards/catsniffer/route/CatSniffer.kicad_pcb",
+   "input_sha256": "19599ec888ff2c3b77ccb3948982dc9efd693eec692782082dc34efc06b2e940",
+   "reference": "boards/catsniffer/CatSniffer.kicad_pcb",
+   "reference_sha256": "76229a480ef3f0ced49884ead0768c411bf4c629f5851d3744fe800c677f50fb",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 1493,
+    "vias": 193,
+    "teardrops": 0,
+    "fills": 36
+   },
+   "footprints": 100,
+   "nets": 118,
+   "copper_layers": 4,
+   "connections_total": 248,
+   "unconnected_filled": 180,
+   "inherent_errors": {
+    "annular_width": 6,
+    "hole_clearance": 4,
+    "clearance": 2,
+    "zones_intersect": 1,
+    "padstack": 6,
+    "footprint_type_mismatch": 5,
+    "drill_out_of_range": 24,
+    "solder_mask_bridge": 2
+   },
+   "errors_filled": {
+    "annular_width": 6,
+    "hole_clearance": 4,
+    "clearance": 2,
+    "zones_intersect": 1,
+    "padstack": 6,
+    "footprint_type_mismatch": 5,
+    "drill_out_of_range": 24,
+    "starved_thermal": 22,
+    "solder_mask_bridge": 2
+   },
+   "files": [
+    {
+     "path": "bench/boards/catsniffer/route/CatSniffer.kicad_pcb",
+     "size": 852570,
+     "sha256": "19599ec888ff2c3b77ccb3948982dc9efd693eec692782082dc34efc06b2e940"
+    },
+    {
+     "path": "bench/boards/catsniffer/route/CatSniffer.kicad_pro",
+     "size": 15828,
+     "sha256": "d45820f469210d451c33c08df0c986bd59beb47516929c4802ff4f28251f98dc"
+    },
+    {
+     "path": "bench/boards/catsniffer/route/CatSniffer.kicad_sch",
+     "size": 517958,
+     "sha256": "3c1e68c11775724f5f3a152b54a29ec2280e7be886bd0cf54a2ffd2c3e8ede00"
+    },
+    {
+     "path": "bench/boards/catsniffer/route/fp-lib-table",
+     "size": 114,
+     "sha256": "9fe1708a751455146109d801087fddcf350daa8627c96ed29de0501082a9a758"
+    },
+    {
+     "path": "bench/boards/catsniffer/route/sym-lib-table",
+     "size": 329,
+     "sha256": "70d7e68930c746b38462172ceeed44227c6b4aca3d3c78958081a0de0823d000"
+    }
+   ],
+   "built": "2026-12-07T11:01:22+05:30"
+  },
+  {
+   "id": "catsniffer.place",
+   "board": "catsniffer",
+   "stage": "place",
+   "tier": 2,
+   "time_limit_s": 3600,
+   "input": "bench/boards/catsniffer/place/CatSniffer.kicad_pcb",
+   "input_sha256": "f8b31baa16a8dc827a6ad9cac0f951db009730abb63a6a01478302518a7c0e3a",
+   "reference": "boards/catsniffer/CatSniffer.kicad_pcb",
+   "reference_sha256": "76229a480ef3f0ced49884ead0768c411bf4c629f5851d3744fe800c677f50fb",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 1493,
+    "vias": 193,
+    "teardrops": 0,
+    "fills": 36
+   },
+   "zones_removed": 4,
+   "fixed": [
+    "G***",
+    "G***",
+    "G***",
+    "G***",
+    "J1",
+    "J3",
+    "P1",
+    "REF**",
+    "REF**",
+    "REF**",
+    "REF**",
+    "REF**",
+    "REF**",
+    "SW1"
+   ],
+   "movable": 86,
+   "footprints": 100,
+   "nets": 118,
+   "copper_layers": 4,
+   "connections_total": 248,
+   "unconnected_filled": 237,
+   "inherent_errors": {
+    "annular_width": 6,
+    "clearance": 2,
+    "hole_clearance": 4,
+    "padstack": 6,
+    "footprint_type_mismatch": 5,
+    "drill_out_of_range": 24,
+    "solder_mask_bridge": 2
+   },
+   "errors_filled": {
+    "annular_width": 6,
+    "clearance": 2,
+    "hole_clearance": 4,
+    "padstack": 6,
+    "footprint_type_mismatch": 5,
+    "drill_out_of_range": 24,
+    "solder_mask_bridge": 2
+   },
+   "files": [
+    {
+     "path": "bench/boards/catsniffer/place/CatSniffer.kicad_pcb",
+     "size": 826946,
+     "sha256": "f8b31baa16a8dc827a6ad9cac0f951db009730abb63a6a01478302518a7c0e3a"
+    },
+    {
+     "path": "bench/boards/catsniffer/place/CatSniffer.kicad_pro",
+     "size": 15828,
+     "sha256": "d45820f469210d451c33c08df0c986bd59beb47516929c4802ff4f28251f98dc"
+    },
+    {
+     "path": "bench/boards/catsniffer/place/CatSniffer.kicad_sch",
+     "size": 517958,
+     "sha256": "3c1e68c11775724f5f3a152b54a29ec2280e7be886bd0cf54a2ffd2c3e8ede00"
+    },
+    {
+     "path": "bench/boards/catsniffer/place/fp-lib-table",
+     "size": 114,
+     "sha256": "9fe1708a751455146109d801087fddcf350daa8627c96ed29de0501082a9a758"
+    },
+    {
+     "path": "bench/boards/catsniffer/place/sym-lib-table",
+     "size": 329,
+     "sha256": "70d7e68930c746b38462172ceeed44227c6b4aca3d3c78958081a0de0823d000"
+    }
+   ],
+   "built": "2026-12-07T11:01:49+05:30"
+  },
+  {
+   "id": "pico_ice.route",
+   "board": "pico_ice",
+   "stage": "route",
+   "tier": 2,
+   "time_limit_s": 1800,
+   "input": "bench/boards/pico_ice/route/pico-ice.kicad_pcb",
+   "input_sha256": "2b47d9ab8a4448327245ce3ef4a72c7cc16cf3dcb1e6b0a3220b78fab887b110",
+   "reference": "boards/pico_ice/pico-ice.kicad_pcb",
+   "reference_sha256": "71471afa7c6aea83338bfd1e36d463f3a8efba5c6cce07795d70bea1a53675b8",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 1689,
+    "vias": 189,
+    "teardrops": 0,
+    "fills": 64
+   },
+   "footprints": 101,
+   "nets": 97,
+   "copper_layers": 4,
+   "connections_total": 313,
+   "unconnected_filled": 224,
+   "inherent_errors": {
+    "footprint_type_mismatch": 2
+   },
+   "errors_filled": {
+    "footprint_type_mismatch": 2,
+    "starved_thermal": 2
+   },
+   "files": [
+    {
+     "path": "bench/boards/pico_ice/route/fp-lib-table",
+     "size": 377,
+     "sha256": "54a0faad8e9d4a170ea7e3cc92d618e9f36b574a9ee1072ca9ef499ded6230f3"
+    },
+    {
+     "path": "bench/boards/pico_ice/route/pico-ice.kicad_pcb",
+     "size": 701797,
+     "sha256": "2b47d9ab8a4448327245ce3ef4a72c7cc16cf3dcb1e6b0a3220b78fab887b110"
+    },
+    {
+     "path": "bench/boards/pico_ice/route/pico-ice.kicad_pro",
+     "size": 14649,
+     "sha256": "81c42e8aa62c3293eaa01c4ec3ba159b1d25187d2fff7c8affd768d9109e8370"
+    },
+    {
+     "path": "bench/boards/pico_ice/route/pico-ice.kicad_sch",
+     "size": 455929,
+     "sha256": "6a39b941202d56d55b6ea998472ee3d5c0da34f5c31daa3b55961013a2156d65"
+    },
+    {
+     "path": "bench/boards/pico_ice/route/sym-lib-table",
+     "size": 418,
+     "sha256": "04c520b6887a24f0e511cd7a6117989d0fa65dd5d34376c585075a380226ac51"
+    }
+   ],
+   "built": "2026-12-07T11:01:24+05:30"
+  },
+  {
+   "id": "pico_ice.place",
+   "board": "pico_ice",
+   "stage": "place",
+   "tier": 2,
+   "time_limit_s": 3600,
+   "input": "bench/boards/pico_ice/place/pico-ice.kicad_pcb",
+   "input_sha256": "4c9e644409bbc8846b5d58a56fa5b574c74ac6e785beed64e222b9adaa8b04c7",
+   "reference": "boards/pico_ice/pico-ice.kicad_pcb",
+   "reference_sha256": "71471afa7c6aea83338bfd1e36d463f3a8efba5c6cce07795d70bea1a53675b8",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 1689,
+    "vias": 189,
+    "teardrops": 0,
+    "fills": 64
+   },
+   "zones_removed": 5,
+   "fixed": [
+    "FID1",
+    "FID2",
+    "FID3",
+    "FID4",
+    "FID5",
+    "FID6",
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "J1",
+    "J2",
+    "J3",
+    "J4",
+    "LOGO1",
+    "LOGO2",
+    "LOGO3",
+    "LOGO4",
+    "SW1",
+    "SW2"
+   ],
+   "movable": 81,
+   "footprints": 101,
+   "nets": 97,
+   "copper_layers": 4,
+   "connections_total": 313,
+   "unconnected_filled": 281,
+   "inherent_errors": {
+    "footprint_type_mismatch": 2
+   },
+   "errors_filled": {
+    "footprint_type_mismatch": 2
+   },
+   "files": [
+    {
+     "path": "bench/boards/pico_ice/place/fp-lib-table",
+     "size": 377,
+     "sha256": "54a0faad8e9d4a170ea7e3cc92d618e9f36b574a9ee1072ca9ef499ded6230f3"
+    },
+    {
+     "path": "bench/boards/pico_ice/place/pico-ice.kicad_pcb",
+     "size": 708671,
+     "sha256": "4c9e644409bbc8846b5d58a56fa5b574c74ac6e785beed64e222b9adaa8b04c7"
+    },
+    {
+     "path": "bench/boards/pico_ice/place/pico-ice.kicad_pro",
+     "size": 14649,
+     "sha256": "81c42e8aa62c3293eaa01c4ec3ba159b1d25187d2fff7c8affd768d9109e8370"
+    },
+    {
+     "path": "bench/boards/pico_ice/place/pico-ice.kicad_sch",
+     "size": 455929,
+     "sha256": "6a39b941202d56d55b6ea998472ee3d5c0da34f5c31daa3b55961013a2156d65"
+    },
+    {
+     "path": "bench/boards/pico_ice/place/sym-lib-table",
+     "size": 418,
+     "sha256": "04c520b6887a24f0e511cd7a6117989d0fa65dd5d34376c585075a380226ac51"
+    }
+   ],
+   "built": "2026-12-07T11:01:52+05:30"
+  },
+  {
+   "id": "sparkfun_xrp.route",
+   "board": "sparkfun_xrp",
+   "stage": "route",
+   "tier": 3,
+   "time_limit_s": 1800,
+   "input": "bench/boards/sparkfun_xrp/route/SparkFun_XRP_Controller.kicad_pcb",
+   "input_sha256": "ec62a089932f20c5da952e5785c3f6b6639f9754ad67f7a3b262116fb8b6b3e0",
+   "reference": "boards/sparkfun_xrp/SparkFun_XRP_Controller.kicad_pcb",
+   "reference_sha256": "137f320a1604fd83edce564d8afc1f2bdc426ce26d7a37aa62e1adff5b284741",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 1630,
+    "vias": 510,
+    "teardrops": 0,
+    "fills": 87
+   },
+   "footprints": 387,
+   "nets": 159,
+   "copper_layers": 6,
+   "connections_total": 499,
+   "unconnected_filled": 320,
+   "inherent_errors": {},
+   "errors_filled": {},
+   "time_limit_tier_s": 3600,
+   "connections_true": 500,
+   "files": [
+    {
+     "path": "bench/boards/sparkfun_xrp/route/connectors.kicad_sch",
+     "size": 277480,
+     "sha256": "114143e20b04026a41d874cd4e746c8a844e5ff2bb6f7c41a7e564e244ce444e"
+    },
+    {
+     "path": "bench/boards/sparkfun_xrp/route/core.kicad_sch",
+     "size": 254813,
+     "sha256": "d9732cacbe5cbce3b09b3b93ac613cf46ba91999c398009c37935f0c5db238b3"
+    },
+    {
+     "path": "bench/boards/sparkfun_xrp/route/peripherals.kicad_sch",
+     "size": 284179,
+     "sha256": "91a310fc74d8c703b3e6d93204fc47203c6815aeea2b03398204cd9fab7aa97d"
+    },
+    {
+     "path": "bench/boards/sparkfun_xrp/route/power.kicad_sch",
+     "size": 199001,
+     "sha256": "b6634e180b2784f37477d6d9f96f0806a13d62c31227fead5e74773e33a26c91"
+    },
+    {
+     "path": "bench/boards/sparkfun_xrp/route/SparkFun_XRP_Controller.kicad_pcb",
+     "size": 2804364,
+     "sha256": "ec62a089932f20c5da952e5785c3f6b6639f9754ad67f7a3b262116fb8b6b3e0"
+    },
+    {
+     "path": "bench/boards/sparkfun_xrp/route/SparkFun_XRP_Controller.kicad_pro",
+     "size": 25002,
+     "sha256": "49eb351c3fb015e63c872831540120f2f3b5480231136c1e16e9e59cd46cbb14"
+    },
+    {
+     "path": "bench/boards/sparkfun_xrp/route/SparkFun_XRP_Controller.kicad_sch",
+     "size": 89277,
+     "sha256": "d447d065bb8a82b8cb68d673c0d67a83e9bf32a8be658f27a8cdf9856dfdbad7"
+    }
+   ],
+   "built": "2026-12-07T11:01:30+05:30"
+  },
+  {
+   "id": "sparkfun_xrp.place",
+   "board": "sparkfun_xrp",
+   "stage": "place",
+   "tier": 3,
+   "time_limit_s": 3600,
+   "input": "bench/boards/sparkfun_xrp/place/SparkFun_XRP_Controller.kicad_pcb",
+   "input_sha256": "87c67c2971c92a7ab8bdf0848a158442695eaec9bff8fdcf45458af2170c51ad",
+   "reference": "boards/sparkfun_xrp/SparkFun_XRP_Controller.kicad_pcb",
+   "reference_sha256": "137f320a1604fd83edce564d8afc1f2bdc426ce26d7a37aa62e1adff5b284741",
+   "human_has_routing": true,
+   "stripped": {
+    "tracks": 1630,
+    "vias": 510,
+    "teardrops": 0,
+    "fills": 87
+   },
+   "zones_removed": 38,
+   "fixed": [
+    "FID1",
+    "FID2",
+    "FID3",
+    "FID4",
+    "G***",
+    "G***",
+    "G3",
+    "J1",
+    "J10",
+    "J11",
+    "J12",
+    "J13",
+    "J14",
+    "J15",
+    "J16",
+    "J17",
+    "J18",
+    "J19",
+    "J2",
+    "J3",
+    "J4",
+    "J5",
+    "J6",
+    "J7",
+    "J8",
+    "J9",
+    "Ref**",
+    "Ref**",
+    "Ref**",
+    "ST1",
+    "ST2",
+    "ST3",
+    "ST4",
+    "SW1",
+    "SW2",
+    "SW3",
+    "SW4",
+    "TP1",
+    "TP10",
+    "TP11",
+    "TP12",
+    "TP2",
+    "TP4",
+    "TP5",
+    "TP6",
+    "TP7",
+    "TP8",
+    "TP9",
+    "kibuzzard-66C8BA89",
+    "kibuzzard-66C8BABD",
+    "kibuzzard-66C8BAD7",
+    "kibuzzard-66C8BAE0",
+    "kibuzzard-66C8BAF9",
+    "kibuzzard-66C8BB00",
+    "kibuzzard-66C8BB07",
+    "kibuzzard-66C8BB0B",
+    "kibuzzard-66C8BB11",
+    "kibuzzard-66C8BB15",
+    "kibuzzard-66C8BB40",
+    "kibuzzard-66C8BC20",
+    "kibuzzard-66C8BC20",
+    "kibuzzard-66C8BC20",
+    "kibuzzard-66C8BC20",
+    "kibuzzard-66C8BC20",
+    "kibuzzard-66C8BC20",
+    "kibuzzard-66C8BC20",
+    "kibuzzard-66C8BC20",
+    "kibuzzard-66C8BC20",
+    "kibuzzard-66C8BC20",
+    "kibuzzard-66C8BC20",
+    "kibuzzard-66C8BC20",
+    "kibuzzard-66C8BCAF",
+    "kibuzzard-66C8BCB7",
+    "kibuzzard-66C8BCBF",
+    "kibuzzard-66C8BCBF",
+    "kibuzzard-66C8BCBF",
+    "kibuzzard-66C8BCBF",
+    "kibuzzard-66C8BCBF",
+    "kibuzzard-66C8BCBF",
+    "kibuzzard-66C8BCBF",
+    "kibuzzard-66C8BCBF",
+    "kibuzzard-66C8BCC4",
+    "kibuzzard-66C8BCCB",
+    "kibuzzard-66C8BD65",
+    "kibuzzard-66C8BD65",
+    "kibuzzard-66C8BD65",
+    "kibuzzard-66C8BD65",
+    "kibuzzard-66C8C028",
+    "kibuzzard-66C8C031",
+    "kibuzzard-66C8C0A3",
+    "kibuzzard-66C8C0B9",
+    "kibuzzard-66D0C3E9",
+    "kibuzzard-66D0C3F4",
+    "kibuzzard-66D0F23E",
+    "kibuzzard-67044314",
+    "kibuzzard-67044318",
+    "kibuzzard-67044344",
+    "kibuzzard-67044349",
+    "kibuzzard-670445F0",
+    "kibuzzard-670445F5",
+    "kibuzzard-67044603",
+    "kibuzzard-67044609",
+    "kibuzzard-67044610",
+    "kibuzzard-67044615",
+    "kibuzzard-670557F8",
+    "kibuzzard-67057BD8",
+    "kibuzzard-67057BDE",
+    "kibuzzard-67057BE2",
+    "kibuzzard-6705AB8E",
+    "kibuzzard-6705AB93",
+    "kibuzzard-6705B272",
+    "kibuzzard-6705B285",
+    "kibuzzard-6705B300",
+    "kibuzzard-6705B68C",
+    "kibuzzard-6705B693",
+    "kibuzzard-6705B917",
+    "kibuzzard-6705B917",
+    "kibuzzard-6705B921",
+    "kibuzzard-6705B921",
+    "kibuzzard-6705B925",
+    "kibuzzard-6705B925",
+    "kibuzzard-675A07AD",
+    "kibuzzard-675A07C3",
+    "kibuzzard-675A07CE",
+    "kibuzzard-675A07D8",
+    "kibuzzard-675A07E1",
+    "kibuzzard-675A0814",
+    "kibuzzard-675A081C",
+    "kibuzzard-675A082E",
+    "kibuzzard-675A0838",
+    "kibuzzard-675A0858",
+    "kibuzzard-675A0863",
+    "kibuzzard-675A086F",
+    "kibuzzard-675A0896",
+    "kibuzzard-675A089C",
+    "kibuzzard-675A08A3",
+    "kibuzzard-675A08AB",
+    "kibuzzard-675A08B3",
+    "kibuzzard-675A08BE",
+    "kibuzzard-675A08C5",
+    "kibuzzard-675A08CC",
+    "kibuzzard-675A08D1",
+    "kibuzzard-675A08D7",
+    "kibuzzard-675A08DD",
+    "kibuzzard-675A08E8",
+    "kibuzzard-675A08F4",
+    "kibuzzard-675A090C",
+    "kibuzzard-675A0913",
+    "kibuzzard-675A0923",
+    "kibuzzard-675A0928",
+    "kibuzzard-675A0935",
+    "kibuzzard-675A0944",
+    "kibuzzard-675A0944",
+    "kibuzzard-675A094C",
+    "kibuzzard-675A0955",
+    "kibuzzard-675A0971",
+    "kibuzzard-675A0986",
+    "kibuzzard-675A099A",
+    "kibuzzard-675A09A0",
+    "kibuzzard-675A09AB",
+    "kibuzzard-675A09C6",
+    "kibuzzard-675A09D0",
+    "kibuzzard-675A09E0",
+    "kibuzzard-675A09E8",
+    "kibuzzard-675A09F0",
+    "kibuzzard-675A09F8",
+    "kibuzzard-675A0A02",
+    "kibuzzard-675A0A13",
+    "kibuzzard-675A0A24",
+    "kibuzzard-675A0A2C",
+    "kibuzzard-675A0A32",
+    "kibuzzard-675A0A3A",
+    "kibuzzard-675A0A42",
+    "kibuzzard-675A0A4A",
+    "kibuzzard-675A0A51",
+    "kibuzzard-675A0A59",
+    "kibuzzard-675A0A60",
+    "kibuzzard-675A0A6A",
+    "kibuzzard-675A0A71",
+    "kibuzzard-675A0A79",
+    "kibuzzard-675A0A84",
+    "kibuzzard-675A0A8E",
+    "kibuzzard-675A0A9F",
+    "kibuzzard-675A0AA6",
+    "kibuzzard-675A0B2A",
+    "kibuzzard-675A0B42",
+    "kibuzzard-675A0B4B",
+    "kibuzzard-675A0C02",
+    "kibuzzard-675A0C47",
+    "kibuzzard-675A0C69",
+    "kibuzzard-675A0C74",
+    "kibuzzard-675A0CA1",
+    "kibuzzard-675B6FE7",
+    "kibuzzard-675B6FED",
+    "kibuzzard-675B6FF7",
+    "kibuzzard-675B6FFD",
+    "kibuzzard-675B704C",
+    "kibuzzard-675B708F",
+    "kibuzzard-675B7098",
+    "kibuzzard-675B70E2",
+    "kibuzzard-675B70F7",
+    "kibuzzard-675B710B",
+    "kibuzzard-675B7119",
+    "kibuzzard-675B712F",
+    "kibuzzard-675B7135",
+    "kibuzzard-675B7148",
+    "kibuzzard-675B714E",
+    "kibuzzard-675B715F",
+    "kibuzzard-675B7162",
+    "kibuzzard-675B717F",
+    "kibuzzard-675B7188",
+    "kibuzzard-675B719D",
+    "kibuzzard-675B71AA",
+    "kibuzzard-675B71EB",
+    "kibuzzard-675B71EF",
+    "kibuzzard-675B720C",
+    "kibuzzard-675B7211",
+    "kibuzzard-6761A9ED",
+    "kibuzzard-6761A9F2",
+    "kibuzzard-6761DAD5",
+    "kibuzzard-6761DADD",
+    "kibuzzard-6761DAE0",
+    "kibuzzard-6761DAE7",
+    "kibuzzard-6761DAF0",
+    "kibuzzard-6761DAF5",
+    "kibuzzard-6761DAFA",
+    "kibuzzard-6761DB01",
+    "kibuzzard-67630A6A",
+    "kibuzzard-67633223",
+    "kibuzzard-6763323B",
+    "kibuzzard-676332CE",
+    "kibuzzard-676332E9",
+    "kibuzzard-676333FD",
+    "kibuzzard-67633419",
+    "kibuzzard-67633423",
+    "kibuzzard-67633438",
+    "kibuzzard-6763343E",
+    "kibuzzard-6763344C",
+    "kibuzzard-67633519",
+    "kibuzzard-6763351F",
+    "kibuzzard-67633561",
+    "kibuzzard-6763356E",
+    "kibuzzard-676335B4",
+    "kibuzzard-676335CA",
+    "kibuzzard-67633F57",
+    "kibuzzard-67633FA4",
+    "kibuzzard-67633FC9",
+    "kibuzzard-67633FF0",
+    "kibuzzard-6763576D"
+   ],
+   "movable": 138,
+   "footprints": 387,
+   "nets": 159,
+   "copper_layers": 6,
+   "connections_total": 499,
+   "unconnected_filled": 462,
+   "inherent_errors": {},
+   "errors_filled": {},
+   "time_limit_tier_s": 7200,
+   "connections_true": 500,
+   "files": [
+    {
+     "path": "bench/boards/sparkfun_xrp/place/connectors.kicad_sch",
+     "size": 277480,
+     "sha256": "114143e20b04026a41d874cd4e746c8a844e5ff2bb6f7c41a7e564e244ce444e"
+    },
+    {
+     "path": "bench/boards/sparkfun_xrp/place/core.kicad_sch",
+     "size": 254813,
+     "sha256": "d9732cacbe5cbce3b09b3b93ac613cf46ba91999c398009c37935f0c5db238b3"
+    },
+    {
+     "path": "bench/boards/sparkfun_xrp/place/peripherals.kicad_sch",
+     "size": 284179,
+     "sha256": "91a310fc74d8c703b3e6d93204fc47203c6815aeea2b03398204cd9fab7aa97d"
+    },
+    {
+     "path": "bench/boards/sparkfun_xrp/place/power.kicad_sch",
+     "size": 199001,
+     "sha256": "b6634e180b2784f37477d6d9f96f0806a13d62c31227fead5e74773e33a26c91"
+    },
+    {
+     "path": "bench/boards/sparkfun_xrp/place/SparkFun_XRP_Controller.kicad_pcb",
+     "size": 2775958,
+     "sha256": "87c67c2971c92a7ab8bdf0848a158442695eaec9bff8fdcf45458af2170c51ad"
+    },
+    {
+     "path": "bench/boards/sparkfun_xrp/place/SparkFun_XRP_Controller.kicad_pro",
+     "size": 25002,
+     "sha256": "49eb351c3fb015e63c872831540120f2f3b5480231136c1e16e9e59cd46cbb14"
+    },
+    {
+     "path": "bench/boards/sparkfun_xrp/place/SparkFun_XRP_Controller.kicad_sch",
+     "size": 89277,
+     "sha256": "d447d065bb8a82b8cb68d673c0d67a83e9bf32a8be658f27a8cdf9856dfdbad7"
+    }
+   ],
+   "built": "2026-12-07T11:02:00+05:30"
+  }
+ ]
+}

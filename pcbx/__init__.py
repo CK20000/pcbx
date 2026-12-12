@@ -14,7 +14,7 @@ Foundation modules (written by the coordinator before the workers started; inter
 """
 from pathlib import Path
 
-__version__ = "0.1.0"
+__version__ = "2.0.0"
 
 
 def _find_root() -> Path:

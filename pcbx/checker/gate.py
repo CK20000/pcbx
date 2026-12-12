@@ -6,12 +6,19 @@ pcbx.checker.gate - the hard-rule gate: may a result be published? (swarm/INTERF
     verdict["ok"]             False: the engine must not publish the board (exit code 3 of the pcbx command)
     verdict["breaks"]         [{"rule": "HR-OUT-02", "detail": "...", "findings": n, "items": [every finding text],
                                 "items_capped": bool, "nets": [...], "uuids": [...], "parts": [...],
-                                "squeezed": [...]}]
+                                "squeezed": [...], "rows": [one per finding]}]
                               what the run broke: `detail` names the first six findings for people; `items` is
                               the complete list; `nets` / `uuids` / `parts` are the nets, the copper of this run
                               (tracks, vias, zones) and the parts the findings blame - what to take off;
                               `squeezed` (N-025d) are the nets whose zone fill a finding of HR-PWR-01 is about -
-                              the victims of a squeezed pour: never among `nets`, never to take off for it
+                              the victims of a squeezed pour: never among `nets`, never to take off for it;
+                              `rows` (K-024) says the same FINDING BY FINDING, in the order of `items` and cut
+                              where `items` is cut: {"text", "kind", "nets", "uuids", "parts", "squeezed"} -
+                              what THAT finding blames. `kind` is None where a rule has one kind of finding;
+                              HR-PWR-01 says "track" (a piece of new track too narrow for its current), "neck"
+                              (a neck of a zone fill) or "vias" (a layer change with too few vias), and a
+                              "vias" row carries its numbers: "at" [x, y] (mm), "vias" (how many there are),
+                              "drill" (mm), "amps", "needs" (how many the current needs), "why"
     verdict["inherited"]      findings that were in the input already: reported, never blocking
     verdict["drc"]            KiCad's numbers of the input and of the result
     verdict["new_open_nets"]  nets with more open connections than in the input
@@ -82,6 +89,12 @@ KiCad's report is capped (ACCEPTANCE_NOTES N-018): where the list of unconnected
 connections per net are counted from the copper itself; a violation type that stands at its cap before and after
 cannot be compared and is named as undecided - it does not block.
 
+A count KiCad does not repeat on one saved board (task K-027; drc.NOT_REPEATED_TYPES: `invalid_outline` on a malformed
+outline - 8, 8, 9, 8, 8, 9 in six checks of one file) is not compared for HR-OUT-03 where the INPUT has such errors
+already: more or fewer cannot be told from KiCad's own wander. The rule's detail names the type and its two counts
+(verdict["drc"]["errors_not_compared"]) and says whether the drawings on Edge.Cuts are the input's (`edge_drawings`).
+From none to some the type is compared like every other: a sound outline counts 0 in every check.
+
 `judge()` is the part without KiCad: it works on two pcbx.checker.context.Context objects and is what the tests
 drive. `gate()` fills and checks both boards with KiCad first.
 
@@ -114,15 +127,26 @@ class _Finding(str):
     """The text of one finding, with what it blames: the nets, the copper of this run (uuids of tracks, vias,
     zones) and the parts. An engine that takes refused copper off reads these, not the text. `squeezed`
     (ACCEPTANCE_NOTES N-025d): the nets whose zone fill the finding is about - the VICTIMS of a squeezed pour; they
-    are never among `nets`, and no copper of theirs is to take off for it."""
+    are never among `nets`, and no copper of theirs is to take off for it. `kind` (K-024): which of a rule's kinds
+    of finding this is, where a rule has more than one (HR-PWR-01: 'track' | 'neck' | 'vias'); `numbers`: what a
+    reader of the break would otherwise parse out of the sentence (a via count). Both go into the break's `rows`."""
     nets: tuple = ()
     uuids: tuple = ()
     parts: tuple = ()
     squeezed: tuple = ()
+    kind: Optional[str] = None
+    numbers: Optional[dict] = None
 
 
-def _f(text: str, net=None, nets=(), uuid=None, uuids=(), parts=(), squeezed=()) -> _Finding:
+ROW_KEYS = ("text", "kind", "nets", "uuids", "parts", "squeezed")       # of every entry of a break's `rows`
+
+
+def _f(text: str, net=None, nets=(), uuid=None, uuids=(), parts=(), squeezed=(), kind=None, numbers=None) -> _Finding:
     finding = _Finding(text)
+    finding.kind = str(kind) if kind else None
+    finding.numbers = dict(numbers) if numbers else None
+    if finding.numbers and set(finding.numbers) & set(ROW_KEYS):
+        raise ValueError(f"a finding's numbers may not be named like a key of its row: {sorted(finding.numbers)}")
     finding.nets = tuple(dict.fromkeys(str(name) for name in ([net] if net else []) + list(nets) if name))
     finding.uuids = tuple(dict.fromkeys(str(item) for item in ([uuid] if uuid else []) + list(uuids) if item))
     finding.parts = tuple(dict.fromkeys(str(ref) for ref in parts if ref))
@@ -419,6 +443,25 @@ class _State:
                    "source": (PLANES_OF_THE_RUN if committed else
                               "the judge inputs" if after.planes_from_judge_input else PLANES_OF_THE_BOARD),
                    "width_planes": list(getattr(after, "width_planes", layers))}
+            if committed:
+                # task K-037: the AREA an engine's own call named for a width plane (B-333: what its rules sized with),
+                # the ground copper the judged board has on that layer, and what counts for the widths - the smaller
+                # (checks_current.plane_area). Said only where an area was named; a layer named with an area that is
+                # no width plane gets none and is named as that. A call without `layers` has the keys it always had.
+                from .checks_current import plane_area
+                areas = {}
+                for layer in out["width_planes"]:
+                    named, measured, granted = plane_area(after, layer)
+                    if named is not None:
+                        areas[layer] = {"named_mm2": round(named, 3),
+                                        "measured_mm2": None if measured is None else round(measured, 3),
+                                        "granted_mm2": round(granted, 3)}
+                if areas:
+                    out["width_plane_areas"] = areas
+                no_width = sorted(layer for layer, entry in (after.planes.get("layers") or {}).items()
+                                  if layer not in out["width_planes"] and isinstance(entry, dict) and entry.get("ground_mm2"))
+                if no_width:
+                    out["areas_of_no_width_plane"] = no_width
             if layers and _has_fill(after):
                 key = ("ground_share_of_allowed" if after.plane_coverage_reference == "allowed"
                        else "ground_share_of_outline")
@@ -479,7 +522,9 @@ class _State:
         The break entry: "detail" - the first SHOWN findings as text, for people; "items" - EVERY finding text
         (up to ITEMS_MAX, "items_capped" says when the list is cut); "nets", "uuids", "parts" - what the findings
         blame, each once: the complete data for an engine that takes the refused copper off; "squeezed" - the
-        nets whose fill was squeezed (N-025d), which no engine takes off."""
+        nets whose fill was squeezed (N-025d), which no engine takes off; "rows" (K-024) - the same finding by
+        finding, in the order of "items" and cut where it is cut: its text, its kind where the rule names one,
+        the nets, copper and parts THAT finding blames, the nets it found squeezed, and its numbers."""
         detail = f"{len(findings)} {what}: " + "; ".join(findings[:SHOWN]) + (
             f"; {len(findings) - SHOWN} more" if len(findings) > SHOWN else "")
         entry = self.status.setdefault(rule, {"id": rule, "status": "fail", "detail": ""})
@@ -490,11 +535,19 @@ class _State:
         def blamed(name: str) -> List[str]:
             return sorted({value for finding in findings for value in getattr(finding, name, ())})
 
+        def row(finding) -> dict:
+            said = {"text": str(finding), "kind": getattr(finding, "kind", None)}
+            for name in ROW_KEYS[2:]:
+                said[name] = list(getattr(finding, name, ()))
+            said.update(getattr(finding, "numbers", None) or {})
+            return said
+
         self.breaks.append({"rule": rule, "detail": detail, "findings": len(findings),
                             "items": [str(finding) for finding in findings[:ITEMS_MAX]],
                             "items_capped": len(findings) > ITEMS_MAX,
                             "nets": blamed("nets"), "uuids": blamed("uuids"), "parts": blamed("parts"),
-                            "squeezed": blamed("squeezed")})
+                            "squeezed": blamed("squeezed"),
+                            "rows": [row(finding) for finding in findings[:ITEMS_MAX]]})
 
     def passed(self, rule: str, detail: str) -> None:
         entry = self.status.setdefault(rule, {"id": rule, "status": "pass", "detail": detail})
@@ -593,14 +646,45 @@ def rule_out_02(state: _State) -> dict:
     return opens
 
 
+def edge_drawings(board) -> Optional[list]:
+    """Task K-027: what is drawn on Edge.Cuts of a board model - every drawing of the board itself and of its
+    footprints, in board coordinates, to the nanometre, in a fixed order. None where there is no board model (only
+    KiCad's numbers of a state are known): nothing can then be said about the outline."""
+    lines = getattr(board, "edge_lines", None)
+    if lines is None:
+        return None
+    return sorted(tuple((round(float(x), 6), round(float(y), 6)) for x, y in line) for line in lines)
+
+
+def _edge_drawings_said(state: _State) -> str:
+    """Task K-027, for the reader of HR-OUT-03's detail: are the drawings on Edge.Cuts of the result those of the
+    input? '' where a state has no board model. It decides nothing: the count is not compared either way."""
+    was, now = edge_drawings(state.before.board), edge_drawings(state.after.board)
+    if was is None or now is None:
+        return ""
+    if was == now:
+        return " - the drawings on Edge.Cuts are the input's"
+    moved = len([line for line in now if line not in was]) or len([line for line in was if line not in now])
+    return (f" - {moved} drawing(s) on Edge.Cuts are NOT the input's (a part that draws there moved): whether the "
+            f"outline is worse cannot be told from KiCad's count")
+
+
 def rule_out_03(state: _State) -> dict:
     rule = "HR-OUT-03"
     if state.before is None:
         state.not_applicable(rule, "no input board to compare with")
-        return {"added": {}, "removed": {}, "undecided": [], "ok": True, "new_errors": 0}
-    errors = regress.compare_errors(state.before.drc or {}, state.after.drc or {})
+        return {"added": {}, "removed": {}, "undecided": [], "not_compared": {}, "ok": True, "new_errors": 0}
+    # K-027: a count KiCad does not repeat on one saved board (drc.NOT_REPEATED_TYPES) is not compared where the
+    # input has such errors already; from none to some it is compared like every other type (regress.compare_errors)
+    errors = regress.compare_errors(state.before.drc or {}, state.after.drc or {},
+                                    not_repeated=drc.NOT_REPEATED_TYPES)
     undecided = (f"; cannot be compared, at the cap of KiCad's report before and after (N-018): "
                  f"{', '.join(errors['undecided'])}" if errors["undecided"] else "")
+    if errors["not_compared"]:
+        undecided += ("; not compared, the input has such errors already and KiCad does not repeat its count of them "
+                      "on one saved board (K-027): "
+                      + ", ".join(f"{kind} {b} -> {a}" for kind, (b, a) in errors["not_compared"].items())
+                      + _edge_drawings_said(state))
     state.errors_added = dict(errors["added"])
     if errors["ok"]:
         state.passed(rule, f"DRC errors {errors['total_before']} -> {errors['total_after']}, no type with more "
@@ -743,6 +827,16 @@ def _beside_the_zones(state: _State, layers: List[str], planes: set,
     return out
 
 
+def _input_fill(kept: dict, zone, layer: str):
+    """The fill of an input zone on a layer, built ONCE (K-022): Zone.fill builds its geometry at every call, and the
+    comparison of the necks asked for it once a neck. That every neck of the zone gets the same object is also what
+    lets checks_current.necks_on search them together."""
+    key = (id(zone), layer)
+    if key not in kept:
+        kept[key] = zone.fill(layer)
+    return kept[key]
+
+
 def _region_necks(state: _State, layers: List[str], planes: set, beside: Dict[Tuple[str, str], dict],
                   findings: list) -> dict:
     """Point (5) of ACCEPTANCE_NOTES N-023b with the blame of N-023c, for the REGIONS: the necks E10 judges on a
@@ -772,6 +866,7 @@ def _region_necks(state: _State, layers: List[str], planes: set, beside: Dict[Tu
     input_zone = {zone_key(zone): zone for zone in before.board.copper_zones}
     result_zone = {str(zone.uuid): zone for zone in after.board.copper_zones}
     pending = []
+    input_fills: dict = {}                            # K-022: (input zone, layer) -> its fill, built once
     for net in region_nets:
         if net not in with_current:
             continue
@@ -779,20 +874,25 @@ def _region_necks(state: _State, layers: List[str], planes: set, beside: Dict[Tu
         if not graph.pieces:
             continue
         numbers["nets_judged"] += 1
-        for neck in checks_current.measured_necks(after, graph, locate=True):
-            layer = neck["layer"]
-            if (neck.get("at_least") or neck["ratio"] >= 1.0 - 1e-6 or layer not in layers or (net, layer) in planes
-                    or neck.get("zone") in state.zone_ids):          # a zone of this run: HR-PWR-01 judges its necks
-                continue
-            numbers["below_width"] += 1
+        judged = [neck for neck in checks_current.located_necks(after, graph)
+                  if not (neck.get("at_least") or neck["ratio"] >= 1.0 - 1e-6 or neck["layer"] not in layers
+                          or (net, neck["layer"]) in planes
+                          or neck.get("zone") in state.zone_ids)]          # a zone of this run: HR-PWR-01 judges its necks
+        # the three widths that are compared are measured with ONE ruler (NECK_RULER_MM), on the same two
+        # groups of pads, vias and track ends: on the fill of the result, of the input, and (below) of the
+        # result without the run's vias of other nets. K-022: all necks of the net at once (necks_on: the same
+        # numbers, each erosion of a piece once), and the input zone's fill built once a layer
+        olds = []
+        for neck in judged:
             zone = result_zone.get(str(neck.get("zone")))
-            old = input_zone.get(zone_key(zone)) if zone is not None else None
-            # the three widths that are compared are measured with ONE ruler (NECK_RULER_MM), on the same two
-            # groups of pads, vias and track ends: on the fill of the result, of the input, and (below) of the
-            # result without the run's vias of other nets
-            now = checks_current.neck_on(neck, neck["_piece"], ruler=ruler)
+            olds.append(input_zone.get(zone_key(zone)) if zone is not None else None)
+        nows = checks_current.necks_on([(neck, neck["_piece"]) for neck in judged], ruler=ruler)
+        wases = checks_current.necks_on([(neck, _input_fill(input_fills, old, neck["layer"]) if old is not None else None)
+                                         for neck, old in zip(judged, olds)], ruler=ruler)
+        for neck, now, was in zip(judged, nows, wases):
+            layer = neck["layer"]
+            numbers["below_width"] += 1
             now = neck["width_mm"] if now is None else now
-            was = checks_current.neck_on(neck, old.fill(layer), ruler=ruler) if old is not None else None
             at = neck.get("at") or neck["where"]
             said = (f"region {net} @ {layer}: {neck['kind']} at {_at(*at)} is {now:.3f} mm wide for "
                     f"{neck['amps']:g} A, needs {neck['required_mm']:.3f} mm")
@@ -829,9 +929,10 @@ def _region_necks(state: _State, layers: List[str], planes: set, beside: Dict[Tu
                 taken_off[net] = len(removed or [])
         numbers["filled_again_without_vias"] = sum(taken_off.values())
         numbers["second_fills"] = {net: count for net, count in sorted(taken_off.items())}
-        for net, layer, neck, now, was, said, foreign, record in pending:
-            refilled = state.fills_without(net)
-            without = checks_current.neck_on(neck, refilled.get((str(neck.get("zone")), layer)), ruler=ruler)
+        # K-022: the third width of all these necks at once (necks_on: the same numbers)
+        withouts = checks_current.necks_on([(neck, state.fills_without(net).get((str(neck.get("zone")), layer)))
+                                            for net, layer, neck, _now, _was, _said, _foreign, _record in pending], ruler=ruler)
+        for (net, layer, neck, now, was, said, foreign, record), without in zip(pending, withouts):
             record["without_the_runs_vias_mm"] = None if without is None else round(without, 3)
             if without is None or now >= without - tolerance:
                 numbers["not_by_vias_of_this_run"] += 1
@@ -1841,18 +1942,26 @@ def _necks_against_their_place(state: _State, net: str, necks: List[dict]) -> Li
     result_zone = {str(zone.uuid): zone for zone in after.board.copper_zones}
     out, without_a_place, at_placed_pads = [], [], []
     placed = _placed_pads(state, net)
+    # K-022: the widths of all necks at once (checks_current.necks_on: the same numbers as neck by neck, each erosion
+    # of a piece made once), and the fill of an input zone on a layer built once
+    input_fills: dict = {}
+    rows = []
     for neck in necks:
         layer = neck["layer"]
         zone = result_zone.get(str(neck.get("zone")))
         old = input_zone.get(zone_key(zone)) if zone is not None else None
-        now = checks_current.neck_on(neck, neck["_piece"], ruler=ruler)
-        now = neck["width_mm"] if now is None else now
-        fill = old.fill(layer) if old is not None else None
+        fill = _input_fill(input_fills, old, layer) if old is not None else None
         # N-025e: a pad of a part this run moved, on either side of the neck - the input has no such place
         came = placed.get(layer)
         came = came is not None and (neck["_side"].intersects(came) or neck["_rest"].intersects(came))
-        was = (checks_current.neck_on(neck, fill, ruler=ruler)
-               if fill is not None and not fill.is_empty and not came else None)
+        rows.append((neck, zone, fill, came))
+    nows = checks_current.necks_on([(neck, neck["_piece"]) for neck, _zone, _fill, _came in rows], ruler=ruler)
+    wases = checks_current.necks_on([(neck, fill if fill is not None and not fill.is_empty and not came else None)
+                                     for neck, _zone, fill, came in rows], ruler=ruler)
+    second = []
+    for (neck, zone, fill, came), now, was in zip(rows, nows, wases):
+        layer = neck["layer"]
+        now = neck["width_mm"] if now is None else now
         entry = {"neck": neck, "zone": zone, "now": now, "was": was, "on": "on the input", "narrower": False,
                  "reference": None if came else fill}
         out.append(entry)
@@ -1867,14 +1976,17 @@ def _necks_against_their_place(state: _State, net: str, necks: List[dict]) -> Li
         if empty is not None and zone is not None and str(zone.uuid) in {str(other.uuid) for other in empty["zones"]}:
             if empty.get("second_fill"):
                 entry["reference"] = empty["second_fill"].get(str(zone.uuid))
-                entry["was"] = checks_current.neck_on(neck, entry["reference"], ruler=ruler)
-                entry["on"] = SECOND_FILL
-                entry["narrower"] = entry["was"] is not None and now < entry["was"] - tolerance
+                second.append(entry)
             else:
                 entry["on"] = ("no fill on the input, and no copper of other nets of this run on or beside the "
                                "outline of the zone (N-023o)")
         else:
             without_a_place.append(entry)
+    for entry, was in zip(second, checks_current.necks_on([(entry["neck"], entry["reference"]) for entry in second], ruler=ruler)):
+        entry["was"] = was
+        entry["on"] = SECOND_FILL
+        entry["narrower"] = was is not None and entry["now"] < was - tolerance
+    left = []
     for entry in at_placed_pads:
         zone, neck = entry["zone"], entry["neck"]
         layer = neck["layer"]
@@ -1889,9 +2001,11 @@ def _necks_against_their_place(state: _State, net: str, necks: List[dict]) -> Li
                 or any(other.net != net and layer in other.layers and reach.intersects(other.outline) for other in state.zones)):
             continue                                  # nothing of the run can have squeezed the zone on this layer
         entry["reference"] = state.the_board_the_placement_left().get((str(zone.uuid), layer))
-        entry["was"] = checks_current.neck_on(neck, entry["reference"], ruler=ruler)
-        entry["on"] = PLACED_FILL if entry["was"] is not None else PLACED_NO_COPPER
-        entry["narrower"] = entry["was"] is not None and entry["now"] < entry["was"] - tolerance
+        left.append(entry)
+    for entry, was in zip(left, checks_current.necks_on([(entry["neck"], entry["reference"]) for entry in left], ruler=ruler)):
+        entry["was"] = was
+        entry["on"] = PLACED_FILL if was is not None else PLACED_NO_COPPER
+        entry["narrower"] = was is not None and entry["now"] < was - tolerance
     if without_a_place:
         # the second fill of this rule: the result without the run's copper of other nets on or beside the outline
         # of these zones on these layers (as _without_a_before names it for the zones of HR-SI-08)
@@ -1919,6 +2033,7 @@ def _necks_against_their_place(state: _State, net: str, necks: List[dict]) -> Li
                 state._necks_refilled[net] = dict(state.without_vias(sorted(taken)))
                 state.refills += 1
             fills = state._necks_refilled[net]
+        refilled = []
         for entry in without_a_place:
             zone, neck = entry["zone"], entry["neck"]
             if fills is None or zone is None:
@@ -1926,16 +2041,20 @@ def _necks_against_their_place(state: _State, net: str, necks: List[dict]) -> Li
                                "beside the outline of the zone")
                 continue
             entry["reference"] = fills.get((str(zone.uuid), neck["layer"]))
-            entry["was"] = checks_current.neck_on(neck, entry["reference"], ruler=ruler)
+            refilled.append(entry)
+        for entry, was in zip(refilled, checks_current.necks_on([(entry["neck"], entry["reference"]) for entry in refilled],
+                                                               ruler=ruler)):
+            entry["was"] = was
             entry["on"] = SECOND_FILL
-            entry["narrower"] = entry["was"] is not None and entry["now"] < entry["was"] - tolerance
+            entry["narrower"] = was is not None and entry["now"] < was - tolerance
+    pinched: dict = {}
     for entry in out:
         # WHERE a neck inside the fill is narrowest, found with the width of the ruler: E10 searches the width in 7
         # halvings of the width the current needs - 0.66 mm steps where 35 A ask for 84 mm - and where that search
         # ends at 0 the place could not be told (the neck was then placed at the pads of its side).
         neck = entry["neck"]
         if entry["narrower"] and not neck["kind"].startswith("fill at"):
-            place = checks_current.pinch(neck["_piece"], neck["_side"], neck["_rest"], entry["now"])
+            place = checks_current.pinch(neck["_piece"], neck["_side"], neck["_rest"], entry["now"], kept=pinched)
             if place is not None:
                 neck["at"] = place
     return out
@@ -2179,19 +2298,21 @@ def rule_pwr_01(state: _State) -> None:
             if verdict["ratio"] < 1.0 - 1e-6:
                 findings.append(_f(f"{net} on {verdict['layer']} at {_at(*verdict['where'])}: "
                                    f"{verdict['width_mm']:.3f} mm for {verdict['amps']:g} A ({verdict['why']}), needs "
-                                   f"{verdict['required_mm']:.3f} mm", net=net, uuid=edge["uuid"]))
+                                   f"{verdict['required_mm']:.3f} mm", net=net, uuid=edge["uuid"], kind="track"))
         # (b) the necks of zone fills: of zones the run laid; and of the input's zones where the copper is narrower
         #     now than it was AT THE SAME PLACE (N-025b) - neck by neck, the comparison of HR-SI-08 (5)
-        narrow = [neck for neck in checks_current.zone_necks(wide, graph)
+        # K-022: ONE measurement of the net's necks, with the places (it was two: zone_necks, then the same again
+        # with `locate`) - the entries carry the same numbers, and HR-SI-08 (5) has measured the same graph already
+        # where the union adds no plane
+        narrow = [neck for neck in checks_current.located_necks(wide, graph)
                   if not neck.get("at_least") and neck["ratio"] < 1.0 - 1e-6] if graph.pieces else []
         of_the_input = []
-        for neck in ([entry for entry in checks_current.measured_necks(wide, graph, locate=True)
-                      if not entry.get("at_least") and entry["ratio"] < 1.0 - 1e-6] if narrow else []):
+        for neck in narrow:
             necks += 1
             said = (f"{net} {neck['kind']} on {neck['layer']} at {_at(*neck['where'])}: {neck['width_mm']:.3f} mm"
                     f"{_with_spokes(neck)} for {neck['amps']:g} A, needs {neck['required_mm']:.3f} mm")
             if neck.get("zone") in state.zone_ids:
-                findings.append(_f(said + " (zone of this run)", net=net, uuid=neck.get("zone")))
+                findings.append(_f(said + " (zone of this run)", net=net, uuid=neck.get("zone"), kind="neck"))
             elif state.before is None:
                 state.inherit(rule, said + ": zone of the input")
             elif state.region_necks.get(_neck_key(net, neck)) in ("named", "as narrow in the input"):
@@ -2243,7 +2364,8 @@ def rule_pwr_01(state: _State) -> None:
                 blamed = nobody
             findings.append(_f(said + f" (zone of the input, {had}: narrower now; {blamed})",
                                nets=[item.net for _distance, _text, item in squeezed_by],
-                               uuids=[item.uuid for _distance, _text, item in squeezed_by], squeezed=[net]))
+                               uuids=[item.uuid for _distance, _text, item in squeezed_by], squeezed=[net],
+                               kind="neck"))
         # (c) the layer changes with a via of this run
         if state.vias_by_net.get(net):
             judged, _idle = graph.judged_via_groups()
@@ -2262,7 +2384,9 @@ def rule_pwr_01(state: _State) -> None:
                 said = (f"{net} at {_at(x, y)}: {len(vias)} via(s) of {drill:g} mm drill for {group['amps']:g} A "
                         f"({group['why']}), {needed} needed")
                 if fresh == len(vias):
-                    findings.append(_f(said, net=net, uuids=[via.uuid for via in vias]))
+                    findings.append(_f(said, net=net, uuids=[via.uuid for via in vias], kind="vias", numbers={
+                        "at": [round(float(x), 4), round(float(y), 4)], "vias": len(vias), "drill": float(drill),
+                        "amps": float(group["amps"]), "needs": needed, "why": str(group["why"])}))
                 else:
                     state.inherit(rule, said + f": a layer change of the input, {fresh} via(s) added by this run")
     state.settle(rule, findings, "conductor(s) too small for their current (E10 / E11 on new copper, and the necks of "
@@ -2638,7 +2762,8 @@ def judge(after, before=None, new_items=None, moved_parts=(), profile=None, decl
     return {"ok": not state.breaks and not not_judged, "breaks": state.breaks, "not_judged": not_judged,
             "inherited": state.inherited[:KEPT], "inherited_total": len(state.inherited),
             "drc": {"before": numbers(before), "after": numbers(after), "errors_added": errors["added"],
-                    "errors_undecided": errors.get("undecided", []), "opens_by_net_changed": opens["by_net"],
+                    "errors_undecided": errors.get("undecided", []),
+                    "errors_not_compared": errors.get("not_compared", {}), "opens_by_net_changed": opens["by_net"],
                     "opens_counted_from": opens.get("from")},
             "new_open_nets": opens["new_open_nets"], "closed_nets": opens["closed_nets"],
             "regions_changed": [] if regions is None else regions["changed"],

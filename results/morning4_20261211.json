@@ -1,0 +1,1060 @@
+{
+ "schema": 1,
+ "written": "2026-12-11T07:35:00+05:30",
+ "by": "CHECKER",
+ "plan": "m4",
+ "read": "each run's own judgement",
+ "label": "THE MORNING BLOCK of night 4 (coordinator 12-10 23:55: the PC is the pairs' 06:30 - 10:30): what the night did not reach and still decides a switch - the two room rows, B-319's pairs, h743_fc.place, h743_fc.route, CHECKER-2's tinytapeout group; the engines of the night; 00:45 CHECKER-2's ask: automation.route ff | all-ff IN PLACE OF h743_fc.place (off and all of the night repeat their bytes); 01:40 BUILDER-C's suggestion (C-801): esc_rev1.place off2 | b319 | L759 - L-759 ALONE beside off, in place of nko (B-413 has tinytapeout's all-nko); 02:10 CHECKER-2's ask: esc_rev1.route all | hva | L752 | all-hva | all-L752 after the tinytapeout trio (the first to fall); 04:20 BUILDER-C (C-801): esc_rev1.route off2 | L759 - L-759 alone on the row where `all` is below; 05:45: what the night ran itself is out (foc_g431.route / .place off2 | b319, video_4layer.route off | all | b319, esc_rev1.place off2 | b319 | nko): esc_rev1.place is off2 | L759 now; the order is the one the scheduler, simulated, ends earliest with the rooms first",
+ "sides": {
+  "off": {
+   "engine": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+   "try": ""
+  },
+  "all": {
+   "engine": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+   "try": "V2-PLACE-NO-MEMORY-STOP,V2-AREA-JOIN,V2-BUNDLE-ESCAPE,V2-AREA-GUESTS,V2-AREA-RIPUP,V2-BUNDLE-NEXT-PLACE,V2-BUNDLE-PART,V2-NO-MEMORY-BOUND,V2-WIDTH-PLANES,V2-REGION-MARGIN,V2-FANOUT-FIRST,V2-ROUTE-CLOSURE,V2-ROUTE-PAIR-LEGS,V2-VIA-GROUPS,V2-POUR-STITCH,V2-ROUTE-DEADLINE,V2-ROUTE-SPOKES-AT-CHECKPOINT,V2-ROUTE-NO-DANGLING-END,V2-GATE-PLANE-AREA,V2-GUARD-WIDTH,V2-NOISE-KEPT-OFF,V2-STACKUP-SHEETS,V2-HANGING-VIA-ASK,V2-L752,V2-L737,V2-L728,L-724,L-755,L-762,L-761,L-759,L-747"
+  },
+  "b319": {
+   "engine": "D:\\vector\\ES2\\work\\CHECKER\\v_n4_b319",
+   "try": ""
+  },
+  "off2": {
+   "engine": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+   "try": ""
+  },
+  "nko": {
+   "engine": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+   "try": "V2-NOISE-KEPT-OFF"
+  },
+  "L728": {
+   "engine": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+   "try": "V2-L728"
+  },
+  "ff": {
+   "engine": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+   "try": "V2-FANOUT-FIRST"
+  },
+  "ff-rm": {
+   "engine": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+   "try": "V2-FANOUT-FIRST,V2-REGION-MARGIN"
+  },
+  "all-be": {
+   "engine": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+   "try": "V2-PLACE-NO-MEMORY-STOP,V2-AREA-JOIN,V2-AREA-GUESTS,V2-AREA-RIPUP,V2-BUNDLE-NEXT-PLACE,V2-BUNDLE-PART,V2-NO-MEMORY-BOUND,V2-WIDTH-PLANES,V2-REGION-MARGIN,V2-FANOUT-FIRST,V2-ROUTE-CLOSURE,V2-ROUTE-PAIR-LEGS,V2-VIA-GROUPS,V2-POUR-STITCH,V2-ROUTE-DEADLINE,V2-ROUTE-SPOKES-AT-CHECKPOINT,V2-ROUTE-NO-DANGLING-END,V2-GATE-PLANE-AREA,V2-GUARD-WIDTH,V2-NOISE-KEPT-OFF,V2-STACKUP-SHEETS,V2-HANGING-VIA-ASK,V2-L752,V2-L737,V2-L728,L-724,L-755,L-762,L-761,L-759,L-747"
+  },
+  "all-bp": {
+   "engine": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+   "try": "V2-PLACE-NO-MEMORY-STOP,V2-AREA-JOIN,V2-BUNDLE-ESCAPE,V2-AREA-GUESTS,V2-AREA-RIPUP,V2-BUNDLE-NEXT-PLACE,V2-NO-MEMORY-BOUND,V2-WIDTH-PLANES,V2-REGION-MARGIN,V2-FANOUT-FIRST,V2-ROUTE-CLOSURE,V2-ROUTE-PAIR-LEGS,V2-VIA-GROUPS,V2-POUR-STITCH,V2-ROUTE-DEADLINE,V2-ROUTE-SPOKES-AT-CHECKPOINT,V2-ROUTE-NO-DANGLING-END,V2-GATE-PLANE-AREA,V2-GUARD-WIDTH,V2-NOISE-KEPT-OFF,V2-STACKUP-SHEETS,V2-HANGING-VIA-ASK,V2-L752,V2-L737,V2-L728,L-724,L-755,L-762,L-761,L-759,L-747"
+  },
+  "all-nko": {
+   "engine": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+   "try": "V2-PLACE-NO-MEMORY-STOP,V2-AREA-JOIN,V2-BUNDLE-ESCAPE,V2-AREA-GUESTS,V2-AREA-RIPUP,V2-BUNDLE-NEXT-PLACE,V2-BUNDLE-PART,V2-NO-MEMORY-BOUND,V2-WIDTH-PLANES,V2-REGION-MARGIN,V2-FANOUT-FIRST,V2-ROUTE-CLOSURE,V2-ROUTE-PAIR-LEGS,V2-VIA-GROUPS,V2-POUR-STITCH,V2-ROUTE-DEADLINE,V2-ROUTE-SPOKES-AT-CHECKPOINT,V2-ROUTE-NO-DANGLING-END,V2-GATE-PLANE-AREA,V2-GUARD-WIDTH,V2-STACKUP-SHEETS,V2-HANGING-VIA-ASK,V2-L752,V2-L737,V2-L728,L-724,L-755,L-762,L-761,L-759,L-747"
+  },
+  "all-ff": {
+   "engine": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+   "try": "V2-PLACE-NO-MEMORY-STOP,V2-AREA-JOIN,V2-BUNDLE-ESCAPE,V2-AREA-GUESTS,V2-AREA-RIPUP,V2-BUNDLE-NEXT-PLACE,V2-BUNDLE-PART,V2-NO-MEMORY-BOUND,V2-WIDTH-PLANES,V2-REGION-MARGIN,V2-ROUTE-CLOSURE,V2-ROUTE-PAIR-LEGS,V2-VIA-GROUPS,V2-POUR-STITCH,V2-ROUTE-DEADLINE,V2-ROUTE-SPOKES-AT-CHECKPOINT,V2-ROUTE-NO-DANGLING-END,V2-GATE-PLANE-AREA,V2-GUARD-WIDTH,V2-NOISE-KEPT-OFF,V2-STACKUP-SHEETS,V2-HANGING-VIA-ASK,V2-L752,V2-L737,V2-L728,L-724,L-755,L-762,L-761,L-759,L-747"
+  },
+  "L759": {
+   "engine": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+   "try": "L-759"
+  },
+  "hva": {
+   "engine": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+   "try": "V2-HANGING-VIA-ASK"
+  },
+  "L752": {
+   "engine": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+   "try": "V2-L752"
+  },
+  "all-hva": {
+   "engine": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+   "try": "V2-PLACE-NO-MEMORY-STOP,V2-AREA-JOIN,V2-BUNDLE-ESCAPE,V2-AREA-GUESTS,V2-AREA-RIPUP,V2-BUNDLE-NEXT-PLACE,V2-BUNDLE-PART,V2-NO-MEMORY-BOUND,V2-WIDTH-PLANES,V2-REGION-MARGIN,V2-FANOUT-FIRST,V2-ROUTE-CLOSURE,V2-ROUTE-PAIR-LEGS,V2-VIA-GROUPS,V2-POUR-STITCH,V2-ROUTE-DEADLINE,V2-ROUTE-SPOKES-AT-CHECKPOINT,V2-ROUTE-NO-DANGLING-END,V2-GATE-PLANE-AREA,V2-GUARD-WIDTH,V2-NOISE-KEPT-OFF,V2-STACKUP-SHEETS,V2-L752,V2-L737,V2-L728,L-724,L-755,L-762,L-761,L-759,L-747"
+  },
+  "all-L752": {
+   "engine": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+   "try": "V2-PLACE-NO-MEMORY-STOP,V2-AREA-JOIN,V2-BUNDLE-ESCAPE,V2-AREA-GUESTS,V2-AREA-RIPUP,V2-BUNDLE-NEXT-PLACE,V2-BUNDLE-PART,V2-NO-MEMORY-BOUND,V2-WIDTH-PLANES,V2-REGION-MARGIN,V2-FANOUT-FIRST,V2-ROUTE-CLOSURE,V2-ROUTE-PAIR-LEGS,V2-VIA-GROUPS,V2-POUR-STITCH,V2-ROUTE-DEADLINE,V2-ROUTE-SPOKES-AT-CHECKPOINT,V2-ROUTE-NO-DANGLING-END,V2-GATE-PLANE-AREA,V2-GUARD-WIDTH,V2-NOISE-KEPT-OFF,V2-STACKUP-SHEETS,V2-HANGING-VIA-ASK,V2-L737,V2-L728,L-724,L-755,L-762,L-761,L-759,L-747"
+  }
+ },
+ "switches_on": null,
+ "left_out_sides": null,
+ "rows": [
+  {
+   "group": "M3.esc_rev1.route",
+   "row": "esc_rev1.route",
+   "part": "M3",
+   "sides": {
+    "all": {
+     "run_id": "m4_all_esc_rev1_route",
+     "there": true,
+     "finished": true,
+     "started": "2026-12-11T06:19:41+05:30",
+     "try": "V2-PLACE-NO-MEMORY-STOP,V2-AREA-JOIN,V2-BUNDLE-ESCAPE,V2-AREA-GUESTS,V2-AREA-RIPUP,V2-BUNDLE-NEXT-PLACE,V2-BUNDLE-PART,V2-NO-MEMORY-BOUND,V2-WIDTH-PLANES,V2-REGION-MARGIN,V2-FANOUT-FIRST,V2-ROUTE-CLOSURE,V2-ROUTE-PAIR-LEGS,V2-VIA-GROUPS,V2-POUR-STITCH,V2-ROUTE-DEADLINE,V2-ROUTE-SPOKES-AT-CHECKPOINT,V2-ROUTE-NO-DANGLING-END,V2-GATE-PLANE-AREA,V2-GUARD-WIDTH,V2-NOISE-KEPT-OFF,V2-STACKUP-SHEETS,V2-HANGING-VIA-ASK,V2-L752,V2-L737,V2-L728,L-724,L-755,L-762,L-761,L-759,L-747",
+     "engine_source": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+     "engine_sha256": "f0b2e3ea943f421ecda32449e1c09eb5f06d245d35aea5c66d58780b0f5920b3",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765",
+     "read_from": "m4_all_esc_rev1_route",
+     "seconds": 1041.5,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "over_limit": false,
+     "exit_code": 1,
+     "peak_memory_mb": 1169.0,
+     "board_sha256": "8fc89093eb92ae4c6703352505ef67a36f49b9cb97d00385eceef8d13758dcab",
+     "trying": [
+      "V2-PLACE-NO-MEMORY-STOP",
+      "V2-AREA-JOIN",
+      "V2-BUNDLE-ESCAPE",
+      "V2-AREA-GUESTS",
+      "V2-AREA-RIPUP",
+      "V2-BUNDLE-NEXT-PLACE",
+      "V2-BUNDLE-PART",
+      "V2-NO-MEMORY-BOUND",
+      "V2-WIDTH-PLANES",
+      "V2-REGION-MARGIN",
+      "V2-FANOUT-FIRST",
+      "V2-ROUTE-CLOSURE",
+      "V2-ROUTE-PAIR-LEGS",
+      "V2-VIA-GROUPS",
+      "V2-POUR-STITCH",
+      "V2-ROUTE-DEADLINE",
+      "V2-ROUTE-SPOKES-AT-CHECKPOINT",
+      "V2-ROUTE-NO-DANGLING-END",
+      "V2-GATE-PLANE-AREA",
+      "V2-GUARD-WIDTH",
+      "V2-NOISE-KEPT-OFF",
+      "V2-STACKUP-SHEETS",
+      "V2-HANGING-VIA-ASK",
+      "V2-L752",
+      "V2-L737",
+      "V2-L728",
+      "L-724",
+      "L-755",
+      "L-762",
+      "L-761",
+      "L-759",
+      "L-747"
+     ],
+     "used": [
+      "V2-ROUTE-DEADLINE",
+      "L-756",
+      "V2-NO-MEMORY-BOUND",
+      "V2-POUR-PAD-CURRENT",
+      "V2-WIDTH-PLANES",
+      "V2-FANOUT-FIRST",
+      "V2-FANOUT-INWARD",
+      "V2-POWER-REGIONS",
+      "L-726",
+      "L-759",
+      "L-722",
+      "L-734",
+      "V2-HANGING-VIA-ASK",
+      "L-732",
+      "V2-VIA-GROUPS",
+      "V2-POUR-REJOIN",
+      "L-747",
+      "L-742",
+      "V2-L752",
+      "V2-ROUTE-SPOKES-AT-CHECKPOINT",
+      "L-733",
+      "V2-ROUTE-GROUP-RIPUP",
+      "L-736",
+      "V2-POUR-STITCH"
+     ],
+     "numbers": {
+      "routed_pct": 60.66,
+      "placed_pct": 100.0,
+      "unconnected": 96,
+      "drc_errors": 42,
+      "hard_breaks": 0,
+      "score": 46.276,
+      "time_s": 1041.5,
+      "result": true,
+      "why": null
+     },
+     "against_the_old_floor": {
+      "state": "below",
+      "by": "routed_pct",
+      "why": "routed_pct 65.16 -> 60.66 (band 0.0); NAMED, no verdict: the score fell (score 48.272 -> 46.276 (band 0.0))",
+      "worse": [
+       "routed_pct"
+      ],
+      "better": [],
+      "score": "fell"
+     }
+    },
+    "hva": {
+     "run_id": "m4_hva_esc_rev1_route",
+     "there": true,
+     "finished": true,
+     "started": "2026-12-11T06:19:42+05:30",
+     "try": "V2-HANGING-VIA-ASK",
+     "engine_source": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+     "engine_sha256": "f0b2e3ea943f421ecda32449e1c09eb5f06d245d35aea5c66d58780b0f5920b3",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765",
+     "read_from": "m4_hva_esc_rev1_route",
+     "seconds": 1156.0,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "over_limit": false,
+     "exit_code": 1,
+     "peak_memory_mb": 824.8,
+     "board_sha256": "eea417476e7e845c4e94b55b32043e5d09e58ff9fdf6c36bc65c177acbe38bdc",
+     "trying": [
+      "V2-HANGING-VIA-ASK"
+     ],
+     "used": [
+      "V2-ROUTE-DEADLINE",
+      "L-756",
+      "V2-NO-MEMORY-BOUND",
+      "V2-POUR-PAD-CURRENT",
+      "V2-WIDTH-PLANES",
+      "V2-FANOUT-FIRST",
+      "L-726",
+      "L-759",
+      "V2-HANGING-VIA-ASK",
+      "L-732",
+      "V2-VIA-GROUPS",
+      "L-742",
+      "V2-ROUTE-SPOKES-AT-CHECKPOINT",
+      "L-733",
+      "V2-ROUTE-GROUP-RIPUP",
+      "L-736",
+      "V2-POUR-STITCH",
+      "L-722",
+      "L-734",
+      "L-747"
+     ],
+     "numbers": {
+      "routed_pct": 65.16,
+      "placed_pct": 100.0,
+      "unconnected": 85,
+      "drc_errors": 42,
+      "hard_breaks": 0,
+      "score": 48.272,
+      "time_s": 1156.0,
+      "result": true,
+      "why": null
+     },
+     "against_off": {
+      "state": "above",
+      "by": "routed_pct",
+      "why": "routed_pct 60.66 -> 65.16 (band 0.0); NAMED, no verdict: the score rose (score 46.276 -> 48.272 (band 0.0))",
+      "worse": [],
+      "better": [
+       "routed_pct"
+      ],
+      "score": "rose"
+     },
+     "same_bytes_as_off": false,
+     "against_the_old_floor": {
+      "state": "same",
+      "by": null,
+      "why": "hard rules and DRC errors the same, routed % inside the row's band",
+      "worse": [],
+      "better": [],
+      "score": null
+     }
+    },
+    "L752": {
+     "run_id": "m4_L752_esc_rev1_route",
+     "there": true,
+     "finished": true,
+     "started": "2026-12-11T06:19:41+05:30",
+     "try": "V2-L752",
+     "engine_source": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+     "engine_sha256": "f0b2e3ea943f421ecda32449e1c09eb5f06d245d35aea5c66d58780b0f5920b3",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765",
+     "read_from": "m4_L752_esc_rev1_route",
+     "seconds": 1198.2,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "over_limit": false,
+     "exit_code": 1,
+     "peak_memory_mb": 849.6,
+     "board_sha256": "eea417476e7e845c4e94b55b32043e5d09e58ff9fdf6c36bc65c177acbe38bdc",
+     "trying": [
+      "V2-L752"
+     ],
+     "used": [
+      "V2-ROUTE-DEADLINE",
+      "L-756",
+      "V2-NO-MEMORY-BOUND",
+      "V2-POUR-PAD-CURRENT",
+      "V2-WIDTH-PLANES",
+      "V2-FANOUT-FIRST",
+      "L-726",
+      "L-759",
+      "V2-HANGING-VIA-ASK",
+      "L-732",
+      "V2-VIA-GROUPS",
+      "L-742",
+      "V2-ROUTE-SPOKES-AT-CHECKPOINT",
+      "L-733",
+      "V2-ROUTE-GROUP-RIPUP",
+      "L-736",
+      "V2-POUR-STITCH",
+      "L-722",
+      "L-734",
+      "L-747"
+     ],
+     "numbers": {
+      "routed_pct": 65.16,
+      "placed_pct": 100.0,
+      "unconnected": 85,
+      "drc_errors": 42,
+      "hard_breaks": 0,
+      "score": 48.272,
+      "time_s": 1198.2,
+      "result": true,
+      "why": null
+     },
+     "against_off": {
+      "state": "above",
+      "by": "routed_pct",
+      "why": "routed_pct 60.66 -> 65.16 (band 0.0); NAMED, no verdict: the score rose (score 46.276 -> 48.272 (band 0.0))",
+      "worse": [],
+      "better": [
+       "routed_pct"
+      ],
+      "score": "rose"
+     },
+     "same_bytes_as_off": false,
+     "against_the_old_floor": {
+      "state": "same",
+      "by": null,
+      "why": "hard rules and DRC errors the same, routed % inside the row's band",
+      "worse": [],
+      "better": [],
+      "score": null
+     }
+    },
+    "all-hva": {
+     "run_id": "m4_all-hva_esc_rev1_route",
+     "there": true,
+     "finished": true,
+     "started": "2026-12-11T06:19:41+05:30",
+     "try": "V2-PLACE-NO-MEMORY-STOP,V2-AREA-JOIN,V2-BUNDLE-ESCAPE,V2-AREA-GUESTS,V2-AREA-RIPUP,V2-BUNDLE-NEXT-PLACE,V2-BUNDLE-PART,V2-NO-MEMORY-BOUND,V2-WIDTH-PLANES,V2-REGION-MARGIN,V2-FANOUT-FIRST,V2-ROUTE-CLOSURE,V2-ROUTE-PAIR-LEGS,V2-VIA-GROUPS,V2-POUR-STITCH,V2-ROUTE-DEADLINE,V2-ROUTE-SPOKES-AT-CHECKPOINT,V2-ROUTE-NO-DANGLING-END,V2-GATE-PLANE-AREA,V2-GUARD-WIDTH,V2-NOISE-KEPT-OFF,V2-STACKUP-SHEETS,V2-L752,V2-L737,V2-L728,L-724,L-755,L-762,L-761,L-759,L-747",
+     "engine_source": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+     "engine_sha256": "f0b2e3ea943f421ecda32449e1c09eb5f06d245d35aea5c66d58780b0f5920b3",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765",
+     "read_from": "m4_all-hva_esc_rev1_route",
+     "seconds": 1104.0,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "over_limit": false,
+     "exit_code": 1,
+     "peak_memory_mb": 1171.2,
+     "board_sha256": "8fc89093eb92ae4c6703352505ef67a36f49b9cb97d00385eceef8d13758dcab",
+     "trying": [
+      "V2-PLACE-NO-MEMORY-STOP",
+      "V2-AREA-JOIN",
+      "V2-BUNDLE-ESCAPE",
+      "V2-AREA-GUESTS",
+      "V2-AREA-RIPUP",
+      "V2-BUNDLE-NEXT-PLACE",
+      "V2-BUNDLE-PART",
+      "V2-NO-MEMORY-BOUND",
+      "V2-WIDTH-PLANES",
+      "V2-REGION-MARGIN",
+      "V2-FANOUT-FIRST",
+      "V2-ROUTE-CLOSURE",
+      "V2-ROUTE-PAIR-LEGS",
+      "V2-VIA-GROUPS",
+      "V2-POUR-STITCH",
+      "V2-ROUTE-DEADLINE",
+      "V2-ROUTE-SPOKES-AT-CHECKPOINT",
+      "V2-ROUTE-NO-DANGLING-END",
+      "V2-GATE-PLANE-AREA",
+      "V2-GUARD-WIDTH",
+      "V2-NOISE-KEPT-OFF",
+      "V2-STACKUP-SHEETS",
+      "V2-L752",
+      "V2-L737",
+      "V2-L728",
+      "L-724",
+      "L-755",
+      "L-762",
+      "L-761",
+      "L-759",
+      "L-747"
+     ],
+     "used": [
+      "V2-ROUTE-DEADLINE",
+      "L-756",
+      "V2-NO-MEMORY-BOUND",
+      "V2-POUR-PAD-CURRENT",
+      "V2-WIDTH-PLANES",
+      "V2-FANOUT-FIRST",
+      "V2-FANOUT-INWARD",
+      "V2-POWER-REGIONS",
+      "L-726",
+      "L-759",
+      "L-722",
+      "L-734",
+      "V2-HANGING-VIA-ASK",
+      "L-732",
+      "V2-VIA-GROUPS",
+      "V2-POUR-REJOIN",
+      "L-747",
+      "L-742",
+      "V2-L752",
+      "V2-ROUTE-SPOKES-AT-CHECKPOINT",
+      "L-733",
+      "V2-ROUTE-GROUP-RIPUP",
+      "L-736",
+      "V2-POUR-STITCH"
+     ],
+     "numbers": {
+      "routed_pct": 60.66,
+      "placed_pct": 100.0,
+      "unconnected": 96,
+      "drc_errors": 42,
+      "hard_breaks": 0,
+      "score": 46.276,
+      "time_s": 1104.0,
+      "result": true,
+      "why": null
+     },
+     "against_off": {
+      "state": "same",
+      "by": null,
+      "why": "hard rules and DRC errors the same, routed % inside the row's band",
+      "worse": [],
+      "better": [],
+      "score": null
+     },
+     "same_bytes_as_off": true,
+     "against_the_old_floor": {
+      "state": "below",
+      "by": "routed_pct",
+      "why": "routed_pct 65.16 -> 60.66 (band 0.0); NAMED, no verdict: the score fell (score 48.272 -> 46.276 (band 0.0))",
+      "worse": [
+       "routed_pct"
+      ],
+      "better": [],
+      "score": "fell"
+     }
+    },
+    "all-L752": {
+     "run_id": "m4_all-L752_esc_rev1_route",
+     "there": true,
+     "finished": true,
+     "started": "2026-12-11T06:19:41+05:30",
+     "try": "V2-PLACE-NO-MEMORY-STOP,V2-AREA-JOIN,V2-BUNDLE-ESCAPE,V2-AREA-GUESTS,V2-AREA-RIPUP,V2-BUNDLE-NEXT-PLACE,V2-BUNDLE-PART,V2-NO-MEMORY-BOUND,V2-WIDTH-PLANES,V2-REGION-MARGIN,V2-FANOUT-FIRST,V2-ROUTE-CLOSURE,V2-ROUTE-PAIR-LEGS,V2-VIA-GROUPS,V2-POUR-STITCH,V2-ROUTE-DEADLINE,V2-ROUTE-SPOKES-AT-CHECKPOINT,V2-ROUTE-NO-DANGLING-END,V2-GATE-PLANE-AREA,V2-GUARD-WIDTH,V2-NOISE-KEPT-OFF,V2-STACKUP-SHEETS,V2-HANGING-VIA-ASK,V2-L737,V2-L728,L-724,L-755,L-762,L-761,L-759,L-747",
+     "engine_source": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+     "engine_sha256": "f0b2e3ea943f421ecda32449e1c09eb5f06d245d35aea5c66d58780b0f5920b3",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765",
+     "read_from": "m4_all-L752_esc_rev1_route",
+     "seconds": 1166.0,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "over_limit": false,
+     "exit_code": 1,
+     "peak_memory_mb": 1110.1,
+     "board_sha256": "574968ffd214d00702caa42e8d9ad991e39a868efce3fa2d7586a70661f5edeb",
+     "trying": [
+      "V2-PLACE-NO-MEMORY-STOP",
+      "V2-AREA-JOIN",
+      "V2-BUNDLE-ESCAPE",
+      "V2-AREA-GUESTS",
+      "V2-AREA-RIPUP",
+      "V2-BUNDLE-NEXT-PLACE",
+      "V2-BUNDLE-PART",
+      "V2-NO-MEMORY-BOUND",
+      "V2-WIDTH-PLANES",
+      "V2-REGION-MARGIN",
+      "V2-FANOUT-FIRST",
+      "V2-ROUTE-CLOSURE",
+      "V2-ROUTE-PAIR-LEGS",
+      "V2-VIA-GROUPS",
+      "V2-POUR-STITCH",
+      "V2-ROUTE-DEADLINE",
+      "V2-ROUTE-SPOKES-AT-CHECKPOINT",
+      "V2-ROUTE-NO-DANGLING-END",
+      "V2-GATE-PLANE-AREA",
+      "V2-GUARD-WIDTH",
+      "V2-NOISE-KEPT-OFF",
+      "V2-STACKUP-SHEETS",
+      "V2-HANGING-VIA-ASK",
+      "V2-L737",
+      "V2-L728",
+      "L-724",
+      "L-755",
+      "L-762",
+      "L-761",
+      "L-759",
+      "L-747"
+     ],
+     "used": [
+      "V2-ROUTE-DEADLINE",
+      "L-756",
+      "V2-NO-MEMORY-BOUND",
+      "V2-POUR-PAD-CURRENT",
+      "V2-WIDTH-PLANES",
+      "V2-FANOUT-FIRST",
+      "V2-FANOUT-INWARD",
+      "V2-POWER-REGIONS",
+      "L-726",
+      "L-759",
+      "L-722",
+      "L-734",
+      "V2-HANGING-VIA-ASK",
+      "L-732",
+      "V2-VIA-GROUPS",
+      "V2-POUR-REJOIN",
+      "L-747",
+      "L-742",
+      "V2-L752",
+      "V2-ROUTE-SPOKES-AT-CHECKPOINT",
+      "L-733",
+      "V2-ROUTE-GROUP-RIPUP",
+      "L-736",
+      "V2-POUR-STITCH"
+     ],
+     "numbers": {
+      "routed_pct": 59.84,
+      "placed_pct": 100.0,
+      "unconnected": 98,
+      "drc_errors": 49,
+      "hard_breaks": 0,
+      "score": 45.601,
+      "time_s": 1166.0,
+      "result": true,
+      "why": null
+     },
+     "against_off": {
+      "state": "below",
+      "by": "drc_errors",
+      "why": "drc_errors 42 -> 49; routed_pct 60.66 -> 59.84 (band 0.0); NAMED, no verdict: the score fell (score 46.276 -> 45.601 (band 0.0))",
+      "worse": [
+       "drc_errors",
+       "routed_pct"
+      ],
+      "better": [],
+      "score": "fell"
+     },
+     "same_bytes_as_off": false,
+     "against_the_old_floor": {
+      "state": "below",
+      "by": "drc_errors",
+      "why": "drc_errors 42 -> 49; routed_pct 65.16 -> 59.84 (band 0.0); NAMED, no verdict: the score fell (score 48.272 -> 45.601 (band 0.0))",
+      "worse": [
+       "drc_errors",
+       "routed_pct"
+      ],
+      "better": [],
+      "score": "fell"
+     }
+    }
+   },
+   "old_floor": {
+    "routed_pct": 65.16,
+    "placed_pct": 100.0,
+    "unconnected": 85,
+    "drc_errors": 42,
+    "hard_breaks": 0,
+    "score": 48.272,
+    "time_s": 1256.0,
+    "result": true,
+    "why": null
+   },
+   "held_against": "all",
+   "judges": [
+    "4fdf86d135e4"
+   ]
+  },
+  {
+   "group": "M2.esc_rev1.place",
+   "row": "esc_rev1.place",
+   "part": "M2",
+   "sides": {
+    "off2": {
+     "run_id": "m4_off2_esc_rev1_place",
+     "there": true,
+     "finished": true,
+     "started": "2026-12-11T06:42:33+05:30",
+     "try": null,
+     "engine_source": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+     "engine_sha256": "f0b2e3ea943f421ecda32449e1c09eb5f06d245d35aea5c66d58780b0f5920b3",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765",
+     "read_from": "m4_off2_esc_rev1_place",
+     "seconds": 2642.9,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "over_limit": false,
+     "exit_code": 1,
+     "peak_memory_mb": 989.2,
+     "board_sha256": "3bba7773172a6c6855e1456ad3a7cfc27276e85d0f73d6b4697af2cca03c3d89",
+     "trying": [],
+     "used": [
+      "V2-POUR-PAD-CURRENT",
+      "V2-WIDTH-PLANES",
+      "V2-OUTLINE-FP",
+      "V2-BUNDLE-ESCAPE",
+      "L-703",
+      "L-725",
+      "V2-PLACE-NO-MEMORY-STOP",
+      "V2-NO-MEMORY-BOUND",
+      "L-726",
+      "V2-NOISE-KEPT-OFF",
+      "V2-HANGING-VIA-ASK",
+      "L-732",
+      "V2-ROUTE-GROUP-RIPUP",
+      "L-738",
+      "V2-VIA-GROUPS",
+      "V2-PLACE-FIXED-ORDER",
+      "L-755",
+      "V2-PLACE-NEVER-NO-BOARD",
+      "L-756",
+      "V2-FANOUT-FIRST",
+      "L-759",
+      "V2-POUR-REJOIN",
+      "L-742",
+      "V2-ROUTE-SPOKES-AT-CHECKPOINT",
+      "L-733",
+      "L-736",
+      "V2-POUR-STITCH",
+      "L-722",
+      "L-734"
+     ],
+     "numbers": {
+      "routed_pct": 60.66,
+      "placed_pct": 100.0,
+      "unconnected": 96,
+      "drc_errors": 0,
+      "hard_breaks": 0,
+      "score": 62.779,
+      "time_s": 2642.9,
+      "result": true,
+      "why": null
+     },
+     "against_the_old_floor": {
+      "state": "above",
+      "by": "drc_errors",
+      "why": "drc_errors 1 -> 0; routed_pct 52.87 -> 60.66 (band 0.0); placed_pct 99.0 -> 100.0; NAMED, no verdict: the score rose (score 50.561 -> 62.779 (band 0.0))",
+      "worse": [],
+      "better": [
+       "drc_errors",
+       "routed_pct",
+       "placed_pct"
+      ],
+      "score": "rose"
+     }
+    },
+    "L759": {
+     "run_id": "m4_L759_esc_rev1_place",
+     "there": true,
+     "finished": true,
+     "started": "2026-12-11T06:42:34+05:30",
+     "try": "L-759",
+     "engine_source": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+     "engine_sha256": "f0b2e3ea943f421ecda32449e1c09eb5f06d245d35aea5c66d58780b0f5920b3",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765",
+     "read_from": "m4_L759_esc_rev1_place",
+     "seconds": 2643.6,
+     "time_limit_s": 3600,
+     "ended_at_limit": false,
+     "over_limit": false,
+     "exit_code": 1,
+     "peak_memory_mb": 1109.4,
+     "board_sha256": "1c8283597f175a3afa9e67c26872ded98698610d40749235c90aa50036be8f62",
+     "trying": [
+      "L-759"
+     ],
+     "used": [
+      "V2-POUR-PAD-CURRENT",
+      "V2-WIDTH-PLANES",
+      "V2-OUTLINE-FP",
+      "V2-BUNDLE-ESCAPE",
+      "L-703",
+      "L-725",
+      "V2-PLACE-NO-MEMORY-STOP",
+      "V2-NO-MEMORY-BOUND",
+      "L-726",
+      "V2-NOISE-KEPT-OFF",
+      "V2-HANGING-VIA-ASK",
+      "L-732",
+      "V2-ROUTE-GROUP-RIPUP",
+      "L-738",
+      "V2-VIA-GROUPS",
+      "V2-PLACE-FIXED-ORDER",
+      "L-755",
+      "V2-PLACE-NEVER-NO-BOARD",
+      "L-756",
+      "V2-FANOUT-FIRST",
+      "L-759",
+      "L-722",
+      "L-734",
+      "V2-POUR-REJOIN",
+      "L-747",
+      "L-742",
+      "V2-ROUTE-SPOKES-AT-CHECKPOINT",
+      "L-733",
+      "L-736",
+      "V2-POUR-STITCH"
+     ],
+     "numbers": {
+      "routed_pct": 60.66,
+      "placed_pct": 100.0,
+      "unconnected": 96,
+      "drc_errors": 0,
+      "hard_breaks": 0,
+      "score": 62.779,
+      "time_s": 2643.6,
+      "result": true,
+      "why": null
+     },
+     "against_off": {
+      "state": "same",
+      "by": null,
+      "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+      "worse": [],
+      "better": [],
+      "score": null
+     },
+     "same_bytes_as_off": false,
+     "against_the_old_floor": {
+      "state": "above",
+      "by": "drc_errors",
+      "why": "drc_errors 1 -> 0; routed_pct 52.87 -> 60.66 (band 0.0); placed_pct 99.0 -> 100.0; NAMED, no verdict: the score rose (score 50.561 -> 62.779 (band 0.0))",
+      "worse": [],
+      "better": [
+       "drc_errors",
+       "routed_pct",
+       "placed_pct"
+      ],
+      "score": "rose"
+     }
+    }
+   },
+   "old_floor": {
+    "routed_pct": 52.87,
+    "placed_pct": 99.0,
+    "unconnected": 115,
+    "drc_errors": 1,
+    "hard_breaks": 0,
+    "score": 50.561,
+    "time_s": 3413.7,
+    "result": true,
+    "why": null
+   },
+   "held_against": "off2",
+   "judges": [
+    "4fdf86d135e4"
+   ]
+  },
+  {
+   "group": "M2.esc_rev1.route",
+   "row": "esc_rev1.route",
+   "part": "M2",
+   "sides": {
+    "off2": {
+     "run_id": "m4_off2_esc_rev1_route",
+     "there": true,
+     "finished": true,
+     "started": "2026-12-11T06:42:32+05:30",
+     "try": null,
+     "engine_source": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+     "engine_sha256": "f0b2e3ea943f421ecda32449e1c09eb5f06d245d35aea5c66d58780b0f5920b3",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765",
+     "read_from": "m4_off2_esc_rev1_route",
+     "seconds": 1514.4,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "over_limit": false,
+     "exit_code": 1,
+     "peak_memory_mb": 795.8,
+     "board_sha256": "eea417476e7e845c4e94b55b32043e5d09e58ff9fdf6c36bc65c177acbe38bdc",
+     "trying": [],
+     "used": [
+      "V2-ROUTE-DEADLINE",
+      "L-756",
+      "V2-NO-MEMORY-BOUND",
+      "V2-POUR-PAD-CURRENT",
+      "V2-WIDTH-PLANES",
+      "V2-FANOUT-FIRST",
+      "L-726",
+      "L-759",
+      "V2-HANGING-VIA-ASK",
+      "L-732",
+      "V2-VIA-GROUPS",
+      "L-742",
+      "V2-ROUTE-SPOKES-AT-CHECKPOINT",
+      "L-733",
+      "V2-ROUTE-GROUP-RIPUP",
+      "L-736",
+      "L-724",
+      "V2-POUR-STITCH",
+      "L-722",
+      "L-734",
+      "L-747"
+     ],
+     "numbers": {
+      "routed_pct": 65.16,
+      "placed_pct": 100.0,
+      "unconnected": 85,
+      "drc_errors": 42,
+      "hard_breaks": 0,
+      "score": 48.272,
+      "time_s": 1514.4,
+      "result": true,
+      "why": null
+     },
+     "against_the_old_floor": {
+      "state": "same",
+      "by": null,
+      "why": "hard rules and DRC errors the same, routed % inside the row's band",
+      "worse": [],
+      "better": [],
+      "score": null
+     }
+    },
+    "L759": {
+     "run_id": "m4_L759_esc_rev1_route",
+     "there": true,
+     "finished": true,
+     "started": "2026-12-11T06:42:32+05:30",
+     "try": "L-759",
+     "engine_source": "D:\\vector\\ES2\\work\\CHECKER\\v_n4",
+     "engine_sha256": "f0b2e3ea943f421ecda32449e1c09eb5f06d245d35aea5c66d58780b0f5920b3",
+     "judge_sha256": "4fdf86d135e499b5733ced81eb7d62affa9f7cc5e8a389b097a70ae83d9d1765",
+     "read_from": "m4_L759_esc_rev1_route",
+     "seconds": 1431.5,
+     "time_limit_s": 1800,
+     "ended_at_limit": false,
+     "over_limit": false,
+     "exit_code": 1,
+     "peak_memory_mb": 855.8,
+     "board_sha256": "e485324bcfdc6b0872e8eadc45fc9bb4b1b6d75c494cf7ac8e40abf6b4fdd8f9",
+     "trying": [
+      "L-759"
+     ],
+     "used": [
+      "V2-ROUTE-DEADLINE",
+      "L-756",
+      "V2-NO-MEMORY-BOUND",
+      "V2-POUR-PAD-CURRENT",
+      "V2-WIDTH-PLANES",
+      "V2-FANOUT-FIRST",
+      "L-726",
+      "L-759",
+      "L-722",
+      "L-734",
+      "V2-HANGING-VIA-ASK",
+      "L-732",
+      "V2-VIA-GROUPS",
+      "L-747",
+      "L-742",
+      "V2-ROUTE-SPOKES-AT-CHECKPOINT",
+      "L-733",
+      "V2-ROUTE-GROUP-RIPUP",
+      "L-736",
+      "L-724",
+      "V2-POUR-STITCH"
+     ],
+     "numbers": {
+      "routed_pct": 65.57,
+      "placed_pct": 100.0,
+      "unconnected": 84,
+      "drc_errors": 42,
+      "hard_breaks": 0,
+      "score": 48.681,
+      "time_s": 1431.5,
+      "result": true,
+      "why": null
+     },
+     "against_off": {
+      "state": "above",
+      "by": "routed_pct",
+      "why": "routed_pct 65.16 -> 65.57 (band 0.0); NAMED, no verdict: the score rose (score 48.272 -> 48.681 (band 0.0))",
+      "worse": [],
+      "better": [
+       "routed_pct"
+      ],
+      "score": "rose"
+     },
+     "same_bytes_as_off": false,
+     "against_the_old_floor": {
+      "state": "above",
+      "by": "routed_pct",
+      "why": "routed_pct 65.16 -> 65.57 (band 0.0); NAMED, no verdict: the score rose (score 48.272 -> 48.681 (band 0.0))",
+      "worse": [],
+      "better": [
+       "routed_pct"
+      ],
+      "score": "rose"
+     }
+    }
+   },
+   "old_floor": {
+    "routed_pct": 65.16,
+    "placed_pct": 100.0,
+    "unconnected": 85,
+    "drc_errors": 42,
+    "hard_breaks": 0,
+    "score": 48.272,
+    "time_s": 1256.0,
+    "result": true,
+    "why": null
+   },
+   "held_against": "off2",
+   "judges": [
+    "4fdf86d135e4"
+   ]
+  }
+ ],
+ "chain": [
+  {
+   "id": "room.public_rp2040_minimal.place.pair:set",
+   "try": "V2-AREA-JOIN,V2-ROUTE-CLOSURE,V2-AREA-GUESTS,V2-FANOUT-FIRST,V2-BUNDLE-ESCAPE,V2-AREA-RIPUP",
+   "score": {
+    "row": "public_rp2040_minimal.place",
+    "score": 62.616,
+    "routed_pct": 68.24,
+    "unconnected": 47,
+    "drc_errors": 0,
+    "hard_rule_breaks": 0,
+    "invalid": [],
+    "time_s": 4224.0
+   },
+   "floor": {
+    "routed_pct": 77.03,
+    "unconnected": 34,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 71.671,
+    "time_s": 585.2
+   },
+   "join": {
+    "exit": 1,
+    "state": "open",
+    "connections": {
+     "total": 148,
+     "open": 47
+    }
+   },
+   "giants": [
+    "J2_conn"
+   ],
+   "no_giants": {
+    "U3_mcu": "it is not proven: 36 failing rows"
+   },
+   "seconds": 4238.9
+  },
+  {
+   "id": "room.public_rp2040_minimal.place.pair:one_side",
+   "try": "V2-AREA-JOIN,V2-ROUTE-CLOSURE,V2-AREA-GUESTS,V2-FANOUT-FIRST,V2-BUNDLE-ESCAPE,V2-AREA-RIPUP,V2-AREA-ONE-SIDE",
+   "score": {
+    "row": "public_rp2040_minimal.place",
+    "score": 72.53,
+    "routed_pct": 79.05,
+    "unconnected": 31,
+    "drc_errors": 0,
+    "hard_rule_breaks": 0,
+    "invalid": [],
+    "time_s": 4358.0
+   },
+   "floor": {
+    "routed_pct": 77.03,
+    "unconnected": 34,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 71.671,
+    "time_s": 585.2
+   },
+   "join": {
+    "exit": 1,
+    "state": "open",
+    "connections": {
+     "total": 148,
+     "open": 31
+    }
+   },
+   "giants": [
+    "J2_conn"
+   ],
+   "no_giants": {
+    "U3_mcu": "it is not proven: 28 failing rows"
+   },
+   "seconds": 4372.7
+  },
+  {
+   "id": "room.public_rp2040_minimal.place.pair:by_net",
+   "try": "V2-AREA-JOIN,V2-ROUTE-CLOSURE,V2-AREA-GUESTS,V2-FANOUT-FIRST,V2-BUNDLE-ESCAPE,V2-AREA-RIPUP,V2-AREA-SIDE-BY-NET",
+   "score": {
+    "row": "public_rp2040_minimal.place",
+    "score": 73.323,
+    "routed_pct": 79.73,
+    "unconnected": 30,
+    "drc_errors": 0,
+    "hard_rule_breaks": 0,
+    "invalid": [],
+    "time_s": 4409.0
+   },
+   "floor": {
+    "routed_pct": 77.03,
+    "unconnected": 34,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 71.671,
+    "time_s": 585.2
+   },
+   "join": {
+    "exit": 1,
+    "state": "open",
+    "connections": {
+     "total": 148,
+     "open": 30
+    }
+   },
+   "giants": [
+    "J2_conn"
+   ],
+   "no_giants": {
+    "U3_mcu": "it is not proven: 17 failing rows"
+   },
+   "seconds": 4421.2
+  }
+ ],
+ "not_run": [
+  "M2.lumenpnp_mobo.route",
+  "room.public_devobordo.place.pair:set",
+  "room.public_devobordo.place.pair:one_side",
+  "room.public_devobordo.place.pair:by_net",
+  "M3.h743_fc.route",
+  "M3.tinytapeout_rp2040.place",
+  "M3.automation.route",
+  "M4.automation.place",
+  "M4.h743_fc.place"
+ ],
+ "against_off_by_side": {
+  "hva": {
+   "above": [
+    "esc_rev1.route"
+   ]
+  },
+  "L752": {
+   "above": [
+    "esc_rev1.route"
+   ]
+  },
+  "all-hva": {
+   "same": [
+    "esc_rev1.route"
+   ]
+  },
+  "all-L752": {
+   "below": [
+    "esc_rev1.route"
+   ]
+  },
+  "L759": {
+   "same": [
+    "esc_rev1.place"
+   ],
+   "above": [
+    "esc_rev1.route"
+   ]
+  }
+ }
+}

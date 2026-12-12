@@ -1,0 +1,29 @@
+{
+ "name": "pico_ice",
+ "what": "benchmark input of pcbx, derived from an open hardware design of somebody else: data beside the tool, no part of pcbx; the licence below is the design's own and holds for these files",
+ "origin": {
+  "project": "pico-ice, board revision 3",
+  "author": "tinyVision.ai Inc. (the licence's copyright line)",
+  "link": "https://github.com/tinyvision-ai-inc/pico-ice",
+  "commit": "00e13360969d01fbb9663e4ea17f723c1a8e8400",
+  "link_at_the_commit": "https://github.com/tinyvision-ai-inc/pico-ice/tree/00e13360969d01fbb9663e4ea17f723c1a8e8400"
+ },
+ "licence": {
+  "licence": "MIT",
+  "files": [
+   "LICENSE"
+  ],
+  "said_in": [
+   "LICENSE, first lines: MIT License / Copyright (c) 2023 tinyVision.ai",
+   "README.md: OSHW US002140 - Certified open source hardware"
+  ],
+  "note": "The repository's one licence file; board and documentation stand in the same repository."
+ },
+ "changed": {
+  "place": "as the route input, and every movable part taken off the board (front side, 0 degrees, in rows to the right of the outline, unlocked); fixed parts keep their place and are locked; zones that cover less than 60 % of the board outline are removed, board-wide planes and all rule areas stay",
+  "route": "the designer's placement, with every track, via and teardrop removed and the zone fills dropped; zones and rule areas stay as the designer drew them"
+ },
+ "changed_by": "tools/make_benchmark.py of pcbx, from the copy in boards/ (not in the repository)",
+ "read": "2026-12-07 - CHECKER of the pcbx v2 swarm (task K-005: more open-licence boards for the NEW set); boards/pico_ice/SOURCE.json has the whole record",
+ "second_reading": null
+}

@@ -13,18 +13,21 @@ B-301 - the core of the own router: obstacle fields, multi-layer search, exact c
 
 Needs KiCad for the last group (pcbx.kicad.find).
 """
+import contextlib
 import os
 import shutil
 import time
 import unittest
 import uuid
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 import shapely
+import yaml
 from scipy.ndimage import label as ndimage_label
 
-from pcbx import gate
+from pcbx import gate, improve
 from pcbx.board import Board
 from pcbx.designrules import Rules
 from pcbx.project import Project
@@ -64,6 +67,22 @@ NETS = {"A": 1, "WALL": 2, "B": 3, "WALL2": 4}
 
 def tearDownModule():
     shutil.rmtree(TMP, ignore_errors=True)
+
+
+@contextlib.contextmanager
+def kept_less(*switches: str, tried: str = ""):
+    """The tree as it keeps its switches LESS these, PCBX_TRY as given: a scratch improvements file
+    (PCBX_IMPROVEMENTS_FILE) with the kept list in force without them, its overrides as they are - B-510: a case that
+    needs a switch OFF stays true after the switch is kept (V2-NO-MEMORY-BOUND: 2026-12-11)."""
+    state = improve.reload()
+    less = {"kept": [name for name in state["kept"] if name not in switches], "reverted": list(state["reverted"]),
+            "overrides": state["overrides"]}
+    folder = TMP / "kept_less"
+    folder.mkdir(parents=True, exist_ok=True)
+    scratch = folder / "improvements_less.yaml"
+    scratch.write_text(yaml.safe_dump(less), encoding="utf-8")
+    with mock.patch.dict(os.environ, {improve.ENV_TRY: tried, improve.ENV_FILE: str(scratch)}):
+        yield
 
 
 def tiny_board(pads, name: str = "tiny") -> Board:
@@ -210,8 +229,13 @@ class FieldsOnce(unittest.TestCase):
         """Coordinator's rule D-148 (memory counts as load; the engine itself needs the bound): what grows with the
         board area is the grid of the fields. Its cell is 0.05 mm and is doubled until cells x copper layers fits
         CELL_LAYER_BUDGET - video_4layer (312 x 107 mm, 4 layers: 53.4 M cell-layers at 0.05 mm) gets 0.1 mm. The
-        grid only proposes, the exact check decides: on the coarser grid the same connection is found and is clean."""
+        grid only proposes, the exact check decides: on the coarser grid the same connection is found and is clean.
+        v2 (task B-010, switch V2-NO-MEMORY-BOUND: no memory rule): the budget is asked of no board that names no
+        time - every size gets 0.05 mm here; what the TIME of a stage then decides is pcbx.tests.test_no_memory_bound's.
+        Both answers are asked here, the switch on and off, whatever the tree keeps (B-510).
+        The second half - a coarser grid that is handed in finds the same connection, clean - holds either way."""
         from pcbx.route.core import CELL_LAYER_BUDGET, GRID_STEP_MM, grid_step
+        switch = "V2-NO-MEMORY-BOUND"
 
         class Sized:
             def __init__(self, width: float, height: float, layers: int):
@@ -219,14 +243,22 @@ class FieldsOnce(unittest.TestCase):
                 self.copper_layers = [f"L{number}" for number in range(layers)]
 
         self.assertEqual(GRID_STEP_MM, 0.05)
-        for width, height, layers, expected in ((36.0, 36.0, 8, 0.05), (109.5, 65.0, 4, 0.05), (312.0, 107.0, 4, 0.1),
-                                                (500.0, 400.0, 6, 0.4), (10.0, 10.0, 2, 0.05)):
-            step = grid_step(Sized(width, height, layers))
-            self.assertEqual(step, expected, (width, height, layers))
-            self.assertLessEqual((width / step + 5) * (height / step + 5) * layers, CELL_LAYER_BUDGET)
-            if step > GRID_STEP_MM:                                      # no coarser than the budget asks for
-                finer = step / 2.0
-                self.assertGreater((width / finer + 5) * (height / finer + 5) * layers, CELL_LAYER_BUDGET)
+        # BOTH answers whatever the tree keeps (B-510: the switch is kept since 2026-12-11) - with it tried, and with a
+        # scratch improvements file that is the kept list in force less the switch
+        for by_time_alone in (True, False):
+            with (mock.patch.dict(os.environ, {improve.ENV_TRY: switch}) if by_time_alone else kept_less(switch)):
+                self.assertEqual(improve.on(switch), by_time_alone)
+                for width, height, layers, expected in ((36.0, 36.0, 8, 0.05), (109.5, 65.0, 4, 0.05), (312.0, 107.0, 4, 0.1),
+                                                        (500.0, 400.0, 6, 0.4), (10.0, 10.0, 2, 0.05)):
+                    step = grid_step(Sized(width, height, layers))
+                    if by_time_alone:                                    # no memory bound: the fine cell on every board
+                        self.assertEqual(step, GRID_STEP_MM, (width, height, layers))
+                        continue
+                    self.assertEqual(step, expected, (width, height, layers))
+                    self.assertLessEqual((width / step + 5) * (height / step + 5) * layers, CELL_LAYER_BUDGET)
+                    if step > GRID_STEP_MM:                              # no coarser than the budget asks for
+                        finer = step / 2.0
+                        self.assertGreater((width / finer + 5) * (height / finer + 5) * layers, CELL_LAYER_BUDGET)
         board = tiny_board([("P1", 12, 13, "A"), ("P2", 18, 17, "A")], "step")
         self.assertEqual(Router(board, Rules(board, None, None)).grid.step, 0.05)     # a small board keeps the fine grid
         for step in (0.1, 0.2):

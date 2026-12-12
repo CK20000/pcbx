@@ -1,0 +1,78 @@
+{
+ "schema": 1,
+ "id": "via_no_region_can_reach",
+ "feature": "F2",
+ "what": "NEGATIVE: a via no region can reach. The same H743_FC input; asked is what cannot be done - EVERY via of /10V_VTX and of /3V3_MCU under its rail's copper on In3.Cu. One via of each (at 132, 114.975 and at 147.7, 119.45) is hemmed by copper and holes of other nets: the measure `region_under_every_via` must say FAIL for both rails (5 of 6, 28 of 29), and the feature must have NAMED both vias in `uncovered` (the measure `every_bare_via_is_reported` passes): a region manager that hid them would fail here twice.",
+ "expect": "fail",
+ "input": "../regions_share_a_layer/in/H743_FC.kicad_pro",
+ "switch": "V2-POWER-REGIONS",
+ "command": [
+  "power",
+  "build",
+  "{project}",
+  "--out",
+  "{out}"
+ ],
+ "exit_codes": [
+  1
+ ],
+ "result": "{out}/candidate/H743_FC.kicad_pcb",
+ "time_limit_s": 1200,
+ "measures": [
+  {
+   "kind": "f2_regions",
+   "rails": [
+    {
+     "net": "/10V_VTX",
+     "layer": "In3.Cu",
+     "width_mm": 0.2
+    },
+    {
+     "net": "/3V3_MCU",
+     "layer": "In3.Cu",
+     "width_mm": 0.2
+    }
+   ]
+  },
+  {
+   "kind": "f2_uncovered_named",
+   "rails": [
+    {
+     "net": "/10V_VTX",
+     "layer": "In3.Cu"
+    },
+    {
+     "net": "/3V3_MCU",
+     "layer": "In3.Cu"
+    },
+    {
+     "net": "/5V_BEC",
+     "layer": "In3.Cu"
+    },
+    {
+     "net": "/5V_SYS",
+     "layer": "In3.Cu"
+    },
+    {
+     "net": "/Power/10V_RAW",
+     "layer": "In3.Cu"
+    },
+    {
+     "net": "/Power/5V_AUX",
+     "layer": "In3.Cu"
+    },
+    {
+     "net": "/VBAT_PAD",
+     "layer": "In3.Cu"
+    }
+   ]
+  },
+  {
+   "kind": "one_document"
+  }
+ ],
+ "expect_failing": [
+  "region_under_every_via /10V_VTX@In3.Cu",
+  "region_under_every_via /3V3_MCU@In3.Cu"
+ ]
+}

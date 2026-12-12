@@ -1,0 +1,104 @@
+{
+ "schema": 1,
+ "id": "place_mcu_block_real_board",
+ "feature": "F1",
+ "source": {"from": "bench/boards/public_rp2040_minimal/place", "board": "boards/public_rp2040_minimal", "whose": "Raspberry Pi Ltd and Tommy Gilligan (github.com/tommy-gilligan/RP2040-minimal-design @ 7a3e5234447a)", "licence": "boards/public_rp2040_minimal/LICENSE.txt", "changed": {"RP2040_minimal_mcu.pcbx_areas.json": "the scene's own: the area it asks"}},
+ "what": "area place on a real board (public_rp2040_minimal, unplaced): the 18 parts of the MCU block are placed inside a box of 21.7 x 29.7 mm; no other part moves and KiCad's DRC has no error the input does not have",
+ "expect": "pass",
+ "input": "in/RP2040_minimal.kicad_pro",
+ "switch": "V2-AREA,V2-AREA-PLACE",
+ "command": [
+  "area",
+  "place",
+  "{project}",
+  "--id",
+  "mcu",
+  "--areas",
+  "{in}/RP2040_minimal_mcu.pcbx_areas.json",
+  "--out",
+  "{out}"
+ ],
+ "exit_codes": [
+  0
+ ],
+ "result": "{out}/RP2040_minimal.kicad_pcb",
+ "time_limit_s": 1200,
+ "measures": [
+  {
+   "kind": "one_document"
+  },
+  {
+   "kind": "f1_parts_inside",
+   "area": {
+    "polygon": [
+     [
+      111.725,
+      87.02
+     ],
+     [
+      111.725,
+      116.716
+     ],
+     [
+      90.041,
+      116.716
+     ],
+     [
+      90.041,
+      87.02
+     ]
+    ],
+    "sides": [
+     "F",
+     "B"
+    ]
+   },
+   "parts": [
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+    "C14",
+    "C15",
+    "C16",
+    "C17",
+    "R3",
+    "R4",
+    "R5",
+    "U3",
+    "Y1"
+   ]
+  },
+  {
+   "kind": "parts_kept",
+   "may_move": [
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+    "C14",
+    "C15",
+    "C16",
+    "C17",
+    "R3",
+    "R4",
+    "R5",
+    "U3",
+    "Y1"
+   ]
+  },
+  {
+   "kind": "new_errors"
+  }
+ ]
+}

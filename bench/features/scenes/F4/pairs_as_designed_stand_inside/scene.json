@@ -1,0 +1,111 @@
+{
+ "schema": 1,
+ "id": "pairs_as_designed_stand_inside",
+ "feature": "F4",
+ "source": {"from": "boards/stickhub", "board": "boards/stickhub", "whose": "Stefan Hamminga (https://rbts.co), by the board's title block; KiCad's demo `demos/stickhub` at tag 9.0.6, byte for byte - at its source CC BY-NC-SA 4.0 with a commercial-use exemption 1.0.0, NON-COMMERCIAL (the demo's own LICENSE.md; read there by X-906); share-alike: a changed copy carries the same licence", "licence": "boards/stickhub/LICENSE.md", "changed": {}},
+ "what": "A LENGTH GROUP INSIDE ITS TOLERANCE, MEASURED BY KiCad. `pcbx tune run` on the designer's routed StickHub (a seven-port USB 2.0 hub: the upstream pair /D+ /D- and seven downstream pairs /UnD+ /UnD-): every pair stands inside its tolerance as designed, so nothing is bent - and the board that is published says so by KiCad's own count: under the scene's own skew rule for each pair KiCad's DRC names no skew violation, the widest pair (/U2D+ /U2D-) differs by 1.13 mm. THE 3 mm ARE pcbx's FIGURE FOR A USB 2.0 PAIR ON THIS BOARD (`pcbx tune groups`): 25 ps - Intel's High Speed USB Platform Design Guidelines rev 1.0, section 5.1: a pair mismatch of at most 150 mil - are 4.47 mm at the board's 5.5891 ps/mm on F.Cu, and knowledge/preferences.yaml routing.usb caps a USB pair at 3 mm. No part moved, no new DRC error, one document, exit 0.",
+ "expect": "pass",
+ "input": "in/StickHub.kicad_pro",
+ "switch": "V2-LENGTH-TUNE",
+ "command": [
+  "tune",
+  "run",
+  "{project}",
+  "--out",
+  "{out}"
+ ],
+ "exit_codes": [
+  0
+ ],
+ "result": "{out}/candidate/StickHub.kicad_pcb",
+ "time_limit_s": 900,
+ "measures": [
+  {
+   "kind": "one_document"
+  },
+  {
+   "kind": "f4_lengths",
+   "groups": [
+    {
+     "id": "usb_up",
+     "kind": "pair_skew",
+     "nets": [
+      "/D+",
+      "/D-"
+     ],
+     "tolerance_mm": 3.0
+    },
+    {
+     "id": "usb_1",
+     "kind": "pair_skew",
+     "nets": [
+      "/U1D+",
+      "/U1D-"
+     ],
+     "tolerance_mm": 3.0
+    },
+    {
+     "id": "usb_2",
+     "kind": "pair_skew",
+     "nets": [
+      "/U2D+",
+      "/U2D-"
+     ],
+     "tolerance_mm": 3.0
+    },
+    {
+     "id": "usb_3",
+     "kind": "pair_skew",
+     "nets": [
+      "/U3D+",
+      "/U3D-"
+     ],
+     "tolerance_mm": 3.0
+    },
+    {
+     "id": "usb_4",
+     "kind": "pair_skew",
+     "nets": [
+      "/U4D+",
+      "/U4D-"
+     ],
+     "tolerance_mm": 3.0
+    },
+    {
+     "id": "usb_5",
+     "kind": "pair_skew",
+     "nets": [
+      "/U5D+",
+      "/U5D-"
+     ],
+     "tolerance_mm": 3.0
+    },
+    {
+     "id": "usb_6",
+     "kind": "pair_skew",
+     "nets": [
+      "/U6D+",
+      "/U6D-"
+     ],
+     "tolerance_mm": 3.0
+    },
+    {
+     "id": "usb_7",
+     "kind": "pair_skew",
+     "nets": [
+      "/U7D+",
+      "/U7D-"
+     ],
+     "tolerance_mm": 3.0
+    }
+   ]
+  },
+  {
+   "kind": "parts_kept",
+   "may_move": []
+  },
+  {
+   "kind": "new_errors"
+  }
+ ]
+}

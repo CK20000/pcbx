@@ -60,14 +60,15 @@ MIN_SECOND_S = 120.0           # ASSUMED: a second run with less than this is no
 KEEP_BACK_S = 30.0             # ASSUMED: kept back for this run's own end beside two judgements (`room`)
 JUDGEMENTS_KEPT = 2.0          # ASSUMED: this run's judge is asked once about the second board; one in reserve
 ELAPSED_SHARE = 0.5            # ASSUMED: a second run is started only with at least this share of the seconds the own
-#                                run has taken - with less it cannot be expected to end with a better board, and
-#                                on a large board it costs the memory of a whole run for nothing
+#                                run has taken - with less it cannot be expected to end with a better board: a
+#                                question of TIME alone (B-010: what a run holds in memory decides nothing here)
 SECOND_DEFAULT_S = 900.0       # a run without --time-limit: the second run's own limit (as BACKEND_DEFAULT_S)
 GRACE_S = 60.0                 # after its own limit the child is ended with what it started
 SUMMARY_KEYS = ("critical_nets", "locked", "regions", "retried", "necks", "ripped", "spokes_guarded", "inherited_items",
                 "settle_rounds", "taken_off", "mended", "spokes", "declared_regions", "teardrop_flags", "supply_regions",
                 "supply_planes", "ground_planes", "islands_kept", "returned_unchanged", "returned_checkpoint", "checkpoint",
-                "zones_judged", "grid_step_mm", "backend_result")
+                "zones_judged", "grid_step_mm", "backend_result",
+                "spokes_of_the_input")         # C-611: the vias of C-609 on a kept second board, in the row's own run.json
 OPEN_COLUMNS = ("net", "class", "gap_mm", "end_a", "end_b", "layer_a", "layer_b", "blocker_class", "blocker", "fix_1",
                 "fix_1_cost", "fix_2", "fix_2_cost", "tries")
 
@@ -102,9 +103,27 @@ def _start_child(run, out: Path, limit_s: float) -> dict:
                "--out", str(out), "--backend", "best", "--time-limit", f"{limit_s:.0f}",
                "--seed", str(int(options.get("seed") or 0)), "--profile", str(options.get("profile") or "jlcpcb"),
                "--no-images"]
+    from .. import grid as grid_module
     environment = dict(os.environ)
     environment["PYTHONPATH"] = str(ROOT) + os.pathsep + environment.get("PYTHONPATH", "")
+    # B-010 / D-034: the child's --time-limit is what this run's clock has left - a time that was measured. Its CELL
+    # follows this run's own limit all the same: one cell for everything a row builds, its second run included
+    environment[grid_module.CELL_LIMIT_ENV] = grid_module.handed_limit(run)
     return _common.run_program(command, Path(ROOT), environment, out.parent / "second.out.txt", limit_s + GRACE_S)
+
+
+def carry_failed(run, fact: dict, record: dict) -> List[dict]:
+    """B-335: the backends whose program CRASHED in the second run (`backend_failed` of its run.json) are named in
+    THIS run - in `second_router.backend_failed`, at the top of this run's run.json and in one line of its log -
+    whether the second board is kept or not: the row was measured without that router. -> the rows ([]: none)."""
+    failed = [dict(row) for row in record.get("backend_failed") or []]
+    if failed:
+        fact["backend_failed"] = failed
+        run.fact(backend_failed=failed)
+        run.log("second router: BACKEND FAILED - " + "; ".join(f"{row.get('name')} (exit {row.get('exit')}) - "
+                                                                 f"{str(row.get('last'))[:200]}" for row in failed)
+                + " - the second run was measured without " + ("it" if len(failed) == 1 else "them"))
+    return failed
 
 
 def _rows(path: Path, columns: Sequence[str]) -> List[dict]:
@@ -170,6 +189,7 @@ def _opinion(run, own_board, own_open: int, classes, currents, profile, planes, 
         stays(f"its run left no run.json (exit code {outcome.get('exit_code')})")
         return None
     record = json.loads(record_path.read_text(encoding="utf-8"))
+    carry_failed(run, fact, record)                          # B-335: a backend of the second run that crashed is named HERE
     gate = record.get("gate")
     board_path = out / str(record.get("result") or "")
     if record.get("exit_code") not in (0, 1) or not record.get("result") or not board_path.is_file() \

@@ -1,0 +1,43 @@
+{
+ "schema": 1,
+ "id": "nudge_is_the_smallest_move",
+ "feature": "F5",
+ "source": {"from": "pcbx/tests/fixtures/a", "board": null, "whose": "pcbx's own", "licence": null, "changed": {"nudge_blocked.kicad_pcb": "the fixture's board with C7 moved by 0.05 mm, by KiCad's own code (F5/README.md, The inputs)"}},
+ "what": "THE SMALLEST MOVE, AND NO FARTHER. The board of nudge_opens_a_path with the capacitor C7 0.05 mm lower (at 125.0, 120.05): between its pads and the upper edge of the neck 0.85 mm are free, and the track of /SENSE needs 0.9 mm there (0.2 mm wide, 0.2 mm from the pad, 0.5 mm from the board's edge - the registry's route.track_width, route.clearance and fab.copper_to_edge for this board): 0.05 mm are missing. `pcbx nudge open --net /SENSE` gives exactly that - C7 moves by one step of the placer's grid (nudge.step, 0.05 mm) - and routes the net. The limit this scene holds the move to is the lack rounded up to that grid, 0.05 mm, not the owner's 1 mm: a nudge that moves the part farther than the path needs fails here. KiCad counts fewer open connections of /SENSE, no other part moved, no new DRC error.",
+ "expect": "pass",
+ "input": "in/nudge_blocked.kicad_pro",
+ "switch": "V2-NUDGE,V2-ROUTE-CONFINED",
+ "command": [
+  "nudge",
+  "open",
+  "{project}",
+  "--net",
+  "/SENSE",
+  "--out",
+  "{out}"
+ ],
+ "exit_codes": [
+  0
+ ],
+ "result": "{out}/nudge_blocked.kicad_pcb",
+ "time_limit_s": 600,
+ "measures": [
+  {
+   "kind": "one_document"
+  },
+  {
+   "kind": "f5_moves",
+   "limit_mm": 0.05,
+   "may_move": [
+    "C7"
+   ],
+   "net": "/SENSE"
+  },
+  {
+   "kind": "parts_kept",
+   "may_move": [
+    "C7"
+   ]
+  }
+ ]
+}

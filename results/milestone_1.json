@@ -1,0 +1,3748 @@
+{
+ "schema": 1,
+ "milestone": 1,
+ "written": "2026-12-09T14:43:08+05:30",
+ "note": "M1 = the tree of 12-08 20:40 (483e06f) on 44 of RUN A's 45 rows, the night of 12-08/09 23:00-02:36, jobs 4 (tinytapeout_rp2040.place is measured by day and joins as `measured_apart`). By the old floor two rows read below; by D-074 (v1.0.0 of the same night: floor_t_clock, 02:36-05:44) ONE - automation.place - and that pair did not run at the same clock (M1's row 23:07-01:05: 6.8 held-down minutes in the recorded part and the while of 00:11 before the record began, the probe at 2.0-2.25 s a unit in its first hour; the reference's row 02:36-04:33: no while, probe 1.7-2.2 s): it is NOT CALLED BELOW before it has run at one clock (night 3's off side; FINAL's pair v1.0.0 beside the tree). esc_rev1.place is above v1.0.0 of the same night, which has the same hard break and the same six DRC errors at that speed.",
+ "run": {
+  "run_id": "m1",
+  "label": "M1 (K-101): the tree as it stood at 20:40 (483e06f) with what is kept, 44 of RUN A's 45 rows in RUN A's own order - the manifests' order, which the runner gives every --rows list - jobs 4; the 45th, tinytapeout_rp2040.place (no floor result: v1.0.0 ends it with exit 5; an hour alone at the run's end), is measured 12-09 by day",
+  "started": "2026-12-08T23:00:33+05:30",
+  "finished": "2026-12-09T02:35:44+05:30",
+  "seconds": 12938.6,
+  "jobs": 4,
+  "try": null,
+  "engine_source": "work/CHECKER/v_n2_m1",
+  "engine": "d942135e0b73",
+  "kept_switches": [
+   "L-722",
+   "L-725",
+   "L-734",
+   "L-742",
+   "L-726",
+   "L-736",
+   "L-751",
+   "L-702",
+   "V2-AREA",
+   "V2-ROUTE-CONFINED",
+   "V2-AREA-PLACE",
+   "V2-OUTLINE-FP",
+   "V2-JSON-STDOUT",
+   "V2-PARAMS",
+   "V2-POWER-REGIONS",
+   "V2-LENGTH-TUNE",
+   "V2-PLACE-FIXED-ORDER",
+   "V2-NUDGE",
+   "V2-AREA-PROVE",
+   "V2-FANOUT-INWARD",
+   "V2-ISLAND-VIA",
+   "V2-TROUTING-WORKERS",
+   "V2-CRYSTAL-KEEPOUT",
+   "V2-PAIR-CLEARANCE-IN-FORCE"
+  ],
+  "rows": 44
+ },
+ "tree_when_written": "520eedb 2026-12-09 14:40:34 +0530",
+ "judge": {
+  "judged_again_by": "v1.0.0 as tagged (work/CHECKER/v1.0.0)",
+  "judge": "7e9967c114b1",
+  "scorer": "df3977cc5219",
+  "compared": "m1.rejudged"
+ },
+ "floor": {
+  "written": "2026-12-08T05:53:01+05:30",
+  "rows": 51,
+  "runs": [
+   "floor_a",
+   "floor_b_pair"
+  ],
+  "repeats": [
+   "floor_a_quick1",
+   "floor_a_quick2"
+  ],
+  "judge": "7e9967c114b1",
+  "rows_without_a_floor": [
+   "buspirate5.route",
+   "buspirate5.place",
+   "cynthion.route",
+   "cynthion.place",
+   "hackrf_one.route",
+   "hackrf_one.place",
+   "libresolar_bms_c1.route",
+   "libresolar_bms_c1.place",
+   "glasgow_revc3.route",
+   "glasgow_revc3.place",
+   "thunderscope.route",
+   "thunderscope.place",
+   "moteus_x1.route",
+   "moteus_x1.place",
+   "olimex_esp32_poe.route",
+   "olimex_esp32_poe.place",
+   "ulx4m.route",
+   "ulx4m.place",
+   "catsniffer.route",
+   "catsniffer.place",
+   "pico_ice.route",
+   "pico_ice.place",
+   "sparkfun_xrp.route",
+   "sparkfun_xrp.place"
+  ]
+ },
+ "verdict": "BELOW THE FLOOR",
+ "measured_apart": [],
+ "verdict_with_the_rows_apart": null,
+ "rows_compared": 44,
+ "above": [
+  "public_devobordo.route",
+  "royalblue54l_feather.place",
+  "foc_g431.place",
+  "aioc.place"
+ ],
+ "same": 38,
+ "below_floor": [
+  "automation.place",
+  "esc_rev1.place"
+ ],
+ "not_compared": [],
+ "score_fell": [
+  "public_rp2040_minimal.place"
+ ],
+ "cautions": [],
+ "below": [
+  {
+   "row": "automation.place",
+   "by": "routed_pct",
+   "worse": [
+    "routed_pct"
+   ],
+   "why": "routed_pct 88.12 -> 83.77 (band 0.0); NAMED, no verdict: the score fell (score 70.748 -> 66.654 (band 0.0))",
+   "change": null,
+   "same_night_reference": {
+    "reference": "floor_t_clock",
+    "state": "below",
+    "why": "routed_pct 88.12 -> 83.77 (band 0.0); NAMED, no verdict: the score fell (score 70.73 -> 66.654 (band 0.0))"
+   }
+  },
+  {
+   "row": "esc_rev1.place",
+   "by": "hard_breaks",
+   "worse": [
+    "hard_breaks",
+    "drc_errors"
+   ],
+   "why": "hard_breaks 0 -> 1; drc_errors 1 -> 6 - not bought back by routed_pct 52.87 -> 59.43 (band 0.0); placed_pct 99.0 -> 100.0; NAMED, no verdict: the score fell (score 50.561 -> 50.061 (band 0.0))",
+   "change": null,
+   "same_night_reference": {
+    "reference": "floor_t_clock",
+    "state": "above",
+    "why": "routed_pct 58.61 -> 59.43 (band 0.0); NAMED, no verdict: the score rose (score 49.258 -> 50.061 (band 0.0))"
+   }
+  }
+ ],
+ "counts": "hard-rule breaks, DRC errors, routed % (band where measured) - and placed % on a place row (D-033, D-067)",
+ "features": {
+  "F1": {
+   "state": "pass",
+   "scenes": 9,
+   "enough_scenes": true
+  },
+  "F2": {
+   "state": "pass",
+   "scenes": 4,
+   "enough_scenes": true
+  },
+  "F3": {
+   "state": "pass",
+   "scenes": 3,
+   "enough_scenes": true
+  },
+  "F4": {
+   "state": "pass",
+   "scenes": 2,
+   "enough_scenes": false
+  },
+  "F5": {
+   "state": "pass",
+   "scenes": 3,
+   "enough_scenes": true
+  },
+  "F6": {
+   "state": "pass",
+   "scenes": 11,
+   "enough_scenes": true
+  }
+ },
+ "features_run": {
+  "run": "20261208_111411",
+  "written": "2026-12-08T12:23:46+05:30",
+  "scenes_run": 32
+ },
+ "fifteen_areas": {
+  "states": {
+   "not_proven": 13,
+   "proven": 2
+  },
+  "failing_rows": 148,
+  "failing_rows_by_reason": {
+   "end_boxed_in": 55,
+   "short_of_room": 27,
+   "cuts_ground_pour": 24,
+   "ends_free_no_path": 35,
+   "placement_infeasible": 4,
+   "no_exit": 3
+  },
+  "measured": "D-045: the CHECKER's fifteen areas on the designers' own placements, as measured on A-108's candidate (the area code of the tree since A-108's move 12-08 06:00): verify\\a108_areas_a.json .. _d.json, each judged CLEAN by verify\\a103_measure.py judge"
+ },
+ "below_by_d074": [
+  "automation.place"
+ ],
+ "clock_rows": {
+  "run": "m1.rejudged",
+  "reference": "floor_t_clock",
+  "facts": {
+   "run": {
+    "run": "m1.rejudged",
+    "label": "M1 (K-101): the tree as it stood at 20:40 (483e06f) with what is kept, 44 of RUN A's 45 rows in RUN A's own order - the manifests' order, which the runner gives every --rows list - jobs 4; the 45th, tinytapeout_rp2040.place (no floor result: v1.0.0 ends it with exit 5; an hour alone at the run's end), is measured 12-09 by day - judged again",
+    "jobs": 4,
+    "try": null,
+    "started": null,
+    "finished": null,
+    "seconds": 12938.6,
+    "engine": "d942135e0b73",
+    "judge": "7e9967c114b1",
+    "knowledge": "6a7962a51143",
+    "scorer": "df3977cc5219",
+    "rejudged_from": "m1",
+    "engine_source": "work/CHECKER/v_n2_m1",
+    "one_state": true,
+    "rows": [
+     "public_devobordo.route",
+     "public_devobordo.place",
+     "h743_fc.route",
+     "esc_rev1.route",
+     "automation.route",
+     "automation.place",
+     "complex_hierarchy.route",
+     "complex_hierarchy.place",
+     "ecc83_tube_amp.route",
+     "ecc83_tube_amp.place",
+     "multichannel_mixer.route",
+     "multichannel_mixer.place",
+     "pic_programmer.route",
+     "pic_programmer.place",
+     "royalblue54l_feather.route",
+     "royalblue54l_feather.place",
+     "stickhub.route",
+     "synth_g4_6layer.route",
+     "synth_g4_6layer.place",
+     "synth_led_2layer.route",
+     "synth_led_2layer.place",
+     "synth_led_6layer.route",
+     "synth_led_6layer.place",
+     "synth_unknown_parts.route",
+     "video_4layer.route",
+     "video_4layer.place",
+     "foc_g431.route",
+     "pw_foc_drive.route",
+     "pw_foc_drive.place",
+     "pw_test1.route",
+     "pw_test2.route",
+     "public_motormonster.route",
+     "public_motormonster.place",
+     "public_rp2040_minimal.route",
+     "public_rp2040_minimal.place",
+     "h743_fc.place",
+     "esc_rev1.place",
+     "stickhub.place",
+     "foc_g431.place",
+     "sensor_board.route",
+     "sensor_board.place",
+     "tinytapeout_rp2040.route",
+     "aioc.route",
+     "aioc.place"
+    ]
+   },
+   "reference": {
+    "run": "floor_t_clock",
+    "label": "D-074: v1.0.0 as tagged AT THIS NIGHT'S SPEED (turbo on) on the 13 clock rows - RUN A's seven and the other six of B-010's eight -, longest first, jobs 4",
+    "jobs": 4,
+    "try": null,
+    "started": "2026-12-09T02:36:02+05:30",
+    "finished": "2026-12-09T05:44:17+05:30",
+    "seconds": 11303.1,
+    "engine": "a6d6301ac1ac",
+    "judge": "7e9967c114b1",
+    "knowledge": "6a7962a51143",
+    "scorer": "df3977cc5219",
+    "rejudged_from": null,
+    "engine_source": "work/CHECKER/v1.0.0",
+    "one_state": true,
+    "rows": [
+     "automation.route",
+     "automation.place",
+     "video_4layer.route",
+     "video_4layer.place",
+     "foc_g431.route",
+     "esc_rev1.place",
+     "foc_g431.place",
+     "corne_cherry.route",
+     "corne_cherry.place",
+     "lumenpnp_mobo.route",
+     "lumenpnp_mobo.place",
+     "system76_launch.route",
+     "system76_launch.place"
+    ]
+   }
+  },
+  "rows": [
+   {
+    "row": "automation.route",
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "floor": {
+     "routed_pct": 84.64,
+     "placed_pct": 100.0,
+     "unconnected": 53,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 73.972,
+     "time_s": 3415.6,
+     "result": true,
+     "why": null
+    },
+    "run": {
+     "routed_pct": 84.64,
+     "placed_pct": 100.0,
+     "unconnected": 53,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 73.972,
+     "time_s": 3439.6,
+     "result": true,
+     "why": null
+    },
+    "band": {
+     "routed_pct": 0.0,
+     "score": 0.0,
+     "measured": false
+    },
+    "worse": [],
+    "better": [],
+    "score": null,
+    "old_floor": {
+     "routed_pct": 84.64,
+     "placed_pct": 100.0,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 73.972,
+     "time_s": 2593.2,
+     "result": true
+    }
+   },
+   {
+    "row": "automation.place",
+    "state": "below",
+    "by": "routed_pct",
+    "why": "routed_pct 88.12 -> 83.77 (band 0.0); NAMED, no verdict: the score fell (score 70.73 -> 66.654 (band 0.0))",
+    "floor": {
+     "routed_pct": 88.12,
+     "placed_pct": 100.0,
+     "unconnected": 41,
+     "drc_errors": 2,
+     "hard_breaks": 0,
+     "score": 70.73,
+     "time_s": 7001.3,
+     "result": true,
+     "why": null
+    },
+    "run": {
+     "routed_pct": 83.77,
+     "placed_pct": 100.0,
+     "unconnected": 56,
+     "drc_errors": 2,
+     "hard_breaks": 0,
+     "score": 66.654,
+     "time_s": 7055.9,
+     "result": true,
+     "why": null
+    },
+    "band": {
+     "routed_pct": 0.0,
+     "score": 0.0,
+     "measured": false
+    },
+    "worse": [
+     "routed_pct"
+    ],
+    "better": [],
+    "score": "fell",
+    "old_floor": {
+     "routed_pct": 88.12,
+     "placed_pct": 100.0,
+     "drc_errors": 2,
+     "hard_breaks": 0,
+     "score": 70.748,
+     "time_s": 6614.3,
+     "result": true
+    }
+   },
+   {
+    "row": "esc_rev1.place",
+    "state": "above",
+    "by": "routed_pct",
+    "why": "routed_pct 58.61 -> 59.43 (band 0.0); NAMED, no verdict: the score rose (score 49.258 -> 50.061 (band 0.0))",
+    "floor": {
+     "routed_pct": 58.61,
+     "placed_pct": 100.0,
+     "unconnected": 101,
+     "drc_errors": 6,
+     "hard_breaks": 1,
+     "score": 49.258,
+     "time_s": 3046.7,
+     "result": true,
+     "why": null
+    },
+    "run": {
+     "routed_pct": 59.43,
+     "placed_pct": 100.0,
+     "unconnected": 99,
+     "drc_errors": 6,
+     "hard_breaks": 1,
+     "score": 50.061,
+     "time_s": 2331.2,
+     "result": true,
+     "why": null
+    },
+    "band": {
+     "routed_pct": 0.0,
+     "score": 0.0,
+     "measured": false
+    },
+    "worse": [],
+    "better": [
+     "routed_pct"
+    ],
+    "score": "rose",
+    "old_floor": {
+     "routed_pct": 52.87,
+     "placed_pct": 99.0,
+     "drc_errors": 1,
+     "hard_breaks": 0,
+     "score": 50.561,
+     "time_s": 3413.7,
+     "result": true
+    }
+   },
+   {
+    "row": "foc_g431.route",
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "floor": {
+     "routed_pct": 47.3,
+     "placed_pct": 100.0,
+     "unconnected": 127,
+     "drc_errors": 11,
+     "hard_breaks": 0,
+     "score": 37.186,
+     "time_s": 1584.6,
+     "result": true,
+     "why": null
+    },
+    "run": {
+     "routed_pct": 47.3,
+     "placed_pct": 100.0,
+     "unconnected": 127,
+     "drc_errors": 11,
+     "hard_breaks": 0,
+     "score": 37.186,
+     "time_s": 1497.5,
+     "result": true,
+     "why": null
+    },
+    "band": {
+     "routed_pct": 0.0,
+     "score": 0.0,
+     "measured": false
+    },
+    "worse": [],
+    "better": [],
+    "score": null,
+    "old_floor": {
+     "routed_pct": 47.3,
+     "placed_pct": 100.0,
+     "drc_errors": 11,
+     "hard_breaks": 0,
+     "score": 37.186,
+     "time_s": 1523.6,
+     "result": true
+    }
+   },
+   {
+    "row": "foc_g431.place",
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+    "floor": {
+     "routed_pct": 70.95,
+     "placed_pct": 100.0,
+     "unconnected": 70,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 68.715,
+     "time_s": 2345.9,
+     "result": true,
+     "why": null
+    },
+    "run": {
+     "routed_pct": 70.95,
+     "placed_pct": 100.0,
+     "unconnected": 70,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 68.715,
+     "time_s": 1777.4,
+     "result": true,
+     "why": null
+    },
+    "band": {
+     "routed_pct": 0.0,
+     "score": 0.0,
+     "measured": false
+    },
+    "worse": [],
+    "better": [],
+    "score": null,
+    "old_floor": {
+     "routed_pct": 70.12,
+     "placed_pct": 100.0,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 68.236,
+     "time_s": 2849.6,
+     "result": true
+    }
+   },
+   {
+    "row": "video_4layer.route",
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band",
+    "floor": {
+     "routed_pct": 0.0,
+     "placed_pct": 100.0,
+     "unconnected": 499,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 23.51,
+     "time_s": 3513.9,
+     "result": true,
+     "why": null
+    },
+    "run": {
+     "routed_pct": 0.0,
+     "placed_pct": 100.0,
+     "unconnected": 499,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 23.51,
+     "time_s": 3499.9,
+     "result": true,
+     "why": null
+    },
+    "band": {
+     "routed_pct": 0.0,
+     "score": 0.0,
+     "measured": false
+    },
+    "worse": [],
+    "better": [],
+    "score": null,
+    "old_floor": {
+     "routed_pct": 0.0,
+     "placed_pct": 100.0,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 23.51,
+     "time_s": 3469.5,
+     "result": true
+    }
+   },
+   {
+    "row": "video_4layer.place",
+    "state": "same",
+    "by": null,
+    "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+    "floor": {
+     "routed_pct": 0.0,
+     "placed_pct": 100.0,
+     "unconnected": 499,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 25.926,
+     "time_s": 7141.3,
+     "result": true,
+     "why": null
+    },
+    "run": {
+     "routed_pct": 0.0,
+     "placed_pct": 100.0,
+     "unconnected": 499,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 25.926,
+     "time_s": 7153.0,
+     "result": true,
+     "why": null
+    },
+    "band": {
+     "routed_pct": 0.0,
+     "score": 0.0,
+     "measured": false
+    },
+    "worse": [],
+    "better": [],
+    "score": null,
+    "old_floor": {
+     "routed_pct": 0.0,
+     "placed_pct": 100.0,
+     "drc_errors": 0,
+     "hard_breaks": 0,
+     "score": 25.926,
+     "time_s": 7135.7,
+     "result": true
+    }
+   }
+  ],
+  "states": {
+   "same": [
+    "automation.route",
+    "foc_g431.route",
+    "foc_g431.place",
+    "video_4layer.route",
+    "video_4layer.place"
+   ],
+   "below": [
+    "automation.place"
+   ],
+   "above": [
+    "esc_rev1.place"
+   ]
+  }
+ },
+ "clock_by_row": {
+  "schema": 1,
+  "clock": "D:\\vector\\ES2\\work\\CHECKER\\verify\\clock_night2.jsonl",
+  "held_below_percent": 100.0,
+  "deep_below_percent": 60.0,
+  "read_from": "2026-12-09T00:19:35+05:30",
+  "read_to": "2026-12-09T08:20:25+05:30",
+  "runs": {
+   "m1": {
+    "started": "2026-12-08T23:00:34",
+    "finished": "2026-12-09T02:35:42",
+    "whole": {
+     "minutes": 215.1,
+     "read_percent": 62.6,
+     "clock_mean": 129.1,
+     "clock_lowest": 33.7,
+     "held_minutes": 6.8,
+     "deep_minutes": 6.0,
+     "busy_mean": 55.4,
+     "memory_lowest_mb": 754.0
+    },
+    "rows": {
+     "aioc.place": {
+      "started": "2026-12-09T02:15:22",
+      "finished": "2026-12-09T02:19:28",
+      "minutes": 4.1,
+      "read_percent": 100.0,
+      "clock_mean": 131.6,
+      "clock_lowest": 128.0,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 56.2,
+      "memory_lowest_mb": 2489.0
+     },
+     "aioc.route": {
+      "started": "2026-12-09T02:14:32",
+      "finished": "2026-12-09T02:30:35",
+      "minutes": 16.1,
+      "read_percent": 98.1,
+      "clock_mean": 138.0,
+      "clock_lowest": 128.0,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 45.8,
+      "memory_lowest_mb": 2147.0
+     },
+     "automation.place": {
+      "started": "2026-12-08T23:07:24",
+      "finished": "2026-12-09T01:05:52",
+      "minutes": 118.5,
+      "read_percent": 39.3,
+      "clock_mean": 119.2,
+      "clock_lowest": 33.7,
+      "held_minutes": 6.8,
+      "deep_minutes": 6.0,
+      "busy_mean": 60.6,
+      "memory_lowest_mb": 754.0
+     },
+     "automation.route": {
+      "started": "2026-12-08T23:05:51",
+      "finished": "2026-12-09T00:03:59",
+      "minutes": 58.1,
+      "read_percent": 0.0
+     },
+     "complex_hierarchy.place": {
+      "started": "2026-12-08T23:19:00",
+      "finished": "2026-12-08T23:22:40",
+      "minutes": 3.7,
+      "read_percent": 0.0
+     },
+     "complex_hierarchy.route": {
+      "started": "2026-12-08T23:15:58",
+      "finished": "2026-12-08T23:19:00",
+      "minutes": 3.0,
+      "read_percent": 0.0
+     },
+     "ecc83_tube_amp.place": {
+      "started": "2026-12-08T23:23:27",
+      "finished": "2026-12-08T23:24:12",
+      "minutes": 0.8,
+      "read_percent": 0.0
+     },
+     "ecc83_tube_amp.route": {
+      "started": "2026-12-08T23:22:40",
+      "finished": "2026-12-08T23:23:27",
+      "minutes": 0.8,
+      "read_percent": 0.0
+     },
+     "esc_rev1.place": {
+      "started": "2026-12-09T01:23:13",
+      "finished": "2026-12-09T02:02:44",
+      "minutes": 39.5,
+      "read_percent": 99.3,
+      "clock_mean": 132.4,
+      "clock_lowest": 126.6,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 55.0,
+      "memory_lowest_mb": 2373.0
+     },
+     "esc_rev1.route": {
+      "started": "2026-12-08T23:00:34",
+      "finished": "2026-12-08T23:15:58",
+      "minutes": 15.4,
+      "read_percent": 0.0
+     },
+     "foc_g431.place": {
+      "started": "2026-12-09T01:42:08",
+      "finished": "2026-12-09T02:12:30",
+      "minutes": 30.4,
+      "read_percent": 98.8,
+      "clock_mean": 132.4,
+      "clock_lowest": 125.9,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 56.2,
+      "memory_lowest_mb": 871.0
+     },
+     "foc_g431.route": {
+      "started": "2026-12-09T00:24:49",
+      "finished": "2026-12-09T00:52:25",
+      "minutes": 27.6,
+      "read_percent": 100.0,
+      "clock_mean": 111.5,
+      "clock_lowest": 33.7,
+      "held_minutes": 6.8,
+      "deep_minutes": 6.0,
+      "busy_mean": 60.4,
+      "memory_lowest_mb": 2013.0
+     },
+     "h743_fc.place": {
+      "started": "2026-12-09T01:19:23",
+      "finished": "2026-12-09T02:06:10",
+      "minutes": 46.8,
+      "read_percent": 98.3,
+      "clock_mean": 132.3,
+      "clock_lowest": 126.6,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 55.4,
+      "memory_lowest_mb": 1968.0
+     },
+     "h743_fc.route": {
+      "started": "2026-12-08T23:00:34",
+      "finished": "2026-12-08T23:30:54",
+      "minutes": 30.3,
+      "read_percent": 0.0
+     },
+     "multichannel_mixer.place": {
+      "started": "2026-12-08T23:30:54",
+      "finished": "2026-12-08T23:48:25",
+      "minutes": 17.5,
+      "read_percent": 0.0
+     },
+     "multichannel_mixer.route": {
+      "started": "2026-12-08T23:24:12",
+      "finished": "2026-12-08T23:45:15",
+      "minutes": 21.1,
+      "read_percent": 0.0
+     },
+     "pic_programmer.place": {
+      "started": "2026-12-08T23:48:25",
+      "finished": "2026-12-09T00:01:06",
+      "minutes": 12.7,
+      "read_percent": 0.0
+     },
+     "pic_programmer.route": {
+      "started": "2026-12-08T23:45:15",
+      "finished": "2026-12-08T23:59:46",
+      "minutes": 14.5,
+      "read_percent": 0.0
+     },
+     "public_devobordo.place": {
+      "started": "2026-12-08T23:00:34",
+      "finished": "2026-12-08T23:05:51",
+      "minutes": 5.3,
+      "read_percent": 0.0
+     },
+     "public_devobordo.route": {
+      "started": "2026-12-08T23:00:34",
+      "finished": "2026-12-08T23:07:24",
+      "minutes": 6.8,
+      "read_percent": 0.0
+     },
+     "public_motormonster.place": {
+      "started": "2026-12-09T01:05:52",
+      "finished": "2026-12-09T01:34:40",
+      "minutes": 28.8,
+      "read_percent": 99.8,
+      "clock_mean": 132.2,
+      "clock_lowest": 127.5,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 56.4,
+      "memory_lowest_mb": 1975.0
+     },
+     "public_motormonster.route": {
+      "started": "2026-12-09T01:02:30",
+      "finished": "2026-12-09T01:12:02",
+      "minutes": 9.5,
+      "read_percent": 100.0,
+      "clock_mean": 132.4,
+      "clock_lowest": 128.9,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 57.4,
+      "memory_lowest_mb": 973.0
+     },
+     "public_rp2040_minimal.place": {
+      "started": "2026-12-09T01:14:42",
+      "finished": "2026-12-09T01:23:13",
+      "minutes": 8.5,
+      "read_percent": 99.8,
+      "clock_mean": 131.8,
+      "clock_lowest": 127.6,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 57.6,
+      "memory_lowest_mb": 2669.0
+     },
+     "public_rp2040_minimal.route": {
+      "started": "2026-12-09T01:12:02",
+      "finished": "2026-12-09T01:19:23",
+      "minutes": 7.3,
+      "read_percent": 100.0,
+      "clock_mean": 132.6,
+      "clock_lowest": 130.6,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 55.5,
+      "memory_lowest_mb": 2441.0
+     },
+     "pw_foc_drive.place": {
+      "started": "2026-12-09T00:57:01",
+      "finished": "2026-12-09T01:01:48",
+      "minutes": 4.8,
+      "read_percent": 100.0,
+      "clock_mean": 129.3,
+      "clock_lowest": 120.6,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 65.4,
+      "memory_lowest_mb": 754.0
+     },
+     "pw_foc_drive.route": {
+      "started": "2026-12-09T00:52:25",
+      "finished": "2026-12-09T00:57:01",
+      "minutes": 4.6,
+      "read_percent": 100.0,
+      "clock_mean": 131.3,
+      "clock_lowest": 126.7,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 60.7,
+      "memory_lowest_mb": 2770.0
+     },
+     "pw_test1.route": {
+      "started": "2026-12-09T01:01:48",
+      "finished": "2026-12-09T01:02:10",
+      "minutes": 0.4,
+      "read_percent": 100.0,
+      "clock_mean": 132.1,
+      "clock_lowest": 131.6,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 57.8,
+      "memory_lowest_mb": 2037.0
+     },
+     "pw_test2.route": {
+      "started": "2026-12-09T01:02:10",
+      "finished": "2026-12-09T01:02:30",
+      "minutes": 0.3,
+      "read_percent": 100.0,
+      "clock_mean": 131.7,
+      "clock_lowest": 130.4,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 57.6,
+      "memory_lowest_mb": 2062.0
+     },
+     "royalblue54l_feather.place": {
+      "started": "2026-12-09T00:01:06",
+      "finished": "2026-12-09T00:24:49",
+      "minutes": 23.7,
+      "read_percent": 22.1,
+      "clock_mean": 132.0,
+      "clock_lowest": 126.0,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 56.6,
+      "memory_lowest_mb": 2194.0
+     },
+     "royalblue54l_feather.route": {
+      "started": "2026-12-08T23:59:46",
+      "finished": "2026-12-09T00:11:04",
+      "minutes": 11.3,
+      "read_percent": 0.0
+     },
+     "sensor_board.place": {
+      "started": "2026-12-09T02:06:10",
+      "finished": "2026-12-09T02:15:22",
+      "minutes": 9.2,
+      "read_percent": 100.0,
+      "clock_mean": 131.0,
+      "clock_lowest": 125.9,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 62.4,
+      "memory_lowest_mb": 803.0
+     },
+     "sensor_board.route": {
+      "started": "2026-12-09T02:02:44",
+      "finished": "2026-12-09T02:14:32",
+      "minutes": 11.8,
+      "read_percent": 99.6,
+      "clock_mean": 131.3,
+      "clock_lowest": 125.9,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 61.1,
+      "memory_lowest_mb": 803.0
+     },
+     "stickhub.place": {
+      "started": "2026-12-09T01:34:40",
+      "finished": "2026-12-09T01:42:08",
+      "minutes": 7.5,
+      "read_percent": 100.0,
+      "clock_mean": 132.1,
+      "clock_lowest": 129.3,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 55.0,
+      "memory_lowest_mb": 3366.0
+     },
+     "stickhub.route": {
+      "started": "2026-12-09T00:03:59",
+      "finished": "2026-12-09T00:21:51",
+      "minutes": 17.9,
+      "read_percent": 15.4,
+      "clock_mean": 130.7,
+      "clock_lowest": 126.0,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 59.9,
+      "memory_lowest_mb": 2194.0
+     },
+     "synth_g4_6layer.place": {
+      "started": "2026-12-09T00:12:02",
+      "finished": "2026-12-09T00:12:59",
+      "minutes": 0.9,
+      "read_percent": 0.0
+     },
+     "synth_g4_6layer.route": {
+      "started": "2026-12-09T00:11:04",
+      "finished": "2026-12-09T00:12:02",
+      "minutes": 1.0,
+      "read_percent": 0.0
+     },
+     "synth_led_2layer.place": {
+      "started": "2026-12-09T00:13:40",
+      "finished": "2026-12-09T00:14:03",
+      "minutes": 0.4,
+      "read_percent": 0.0
+     },
+     "synth_led_2layer.route": {
+      "started": "2026-12-09T00:12:59",
+      "finished": "2026-12-09T00:13:40",
+      "minutes": 0.7,
+      "read_percent": 0.0
+     },
+     "synth_led_6layer.place": {
+      "started": "2026-12-09T00:14:26",
+      "finished": "2026-12-09T00:14:54",
+      "minutes": 0.5,
+      "read_percent": 0.0
+     },
+     "synth_led_6layer.route": {
+      "started": "2026-12-09T00:14:03",
+      "finished": "2026-12-09T00:14:26",
+      "minutes": 0.4,
+      "read_percent": 0.0
+     },
+     "synth_unknown_parts.route": {
+      "started": "2026-12-09T00:14:54",
+      "finished": "2026-12-09T00:15:23",
+      "minutes": 0.5,
+      "read_percent": 0.0
+     },
+     "tinytapeout_rp2040.route": {
+      "started": "2026-12-09T02:12:30",
+      "finished": "2026-12-09T02:35:42",
+      "minutes": 23.2,
+      "read_percent": 99.1,
+      "clock_mean": 140.0,
+      "clock_lowest": 124.8,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 42.9,
+      "memory_lowest_mb": 803.0
+     },
+     "video_4layer.place": {
+      "started": "2026-12-09T00:21:51",
+      "finished": "2026-12-09T02:21:52",
+      "minutes": 120.0,
+      "read_percent": 98.9,
+      "clock_mean": 127.3,
+      "clock_lowest": 33.7,
+      "held_minutes": 6.8,
+      "deep_minutes": 6.0,
+      "busy_mean": 57.7,
+      "memory_lowest_mb": 754.0
+     },
+     "video_4layer.route": {
+      "started": "2026-12-09T00:15:23",
+      "finished": "2026-12-09T01:14:42",
+      "minutes": 59.3,
+      "read_percent": 93.1,
+      "clock_mean": 121.4,
+      "clock_lowest": 33.7,
+      "held_minutes": 6.8,
+      "deep_minutes": 6.0,
+      "busy_mean": 59.7,
+      "memory_lowest_mb": 754.0
+     }
+    }
+   },
+   "floor_t_clock": {
+    "started": "2026-12-09T02:36:02",
+    "finished": "2026-12-09T05:44:12",
+    "whole": {
+     "minutes": 188.2,
+     "read_percent": 99.0,
+     "clock_mean": 133.1,
+     "clock_lowest": 44.6,
+     "held_minutes": 4.5,
+     "deep_minutes": 0.5,
+     "busy_mean": 50.3,
+     "memory_lowest_mb": 1055.0
+    },
+    "rows": {
+     "automation.place": {
+      "started": "2026-12-09T02:36:02",
+      "finished": "2026-12-09T04:33:19",
+      "minutes": 117.3,
+      "read_percent": 98.9,
+      "clock_mean": 133.4,
+      "clock_lowest": 127.8,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 53.2,
+      "memory_lowest_mb": 1055.0
+     },
+     "automation.route": {
+      "started": "2026-12-09T02:36:02",
+      "finished": "2026-12-09T03:33:33",
+      "minutes": 57.5,
+      "read_percent": 98.7,
+      "clock_mean": 133.1,
+      "clock_lowest": 127.8,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 53.3,
+      "memory_lowest_mb": 1055.0
+     },
+     "corne_cherry.place": {
+      "started": "2026-12-09T04:33:19",
+      "finished": "2026-12-09T05:19:58",
+      "minutes": 46.6,
+      "read_percent": 99.1,
+      "clock_mean": 135.3,
+      "clock_lowest": 129.7,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 51.3,
+      "memory_lowest_mb": 1454.0
+     },
+     "corne_cherry.route": {
+      "started": "2026-12-09T04:28:31",
+      "finished": "2026-12-09T04:56:26",
+      "minutes": 27.9,
+      "read_percent": 100.0,
+      "clock_mean": 133.7,
+      "clock_lowest": 129.7,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 53.7,
+      "memory_lowest_mb": 1454.0
+     },
+     "esc_rev1.place": {
+      "started": "2026-12-09T03:35:34",
+      "finished": "2026-12-09T04:28:31",
+      "minutes": 53.0,
+      "read_percent": 99.6,
+      "clock_mean": 133.6,
+      "clock_lowest": 129.4,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 53.1,
+      "memory_lowest_mb": 2132.0
+     },
+     "foc_g431.place": {
+      "started": "2026-12-09T04:02:10",
+      "finished": "2026-12-09T04:43:12",
+      "minutes": 41.0,
+      "read_percent": 99.3,
+      "clock_mean": 133.6,
+      "clock_lowest": 130.4,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 53.1,
+      "memory_lowest_mb": 1965.0
+     },
+     "foc_g431.route": {
+      "started": "2026-12-09T03:33:33",
+      "finished": "2026-12-09T04:02:10",
+      "minutes": 28.6,
+      "read_percent": 100.0,
+      "clock_mean": 133.5,
+      "clock_lowest": 129.4,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 53.2,
+      "memory_lowest_mb": 2425.0
+     },
+     "lumenpnp_mobo.place": {
+      "started": "2026-12-09T04:43:12",
+      "finished": "2026-12-09T05:44:12",
+      "minutes": 61.0,
+      "read_percent": 99.6,
+      "clock_mean": 132.7,
+      "clock_lowest": 44.6,
+      "held_minutes": 4.5,
+      "deep_minutes": 0.5,
+      "busy_mean": 44.3,
+      "memory_lowest_mb": 1454.0
+     },
+     "lumenpnp_mobo.route": {
+      "started": "2026-12-09T04:35:55",
+      "finished": "2026-12-09T05:06:55",
+      "minutes": 31.0,
+      "read_percent": 99.2,
+      "clock_mean": 134.0,
+      "clock_lowest": 129.7,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 54.0,
+      "memory_lowest_mb": 1454.0
+     },
+     "system76_launch.place": {
+      "started": "2026-12-09T05:06:55",
+      "finished": "2026-12-09T05:07:02",
+      "minutes": 0.1,
+      "read_percent": 100.0,
+      "clock_mean": 135.3,
+      "clock_lowest": 135.3,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 51.2,
+      "memory_lowest_mb": 4136.0
+     },
+     "system76_launch.route": {
+      "started": "2026-12-09T04:56:26",
+      "finished": "2026-12-09T05:25:53",
+      "minutes": 29.4,
+      "read_percent": 99.3,
+      "clock_mean": 133.9,
+      "clock_lowest": 44.6,
+      "held_minutes": 1.5,
+      "deep_minutes": 0.5,
+      "busy_mean": 47.5,
+      "memory_lowest_mb": 1695.0
+     },
+     "video_4layer.place": {
+      "started": "2026-12-09T02:36:02",
+      "finished": "2026-12-09T04:35:55",
+      "minutes": 119.9,
+      "read_percent": 99.1,
+      "clock_mean": 133.4,
+      "clock_lowest": 127.8,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 53.2,
+      "memory_lowest_mb": 1055.0
+     },
+     "video_4layer.route": {
+      "started": "2026-12-09T02:36:02",
+      "finished": "2026-12-09T03:35:34",
+      "minutes": 59.5,
+      "read_percent": 98.7,
+      "clock_mean": 133.1,
+      "clock_lowest": 127.8,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 53.4,
+      "memory_lowest_mb": 1055.0
+     }
+    }
+   },
+   "b010_alone8": {
+    "started": "2026-12-09T05:44:39",
+    "finished": "2026-12-09T07:45:28",
+    "whole": {
+     "minutes": 120.8,
+     "read_percent": 98.5,
+     "clock_mean": 128.0,
+     "clock_lowest": 34.2,
+     "held_minutes": 8.8,
+     "deep_minutes": 8.0,
+     "busy_mean": 54.2,
+     "memory_lowest_mb": 767.0
+    },
+    "rows": {
+     "corne_cherry.place": {
+      "started": "2026-12-09T05:44:39",
+      "finished": "2026-12-09T06:44:28",
+      "minutes": 59.8,
+      "read_percent": 98.2,
+      "clock_mean": 133.8,
+      "clock_lowest": 128.8,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 54.2,
+      "memory_lowest_mb": 821.0
+     },
+     "corne_cherry.route": {
+      "started": "2026-12-09T05:44:39",
+      "finished": "2026-12-09T06:12:27",
+      "minutes": 27.8,
+      "read_percent": 98.9,
+      "clock_mean": 132.8,
+      "clock_lowest": 128.8,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 54.7,
+      "memory_lowest_mb": 821.0
+     },
+     "lumenpnp_mobo.place": {
+      "started": "2026-12-09T06:43:27",
+      "finished": "2026-12-09T07:44:27",
+      "minutes": 61.0,
+      "read_percent": 99.2,
+      "clock_mean": 123.9,
+      "clock_lowest": 34.2,
+      "held_minutes": 7.8,
+      "deep_minutes": 7.0,
+      "busy_mean": 54.0,
+      "memory_lowest_mb": 767.0
+     },
+     "lumenpnp_mobo.route": {
+      "started": "2026-12-09T06:12:27",
+      "finished": "2026-12-09T06:43:27",
+      "minutes": 31.0,
+      "read_percent": 98.4,
+      "clock_mean": 134.8,
+      "clock_lowest": 131.0,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 53.9,
+      "memory_lowest_mb": 979.0
+     },
+     "system76_launch.place": {
+      "started": "2026-12-09T06:44:28",
+      "finished": "2026-12-09T07:45:28",
+      "minutes": 61.0,
+      "read_percent": 99.2,
+      "clock_mean": 122.4,
+      "clock_lowest": 34.2,
+      "held_minutes": 8.8,
+      "deep_minutes": 8.0,
+      "busy_mean": 54.2,
+      "memory_lowest_mb": 767.0
+     },
+     "system76_launch.route": {
+      "started": "2026-12-09T06:44:14",
+      "finished": "2026-12-09T07:16:48",
+      "minutes": 32.6,
+      "read_percent": 99.0,
+      "clock_mean": 133.0,
+      "clock_lowest": 130.2,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 54.2,
+      "memory_lowest_mb": 767.0
+     },
+     "video_4layer.place": {
+      "started": "2026-12-09T05:44:39",
+      "finished": "2026-12-09T07:44:25",
+      "minutes": 119.8,
+      "read_percent": 98.5,
+      "clock_mean": 128.8,
+      "clock_lowest": 34.2,
+      "held_minutes": 7.8,
+      "deep_minutes": 7.0,
+      "busy_mean": 54.1,
+      "memory_lowest_mb": 767.0
+     },
+     "video_4layer.route": {
+      "started": "2026-12-09T05:44:39",
+      "finished": "2026-12-09T06:44:14",
+      "minutes": 59.6,
+      "read_percent": 98.2,
+      "clock_mean": 133.8,
+      "clock_lowest": 128.8,
+      "held_minutes": 0.0,
+      "deep_minutes": 0.0,
+      "busy_mean": 54.2,
+      "memory_lowest_mb": 821.0
+     }
+    }
+   },
+   "b315_quiet": {
+    "started": "2026-12-09T07:46:37",
+    "finished": "2026-12-09T08:19:54",
+    "whole": {
+     "minutes": 33.3,
+     "read_percent": 98.4,
+     "clock_mean": 83.1,
+     "clock_lowest": 33.2,
+     "held_minutes": 18.5,
+     "deep_minutes": 15.5,
+     "busy_mean": 75.5,
+     "memory_lowest_mb": 693.0
+    },
+    "rows": {
+     "lumenpnp_mobo.route": {
+      "started": "2026-12-09T07:46:37",
+      "finished": "2026-12-09T08:17:37",
+      "minutes": 31.0,
+      "read_percent": 98.4,
+      "clock_mean": 83.8,
+      "clock_lowest": 33.2,
+      "held_minutes": 16.8,
+      "deep_minutes": 14.5,
+      "busy_mean": 76.9,
+      "memory_lowest_mb": 693.0
+     },
+     "pic_programmer.route": {
+      "started": "2026-12-09T07:46:37",
+      "finished": "2026-12-09T08:04:44",
+      "minutes": 18.1,
+      "read_percent": 98.0,
+      "clock_mean": 105.7,
+      "clock_lowest": 34.9,
+      "held_minutes": 5.0,
+      "deep_minutes": 4.8,
+      "busy_mean": 74.7,
+      "memory_lowest_mb": 693.0
+     },
+     "stickhub.route": {
+      "started": "2026-12-09T07:46:37",
+      "finished": "2026-12-09T08:10:04",
+      "minutes": 23.4,
+      "read_percent": 98.1,
+      "clock_mean": 94.8,
+      "clock_lowest": 33.2,
+      "held_minutes": 9.2,
+      "deep_minutes": 8.5,
+      "busy_mean": 75.9,
+      "memory_lowest_mb": 693.0
+     },
+     "system76_launch.route": {
+      "started": "2026-12-09T07:46:37",
+      "finished": "2026-12-09T08:19:54",
+      "minutes": 33.3,
+      "read_percent": 98.4,
+      "clock_mean": 83.1,
+      "clock_lowest": 33.2,
+      "held_minutes": 18.5,
+      "deep_minutes": 15.5,
+      "busy_mean": 75.5,
+      "memory_lowest_mb": 693.0
+     }
+    }
+   }
+  }
+ },
+ "load_by_step": {
+  "schema": 1,
+  "log": "D:\\vector\\ES2\\work\\CHECKER\\jobs\\CHECKER_night2_20261208-230000\\log.txt",
+  "readings": "D:\\vector\\ES2\\work\\CHECKER\\verify\\load_not_the_swarms_night2.jsonl",
+  "figures": "% of ONE logical processor; counts only",
+  "logical_processors": 12,
+  "steps": [
+   {
+    "step": "m1",
+    "run_id": "m1",
+    "started": "2026-12-08T23:00:00",
+    "ended": "2026-12-09T02:35:50",
+    "rows": 44,
+    "exit": 0,
+    "seconds": 12949,
+    "speed_probe_unit_s": {
+     "before": 2.2523,
+     "during": [
+      {
+       "at": "2026-12-08T23:10:11",
+       "unit_s": 2.0993
+      },
+      {
+       "at": "2026-12-08T23:20:18",
+       "unit_s": 1.9315
+      },
+      {
+       "at": "2026-12-08T23:30:25",
+       "unit_s": 1.9625
+      },
+      {
+       "at": "2026-12-08T23:40:33",
+       "unit_s": 1.9557
+      },
+      {
+       "at": "2026-12-08T23:50:41",
+       "unit_s": 1.7573
+      },
+      {
+       "at": "2026-12-09T00:00:48",
+       "unit_s": 1.7644
+      },
+      {
+       "at": "2026-12-09T00:11:09",
+       "unit_s": 9.5031
+      },
+      {
+       "at": "2026-12-09T00:21:18",
+       "unit_s": 1.7085
+      },
+      {
+       "at": "2026-12-09T00:31:36",
+       "unit_s": 6.1614
+      },
+      {
+       "at": "2026-12-09T00:41:43",
+       "unit_s": 2.0118
+      },
+      {
+       "at": "2026-12-09T00:51:53",
+       "unit_s": 2.9146
+      },
+      {
+       "at": "2026-12-09T01:02:01",
+       "unit_s": 2.0391
+      },
+      {
+       "at": "2026-12-09T01:12:08",
+       "unit_s": 1.9174
+      },
+      {
+       "at": "2026-12-09T01:22:16",
+       "unit_s": 2.0763
+      },
+      {
+       "at": "2026-12-09T01:32:23",
+       "unit_s": 1.8974
+      },
+      {
+       "at": "2026-12-09T01:42:31",
+       "unit_s": 2.2053
+      },
+      {
+       "at": "2026-12-09T01:52:38",
+       "unit_s": 1.7412
+      },
+      {
+       "at": "2026-12-09T02:02:45",
+       "unit_s": 2.011
+      },
+      {
+       "at": "2026-12-09T02:12:53",
+       "unit_s": 2.414
+      },
+      {
+       "at": "2026-12-09T02:22:59",
+       "unit_s": 1.3775
+      },
+      {
+       "at": "2026-12-09T02:33:05",
+       "unit_s": 1.3186
+      }
+     ],
+     "after": 1.7228
+    },
+    "load_readings": 25,
+    "rows_and_jobs_percent": {
+     "lowest": 101.1,
+     "middle": 393.9,
+     "highest": 600.3
+    },
+    "chats_percent": {
+     "lowest": 53.0,
+     "middle": 90.3,
+     "highest": 224.2
+    },
+    "load_not_the_swarms_percent_of_one_logical_processor": {
+     "lowest": 119.4,
+     "middle": 149.1,
+     "highest": 278.6
+    },
+    "readings": [
+     {
+      "at": "2026-12-08T23:01:22+05:30",
+      "rows_and_jobs_percent": 364.2,
+      "chats_percent": 62.9,
+      "load_not_the_swarms_percent_of_one_logical_processor": 179.9,
+      "its_largest_single_program_percent": 92.5,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-08T23:10:29+05:30",
+      "rows_and_jobs_percent": 393.9,
+      "chats_percent": 99.7,
+      "load_not_the_swarms_percent_of_one_logical_processor": 233.1,
+      "its_largest_single_program_percent": 59.8,
+      "its_programs_above_a_tenth_of_a_processor": 7
+     },
+     {
+      "at": "2026-12-08T23:20:02+05:30",
+      "rows_and_jobs_percent": 379.1,
+      "chats_percent": 111.9,
+      "load_not_the_swarms_percent_of_one_logical_processor": 220.1,
+      "its_largest_single_program_percent": 98.2,
+      "its_programs_above_a_tenth_of_a_processor": 3
+     },
+     {
+      "at": "2026-12-08T23:26:29+05:30",
+      "rows_and_jobs_percent": 319.1,
+      "chats_percent": 66.1,
+      "load_not_the_swarms_percent_of_one_logical_processor": 140.2,
+      "its_largest_single_program_percent": 96.6,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-08T23:31:09+05:30",
+      "rows_and_jobs_percent": 550.1,
+      "chats_percent": 134.1,
+      "load_not_the_swarms_percent_of_one_logical_processor": 145.6,
+      "its_largest_single_program_percent": 98.2,
+      "its_programs_above_a_tenth_of_a_processor": 3
+     },
+     {
+      "at": "2026-12-08T23:33:36+05:30",
+      "rows_and_jobs_percent": 397.2,
+      "chats_percent": 115.6,
+      "load_not_the_swarms_percent_of_one_logical_processor": 137.4,
+      "its_largest_single_program_percent": 98.1,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-08T23:39:01+05:30",
+      "rows_and_jobs_percent": 567.2,
+      "chats_percent": 147.7,
+      "load_not_the_swarms_percent_of_one_logical_processor": 147.7,
+      "its_largest_single_program_percent": 98.7,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-08T23:48:35+05:30",
+      "rows_and_jobs_percent": 398.7,
+      "chats_percent": 121.6,
+      "load_not_the_swarms_percent_of_one_logical_processor": 151.8,
+      "its_largest_single_program_percent": 97.6,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-08T23:58:39+05:30",
+      "rows_and_jobs_percent": 401.0,
+      "chats_percent": 66.4,
+      "load_not_the_swarms_percent_of_one_logical_processor": 122.5,
+      "its_largest_single_program_percent": 98.5,
+      "its_programs_above_a_tenth_of_a_processor": 1
+     },
+     {
+      "at": "2026-12-09T00:08:00+05:30",
+      "rows_and_jobs_percent": 382.3,
+      "chats_percent": 72.7,
+      "load_not_the_swarms_percent_of_one_logical_processor": 136.6,
+      "its_largest_single_program_percent": 98.5,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T00:17:18+05:30",
+      "rows_and_jobs_percent": 584.9,
+      "chats_percent": 68.0,
+      "load_not_the_swarms_percent_of_one_logical_processor": 231.7,
+      "its_largest_single_program_percent": 98.5,
+      "its_programs_above_a_tenth_of_a_processor": 4
+     },
+     {
+      "at": "2026-12-09T00:20:34+05:30",
+      "rows_and_jobs_percent": 399.0,
+      "chats_percent": 133.1,
+      "load_not_the_swarms_percent_of_one_logical_processor": 172.1,
+      "its_largest_single_program_percent": 98.2,
+      "its_programs_above_a_tenth_of_a_processor": 3
+     },
+     {
+      "at": "2026-12-09T00:30:56+05:30",
+      "rows_and_jobs_percent": 412.7,
+      "chats_percent": 199.1,
+      "load_not_the_swarms_percent_of_one_logical_processor": 278.6,
+      "its_largest_single_program_percent": 105.3,
+      "its_programs_above_a_tenth_of_a_processor": 5
+     },
+     {
+      "at": "2026-12-09T00:40:28+05:30",
+      "rows_and_jobs_percent": 400.6,
+      "chats_percent": 141.7,
+      "load_not_the_swarms_percent_of_one_logical_processor": 144.8,
+      "its_largest_single_program_percent": 95.9,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T00:49:43+05:30",
+      "rows_and_jobs_percent": 304.0,
+      "chats_percent": 75.8,
+      "load_not_the_swarms_percent_of_one_logical_processor": 191.4,
+      "its_largest_single_program_percent": 91.0,
+      "its_programs_above_a_tenth_of_a_processor": 3
+     },
+     {
+      "at": "2026-12-09T01:01:45+05:30",
+      "rows_and_jobs_percent": 298.7,
+      "chats_percent": 97.9,
+      "load_not_the_swarms_percent_of_one_logical_processor": 220.0,
+      "its_largest_single_program_percent": 98.2,
+      "its_programs_above_a_tenth_of_a_processor": 4
+     },
+     {
+      "at": "2026-12-09T01:11:01+05:30",
+      "rows_and_jobs_percent": 314.9,
+      "chats_percent": 73.6,
+      "load_not_the_swarms_percent_of_one_logical_processor": 150.6,
+      "its_largest_single_program_percent": 98.2,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T01:20:32+05:30",
+      "rows_and_jobs_percent": 333.9,
+      "chats_percent": 93.5,
+      "load_not_the_swarms_percent_of_one_logical_processor": 141.5,
+      "its_largest_single_program_percent": 97.9,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T01:30:50+05:30",
+      "rows_and_jobs_percent": 401.5,
+      "chats_percent": 53.0,
+      "load_not_the_swarms_percent_of_one_logical_processor": 134.4,
+      "its_largest_single_program_percent": 98.5,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T01:40:19+05:30",
+      "rows_and_jobs_percent": 350.9,
+      "chats_percent": 65.4,
+      "load_not_the_swarms_percent_of_one_logical_processor": 149.1,
+      "its_largest_single_program_percent": 97.4,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T01:52:44+05:30",
+      "rows_and_jobs_percent": 294.4,
+      "chats_percent": 79.2,
+      "load_not_the_swarms_percent_of_one_logical_processor": 163.1,
+      "its_largest_single_program_percent": 98.8,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T02:02:09+05:30",
+      "rows_and_jobs_percent": 397.5,
+      "chats_percent": 224.2,
+      "load_not_the_swarms_percent_of_one_logical_processor": 140.0,
+      "its_largest_single_program_percent": 95.1,
+      "its_programs_above_a_tenth_of_a_processor": 3
+     },
+     {
+      "at": "2026-12-09T02:11:35+05:30",
+      "rows_and_jobs_percent": 600.3,
+      "chats_percent": 90.3,
+      "load_not_the_swarms_percent_of_one_logical_processor": 156.1,
+      "its_largest_single_program_percent": 97.8,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T02:21:30+05:30",
+      "rows_and_jobs_percent": 300.6,
+      "chats_percent": 68.6,
+      "load_not_the_swarms_percent_of_one_logical_processor": 119.4,
+      "its_largest_single_program_percent": 99.8,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T02:31:23+05:30",
+      "rows_and_jobs_percent": 101.1,
+      "chats_percent": 63.0,
+      "load_not_the_swarms_percent_of_one_logical_processor": 121.3,
+      "its_largest_single_program_percent": 98.9,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     }
+    ]
+   },
+   {
+    "step": "ref",
+    "run_id": "floor_t_clock",
+    "started": "2026-12-09T02:35:50",
+    "ended": "2026-12-09T05:44:26",
+    "rows": 13,
+    "exit": 0,
+    "seconds": 11316,
+    "speed_probe_unit_s": {
+     "before": 1.6725,
+     "during": [
+      {
+       "at": "2026-12-09T02:45:58",
+       "unit_s": 1.8295
+      },
+      {
+       "at": "2026-12-09T02:56:05",
+       "unit_s": 1.9313
+      },
+      {
+       "at": "2026-12-09T03:06:12",
+       "unit_s": 1.883
+      },
+      {
+       "at": "2026-12-09T03:16:19",
+       "unit_s": 1.8369
+      },
+      {
+       "at": "2026-12-09T03:26:26",
+       "unit_s": 1.8675
+      },
+      {
+       "at": "2026-12-09T03:36:33",
+       "unit_s": 1.9666
+      },
+      {
+       "at": "2026-12-09T03:46:40",
+       "unit_s": 2.0377
+      },
+      {
+       "at": "2026-12-09T03:56:47",
+       "unit_s": 1.8727
+      },
+      {
+       "at": "2026-12-09T04:06:54",
+       "unit_s": 1.7173
+      },
+      {
+       "at": "2026-12-09T04:17:01",
+       "unit_s": 2.1665
+      },
+      {
+       "at": "2026-12-09T04:27:08",
+       "unit_s": 1.8777
+      },
+      {
+       "at": "2026-12-09T04:37:15",
+       "unit_s": 1.5769
+      },
+      {
+       "at": "2026-12-09T04:47:22",
+       "unit_s": 1.8892
+      },
+      {
+       "at": "2026-12-09T04:57:29",
+       "unit_s": 1.7819
+      },
+      {
+       "at": "2026-12-09T05:07:35",
+       "unit_s": 1.5589
+      },
+      {
+       "at": "2026-12-09T05:17:42",
+       "unit_s": 1.7102
+      },
+      {
+       "at": "2026-12-09T05:27:48",
+       "unit_s": 1.3197
+      },
+      {
+       "at": "2026-12-09T05:37:56",
+       "unit_s": 2.7716
+      }
+     ],
+     "after": 4.5099
+    },
+    "load_readings": 19,
+    "rows_and_jobs_percent": {
+     "lowest": 103.0,
+     "middle": 399.2,
+     "highest": 404.2
+    },
+    "chats_percent": {
+     "lowest": 48.0,
+     "middle": 89.7,
+     "highest": 182.1
+    },
+    "load_not_the_swarms_percent_of_one_logical_processor": {
+     "lowest": 115.7,
+     "middle": 139.4,
+     "highest": 211.1
+    },
+    "readings": [
+     {
+      "at": "2026-12-09T02:41:28+05:30",
+      "rows_and_jobs_percent": 350.8,
+      "chats_percent": 86.3,
+      "load_not_the_swarms_percent_of_one_logical_processor": 131.5,
+      "its_largest_single_program_percent": 99.1,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T02:54:31+05:30",
+      "rows_and_jobs_percent": 401.5,
+      "chats_percent": 69.5,
+      "load_not_the_swarms_percent_of_one_logical_processor": 148.1,
+      "its_largest_single_program_percent": 100.1,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T03:03:55+05:30",
+      "rows_and_jobs_percent": 404.2,
+      "chats_percent": 64.8,
+      "load_not_the_swarms_percent_of_one_logical_processor": 120.9,
+      "its_largest_single_program_percent": 98.8,
+      "its_programs_above_a_tenth_of_a_processor": 1
+     },
+     {
+      "at": "2026-12-09T03:13:16+05:30",
+      "rows_and_jobs_percent": 404.0,
+      "chats_percent": 61.7,
+      "load_not_the_swarms_percent_of_one_logical_processor": 115.7,
+      "its_largest_single_program_percent": 99.5,
+      "its_programs_above_a_tenth_of_a_processor": 1
+     },
+     {
+      "at": "2026-12-09T03:22:35+05:30",
+      "rows_and_jobs_percent": 361.7,
+      "chats_percent": 48.0,
+      "load_not_the_swarms_percent_of_one_logical_processor": 140.6,
+      "its_largest_single_program_percent": 98.9,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T03:32:16+05:30",
+      "rows_and_jobs_percent": 403.8,
+      "chats_percent": 59.2,
+      "load_not_the_swarms_percent_of_one_logical_processor": 139.0,
+      "its_largest_single_program_percent": 98.2,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T03:45:23+05:30",
+      "rows_and_jobs_percent": 400.6,
+      "chats_percent": 89.7,
+      "load_not_the_swarms_percent_of_one_logical_processor": 149.5,
+      "its_largest_single_program_percent": 99.1,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T03:57:16+05:30",
+      "rows_and_jobs_percent": 321.9,
+      "chats_percent": 92.6,
+      "load_not_the_swarms_percent_of_one_logical_processor": 158.3,
+      "its_largest_single_program_percent": 97.9,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T04:06:43+05:30",
+      "rows_and_jobs_percent": 390.6,
+      "chats_percent": 182.1,
+      "load_not_the_swarms_percent_of_one_logical_processor": 193.6,
+      "its_largest_single_program_percent": 95.7,
+      "its_programs_above_a_tenth_of_a_processor": 4
+     },
+     {
+      "at": "2026-12-09T04:16:34+05:30",
+      "rows_and_jobs_percent": 400.2,
+      "chats_percent": 179.5,
+      "load_not_the_swarms_percent_of_one_logical_processor": 125.3,
+      "its_largest_single_program_percent": 94.8,
+      "its_programs_above_a_tenth_of_a_processor": 1
+     },
+     {
+      "at": "2026-12-09T04:26:07+05:30",
+      "rows_and_jobs_percent": 329.6,
+      "chats_percent": 93.6,
+      "load_not_the_swarms_percent_of_one_logical_processor": 139.4,
+      "its_largest_single_program_percent": 97.9,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T04:35:33+05:30",
+      "rows_and_jobs_percent": 399.4,
+      "chats_percent": 104.8,
+      "load_not_the_swarms_percent_of_one_logical_processor": 137.5,
+      "its_largest_single_program_percent": 98.2,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T04:44:10+05:30",
+      "rows_and_jobs_percent": 399.2,
+      "chats_percent": 102.8,
+      "load_not_the_swarms_percent_of_one_logical_processor": 142.4,
+      "its_largest_single_program_percent": 98.8,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T04:52:50+05:30",
+      "rows_and_jobs_percent": 400.4,
+      "chats_percent": 111.9,
+      "load_not_the_swarms_percent_of_one_logical_processor": 131.5,
+      "its_largest_single_program_percent": 95.7,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T05:02:42+05:30",
+      "rows_and_jobs_percent": 401.1,
+      "chats_percent": 67.6,
+      "load_not_the_swarms_percent_of_one_logical_processor": 127.5,
+      "its_largest_single_program_percent": 99.1,
+      "its_programs_above_a_tenth_of_a_processor": 1
+     },
+     {
+      "at": "2026-12-09T05:12:11+05:30",
+      "rows_and_jobs_percent": 303.0,
+      "chats_percent": 147.4,
+      "load_not_the_swarms_percent_of_one_logical_processor": 154.3,
+      "its_largest_single_program_percent": 95.4,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T05:21:30+05:30",
+      "rows_and_jobs_percent": 202.4,
+      "chats_percent": 68.9,
+      "load_not_the_swarms_percent_of_one_logical_processor": 123.8,
+      "its_largest_single_program_percent": 99.2,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T05:30:49+05:30",
+      "rows_and_jobs_percent": 103.2,
+      "chats_percent": 73.9,
+      "load_not_the_swarms_percent_of_one_logical_processor": 211.1,
+      "its_largest_single_program_percent": 95.1,
+      "its_programs_above_a_tenth_of_a_processor": 4
+     },
+     {
+      "at": "2026-12-09T05:40:04+05:30",
+      "rows_and_jobs_percent": 103.0,
+      "chats_percent": 111.3,
+      "load_not_the_swarms_percent_of_one_logical_processor": 210.9,
+      "its_largest_single_program_percent": 92.8,
+      "its_programs_above_a_tenth_of_a_processor": 4
+     }
+    ]
+   },
+   {
+    "step": "b010alone",
+    "run_id": "b010_alone8",
+    "started": "2026-12-09T05:44:26",
+    "ended": "2026-12-09T07:45:55",
+    "rows": 8,
+    "exit": 0,
+    "seconds": 7290,
+    "speed_probe_unit_s": {
+     "before": 1.6127,
+     "during": [
+      {
+       "at": "2026-12-09T05:54:34",
+       "unit_s": 1.7601
+      },
+      {
+       "at": "2026-12-09T06:04:41",
+       "unit_s": 1.889
+      },
+      {
+       "at": "2026-12-09T06:14:48",
+       "unit_s": 1.8637
+      },
+      {
+       "at": "2026-12-09T06:24:55",
+       "unit_s": 1.6055
+      },
+      {
+       "at": "2026-12-09T06:35:03",
+       "unit_s": 1.7969
+      },
+      {
+       "at": "2026-12-09T06:45:10",
+       "unit_s": 1.9117
+      },
+      {
+       "at": "2026-12-09T06:55:17",
+       "unit_s": 1.9641
+      },
+      {
+       "at": "2026-12-09T07:05:25",
+       "unit_s": 2.0106
+      },
+      {
+       "at": "2026-12-09T07:15:32",
+       "unit_s": 1.9773
+      },
+      {
+       "at": "2026-12-09T07:25:46",
+       "unit_s": 4.4212
+      },
+      {
+       "at": "2026-12-09T07:35:56",
+       "unit_s": 1.782
+      }
+     ],
+     "after": 6.9767
+    },
+    "load_readings": 12,
+    "rows_and_jobs_percent": {
+     "lowest": 182.7,
+     "middle": 401.2,
+     "highest": 405.0
+    },
+    "chats_percent": {
+     "lowest": 54.9,
+     "middle": 83.2,
+     "highest": 128.4
+    },
+    "load_not_the_swarms_percent_of_one_logical_processor": {
+     "lowest": 131.0,
+     "middle": 147.0,
+     "highest": 347.9
+    },
+    "readings": [
+     {
+      "at": "2026-12-09T05:49:29+05:30",
+      "rows_and_jobs_percent": 401.5,
+      "chats_percent": 76.0,
+      "load_not_the_swarms_percent_of_one_logical_processor": 147.3,
+      "its_largest_single_program_percent": 99.7,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T05:59:42+05:30",
+      "rows_and_jobs_percent": 400.9,
+      "chats_percent": 77.6,
+      "load_not_the_swarms_percent_of_one_logical_processor": 131.9,
+      "its_largest_single_program_percent": 99.1,
+      "its_programs_above_a_tenth_of_a_processor": 1
+     },
+     {
+      "at": "2026-12-09T06:09:11+05:30",
+      "rows_and_jobs_percent": 401.0,
+      "chats_percent": 54.9,
+      "load_not_the_swarms_percent_of_one_logical_processor": 131.0,
+      "its_largest_single_program_percent": 98.8,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T06:18:21+05:30",
+      "rows_and_jobs_percent": 399.1,
+      "chats_percent": 108.4,
+      "load_not_the_swarms_percent_of_one_logical_processor": 146.7,
+      "its_largest_single_program_percent": 98.1,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T06:27:39+05:30",
+      "rows_and_jobs_percent": 402.8,
+      "chats_percent": 81.1,
+      "load_not_the_swarms_percent_of_one_logical_processor": 133.1,
+      "its_largest_single_program_percent": 98.2,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T06:37:06+05:30",
+      "rows_and_jobs_percent": 403.9,
+      "chats_percent": 102.5,
+      "load_not_the_swarms_percent_of_one_logical_processor": 151.5,
+      "its_largest_single_program_percent": 97.9,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T06:46:48+05:30",
+      "rows_and_jobs_percent": 405.0,
+      "chats_percent": 82.2,
+      "load_not_the_swarms_percent_of_one_logical_processor": 169.7,
+      "its_largest_single_program_percent": 98.1,
+      "its_programs_above_a_tenth_of_a_processor": 3
+     },
+     {
+      "at": "2026-12-09T06:59:04+05:30",
+      "rows_and_jobs_percent": 402.0,
+      "chats_percent": 88.4,
+      "load_not_the_swarms_percent_of_one_logical_processor": 148.5,
+      "its_largest_single_program_percent": 99.3,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T07:11:06+05:30",
+      "rows_and_jobs_percent": 401.7,
+      "chats_percent": 102.5,
+      "load_not_the_swarms_percent_of_one_logical_processor": 154.9,
+      "its_largest_single_program_percent": 97.2,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T07:20:27+05:30",
+      "rows_and_jobs_percent": 303.7,
+      "chats_percent": 83.9,
+      "load_not_the_swarms_percent_of_one_logical_processor": 140.0,
+      "its_largest_single_program_percent": 98.8,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T07:29:27+05:30",
+      "rows_and_jobs_percent": 301.4,
+      "chats_percent": 128.4,
+      "load_not_the_swarms_percent_of_one_logical_processor": 347.9,
+      "its_largest_single_program_percent": 85.3,
+      "its_programs_above_a_tenth_of_a_processor": 7
+     },
+     {
+      "at": "2026-12-09T07:42:49+05:30",
+      "rows_and_jobs_percent": 182.7,
+      "chats_percent": 82.6,
+      "load_not_the_swarms_percent_of_one_logical_processor": 144.0,
+      "its_largest_single_program_percent": 97.0,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     }
+    ]
+   },
+   {
+    "step": "b315lumen",
+    "run_id": "b315_quiet",
+    "started": "2026-12-09T07:45:55",
+    "ended": "2026-12-09T08:20:05",
+    "rows": 4,
+    "exit": 0,
+    "seconds": 2050,
+    "speed_probe_unit_s": {
+     "before": 6.3396,
+     "during": [
+      {
+       "at": "2026-12-09T07:56:14",
+       "unit_s": 1.9801
+      },
+      {
+       "at": "2026-12-09T08:06:33",
+       "unit_s": 7.5755
+      },
+      {
+       "at": "2026-12-09T08:16:46",
+       "unit_s": 5.3731
+      }
+     ],
+     "after": 2.3335
+    },
+    "load_readings": 3,
+    "rows_and_jobs_percent": {
+     "lowest": 297.4,
+     "middle": 303.4,
+     "highest": 789.7
+    },
+    "chats_percent": {
+     "lowest": 90.4,
+     "middle": 148.8,
+     "highest": 209.2
+    },
+    "load_not_the_swarms_percent_of_one_logical_processor": {
+     "lowest": 152.7,
+     "middle": 353.4,
+     "highest": 481.4
+    },
+    "readings": [
+     {
+      "at": "2026-12-09T07:47:08+05:30",
+      "rows_and_jobs_percent": 297.4,
+      "chats_percent": 209.2,
+      "load_not_the_swarms_percent_of_one_logical_processor": 353.4,
+      "its_largest_single_program_percent": 89.7,
+      "its_programs_above_a_tenth_of_a_processor": 7
+     },
+     {
+      "at": "2026-12-09T07:59:43+05:30",
+      "rows_and_jobs_percent": 789.7,
+      "chats_percent": 90.4,
+      "load_not_the_swarms_percent_of_one_logical_processor": 152.7,
+      "its_largest_single_program_percent": 98.5,
+      "its_programs_above_a_tenth_of_a_processor": 2
+     },
+     {
+      "at": "2026-12-09T08:09:39+05:30",
+      "rows_and_jobs_percent": 303.4,
+      "chats_percent": 148.8,
+      "load_not_the_swarms_percent_of_one_logical_processor": 481.4,
+      "its_largest_single_program_percent": 109.5,
+      "its_programs_above_a_tenth_of_a_processor": 11
+     }
+    ]
+   }
+  ]
+ },
+ "rows": [
+  {
+   "row": "public_devobordo.route",
+   "state": "above",
+   "by": "drc_errors",
+   "worse": [],
+   "better": [
+    "drc_errors"
+   ],
+   "score": "rose",
+   "why": "drc_errors 1 -> 0; NAMED, no verdict: the score rose (score 63.513 -> 73.147 (band 1.593))",
+   "floor": {
+    "routed_pct": 74.26,
+    "placed_pct": 100.0,
+    "unconnected": 35,
+    "drc_errors": 1,
+    "hard_breaks": 0,
+    "score": 63.513,
+    "time_s": 441.1,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 73.53,
+    "placed_pct": 100.0,
+    "unconnected": 36,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 73.147,
+    "time_s": 388.6,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 1.47,
+    "score": 1.593,
+    "measured": true
+   }
+  },
+  {
+   "row": "public_devobordo.place",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 74.26,
+    "placed_pct": 100.0,
+    "unconnected": 35,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 72.836,
+    "time_s": 373.4,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 74.26,
+    "placed_pct": 100.0,
+    "unconnected": 35,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 72.836,
+    "time_s": 299.3,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   }
+  },
+  {
+   "row": "h743_fc.route",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 77.22,
+    "placed_pct": 100.0,
+    "unconnected": 113,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 77.507,
+    "time_s": 2262.9,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 77.22,
+    "placed_pct": 100.0,
+    "unconnected": 113,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 77.507,
+    "time_s": 1773.1,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   }
+  },
+  {
+   "row": "esc_rev1.route",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 65.16,
+    "placed_pct": 100.0,
+    "unconnected": 85,
+    "drc_errors": 42,
+    "hard_breaks": 0,
+    "score": 48.272,
+    "time_s": 1256.0,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 65.16,
+    "placed_pct": 100.0,
+    "unconnected": 85,
+    "drc_errors": 42,
+    "hard_breaks": 0,
+    "score": 48.272,
+    "time_s": 866.6,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   }
+  },
+  {
+   "row": "automation.route",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 84.64,
+    "placed_pct": 100.0,
+    "unconnected": 53,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 73.972,
+    "time_s": 2593.2,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 84.64,
+    "placed_pct": 100.0,
+    "unconnected": 53,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 73.972,
+    "time_s": 3439.6,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   }
+  },
+  {
+   "row": "automation.place",
+   "state": "below",
+   "by": "routed_pct",
+   "worse": [
+    "routed_pct"
+   ],
+   "better": [],
+   "score": "fell",
+   "why": "routed_pct 88.12 -> 83.77 (band 0.0); NAMED, no verdict: the score fell (score 70.748 -> 66.654 (band 0.0))",
+   "floor": {
+    "routed_pct": 88.12,
+    "placed_pct": 100.0,
+    "unconnected": 41,
+    "drc_errors": 2,
+    "hard_breaks": 0,
+    "score": 70.748,
+    "time_s": 6614.3,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 83.77,
+    "placed_pct": 100.0,
+    "unconnected": 56,
+    "drc_errors": 2,
+    "hard_breaks": 0,
+    "score": 66.654,
+    "time_s": 7055.9,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   }
+  },
+  {
+   "row": "complex_hierarchy.route",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 90.19,
+    "time_s": 214.0,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 90.19,
+    "time_s": 171.7,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   }
+  },
+  {
+   "row": "complex_hierarchy.place",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 92.858,
+    "time_s": 271.8,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 92.858,
+    "time_s": 211.0,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   }
+  },
+  {
+   "row": "ecc83_tube_amp.route",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 97.501,
+    "time_s": 50.8,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 97.501,
+    "time_s": 38.5,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   }
+  },
+  {
+   "row": "ecc83_tube_amp.place",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 96.459,
+    "time_s": 48.5,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 96.459,
+    "time_s": 37.8,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   }
+  },
+  {
+   "row": "multichannel_mixer.route",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 91.913,
+    "time_s": 1294.7,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 91.913,
+    "time_s": 1243.6,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.65,
+    "measured": true
+   }
+  },
+  {
+   "row": "multichannel_mixer.place",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 97.5,
+    "placed_pct": 100.0,
+    "unconnected": 5,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 93.368,
+    "time_s": 1148.0,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 97.5,
+    "placed_pct": 100.0,
+    "unconnected": 5,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 93.368,
+    "time_s": 1023.5,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   }
+  },
+  {
+   "row": "pic_programmer.route",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": "rose",
+   "why": "hard rules and DRC errors the same, routed % inside the row's band; NAMED, no verdict: the score rose (score 80.315 -> 80.346 (band 0.01))",
+   "floor": {
+    "routed_pct": 95.2,
+    "placed_pct": 100.0,
+    "unconnected": 6,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 80.315,
+    "time_s": 958.7,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 95.2,
+    "placed_pct": 100.0,
+    "unconnected": 6,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 80.346,
+    "time_s": 856.1,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.01,
+    "measured": true
+   }
+  },
+  {
+   "row": "pic_programmer.place",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 92.8,
+    "placed_pct": 100.0,
+    "unconnected": 9,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 83.2,
+    "time_s": 883.8,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 92.8,
+    "placed_pct": 100.0,
+    "unconnected": 9,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 83.2,
+    "time_s": 746.9,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   }
+  },
+  {
+   "row": "royalblue54l_feather.route",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 75.89,
+    "placed_pct": 100.0,
+    "unconnected": 54,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 73.213,
+    "time_s": 657.1,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 75.89,
+    "placed_pct": 100.0,
+    "unconnected": 54,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 73.213,
+    "time_s": 571.8,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   }
+  },
+  {
+   "row": "royalblue54l_feather.place",
+   "state": "above",
+   "by": "routed_pct",
+   "worse": [],
+   "better": [
+    "routed_pct"
+   ],
+   "score": "rose",
+   "why": "routed_pct 74.11 -> 75.45 (band 0.0); NAMED, no verdict: the score rose (score 70.825 -> 74.365 (band 0.0))",
+   "floor": {
+    "routed_pct": 74.11,
+    "placed_pct": 100.0,
+    "unconnected": 58,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 70.825,
+    "time_s": 1947.2,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 75.45,
+    "placed_pct": 100.0,
+    "unconnected": 55,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 74.365,
+    "time_s": 1394.7,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   }
+  },
+  {
+   "row": "stickhub.route",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 82.74,
+    "placed_pct": 100.0,
+    "unconnected": 39,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 74.888,
+    "time_s": 1192.3,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 82.74,
+    "placed_pct": 100.0,
+    "unconnected": 39,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 74.888,
+    "time_s": 1060.4,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   }
+  },
+  {
+   "row": "synth_g4_6layer.route",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 95.0,
+    "time_s": 27.4,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 95.0,
+    "time_s": 50.0,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   }
+  },
+  {
+   "row": "synth_g4_6layer.place",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 99.166,
+    "time_s": 62.2,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 99.166,
+    "time_s": 47.4,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   }
+  },
+  {
+   "row": "synth_led_2layer.route",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 99.444,
+    "time_s": 39.9,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 99.444,
+    "time_s": 34.5,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   }
+  },
+  {
+   "row": "synth_led_2layer.place",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 99.444,
+    "time_s": 19.3,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 99.444,
+    "time_s": 15.0,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   }
+  },
+  {
+   "row": "synth_led_6layer.route",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 17.4,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 15.6,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   }
+  },
+  {
+   "row": "synth_led_6layer.place",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 22.6,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 20.5,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   }
+  },
+  {
+   "row": "synth_unknown_parts.route",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 26.4,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 23.2,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   }
+  },
+  {
+   "row": "video_4layer.route",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 0.0,
+    "placed_pct": 100.0,
+    "unconnected": 499,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 23.51,
+    "time_s": 3469.5,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 0.0,
+    "placed_pct": 100.0,
+    "unconnected": 499,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 23.51,
+    "time_s": 3499.9,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   }
+  },
+  {
+   "row": "video_4layer.place",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 0.0,
+    "placed_pct": 100.0,
+    "unconnected": 499,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 25.926,
+    "time_s": 7135.7,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 0.0,
+    "placed_pct": 100.0,
+    "unconnected": 499,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 25.926,
+    "time_s": 7153.0,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   }
+  },
+  {
+   "row": "foc_g431.route",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 47.3,
+    "placed_pct": 100.0,
+    "unconnected": 127,
+    "drc_errors": 11,
+    "hard_breaks": 0,
+    "score": 37.186,
+    "time_s": 1523.6,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 47.3,
+    "placed_pct": 100.0,
+    "unconnected": 127,
+    "drc_errors": 11,
+    "hard_breaks": 0,
+    "score": 37.186,
+    "time_s": 1497.5,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   }
+  },
+  {
+   "row": "pw_foc_drive.route",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 95.83,
+    "placed_pct": 100.0,
+    "unconnected": 4,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 88.814,
+    "time_s": 310.8,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 95.83,
+    "placed_pct": 100.0,
+    "unconnected": 4,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 88.814,
+    "time_s": 257.9,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   }
+  },
+  {
+   "row": "pw_foc_drive.place",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 96.88,
+    "placed_pct": 100.0,
+    "unconnected": 3,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 86.947,
+    "time_s": 290.8,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 96.88,
+    "placed_pct": 100.0,
+    "unconnected": 3,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 86.947,
+    "time_s": 270.9,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   }
+  },
+  {
+   "row": "pw_test1.route",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 15.4,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 13.7,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   }
+  },
+  {
+   "row": "pw_test2.route",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 17.0,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 100.0,
+    "time_s": 13.0,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   }
+  },
+  {
+   "row": "public_motormonster.route",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 83.27,
+    "placed_pct": 100.0,
+    "unconnected": 41,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 73.488,
+    "time_s": 661.1,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 83.27,
+    "placed_pct": 100.0,
+    "unconnected": 41,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 73.488,
+    "time_s": 539.5,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   }
+  },
+  {
+   "row": "public_motormonster.place",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 81.78,
+    "placed_pct": 100.0,
+    "unconnected": 45,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 74.816,
+    "time_s": 2060.6,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 81.78,
+    "placed_pct": 100.0,
+    "unconnected": 45,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 74.816,
+    "time_s": 1687.7,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   }
+  },
+  {
+   "row": "public_rp2040_minimal.route",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 87.84,
+    "placed_pct": 100.0,
+    "unconnected": 18,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 80.202,
+    "time_s": 464.3,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 87.84,
+    "placed_pct": 100.0,
+    "unconnected": 18,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 80.202,
+    "time_s": 426.8,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   }
+  },
+  {
+   "row": "public_rp2040_minimal.place",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": "fell",
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same; NAMED, no verdict: the score fell (score 71.671 -> 71.484 (band 0.0))",
+   "floor": {
+    "routed_pct": 77.03,
+    "placed_pct": 100.0,
+    "unconnected": 34,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 71.671,
+    "time_s": 585.2,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 77.03,
+    "placed_pct": 100.0,
+    "unconnected": 34,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 71.484,
+    "time_s": 496.9,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   }
+  },
+  {
+   "row": "h743_fc.place",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 73.59,
+    "placed_pct": 96.13,
+    "unconnected": 131,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 67.531,
+    "time_s": 3523.3,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 73.59,
+    "placed_pct": 96.13,
+    "unconnected": 131,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 67.531,
+    "time_s": 2773.6,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   }
+  },
+  {
+   "row": "esc_rev1.place",
+   "state": "below",
+   "by": "hard_breaks",
+   "worse": [
+    "hard_breaks",
+    "drc_errors"
+   ],
+   "better": [
+    "routed_pct",
+    "placed_pct"
+   ],
+   "score": "fell",
+   "why": "hard_breaks 0 -> 1; drc_errors 1 -> 6 - not bought back by routed_pct 52.87 -> 59.43 (band 0.0); placed_pct 99.0 -> 100.0; NAMED, no verdict: the score fell (score 50.561 -> 50.061 (band 0.0))",
+   "floor": {
+    "routed_pct": 52.87,
+    "placed_pct": 99.0,
+    "unconnected": 115,
+    "drc_errors": 1,
+    "hard_breaks": 0,
+    "score": 50.561,
+    "time_s": 3413.7,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 59.43,
+    "placed_pct": 100.0,
+    "unconnected": 99,
+    "drc_errors": 6,
+    "hard_breaks": 1,
+    "score": 50.061,
+    "time_s": 2331.2,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   }
+  },
+  {
+   "row": "stickhub.place",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 78.76,
+    "placed_pct": 100.0,
+    "unconnected": 48,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 73.481,
+    "time_s": 553.9,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 78.76,
+    "placed_pct": 100.0,
+    "unconnected": 48,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 73.481,
+    "time_s": 436.4,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   }
+  },
+  {
+   "row": "foc_g431.place",
+   "state": "above",
+   "by": "routed_pct",
+   "worse": [],
+   "better": [
+    "routed_pct"
+   ],
+   "score": "rose",
+   "why": "routed_pct 70.12 -> 70.95 (band 0.0); NAMED, no verdict: the score rose (score 68.236 -> 68.715 (band 0.0))",
+   "floor": {
+    "routed_pct": 70.12,
+    "placed_pct": 100.0,
+    "unconnected": 72,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 68.236,
+    "time_s": 2849.6,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 70.95,
+    "placed_pct": 100.0,
+    "unconnected": 70,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 68.715,
+    "time_s": 1777.4,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   }
+  },
+  {
+   "row": "sensor_board.route",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 91.154,
+    "time_s": 841.8,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 100.0,
+    "placed_pct": 100.0,
+    "unconnected": 0,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 91.154,
+    "time_s": 693.0,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   }
+  },
+  {
+   "row": "sensor_board.place",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band, placed % the same",
+   "floor": {
+    "routed_pct": 97.32,
+    "placed_pct": 100.0,
+    "unconnected": 4,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 90.487,
+    "time_s": 639.9,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 97.32,
+    "placed_pct": 100.0,
+    "unconnected": 4,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 90.487,
+    "time_s": 539.2,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   }
+  },
+  {
+   "row": "tinytapeout_rp2040.route",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 85.57,
+    "placed_pct": 100.0,
+    "unconnected": 72,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 81.145,
+    "time_s": 1863.6,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 85.57,
+    "placed_pct": 100.0,
+    "unconnected": 72,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 81.145,
+    "time_s": 1344.0,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   }
+  },
+  {
+   "row": "aioc.route",
+   "state": "same",
+   "by": null,
+   "worse": [],
+   "better": [],
+   "score": null,
+   "why": "hard rules and DRC errors the same, routed % inside the row's band",
+   "floor": {
+    "routed_pct": 81.48,
+    "placed_pct": 100.0,
+    "unconnected": 20,
+    "drc_errors": 2,
+    "hard_breaks": 0,
+    "score": 69.881,
+    "time_s": 1121.2,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 81.48,
+    "placed_pct": 100.0,
+    "unconnected": 20,
+    "drc_errors": 2,
+    "hard_breaks": 0,
+    "score": 69.881,
+    "time_s": 950.8,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": false
+   }
+  },
+  {
+   "row": "aioc.place",
+   "state": "above",
+   "by": "drc_errors",
+   "worse": [],
+   "better": [
+    "drc_errors"
+   ],
+   "score": "rose",
+   "why": "drc_errors 1 -> 0; NAMED, no verdict: the score rose (score 69.329 -> 76.829 (band 0.0))",
+   "floor": {
+    "routed_pct": 77.78,
+    "placed_pct": 100.0,
+    "unconnected": 24,
+    "drc_errors": 1,
+    "hard_breaks": 0,
+    "score": 69.329,
+    "time_s": 285.3,
+    "result": true
+   },
+   "run": {
+    "routed_pct": 77.78,
+    "placed_pct": 100.0,
+    "unconnected": 24,
+    "drc_errors": 0,
+    "hard_breaks": 0,
+    "score": 76.829,
+    "time_s": 233.1,
+    "result": true
+   },
+   "band": {
+    "routed_pct": 0.0,
+    "score": 0.0,
+    "measured": true
+   }
+  }
+ ]
+}

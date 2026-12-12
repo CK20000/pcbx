@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>pcbx v2 - UX review</title>
+<style>
+:root { --ground: #15181d; --panel: #1b1f26; --raised: #222730; --line: #2c323c; --text: #b4bbc7; --dim: #7c8594;
+        --faint: #596170; --head: #c2b48c; --good: #7da68a; --warn: #c0a062; --bad: #bd706b; --info: #6f95b5; --wait: #9287b3; }
+body { margin: 0; background: var(--ground); color: var(--text); font: 14px "Segoe UI", system-ui, sans-serif; }
+header { display: flex; align-items: center; gap: 18px; padding: 12px 22px; border-bottom: 1px solid var(--line); background: var(--panel); }
+header h1 { margin: 0; font-size: 18px; font-weight: 500; color: var(--head); }
+.tabs a { color: var(--dim); text-decoration: none; padding: 6px 12px; border-radius: 6px; border: 1px solid transparent; }
+.tabs a.on { color: var(--head); border-color: var(--line); background: var(--raised); }
+.when { color: var(--faint); margin-left: auto; font-size: 12px; }
+main { padding: 16px 22px; display: grid; gap: 16px; }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+h2 { margin: 0 0 10px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--head); font-weight: 500; }
+.counts { display: flex; gap: 10px; flex-wrap: wrap; }
+.count { background: var(--raised); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; min-width: 90px; }
+.count b { display: block; font-size: 22px; font-weight: 500; color: var(--text); }
+.count span { color: var(--dim); font-size: 12px; }
+.bars { display: grid; grid-template-columns: 170px 1fr 40px; gap: 6px 10px; align-items: center; margin-top: 12px; max-width: 760px; }
+.bar { height: 10px; background: var(--raised); border-radius: 5px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--good); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.card { background: var(--raised); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 6px; }
+.card .top { display: flex; gap: 8px; align-items: baseline; }
+.card .id { color: var(--head); font-weight: 600; }
+.card .who { color: var(--dim); font-size: 12px; line-height: 1.35; }
+.chip { margin-left: auto; font-size: 11px; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--line); color: var(--dim); }
+.chip.trying { color: var(--info); border-color: var(--info); } .chip.reviewed { color: var(--good); border-color: var(--good); }
+.chip.failed { color: var(--bad); border-color: var(--bad); } .chip.opened, .chip.finished { color: var(--wait); border-color: var(--wait); }
+.action { font-size: 12px; color: var(--text); min-height: 2.6em; }
+.thumb { width: 100%; height: 150px; object-fit: cover; object-position: top; border-radius: 6px; border: 1px solid var(--line); cursor: zoom-in; background: #0f1115; }
+.scores { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: var(--dim); }
+.scores b { color: var(--text); font-weight: 500; }
+.verdict { font-size: 12px; font-style: italic; color: var(--text); }
+.dim { color: var(--dim); font-size: 12px; }
+#big { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: none; align-items: flex-start; justify-content: center; overflow: auto; cursor: zoom-out; }
+#big img { max-width: 96vw; margin: 2vh 0; }
+</style></head>
+<body>
+<header>
+  <h1>pcbx v2</h1>
+  <nav class="tabs"><a href="/">v2 progress</a> <a href="/ux" class="on">UX review</a></nav>
+  <span class="when" id="when">reading ...</span>
+</header>
+<main>
+  <section><h2>20 people try the pcbx page</h2><div id="summary"></div></section>
+  <section><h2>The reviewers</h2><div class="grid" id="people"></div></section>
+</main>
+<div id="big" onclick="this.style.display='none'"><img id="bigimg" alt=""></div>
+<script>
+"use strict";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const STATE_WORDS = {waiting: "chat not opened yet", opened: "chat opened", failed: "could not be opened", trying: "trying the page",
+                     finished: "writing the review", reviewed: "review in"};
+function ago(s) { if (s == null) return ""; if (s < 90) return s + " s ago"; return Math.round(s / 60) + " min ago"; }
+function zoom(src) { document.getElementById("bigimg").src = src; document.getElementById("big").style.display = "flex"; }
+async function tick() {
+  let data;
+  try { data = await (await fetch("/api/ux")).json(); } catch (e) { document.getElementById("when").textContent = "the dashboard does not answer"; return; }
+  document.getElementById("when").textContent = "read " + data.read.slice(11) + " - refreshes every 10 s" + (data.report ? " - the report is written (ux\\REPORT.md)" : "");
+  const c = data.counts;
+  let html = '<div class="counts">' + ["waiting", "opened", "trying", "finished", "reviewed", "failed"].map(k =>
+    `<div class="count"><b>${c[k] || 0}</b><span>${STATE_WORDS[k]}</span></div>`).join("") + "</div>";
+  const avg = Object.entries(data.averages);
+  if (avg.length) {
+    html += '<div class="bars">' + avg.map(([name, v]) =>
+      `<span class="dim">${esc(name)}</span><div class="bar"><i style="width:${v * 10}%"></i></div><b>${v}</b>`).join("") + "</div>";
+  } else html += '<p class="dim">Average scores appear when the first reviews are in.</p>';
+  document.getElementById("summary").innerHTML = html;
+  document.getElementById("people").innerHTML = data.people.map(p => {
+    const r = p.review || {};
+    const scores = r.scores ? Object.entries(r.scores).map(([n, v]) => `<span>${esc(n)} <b>${v}</b></span>`).join("") : "";
+    const img = p.shot ? `<img class="thumb" loading="lazy" src="/ux/shot/${p.id}?n=${encodeURIComponent(p.shot)}" onclick="zoom(this.src)" alt="">` : "";
+    const action = p.state === "failed" ? esc(p.opened.why || "") : (p.action ? esc(p.action) + (p.age_s != null ? ` <span class="dim">(${ago(p.age_s)}, step ${p.steps})</span>` : "") : '<span class="dim">no action yet</span>');
+    return `<div class="card"><div class="top"><span class="id">${p.id}</span><span>${esc(p.name)}</span><span class="chip ${p.state}">${STATE_WORDS[p.state]}</span></div>
+      <div class="who">${esc(p.who)}<br>board: ${esc(p.scenario)} - goal: ${esc(p.goal)}</div>
+      <div class="action">${action}</div>${img}
+      ${scores ? `<div class="scores">${scores}</div>` : ""}${r.goal ? `<div class="dim">goal reached: ${esc(r.goal)}</div>` : ""}
+      ${r.verdict ? `<div class="verdict">"${esc(r.verdict)}"</div>` : ""}</div>`;
+  }).join("");
+}
+tick(); setInterval(tick, 10000);
+</script>
+</body></html>
