@@ -1,5 +1,7 @@
 # REPORT - pcbx
 
+> **v1.0.0's final report, kept as it was written.** Its plots and pictures (`report_images/`) are not in the repository, so they do not show here. The report of v2.0.0 is [`REPORT.md`](../REPORT.md) at the top of the repository.
+
 This is the final report of the run, closed on 2026-12-06 21:43 (+05:30) by the coordinator. Sections 1 to 4 stand as
 they were written; section 5 holds the updates newest first - the first one is the final one, and every older one
 says 'not final' of what it could not know yet; section 6 is the router benchmark; section 7 the holdout's result

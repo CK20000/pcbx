@@ -1,11 +1,9 @@
 # pcbx
 
-![pcbx placements on three boards](docs/images/title.jpg)
+![A real result: foc_g431.route, v1.0.0 on top (47.3 % routed, 11 DRC errors), v2 below (62.24 % routed, 1 DRC error), run the same night](docs/v2/images/final_gain_1.png)
 
-<!-- THE TEMPLATE OF README.md (X-901). Filled by tools/make_report.py like REPORT_TEMPLATE.md: numbers, tables and plots come
-     from the results files; the parts are files of swarm/report_parts (readme_status and readme_limits are the coordinator's,
-     written on 12-12 from FINAL and the holdout). The four feature sections are BUILDER-A's short draft of the four pages
-     (swarm/report_parts/readme_areas, readme_router, readme_plugin, readme_values_tune): the pages themselves go to docs/ at the build. A placeholder without a value stops the build - none is written out in a comment. -->
+*A real result, not a drawing: the same board (foc_g431.route, 71.4 x 30.5 mm, 112 parts), v1.0.0 on top and v2 below, both run the same night and judged by KiCad. v1.0.0: 47.3 % routed, 11 DRC errors. v2: 62.24 % routed, 1 DRC error. Neither broke a hard rule.*
+
 
 An offline, rule-based placer, router and checker for KiCad 9 boards. pcbx is an expert system: it contains no language model at run time. It is a rule engine over a written knowledge base of layout rules, plus a block placer and a router. It calls KiCad only through `kicad-cli` and KiCad's own Python. Every result is written to a copy in a run folder; the board you give it is never modified.
 
@@ -18,10 +16,8 @@ An offline, rule-based placer, router and checker for KiCad 9 boards. pcbx is an
 | F3 | **Fan-out inward**: an IC's pins leave INTO the room under its body and get their via there, package by package. | `pcbx fanout ...` |
 | F4 | **Length tuning**: the fast groups found with a calculated tolerance each; length and skew matched with meanders; judged by KiCad's DRC under the project's own length rules. | `pcbx tune ...` |
 | F5 | **Small part adjustments**: where a path has no room, the smallest legal move of a part that gives it - path first, space second. | `pcbx nudge ...` |
-| F6 | **Every value calculated, with its reason** - and a KiCad plugin with a dialog for each of the above; a value can be set, none has to be. | `pcbx params`, the plugin |
+| F6 | **Every value calculated, with its reason** - and a KiCad plugin: one page over the whole engine (see "The pcbx page") and a dialog for each of the above; a value can be set, none has to be. | `pcbx params`, the plugin |
 
-<!-- readme_status.md - the COORDINATOR's part (README, under the table of the six features). SECOND WRITING 12-12 05:00: the
-figures are keys of the compare of the head that ships (`final.*`). -->
 
 **Status - v2.0.0.** All six features are in the tree and each is measured by itself on 37 feature scenes. Against v1.0.0, the released head on the benchmark's 75 rows: 13 above, 31 the same, 0 below, 31 not compared; on the rows with a board on both sides 87.87 % of the connections routed on average against v1.0.0's 87.04 %. Five switches that made a row worse in the final run were switched off before the release, and the rows they touched were measured again as pairs with v1.0.0; the rows not compared are the new boards that were never run and the touched rows that could not be measured again. v2 does not close v1's gap on dense boards: a dense board still comes back needing work by hand - read "Known limits" before a first run.
 
@@ -35,7 +31,6 @@ Needs Python 3.12 (64-bit) and KiCad 9.
 
 pcbx finds KiCad through `kicad-cli` (on PATH, in the usual install folders, or set `PCBX_KICAD_CLI=D:\KiCad\bin\kicad-cli.exe`). The external routers are optional and not included; see "Third-party routers".
 
-<!-- swarm/report_parts/readme_fresh_clone.md - BUILDER-C, C-753: the README's sentence about a fresh clone. Written from the report of `python tools/fresh_clone.py --skip-tests` on THE FROZEN COMMIT 51e61e0, tag `final-candidate` (2026-12-11 10:49, BUILDER-A's run; results/fresh_clone/a533442111/report.json): a clone that is its OWN ROOT for pcbx (the tool lays boards/holdout_hashes.json into it; without that a clone inside the working folder runs with the working folder's knowledge/ and boards/). THE NUMBERS ARE THAT COMMIT's (the head of 06:19, commit 7848f8d, read 1792 of 1793 files, 46 s, 35 s and 5 s: work/BUILDER-C/research/c753/head_its_own_root/report.json). v2.0.0's head 14cf116 (tag `final-candidate-2`, 2026-12-11 20:45) is 51e61e0 with four switches taken out of knowledge/improvements.yaml's kept list - no other file differs; the short run was NOT made again on it. -->
 **From a fresh clone** (measured by `python tools/fresh_clone.py --skip-tests`: a clone of the commit in a new folder, a new environment, the three commands below). The clone holds the working folder's bytes: all of its 1799 tracked files are identical, and 569 of the benchmark's 573 pinned stage inputs - the other four belong to two boards that are kept out of the repository on purpose. `pip install -r requirements.txt` needs the network (the wheels are not in the repository); nothing else does.
 With that, `python -m pcbx route` on the benchmark's smallest board ends with exit code 0 - 9 of 9 connections, the gate passed, 59 s - and `python -m pcbx area blocks` and `python -m pcbx params --short` end with exit code 0 in 26 s and 4 s. The clone of this measure lay inside the working folder and was made its own root by ONE laid file (the list of hashes `boards/holdout_hashes.json`); a clone that lies OUTSIDE the working folder was NOT MEASURED - the published repository is one, and is measured after the sync.
 THE TESTS need data that is not in the repository - `boards/` (the designers' original projects: the benchmark's reference boards) and `sources/`: run `python run_tests.py --quick` in the working folder, not in a clone.
@@ -64,19 +59,11 @@ Tests: `python run_tests.py --quick` (or without `--quick` for all).
 
 An **area** is a polygon of the board with the parts that belong in it. pcbx places those parts inside it (`pcbx area place`), routes every connection that lies inside and ends every net that leaves on an exit on its edge (`pcbx area prove`); the area is then **proven**, and the board-level job (`pcbx area join`) takes it for ONE GIANT IC: nothing inside it changes, its exits are its pins. An area that is not proven names each open connection - its ends, its reason and the cut that stops it. `pcbx nudge open` moves the part that bounds a path by what is missing. Areas are made on a board before it is routed, and most blocks of real boards do not prove yet: 2 of 15 in our measure.
 
-![A proven area drawn as a giant IC](docs/images/f1-area-proven.png)
-
-*The picture is of the page's example run, made with two switches tried that are OFF in v2.0.0 (V2-AREA-GUESTS, V2-FANOUT-FIRST): there an area with a guest's pad shut in is proven but not sound.*
-
 Define, place, prove, accept and join on a benchmark board, with what each command printed: [docs/areas.md](docs/areas.md).
 
 ## Power regions and the inward fan-out from the command line
 
 A **region** is the copper of one supply rail on an inner layer, shaped from the rail's own vias; the **inward fan-out** gives an IC's pins their vias under its body. `pcbx power layers` says which layer carries what, and why; `pcbx power build` draws the regions on a copy and has KiCad fill and judge them - every neck against the current through it; `pcbx power follow` joins vias that have moved to their regions. `pcbx fanout table` gives every IC its verdict with the numbers behind it, `pcbx fanout run` lays the vias and their stubs. A region comes only where vias of its rail stand, and a neck too narrow for its current is reported, not widened.
-
-![The supply rails of a flight controller on one inner layer: its vias alone (left), and one region a rail shaped from them by `pcbx power build` (right)](docs/v2/images/features_f2_regions_h743.png)
-
-*The supply rails of a flight controller on one inner layer: its vias alone (left), and one region a rail shaped from them by `pcbx power build` (right)*
 
 The five commands on two boards, the exit codes and what they do not do yet: [docs/power-and-fanout.md](docs/power-and-fanout.md).
 
@@ -88,17 +75,35 @@ Every command on a routed keyboard board, copied from what it printed: [docs/val
 
 ## Use it inside KiCad (external plugin)
 
-pcbx has a plugin for KiCad 9's PCB Editor: a **pcbx** button in the toolbar, a window over the engine. Every command runs as a process of its own on the board **as last saved**, every result is a COPY in `<project folder>\pcbx_out\`, and your board file is never written. `python -m pcbx.plugin.install` prints the one command that links it into KiCad's plugin folder. **Check**, **Rules**, **Route**, **Place** and **All** are the commands of the command line; route, place and all preselect the time limit this board needs and say why. **Power**, **Fan-out**, **Lengths** and **Area** open a dialog each, and every value pcbx calculated can be read and replaced by your own - the engine refuses one below its floor. After a route run the new tracks and vias can be put into the open board as ONE undo step, the only thing the plugin ever writes into it. Not tested by anybody: a person's click in an open KiCad window.
+pcbx has a plugin for KiCad 9's PCB Editor: a **pcbx** button in the toolbar (also under *Tools > External Plugins*). `python -m pcbx.plugin.install` prints the one command that links it into KiCad's plugin folder. The button opens **the pcbx page** (next section). The v2.0.0 dialogs - **Area**, **Power**, **Fan-out**, **Lengths** - stay one menu entry away: *Tools > External Plugins > pcbx: classic dialogs*; in them every value pcbx calculated can be read and replaced by your own, and the engine refuses one below its floor. Every command runs as a process of its own on the board **as last saved**, every result is a COPY in `<project folder>\pcbx_out\`, and your board file is never written. After a route run the new tracks and vias can be put into the open board as ONE undo step - the only thing the plugin ever writes into it. A person has run place and route from the button in KiCad 9.0.6 on Windows; not every dialog has been clicked through by hand.
 
-The button, the dialogs in the order a board meets them and what the plugin does not reach: [docs/plugin.md](docs/plugin.md).
+The classic dialogs in the order a board meets them, and what the plugin does not reach: [docs/plugin.md](docs/plugin.md).
 
 ## The pcbx page
 
-The **pcbx** button in KiCad's PCB Editor opens one page in a window of KiCad (KiCad's own web view), in KiCad's theme: light, dark where KiCad is dark. Before a run it says what pcbx sees on the saved board and what to do about each finding - a part of the schematic that is not on the board and why, nothing to place, no outline; then the run with its live progress, and the result as pictures - the board before and after, the schematic in the colours of the blocks, the numbers - with **Copy report for AI**. Areas, checks, power, fan-out and lengths are tabs under Tools. The v2.0.0 dialogs stay one menu entry away: Tools > External Plugins > *pcbx: classic dialogs*. The rest: [docs/ui.md](docs/ui.md).
+The **pcbx** button in KiCad's PCB Editor opens one page in a window of KiCad (KiCad's own web view). It is built the way KiCad's own dialogs are: one screen that never scrolls, a toolbar (what to run, time limit, Start), tabs with counts, a status bar, KiCad's light theme and its dark one where KiCad is dark. Your board file is never written: every run works on a copy in `pcbx_out`.
 
-| Before a run (dark): the owner's test board as it came - U1 missing, nothing to place | A place result (light) |
+| Tab | What it says |
 |---|---|
-| ![The health check of a board fresh from Update PCB](docs/pictures/ui_health.png) | ![The result of a place run: every part placed, nothing open](docs/pictures/ui_result.png) |
+| Board | what pcbx sees on the saved board, worst first, each with what to do (for example: a part of the schematic that is not on the board, and the footprint it needs) |
+| Run | what to run, the time limit with the reason for it, the board as it is now, progress while a run goes |
+| Result | the verdict first, then the reasons one line each with an icon, next to the board after the run; a click on a line finds the part. The verdict is never green while a connection is open, a part is missing or KiCad's design check has errors |
+| Fab | "ready to order?": what was proven, what was not checked (voltages, the fab's own limits, silkscreen, assembly), what changed against the input, and the order files |
+| Pictures, Tools, Values, History, Log | the board before and after the run and the schematic, each group in its colour, with an Appearance panel like KiCad's; areas, power regions, fan-out and length tuning; every calculated value with its reason; earlier runs; the run's log |
+
+| Board tab (dark) | Result tab (light) | Fab tab (dark) |
+|---|---|---|
+| ![The Board tab: U1 is in the schematic but not on the board, with what to do](docs/pictures/ui_board.png) | ![The Result tab: Not ready, with the reasons and the board after the run](docs/pictures/ui_result.png) | ![The Fab tab: not ready to order, what changed](docs/pictures/ui_fab.png) |
+
+*The page on a small test board (11 parts) whose U1 is in the schematic but not on the board, so the page says "Not ready" and what to do instead of a green "Done".*
+
+| Run tab, while a run goes (light) | Pictures tab, after the run (light) | Fab tab, after the run (light) |
+|---|---|---|
+| ![The Run tab: the stages, the time against its limit, the groups being placed and the board as it is now](docs/pictures/ui_run.png) | ![The Pictures tab: the board after the run, each group in its colour, with the Appearance panel](docs/pictures/ui_pictures.png) | ![The Fab tab: Yes - ready to order, as far as pcbx can check; the order files and what changed](docs/pictures/ui_fab_ready.png) |
+
+*The same board with U1 on it. While the run goes: its stages, the time against the limit and the board as it is now. After it: 11 of 11 parts placed, 21 of 21 connections routed, KiCad's design check without errors - "ready to order, as far as pcbx can check", with one thing to look at (C1 sits 5.2 mm from U1, the main part of its group). The Result tab of this run: [docs/pictures/ui_result_done.png](docs/pictures/ui_result_done.png).*
+
+The page went through three rounds. The first was a single long page. The second came after 20 simulated users (an AI playing a student, a lead designer, a fab engineer and others) drove it on 8 boards and reported what they could not read or trust: engine words, a green "Done" next to problems, a time limit that did not hold. Simulated users find friction; they do not replace real ones. The third round put everything on one screen in KiCad's own look. Details: [docs/ui.md](docs/ui.md).
 
 ## How it is measured
 
@@ -126,10 +131,6 @@ The **pcbx** button in KiCad's PCB Editor opens one page in a window of KiCad (K
 
 *Routed % row by row: v1.0.0's mark and v2's*
 
-![foc_g431.route: v1.0.0 of the same night first (47.3 % routed, 11 DRC errors, 0 hard rules broken), v2 second (62.24 % routed, 1 DRC error, 0 hard rules broken) - +14.94 points of routed %](docs/v2/images/final_gain_1.png)
-
-*foc_g431.route: v1.0.0 of the same night first (47.3 % routed, 11 DRC errors, 0 hard rules broken), v2 second (62.24 % routed, 1 DRC error, 0 hard rules broken) - +14.94 points of routed %*
-
 ![esc_rev1.place: v1.0.0 of the same night first (58.2 % routed, 6 DRC errors, 1 hard rule broken), v2 second (67.21 % routed, 0 DRC errors, 0 hard rules broken) - +9.01 points of routed %](docs/v2/images/final_gain_2.png)
 
 *esc_rev1.place: v1.0.0 of the same night first (58.2 % routed, 6 DRC errors, 1 hard rule broken), v2 second (67.21 % routed, 0 DRC errors, 0 hard rules broken) - +9.01 points of routed %*
@@ -142,8 +143,6 @@ The **pcbx** button in KiCad's PCB Editor opens one page in a window of KiCad (K
 
 *The feature tests: scenes that came out as expected, feature by feature*
 
-<!-- readme_holdout.md - the COORDINATOR's part (README, under the results). SECOND WRITING 12-12 05:35, from the CHECKER's
-holdout.md (the four figures typed from results/holdout/runs/final/summary.json: no key exists for them). -->
 
 **The holdout.** Two boards nobody had opened - librevna (a vector network analyser) and bitaxe_ultra - were run once, on the released head. bitaxe_ultra: 87.54 % of the connections routed from the designer's placement, 83.04 % from an empty board. librevna: 58.96 % from the designer's placement; from an empty board the placer put none of its parts on the board (1.43 %). No hard rule was broken on any of the four rows. v1.0.0 was not run beside them - against v1.0.0 the holdout is NOT MEASURED; the designers' own layouts of the two boards were judged beside, and the PC was not alone during the run (`REPORT.md` section 4). (v1's two holdout boards are rows of the benchmark now.)
 
@@ -151,16 +150,13 @@ The full report, row by row, with every feature's test and what still fails: `RE
 
 ## Known limits
 
-<!-- readme_limits.md - the COORDINATOR's part (README, "Known limits"). FIRST WRITING 12-11 10:35, before FINAL; gathered
-from still_fails.md. The gap to the designers is by keys of FINAL's own compare (`frozen.*`). The two
-limits carried from v1's README stand as BUILDER-B confirmed them for v2's tree. -->
 
 - **Dense real boards** are still the weak spot: in the final run the rows with a board on both sides came out at 80.09 % of the connections routed on average with v2 as it was frozen and 79.92 % with v1.0.0 - a board from pcbx usually needs finishing by hand. The designers' own layouts of these boards have 94.56 % on the 50 rows that have one (v1.0.0 79.92 %, v2 80.09 % on the same rows).
 - **The placer can give up a whole board:** on one of the two holdout boards, a dense RF design, `pcbx place` put none of the parts on the board inside the hour and said so for each (`place it by hand, or give the board more room`).
 - **Areas (F1):** an area is accepted only when it has been routed in fact and KiCad's DRC agrees. By that proof 2 of 15 blocks of the benchmark's boards are giant ICs; a controller's block (56 pins at 0.4 mm pitch, with its crystal) does not prove. Define, place, prove and join are separate commands (and buttons): no single command runs the whole chain, and a channel or via site through an area (`pcbx area reserve`) is switched off. On a board that came routed nothing takes the old copper off an area - the commands say so.
 - **Power regions (F2), fan-out (F3), length tuning (F4)** run as their own commands on demand (`pcbx power build`, `pcbx fanout run`, `pcbx tune run`). Inside `pcbx route` and `pcbx all`, fan-out before the router and the meanders are switched OFF and a parted pour is not joined again. The placer is v1's: a controller's pins fanned out before its block is placed (the bundle) gained on two known boards and lost on a new one, and is switched OFF. A BGA is not fanned out. A net that lacks the room for its meander is named with the room it needs; no part is moved for it.
 - **Small part adjustments (F5)** are called by the area proof and by hand (`pcbx nudge open`), not by the board-level job.
-- **The plugin (F6)** is tested in KiCad 9.0.6's own Python with the real engine; nobody has clicked through its dialogs in an open KiCad window. KiCad 10 is untested. Developed on Windows only. A calculated value has a floor and no ceiling.
+- **The plugin (F6)** is tested in KiCad 9.0.6's own Python with the real engine, and a person has run place and route from its button in an open KiCad 9.0.6; not every classic dialog has been clicked through by hand. KiCad 10 is untested. Developed on Windows only. A calculated value has a floor and no ceiling.
 - **Time:** a dense board needs its minutes (v1.0.0's own row of an STM32H743 flight controller takes 38 minutes for 77 % routed). With a limit too short `pcbx route` gives the board back unrouted and says so in its one line; the plugin proposes the limit a board needs.
 - **Rows that end at their time limit depend on the clock:** one row read 25.82 % routed with six processes at once and 58.61 % with three. The benchmark compares such rows only as pairs run at one clock.
 - **Power-width rule (from v1, unchanged):** on a dense power board (the ESC of the benchmark) the power nets cannot meet the width rule at the board's size, and pcbx lays no narrower copper: a run its judge refuses gives the board back and says why.
