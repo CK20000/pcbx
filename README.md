@@ -127,21 +127,19 @@ The page went through three rounds. The first was a single long page. The second
 | route rows | 39 | 22 | 88.16 | 89.14 | 10 | 10 | 56 | 45 | 0 | 0 |
 | all rows | 75 | 41 | 87.04 | 87.87 | 15 | 15 | 63 | 45 | 1 | 0 |
 
+Most rows moved by less than a point, so a before and after picture of most boards looks the same; the picture at the top is the biggest gain of the run (`foc_g431.route`), not a typical row. The two next-biggest gains (`esc_rev1.place`, +9.01 points, and `pw_foc_drive.route`, +3.13) are in `docs/v2/images/final_gain_2.png` and `final_gain_3.png`.
+
 ![Routed % row by row: v1.0.0's mark and v2's](docs/v2/plots/final_routed.png)
 
 *Routed % row by row: v1.0.0's mark and v2's*
 
-![esc_rev1.place: v1.0.0 of the same night first (58.2 % routed, 6 DRC errors, 1 hard rule broken), v2 second (67.21 % routed, 0 DRC errors, 0 hard rules broken) - +9.01 points of routed %](docs/v2/images/final_gain_2.png)
-
-*esc_rev1.place: v1.0.0 of the same night first (58.2 % routed, 6 DRC errors, 1 hard rule broken), v2 second (67.21 % routed, 0 DRC errors, 0 hard rules broken) - +9.01 points of routed %*
-
-![pw_foc_drive.route: v1.0.0's floor first (95.83 % routed, 0 DRC errors, 0 hard rules broken), v2 second (98.96 % routed, 0 DRC errors, 0 hard rules broken) - +3.13 points of routed %](docs/v2/images/final_gain_3.png)
-
-*pw_foc_drive.route: v1.0.0's floor first (95.83 % routed, 0 DRC errors, 0 hard rules broken), v2 second (98.96 % routed, 0 DRC errors, 0 hard rules broken) - +3.13 points of routed %*
-
 ![The feature tests: scenes that came out as expected, feature by feature](docs/v2/plots/features.png)
 
 *The feature tests: scenes that came out as expected, feature by feature*
+
+![A nudge opens a path: before, the connection cannot pass between C7 and the board edge; after, C7 moved 0.1 mm and the connection is routed](docs/v2/images/features_f5_nudge_opens_a_path.png)
+
+*One of the 37 feature scenes, a small board made for that feature (not a benchmark row): the connection /SENSE cannot pass between C7 and the board edge (0.5 mm where 0.6 mm are needed); pcbx moves C7 by 0.1 mm and routes it, and KiCad names no new error.*
 
 
 **The holdout.** Two boards nobody had opened - librevna (a vector network analyser) and bitaxe_ultra - were run once, on the released head. bitaxe_ultra: 87.54 % of the connections routed from the designer's placement, 83.04 % from an empty board. librevna: 58.96 % from the designer's placement; from an empty board the placer put none of its parts on the board (1.43 %). No hard rule was broken on any of the four rows. v1.0.0 was not run beside them - against v1.0.0 the holdout is NOT MEASURED; the designers' own layouts of the two boards were judged beside, and the PC was not alone during the run (`REPORT.md` section 4). (v1's two holdout boards are rows of the benchmark now.)
