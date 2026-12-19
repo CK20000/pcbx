@@ -417,7 +417,7 @@
         tab.list.set(found);
       } else {
         panes.list.innerHTML = "";
-        tab.list = ui().list(panes.list, found, {filters: true, onSelect: selectItem,
+        tab.list = ui().list(panes.list, found, {filters: true, rowIconsOnly: true, onSelect: selectItem,
           empty: tab.loading || (!tab.facts && !tab.error) ? "Reading the board ..." : "Nothing to show"});
       }
       const again = found.findIndex(item => item.key === before);
@@ -490,21 +490,12 @@
   }
 
   /* ------------------------------------------------------------------------------------------ the tab */
-  function countOf(list) {
-    const errors = list.filter(item => item.level === "stop").length;
-    const warnings = list.filter(item => item.level === "warn").length;
-    if (errors) {
-      return {count: errors + warnings, level: "error"};
-    }
-    return warnings ? {count: warnings, level: "warning"} : {count: 0, level: "ok"};
-  }
-
   function badge(ctx) {
     const facts = tab.facts || (ctx && ctx.facts && Array.isArray(ctx.facts.items) ? ctx.facts : null);
     if (!facts) {
-      return tab.error ? {count: 1, level: "error"} : null;
+      return tab.error ? {count: 1} : null;
     }
-    return countOf(facts.items || []);
+    return {count: (facts.items || []).filter(item => item.level === "stop" || item.level === "warn").length};
   }
 
   function render(container, ctx) {
@@ -666,6 +657,7 @@
 .bx-said[hidden] { display: none; }
 .bx-list { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .bx-list > * { flex: 1 1 auto; min-height: 0; }
+.bx-list .k-d-text, .bx-list .k-d-fix, .bx-list .k-d-acts { padding-left: 0; }
 .bx-picture { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; }
 .bx-picture > svg { width: 100%; height: 100%; display: block; }
 .bx-empty { padding: 8px; color: var(--k-dim, #5A5A5A); }

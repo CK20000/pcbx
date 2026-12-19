@@ -81,7 +81,7 @@ The classic dialogs in the order a board meets them, and what the plugin does no
 
 ## The pcbx page
 
-The **pcbx** button in KiCad's PCB Editor opens one page in a window of KiCad (KiCad's own web view). It is built the way KiCad's own dialogs are: one screen that never scrolls, a toolbar (what to run, time limit, Start), tabs with counts, a status bar, KiCad's light theme and its dark one where KiCad is dark. Your board file is never written: every run works on a copy in `pcbx_out`.
+The **pcbx** button in KiCad's PCB Editor opens one page in a window of KiCad (KiCad's own web view), with pcbx's own thin title bar in place of the Windows one. It is built the way KiCad's own dialogs are: one screen that never scrolls, a toolbar (what to run, time limit, Start), tabs with counts, a status bar, KiCad's light theme and its dark one where KiCad is dark. Your board file is never written: every run works on a copy in `pcbx_out`.
 
 | Tab | What it says |
 |---|---|
@@ -90,6 +90,14 @@ The **pcbx** button in KiCad's PCB Editor opens one page in a window of KiCad (K
 | Result | the verdict first, then the reasons one line each with an icon, next to the board after the run; a click on a line finds the part. The verdict is never green while a connection is open, a part is missing or KiCad's design check has errors |
 | Fab | "ready to order?": what was proven, what was not checked (voltages, the fab's own limits, silkscreen, assembly), what changed against the input, and the order files |
 | Pictures, Tools, Values, History, Log | the board before and after the run and the schematic, each group in its colour, with an Appearance panel like KiCad's; areas, power regions, fan-out and length tuning; every calculated value with its reason; earlier runs; the run's log |
+
+| Board tab | Result tab | Fab tab |
+|---|---|---|
+| ![The pcbx window in KiCad, Board tab: what pcbx sees on the saved board, worst first](docs/pictures/ui_window_board.jpg) | ![The Result tab: Ready, 243 of 243 connections, KiCad's design check with no errors, and what was not checked](docs/pictures/ui_window_result.jpg) | ![The Fab tab: ready to order as far as pcbx can check, the order files and what changed](docs/pictures/ui_window_fab.jpg) |
+
+*The pcbx window as it is now, on a 4-layer 36 x 36 mm flight controller with 107 parts. That board was already fully routed, so this Route run kept all its copper and laid no new track: the pictures show the checks and the verdict, not routing. The Result and Fab tabs still list what pcbx did not check (voltages, the fab's own limits, silkscreen and assembly).*
+
+The pictures below were taken before the title bar and header changed; the tabs are the same.
 
 | Board tab (dark) | Result tab (light) | Fab tab (dark) |
 |---|---|---|

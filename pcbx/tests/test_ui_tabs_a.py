@@ -72,6 +72,9 @@ BOARD_TAB = r"""(async () => {
     summary: ((tab.querySelector('.bx-summary') || {}).textContent || '').trim(),
     picture: Boolean(tab.querySelector('.bx-picture svg')),
     strip: strip ? strip.textContent.trim() : '',
+    repeatedIcons: tab.querySelectorAll('.k-filters .k-icon, .k-detail .k-icon').length
+      + (strip ? strip.querySelectorAll('.k-icon').length : 0),
+    filterBoxes: tab.querySelectorAll('.k-filters input[type="checkbox"]').length,
     leftScrolls: (() => { const box = tab.querySelector('.k-rows'); return box ? getComputedStyle(box).overflowY : ''; })(),
   };
 })()"""
@@ -392,6 +395,8 @@ class TabsOnRealBoards(unittest.TestCase):
                 self.assertIsNotNone(board, "no Board tab")
                 self.assertGreaterEqual(len(board["rows"]), 4)
                 self.assertTrue(all(row["icon"] for row in board["rows"]))
+                self.assertEqual(board["repeatedIcons"], 0)
+                self.assertEqual(board["filterBoxes"], len(board["filters"]))
                 self.assertNotIn("pcbx could not read the board", [row["text"] for row in board["rows"]])
                 levels = [row["level"] for row in board["rows"]]
                 order = ["error", "warning", "note", "ok"]

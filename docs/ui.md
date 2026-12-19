@@ -1,6 +1,6 @@
 # The pcbx page
 
-The pcbx button in KiCad's PCB editor opens ONE page in a window of KiCad (KiCad's own web view, Edge on Windows). The v2.0.0 dialogs stay in Tools > External Plugins > "pcbx: classic dialogs".
+The pcbx button in KiCad's PCB editor opens ONE page in a window of KiCad (KiCad's own web view, Edge on Windows). The window has no Windows title bar: pcbx draws its own thin bar with its logo and name on the left and minimize, maximize and close on the right; the bar moves the window and a double click maximizes it. The v2.0.0 dialogs stay in Tools > External Plugins > "pcbx: classic dialogs".
 
 Outside KiCad the same page opens in a browser:
 

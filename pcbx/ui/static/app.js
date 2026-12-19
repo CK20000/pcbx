@@ -3719,7 +3719,7 @@ function boardBadge() {
   const items = S.facts.items || [];
   const stops = items.filter(item => item.level === "stop").length;
   const warns = items.filter(item => item.level === "warn").length;
-  return {count: stops + warns, level: stops ? "error" : (warns ? "warning" : "ok")};
+  return {count: stops + warns};
 }
 
 function runBadge() {
@@ -4164,8 +4164,8 @@ function renderStatus() {
       const stops = (S.facts.items || []).filter(item => item.level === "stop").length;
       const warns = (S.facts.items || []).filter(item => item.level === "warn").length;
       html = stops
-        ? `${pcbx.ui.pill("error", `${plural(stops, "problem")} to fix`).outerHTML}<span>Before a run: see the Board tab</span>`
-        : `${pcbx.ui.pill(warns ? "warning" : "ok", warns ? `${plural(warns, "warning")}` : "Ready").outerHTML}`
+        ? `${pcbx.ui.pill("error", `${plural(stops, "problem")} to fix`, false).outerHTML}<span>Before a run: see the Board tab</span>`
+        : `${pcbx.ui.pill(warns ? "warning" : "ok", warns ? `${plural(warns, "warning")}` : "Ready", false).outerHTML}`
           + `<span>No run yet: choose what to run and press Start</span>`;
     } else {
       html = `<span>${S.factsError ? `The board could not be read: ${esc(S.factsError)}` : "Reading the board ..."}</span>`;

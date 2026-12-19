@@ -177,24 +177,6 @@ input[type="radio"] {
   overflow: hidden;
 }
 
-.toolbar .logo {
-  width: 16px;
-  height: 16px;
-  flex: none;
-}
-
-.toolbar .logo-plate {
-  fill: var(--k-primary);
-}
-
-.toolbar .logo-track {
-  fill: none;
-  stroke: #ffffff;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .toolbar .board {
   font-weight: 600;
   font-size: 12px;
@@ -222,7 +204,11 @@ input[type="radio"] {
 }
 
 #tb-start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 96px;
+  padding: 0 10px;
 }
 
 .toolbar .sel-chip {

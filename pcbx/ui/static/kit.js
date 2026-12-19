@@ -8,11 +8,11 @@
  *        takes that tab over: the built-in content stays in the page, hidden.
  *   pcbx.select(id)     show a tab          pcbx.badges()   draw the counts again (app.js does it after each poll)
  *   pcbx.ui.split(container, {left, right, ratio, key}) -> {left, right}     a split pane, its bar dragged to resize
- *   pcbx.ui.list(container, items, {filters, onSelect, footer, empty}) -> list
+ *   pcbx.ui.list(container, items, {filters, rowIconsOnly, onSelect, footer, empty}) -> list
  *        item = {level: error|warning|note|ok, text, detail, fix, action: {label, run()} | null, refs: [..]}
  *        list.set(items), list.select(index), list.selected (the item), list.counts(), list.element
  *   pcbx.ui.form(container, rows)     row = {label, control (a node or HTML), hint}
- *   pcbx.ui.pill(level, word)  pcbx.ui.button(label, onClick, {primary, title, disabled})  pcbx.ui.scroll(container)
+ *   pcbx.ui.pill(level, word, withIcon=true)  pcbx.ui.button(label, onClick, {primary, title, disabled})  pcbx.ui.scroll(container)
  *   pcbx.ui.icon(level) -> SVG text     pcbx.ui.level(word) -> error|warning|note|ok
  *   ctx = {api(path, body), board, theme, run(name), select(tab), status(text), facts, toast(text), copy(text),
  *          esc(text), address(path)}
@@ -496,10 +496,10 @@
     return {left, right, element: box, ratio: () => ratio};
   }
 
-  function pill(word, text) {
+  function pill(word, text, withIcon = true) {
     const name = level(word);
     const node = element("span", `k-pill k-${name}`);
-    node.innerHTML = `${icon(name)}<b>${esc(text || WORDS[name] || word)}</b>`;
+    node.innerHTML = `${withIcon ? icon(name) : ""}<b>${esc(text || WORDS[name] || word)}</b>`;
     return node;
   }
 
@@ -581,7 +581,7 @@
       const levels = ["error", "warning", "note"].concat(found.ok ? ["ok"] : []);
       bar.innerHTML = `<span class="k-show">Show:</span>${levels.map(name => `<label class="k-check">`
         + `<input type="checkbox" data-level="${name}" ${state.hide.has(name) ? "" : "checked"}>`
-        + `${icon(name)}<span>${PLURALS[name]} <span class="k-num">${found[name] || 0}</span></span></label>`).join("")}`;
+        + `${settings.rowIconsOnly ? "" : icon(name)}<span>${PLURALS[name]} <span class="k-num">${found[name] || 0}</span></span></label>`).join("")}`;
     }
 
     function drawDetail() {
@@ -594,7 +594,7 @@
       }
       detail.hidden = false;
       const head = element("div", "k-d-head");
-      head.innerHTML = `${icon(item.level)}<span>${esc(item.text)}</span>`;
+      head.innerHTML = `${settings.rowIconsOnly ? "" : icon(item.level)}<span>${esc(item.text)}</span>`;
       detail.appendChild(head);
       if (item.detail) {
         place(detail, item.detail instanceof Node ? item.detail : element("div", "k-d-text", item.detail));

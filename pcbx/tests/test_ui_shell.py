@@ -71,7 +71,18 @@ SHAPE = r"""(() => {
   const box = selector => { const node = document.querySelector(selector); if (!node || !visible(node)) return null;
     const frame = node.getBoundingClientRect(); return {top: frame.top, bottom: frame.bottom, left: frame.left, right: frame.right, height: frame.height}; };
   const page = document.querySelector('.nb-page:not([hidden])');
+  const start = document.querySelector('#tb-start');
+  let startOffset = null;
+  if (start && visible(start)) {
+    const range = document.createRange();
+    range.selectNodeContents(start);
+    const label = range.getBoundingClientRect();
+    const button = start.getBoundingClientRect();
+    startOffset = [(label.left + label.right - button.left - button.right) / 2,
+                   (label.top + label.bottom - button.top - button.bottom) / 2];
+  }
   return {
+    startOffset,
     scrollHeight: document.scrollingElement.scrollHeight, scrollWidth: document.scrollingElement.scrollWidth,
     innerHeight, innerWidth, tab: pcbx.current(), shownPage: page ? page.dataset.tab : '',
     cut: cut.slice(0, 6), biggest, biggestAt,
@@ -315,6 +326,10 @@ class ShellOnRealRuns(unittest.TestCase):
                 self.assertLessEqual(shape["status"]["height"], 24)
                 self.assertLessEqual(shape["status"]["bottom"], shape["innerHeight"] + 0.5)
                 self.assertLessEqual(shape["start"]["right"], shape["innerWidth"])
+                if person != RUNNING_ON:
+                    self.assertIsNotNone(shape["startOffset"])
+                    for offset in shape["startOffset"]:
+                        self.assertLessEqual(abs(offset), 1.0, "Start label is not centered")
                 self.assertLessEqual(shape["pages"]["bottom"], shape["status"]["top"] + 0.5)
 
     def test_nothing_cut_off(self):

@@ -528,6 +528,79 @@ class TestInKiCad(unittest.TestCase):
         self.assertEqual(Path(info["home"]), ROOT)
         self.assertEqual(info["pcbnew"].split(".")[0], str(kicad.find().major))
 
+    def test_page_has_its_own_icon_and_movable_title_bar(self):
+        """Real wx layout and events. No browser, mouse capture or visible window in the test process."""
+        from textwrap import dedent
+
+        script = dedent("""
+            import sys, json, wx, wx.html2
+            from unittest.mock import patch
+            sys.path.insert(0, sys.argv[1])
+            app = wx.App(False)
+            from pcbx_kicad import window
+
+            class View(wx.Panel):
+                def LoadURL(self, url):
+                    self.url = url
+
+            class HiddenFrame(window.PageFrame):
+                def Iconize(self, iconize=True):
+                    self.iconized = iconize
+
+                def IsIconized(self):
+                    return self.iconized
+
+                def Raise(self):
+                    pass
+
+            path = 'demo.kicad_pcb'
+            with patch.object(wx.html2.WebView, 'New', side_effect=lambda parent, **kw: View(parent, style=kw['style'])):
+                frame = HiddenFrame(None, path, 'about:blank')
+            window._frames[path] = frame
+            frame.Layout()
+            bar = frame.title_bar
+            seen = {'title': frame.GetTitle(), 'caption': frame.HasFlag(wx.CAPTION),
+                    'no_border': frame.HasFlag(wx.BORDER_NONE) and frame.view.HasFlag(wx.BORDER_NONE),
+                    'resize': [frame._edges((0, 0)), frame._edges((100, 50))], 'url': frame.view.url,
+                    'icons': [frame.GetIcons().GetIcon(size).GetWidth() for size in (16, 24, 32, 48)],
+                    'above': bar.GetRect().Bottom + 1 == frame.view.GetPosition().y,
+                    'right': bar.minimize.GetRect().Right < bar.maximize.GetPosition().x and
+                             bar.maximize.GetRect().Right < bar.close.GetPosition().x and
+                             bar.close.GetRect().Right == bar.GetClientSize().width - 1}
+            cursor = wx.SetCursorEvent(0, 0)
+            frame.GetEventHandler().ProcessEvent(cursor)
+            seen['resize_cursor'] = cursor.HasCursor()
+            bar.maximize.GetEventHandler().ProcessEvent(wx.CommandEvent(wx.wxEVT_BUTTON, bar.maximize.GetId()))
+            seen['maximized'] = frame.IsMaximized()
+            bar.GetEventHandler().ProcessEvent(wx.MouseEvent(wx.wxEVT_LEFT_DCLICK))
+            seen['unmaximized'] = not frame.IsMaximized()
+            capture = []
+            bar.CaptureMouse = lambda: capture.append(True)
+            bar.HasCapture = lambda: bool(capture)
+            bar.ReleaseMouse = capture.clear
+            start = frame.GetPosition()
+            for kind, pos in [(wx.wxEVT_LEFT_DOWN, (10, 12)), (wx.wxEVT_MOTION, (43, 39)),
+                              (wx.wxEVT_LEFT_UP, (43, 39))]:
+                event = wx.MouseEvent(kind)
+                event.SetPosition(pos)
+                event.SetLeftDown(kind != wx.wxEVT_LEFT_UP)
+                bar.GetEventHandler().ProcessEvent(event)
+            seen['drag'] = [list(frame.GetPosition() - start), bar.HasCapture()]
+            bar.minimize.GetEventHandler().ProcessEvent(wx.CommandEvent(wx.wxEVT_BUTTON, bar.minimize.GetId()))
+            seen['minimized'] = frame.IsIconized()
+            seen['restored'] = window.open_page(None, path) is frame and not frame.IsIconized()
+            bar.close.GetEventHandler().ProcessEvent(wx.CommandEvent(wx.wxEVT_BUTTON, bar.close.GetId()))
+            seen['closed'] = path not in window._frames and not frame.timer.IsRunning()
+            print(json.dumps(seen))
+        """)
+        self.assertEqual(self.run_in_kicad([script], []), {
+            "title": "pcbx - demo.kicad_pcb", "caption": False, "no_border": True,
+            "resize": [[-1, -1], [0, 0]], "url": "about:blank",
+            "resize_cursor": True, "maximized": True, "unmaximized": True,
+            "icons": [16, 24, 32, 48], "above": True, "right": True, "drag": [[33, 27], False],
+            "minimized": True, "restored": True, "closed": True,
+        })
+
     def test_the_button_opens_the_page_and_the_menu_entry_the_classic_dialogs(self):
         """Order no. 49: the toolbar button (PcbxAction) opens the pcbx page of the SAVED board - pcbx_kicad.window's
         open_page(parent, board path), no choice box; the classic dialogs are the menu entry PcbxClassicAction, no
